@@ -1,0 +1,55 @@
+# splat config for the retail USA Game Flow overlay (mode 0, BUST2.BIN entry 4, DBI header skipped).
+# Paths are relative to the repository root. Everything it writes goes under BAG2_build/decomp,
+# which git ignores: the assembly and the extracted bytes are game code and are never committed.
+# Run through tools/bag2_decomp.py (it extracts the bytes and the symbol list first).
+# Retail inputs (2026-11-25): extracted/USA/SLUS_011.59 sha256 9b30dfd0b3a9c1caf30397d83ea718b2638931004dd12c1518aeaea68a5d22ab,
+# extracted/USA/BUST2.BIN sha256 e2d32cf59ea7b911d18ec945000f58378b01852ba89b90745dab34aeb1be0cf5, entry 4 payload
+# (63303 B) sha256 2eef43bbc8144db2db8afac7280aeedf777f872d1e7544eb9ad5d10cbe2f13da, body 0xF73B B sha256
+# 31cc154083a65698beea50d2ac790dcb9aecf9a3f75d3052aa9ea26efdc70650 (sha1 below: body + one zero pad byte).
+name: Game Flow (USA retail)
+sha1: f6a3a5aaa7c44f9a0fed342655feb8ec6aa22963
+options:
+  basename: game_flow_retail
+  base_path: ../..
+  target_path: BAG2_build/decomp/game_flow_retail/baserom.bin
+  platform: psx
+  compiler: GCC
+  asm_path: BAG2_build/decomp/game_flow_retail/asm
+  src_path: src/game_flow_retail
+  build_path: BAG2_build/decomp/game_flow_retail/build
+  ld_script_path: BAG2_build/decomp/game_flow_retail/game_flow_retail.ld
+  symbol_addrs_path: BAG2_build/decomp/game_flow_retail/symbol_addrs.txt
+  undefined_funcs_auto_path: BAG2_build/decomp/game_flow_retail/undefined_funcs_auto.txt
+  undefined_syms_auto_path: BAG2_build/decomp/game_flow_retail/undefined_syms_auto.txt
+  create_undefined_funcs_auto: True
+  create_undefined_syms_auto: True
+  use_legacy_include_asm: True
+  emit_subalign: False
+  generate_asm_macros_files: False
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
+  # Rodata stays one block in retail order; jump-table case targets are global labels (jumptable_labels).
+  migrate_rodata_to_functions: True
+  find_file_boundaries: False
+  ld_bss_is_noload: True
+  ld_dependencies: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+segments:
+  # Jump tables, strings and code: relocatable (converted C may change size; it must end by 8009E920).
+  - name: game_flow
+    type: code
+    start: 0x0
+    vram: 0x8008F6C0
+    subsegments:
+      - [0x0000, .rodata, game_flow]
+      - [0x01A4, c, game_flow]
+  # Data tables and the overlay's own BSS stay at their retail addresses (the harness compares them directly).
+  - name: game_flow_data
+    type: code
+    start: 0xF260
+    vram: 0x8009E920
+    bss_size: 0x5C0
+    subsegments:
+      - [0xF260, data, game_flow]
+      - { start: 0xF73C, type: bss, vram: 0x8009EDFC, name: game_flow }
+  - [0xF73C]

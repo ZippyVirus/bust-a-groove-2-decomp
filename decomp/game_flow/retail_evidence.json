@@ -1,0 +1,1509 @@
+{
+ "Campaign_RecordClearUnlocks": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "questions": "No capture (synthetic states only in the suite). Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo)."
+ },
+ "Chart_Load": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [],
+   "result": "pass",
+   "retail_blocks": "3/3",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Command_SelectNext": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_CommandsStarted",
+    "g_GameType",
+    "g_MatchSide",
+    "g_SectionBeatsLeft",
+    "g_SectionTurn"
+   ],
+   "result": "pass",
+   "retail_blocks": "41/43",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 400
+  },
+  "path_forcing_targeted": {
+   "forced": "beats left 14..17, turn 1/2, history bytes, no generic fuzz",
+   "result": "pass",
+   "retail_blocks": "43/43",
+   "trials": 600
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Continue_DrawCountdown": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Continue_DrawGameOver": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Cpu_AdvanceCommandInput": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "known_divergence": "Known divergence 2 (2026-11-26, directed run on the typed build): Match_UpdateFrame [section change] trial 4512 fuzzes side 1's command_len to 20. Cpu_AdvanceCommandInput has no timing table above length 7 and retail compares the beat with its caller's $s2 (here 1: no step), the C caller leaves 0x80060000 there (negative: step), so steps_entered is 6 vs 7 and the command row shading follows (8005E31C, 800858A0). Same class as the command-row u/v quirk: it depends on the caller's register allocation. Unreachable in retail play: every command table loaded in the 23 captured match states (characters 0,1,2,4,5,9,10; all three command modes) holds commands of length 1..7, and the CPU timing tables cover exactly 2..7. Replayed with a hook on the routine's entry in both images.",
+  "path_forcing": {
+   "forced": [
+    "$s2",
+    "g_BeatPosition",
+    "g_CpuLevel",
+    "g_FrameStep",
+    "g_MatchSide",
+    "g_SideAnim"
+   ],
+   "result": "pass",
+   "retail_blocks": "18/19",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Dancer_StartVibration": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Dancer_VibrationEventB": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Dancer_VibrationEventC": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "FeverTime_Begin": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowSubStep",
+    "g_MatchWinner",
+    "g_XaCurPos",
+    "g_XaStartSnapshot",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "6/6",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "FeverTime_Update": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ChartFirstBeatFrame",
+    "g_FlowSubStep",
+    "g_XaClock",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "7/7",
+   "states": "synthetic",
+   "stubbed": [],
+   "trials": 300
+  }
+ },
+ "GameFlow_FinishMatch": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures do not reach route branching or the node-9 secret stage. Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "GameFlow_Init": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "GameFlow_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures/fuzz do not reach the stage-skip win or the challenger entry/screen (Match_Update changes the state first); directed probes ran with Match_Update/Match_Prepare stubbed in both images. Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hiro_PlayVoice": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_DrawGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_DrawGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_DrawMissText": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_DrawSpinningGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_InitGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_JitterGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_JitterNone": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "HudPopup_LayoutGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_ResetSide": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_Spawn": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_StartMissText": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_UpdateGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Compiled at -O1 (function attribute) for the retail 0x48-byte frame; see HudPopup_UpdateSide. Also checked by the scratch pop-up-state fuzz (300 trials, 0 differences).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_UpdateSide": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captured states do not reach a fly-out with glyphs in the spinning states (1/2) through this routine; that path (and every slot state 1..4, word types -1..5, miss on/off) was checked by an extra scratch pop-up-state fuzz (300 trials, 0 differences). Compiled with no-move-loop-invariants/no-gcse so its frame is the retail 0x30 bytes: the stack addresses the fly-out passes to RotMatrix/ApplyRotMatrixLV depend on it.",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_AddResetDrawMode": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Hud_AnimateAttackStock": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawAttackStockP1": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawAttackStockP2": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawBanner_80092A10": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawBanner_80092B28": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawBothSides": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Hud_DrawButtonPopup": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "The harness cases reach the pop-up draw only twice (2 executable calls in 52 cases) and compare 4 of the 10 stack arguments of PolyFT4_DrawScaledCentered_Exe; a separate forced run (2026-11-26, 600 states: every icon, timer, trigger and button mask, all ten stack words compared) agreed.",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawCommandFrame": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawCommandRow": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "known_divergence": "Known divergence (2026-11-26, harness after the typing pass): fuzz variant 7 of captures 41 and 81 makes the first button of a command row an id with no glyph. Hud_DrawCommandRow then keeps u/v from before the loop: retail has whatever its caller left in $s5/$s6 (here v 0xFF), the C starts from 0, so one sprite's v byte differs (8008573D, 8008581D in the prim buffer). It depends on the caller's register allocation, so it cannot be matched by C; retail command tables only hold the eight button masks (never an unknown id). Traced with a write watch (pc 80098454 retail / Hud_DrawCommandRow+0x2A4 built).",
+  "questions": "An unknown button reuses the previous button's u/v; on the first button retail uses the caller's s5/s6 (C: 0), not testable. X/Square/d-pad glyphs and the Practice gauge part are not in the captures. Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawJitterWord": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Hud_DrawMatchOverlay": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawNameLabel": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawScore": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawScorePanelP1": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawScorePanelP2": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawStageNumber": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_ResetMatchState": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_ScoreColorForScore": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_UpdateScorePanelColors": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "LampMeter_Init": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "LampMeter_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures cover few lamp states (fly-off states 1-3, pulse states 3-5, the second-side hit on the same lane). Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "LampMeter_UpdateMatchFinale": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "questions": "No capture (runs only at a 1P lamp-match finale); the suite runs it on synthetic states. Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo)."
+ },
+ "LoopSfx_FadeDown": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_FadeSwell": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "LoopSfx_FadeUp": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_StartPair": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_UpdateFade": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "MatchEnd_DecideWinner": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "D_8006EF58",
+    "MatchEnd_WinnerPoseFlags",
+    "g_ActiveSide",
+    "g_ChartScoringBeats",
+    "g_FlowSubStep",
+    "g_GameType",
+    "g_MatchEndReady",
+    "g_MatchWinner",
+    "g_PlayerCharacter",
+    "g_Score",
+    "g_Stage11Side"
+   ],
+   "result": "pass",
+   "retail_blocks": "36/38",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 500
+  },
+  "path_forcing_targeted": {
+   "forced": "sub-step 1, stage object byte 11/3 via a pointer to 801F7700, ready flags, game types 1/2, no generic fuzz",
+   "result": "pass",
+   "retail_blocks": "36/38 (adds 80098C94; 8008F7A4 is the jump table)",
+   "trials": 600
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "MatchEnd_WaitIdleAndBranch": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FeverMode",
+    "g_GameType",
+    "g_MatchWinner",
+    "g_SoundSlots",
+    "g_WaitCondE520",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "5/5",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_Prepare": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_PlayerCharacter",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_RouteIndex",
+    "g_RouteNode",
+    "g_RouteNodeState"
+   ],
+   "result": "pass",
+   "retail_blocks": "15/15",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 400
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_ResetState": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [],
+   "result": "pass",
+   "retail_blocks": "5/5",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_SetExitPhase": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Match_StartMusic": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_StopAudio": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_ContinueCount",
+    "g_ContinueTimer",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_FrameStep",
+    "g_MatchMusicStarted",
+    "g_Pad"
+   ],
+   "result": "pass",
+   "retail_blocks": "15/15",
+   "states": "captured",
+   "stubbed": [
+    "Match_UpdateFrame",
+    "Continue_DrawCountdown",
+    "Continue_DrawGameOver",
+    "Hiro_PlayVoice"
+   ],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_UpdateFrame": {
+  "differential": {
+   "cases": 264,
+   "failures": [
+    {
+     "capture": 41,
+     "problems": [
+      "2 RAM words differ: 8008573C: 8000FF00 vs 80000000; 8008581C: 8000FF00 vs 80000000"
+     ],
+     "variant": 7
+    },
+    {
+     "capture": 81,
+     "problems": [
+      "2 RAM words differ: 8008573C: 8000FF00 vs 80000000; 8008581C: 8000FF00 vs 80000000"
+     ],
+     "variant": 7
+    },
+    {
+     "capture": 121,
+     "problems": [
+      "2 RAM words differ: 8008573C: 8000FF00 vs 80000000; 8008581C: 8000FF00 vs 80000000"
+     ],
+     "variant": 7
+    }
+   ],
+   "fuzz": 32,
+   "result": "FAIL",
+   "states": "captured"
+  },
+  "known_divergence": "Known divergence (2026-11-26, harness after the typing pass): fuzz variant 7 of captures 41 and 81 makes the first button of a command row an id with no glyph. Hud_DrawCommandRow then keeps u/v from before the loop: retail has whatever its caller left in $s5/$s6 (here v 0xFF), the C starts from 0, so one sprite's v byte differs (8008573D, 8008581D in the prim buffer). It depends on the caller's register allocation, so it cannot be matched by C; retail command tables only hold the eight button masks (never an unknown id). Traced with a write watch (pc 80098454 retail / Hud_DrawCommandRow+0x2A4 built). Known divergence 2 (2026-11-26, directed run on the typed build): Match_UpdateFrame [section change] trial 4512 fuzzes side 1's command_len to 20. Cpu_AdvanceCommandInput has no timing table above length 7 and retail compares the beat with its caller's $s2 (here 1: no step), the C caller leaves 0x80060000 there (negative: step), so steps_entered is 6 vs 7 and the command row shading follows (8005E31C, 800858A0). Same class as the command-row u/v quirk: it depends on the caller's register allocation. Unreachable in retail play: every command table loaded in the 23 captured match states (characters 0,1,2,4,5,9,10; all three command modes) holds commands of length 1..7, and the CPU timing tables cover exactly 2..7. Replayed with a hook on the routine's entry in both images.",
+  "questions": "Harness: 12 captures x 33 variants pass. A directed differential run (scratch tool: captured match states with the steering globals forced: steps 2/3/4/7, bar judgement, section changes, Fever/shared dance; ~17,500 cases, 0 differences) covered all but 7 of the 640 retail blocks. Never exercised: 8009A6C0 and 8009C940 (unreachable: a byte section turn / ReadyGo step cannot be negative there); the four division-by-zero traps 8009AB1C, 8009B0DC, 8009BD60, 8009BF50 (beat length 0, end-pose count 0); 8009BBE4 (an attack launch rejected because the side's own attack was counter-returned in the same bar), checked by reading only. Directed cases whose only difference was Hud_DrawCommandRow (unchanged assembly) drawing a NULL/garbage command row with identical arguments were set aside: fuzzed character/command pairs with no row make it read the overlay code area. The C is split into static MatchFrame_* helpers (13,440 B in all, slot 13,628 B).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_WaitBeatIndex": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_WaitBeatPassed": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_WaitIntroTime": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Pad_ReadPressedCheckConnected": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Pause_CheckOpen": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Pause_UpdateMenu": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyFT4_DrawRotScaledCentered": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures and harness fuzz only reach angle 0 and scale 0x1000 (stack arguments are not fuzzed): the rotation and scaling paths were checked by an extra scratch stack-argument fuzz (captured states with random cy/u/v/clut/w/h/tpage/scale/angle, 300 trials, 0 differences; the same check catches a sign error in the rotated offsets), not by the recorded harness run.",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyFT4_DrawScaledCenteredY85": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures only have semi 0; the semi-transparent path and random scale/w/h were checked by an extra scratch stack-argument fuzz (300 trials, 0 differences), not by the recorded harness run.",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyGT4_DrawGradientRect": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Retail callers always pass abr 0; the SetSemiTrans path (abr != 0) and arbitrary stack arguments were checked by a separate forced run (2026-11-26, 400 states), not by the harness.",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyGT4_DrawGradientRectMirrored": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Retail callers always pass abr 0; the SetSemiTrans path (abr != 0) and arbitrary stack arguments were checked by a separate forced run (2026-11-26, 400 states), not by the harness.",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PracticeResult_DrawAndInput": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_DanceRateTotal",
+    "g_GoodCount",
+    "g_JustCommandTotal",
+    "g_Pad",
+    "g_PauseChoice",
+    "g_PerfectCount"
+   ],
+   "result": "pass",
+   "retail_blocks": "10/10",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 500
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PracticeResult_ResetChoice": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "PracticeResult_StartReplayMusic": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "PracticeResult_Update": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_FrameStep",
+    "g_PracticeResultFade",
+    "g_XaClock"
+   ],
+   "result": "pass",
+   "retail_blocks": "8/8",
+   "states": "captured",
+   "stubbed": [
+    "PracticeResult_StartReplayMusic",
+    "PracticeResult_WaitReplayEnd",
+    "PracticeResult_DrawAndInput"
+   ],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PracticeResult_WaitReplayEnd": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Practice_DrawHud": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_BeatAheadIndex",
+    "g_ChartTotalBeats"
+   ],
+   "result": "pass",
+   "retail_blocks": "2/2",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Practice_ExitToMenu": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Practice_Init": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Practice_LoadScene": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_StageId"
+   ],
+   "result": "pass",
+   "retail_blocks": "13/13",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Practice_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_ChartScoringBeats",
+    "g_FlowPhase",
+    "g_FlowStep",
+    "g_MatchFinished",
+    "g_MatchMusicStarted",
+    "g_PauseActive",
+    "g_PracticeCommentPlayed",
+    "g_Score",
+    "g_SideAnim",
+    "g_XaWaitStart"
+   ],
+   "result": "pass",
+   "retail_blocks": "14/14",
+   "states": "captured",
+   "stubbed": [
+    "Practice_LoadScene",
+    "Match_UpdateFrame",
+    "Practice_DrawHud",
+    "Pause_CheckOpen",
+    "PracticeResult_ResetChoice",
+    "PracticeResult_Update",
+    "Practice_ExitToMenu",
+    "LoopSfx_UpdateFade"
+   ],
+   "trials": 400
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Result_DrawDraw": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Result_DrawLose1P": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Result_DrawP1Wins": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Result_DrawP2Wins": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Result_DrawWin1P": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "RetryMenu_Draw": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "The suite compares only Font_DrawText stack arguments set from non-saved registers (y/font/text unchecked there). Verified additionally by directed differential probes (forced states, all stack arguments compared, each path mutation-checked; scratch scripts, not in the repo).",
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Score_UpdateTier": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Sfx_PlayQueuedOnBeat": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "TimingGauge_BuildTimes": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "TimingGauge_Draw": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "TimingGauge_ScaleToPixels": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "TimingGauge_TimeToX": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "VsMatch_Exit": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "VsMatch_Init": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "VsMatch_LoadScene": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowStep",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_StageId"
+   ],
+   "result": "pass",
+   "retail_blocks": "10/10",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 300
+  },
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "VsMatch_Update": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowPhase",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_MatchMusicStarted",
+    "g_MatchWinner",
+    "g_Pad"
+   ],
+   "result": "pass",
+   "retail_blocks": "11/11",
+   "states": "synthetic",
+   "stubbed": [
+    "VsMatch_LoadScene",
+    "Match_UpdateFrame",
+    "Pause_CheckOpen",
+    "VsMatch_Exit",
+    "LoopSfx_UpdateFade"
+   ],
+   "trials": 300
+  }
+ },
+ "func_800962EC": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "func_800976D4": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "func_800976DC": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ }
+}

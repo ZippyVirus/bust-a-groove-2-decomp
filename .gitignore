@@ -1,0 +1,9 @@
+build/
+extracted/
+*.bin
+*.cue
+*.iso
+__pycache__/
+.venv*/
+
+BAG2_build/
