@@ -120,6 +120,12 @@ GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-a
              '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-mno-shared', '-mno-gpopt',
              '-fno-toplevel-reorder']
 
+# The retail compiler (PsyQ CC1PSX GCC 2.95.2) is the target. A program uses it once its C compiles with CC1PSX
+# (C89, PsyQ-era syntax): set its PROGRAMS entry to compiler='psyq'. Until then it keeps GCC 12 ('gcc'), which can
+# reproduce behaviour but never retail bytes.
+COMPILER = 'psyq'
+DEFAULT_PROGRAM_COMPILER = 'gcc'
+
 
 def runtime_address(address):
     """The final address of a main-exe global named at its Studio address. The CE build relinks the
@@ -175,6 +181,60 @@ def toolchain():
     folder = Path(os.environ['BAG2_MIPS_BIN']) if os.environ.get('BAG2_MIPS_BIN') else \
         project_file('tools/toolchains/psn00bsdk-0.24/bin')
     return {n: folder / f'mipsel-none-elf-{n}.exe' for n in ('gcc', 'as', 'ld', 'objcopy', 'objdump', 'nm')}
+
+
+def psyq_cc1():
+    env = os.environ.get('BAG2_PSYQ_CC1')
+    if env:
+        path = Path(env)
+        if not path.exists():
+            raise SystemExit(
+                f'CC1PSX.EXE not found at {path} (from BAG2_PSYQ_CC1); place CC1PSX.EXE from PsyQ 4.6 at '
+                'psyq/bin/CC1PSX.EXE or point BAG2_PSYQ_CC1 to it'
+            )
+        return path
+    try:
+        return project_file('psyq/bin/CC1PSX.EXE')
+    except FileNotFoundError:
+        raise SystemExit(
+            'psyq/bin/CC1PSX.EXE not found; place CC1PSX.EXE from PsyQ 4.6 at psyq/bin/CC1PSX.EXE '
+            '(or set BAG2_PSYQ_CC1)'
+        )
+
+
+def compile_psyq(source, obj, includes=(), defines=()):
+    """Compile a C unit with the retail PsyQ CC1PSX (GCC 2.95.2) + maspsx pipeline."""
+    source, obj = Path(source), Path(obj)
+    obj.parent.mkdir(parents=True, exist_ok=True)
+    tools = toolchain()
+    cc1 = psyq_cc1()
+    unit_i = obj.with_suffix('.i')
+    unit_s = obj.with_suffix('.s')
+    unit_ms_s = obj.with_suffix('.ms.s')
+    preprocess = [
+        str(tools['gcc']), '-E', '-P', '-undef', '-D__GNUC__=2', '-Dmips', '-D__mips__', '-DPSX',
+        *[d if d.startswith('-D') else f'-D{d}' for d in defines],
+        *[arg for inc in includes for arg in ('-I', str(inc))],
+        str(source), '-o', str(unit_i),
+    ]
+    subprocess.run(preprocess, cwd=ROOT, check=True)
+    cc1_res = subprocess.run([str(cc1), '-quiet', '-O2', '-G0', str(unit_i), '-o', str(unit_s)],
+                             cwd=ROOT, capture_output=True, text=True)
+    if cc1_res.returncode != 0:
+        detail = (cc1_res.stderr or cc1_res.stdout or '').strip()
+        raise SystemExit(f'CC1PSX failed on {source} (exit {cc1_res.returncode}):\n{detail}' if detail
+                         else f'CC1PSX failed on {source} (exit {cc1_res.returncode})')
+    maspsx = ROOT / 'tools/maspsx/maspsx.py'
+    ms_res = subprocess.run(
+        [sys.executable, str(maspsx), '--aspsx-version=2.86', '--expand-div', str(unit_s)],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    unit_ms_s.write_text(ms_res.stdout, encoding='utf-8')
+    subprocess.run(
+        [str(tools['as']), '-EL', '-march=r3000', '-mtune=r3000', '-no-pad-sections', '-O1', '-G0',
+         str(unit_ms_s), '-o', str(obj)],
+        cwd=ROOT, check=True,
+    )
 
 
 def entry_bytes(program):
@@ -599,7 +659,11 @@ def report_build_hash(program, group):
               f'({(recorded or "none")[:16]}...): verify it, then record it with `record-build {program}`')
 
 
-def build(program, require_match=False):
+def build(program, require_match=False, compiler=None):
+    if compiler is None:
+        compiler = PROGRAMS[program].get('compiler', DEFAULT_PROGRAM_COMPILER)
+    if compiler not in ('psyq', 'gcc'):
+        raise ValueError(f'unknown compiler: {compiler}')
     out = work(program)
     out.mkdir(parents=True, exist_ok=True)
     tools = toolchain()
@@ -649,13 +713,18 @@ def build(program, require_match=False):
             source = ROOT / 'src' / program / source.name     # splat's listing names; the real source is src/
         target.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix == '.c':
+            includes = [ROOT / 'include', out, ROOT / 'src' / program]
+            if compiler == 'psyq':
+                defines = [f[2:] for f in PROGRAMS[program].get('cflags', ()) if f.startswith('-D')]
+                compile_psyq(source, target, includes, defines)
+                continue
             command = [str(tools['gcc']), *GCC_FLAGS,
                        *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
                        *PROGRAMS[program].get('cflags', ()),
                        # data in C keeps its definition order (the retail layout), all-zero tables included
                        *(['-fno-toplevel-reorder', '-fno-zero-initialized-in-bss']
                          if obj.endswith(f'{data_source}.o') else []),
-                       '-I', str(ROOT / 'include'), '-I', str(out), '-I', str(ROOT / 'src' / program),
+                       *[arg for inc in includes for arg in ('-I', str(inc))],
                        '-c', str(source), '-o', str(target)]
         elif source.suffix == '.s':
             command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
@@ -1333,12 +1402,14 @@ def main():
     parser.add_argument('command', choices=['split', 'build', 'record-build', 'status'])
     parser.add_argument('program', nargs='?', default='select', choices=sorted(PROGRAMS))
     parser.add_argument('--match', action='store_true', help='build: fail unless byte-identical to the split bytes')
+    parser.add_argument('--compiler', choices=['psyq', 'gcc'], default=None,
+                        help="build: C compiler (default: the program's own; psyq = retail GCC 2.95.2)")
     parser.add_argument('--rebase', action='store_true', help='split: accept a newer CE snapshot')
     args = parser.parse_args()
     if args.command == 'split':
         split(args.program, args.rebase)
     elif args.command == 'build':
-        sys.exit(build(args.program, args.match))
+        sys.exit(build(args.program, args.match, compiler=args.compiler))
     elif args.command == 'record-build':
         # after a verified build (harness + cold boot): its hash becomes the one later checkouts must reproduce
         link = PROGRAMS[args.program].get('source_link')

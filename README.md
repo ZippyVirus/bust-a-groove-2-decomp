@@ -29,7 +29,20 @@ You need your own copy of the game; this repository contains no game data.
    python tools/game_flow_diff.py
    python tools/game_flow_retail_disc.py
    ```
-   `build` checks its output against `decomp/game_flow/link/build.sha256`. `game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
+   `build` checks its output against `decomp/game_flow/link/build.sha256`. Add `--compiler psyq` or
+   `--compiler gcc` to override a program's compiler (see "Compiler" below).
+
+### Compiler
+
+Retail BAG2 was built with **PsyQ CC1PSX GCC 2.95.2 (19991024), `-O2 -G0`**. Of the four PsyQ compilers
+tested (GCC 2.7.2.SN.1, 2.8.1, egcs 2.91.66, 2.95.2), only 2.95.2 rebuilt retail Character Select routines
+byte for byte. `--compiler psyq` builds C with it: the mipsel preprocessor, then `CC1PSX.EXE`, then
+[maspsx](https://github.com/mkst/maspsx) (MIT, vendored in `tools/maspsx`, which emulates the ASPSX 2.86 assembler
+for GNU `as`), then the usual GNU link. Put `CC1PSX.EXE` from PsyQ 4.6 at `psyq/bin/` under `BAG2_PROJECT`
+(or set `BAG2_PSYQ_CC1`); the SDK is not redistributed here. Each program picks its compiler with
+`compiler=` in `PROGRAMS` (default `gcc`). `game_flow_retail` still uses GCC 12 (PSn00bSDK). That reproduces
+the overlay's behaviour, not its retail bytes, because its C uses C99 syntax and attributes that CC1PSX
+rejects. Porting it to C89 is the next step toward exact matches. `game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
 
 ## Layout
 
