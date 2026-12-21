@@ -40,9 +40,25 @@ byte for byte. `--compiler psyq` builds C with it: the mipsel preprocessor, then
 [maspsx](https://github.com/mkst/maspsx) (MIT, vendored in `tools/maspsx`, which emulates the ASPSX 2.86 assembler
 for GNU `as`), then the usual GNU link. Put `CC1PSX.EXE` from PsyQ 4.6 at `psyq/bin/` under `BAG2_PROJECT`
 (or set `BAG2_PSYQ_CC1`); the SDK is not redistributed here. Each program picks its compiler with
-`compiler=` in `PROGRAMS` (default `gcc`). `game_flow_retail` still uses GCC 12 (PSn00bSDK). That reproduces
-the overlay's behaviour, not its retail bytes, because its C uses C99 syntax and attributes that CC1PSX
-rejects. Porting it to C89 is the next step toward exact matches. `game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
+`compiler=` in `PROGRAMS` (default `gcc`).
+
+`game_flow_retail` links with GCC 12 (PSn00bSDK) by default. That reproduces the overlay's behaviour, not its
+retail bytes. The same C also compiles with CC1PSX, and one command scores it function by function:
+
+```
+python tools/bag2_decomp.py split game_flow_retail
+python tools/bag2_decomp.py report game_flow_retail
+```
+
+`report` compiles with CC1PSX, links every function at its own retail address, and compares each one with the split
+bytes, relocations included. A function of the wrong length would otherwise move the ones after it, and every call to
+them would count as a difference. Current result: **21 of 102 functions are byte-exact**. The scores land in
+`BAG2_build/decomp/game_flow_retail/match_report.json`.
+
+`build --compiler psyq` does not link yet: `VsMatch_Update` and `Practice_Update` come out 8 bytes longer than the room
+before the next routine that must stay at its retail address.
+
+`game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
 
 ## Layout
 

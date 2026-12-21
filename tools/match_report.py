@@ -192,6 +192,16 @@ def format_table(rows):
     return '\n'.join(lines)
 
 
+def format_json(rows):
+    """Serialize per-function match results in the documented JSON report format."""
+    payload = {
+        'exact': sum(1 for row in rows if row['exact']),
+        'total': len(rows),
+        'functions': rows,
+    }
+    return json.dumps(payload, indent=2) + '\n'
+
+
 def load_functions(path):
     """Load and validate the top-level JSON structure of a functions specification file."""
     data = json.loads(Path(path).read_text(encoding='utf-8'))
@@ -226,13 +236,8 @@ def main(argv=None):
 
     exact_count = sum(1 for row in rows if row['exact'])
     if args.json is not None:
-        payload = {
-            'exact': exact_count,
-            'total': len(rows),
-            'functions': rows,
-        }
         try:
-            args.json.write_bytes((json.dumps(payload, indent=2) + '\n').encode('utf-8'))
+            args.json.write_bytes(format_json(rows).encode('utf-8'))
         except OSError as exc:
             print(f'match_report: {exc}', file=sys.stderr)
             return 2
