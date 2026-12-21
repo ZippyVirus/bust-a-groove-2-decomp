@@ -1,0 +1,792 @@
+{
+ "schema": 1,
+ "about": "Character overlays, retail USA. Robo-Z Gold (id 11) so far.",
+ "globals": [
+  {
+   "address": "801D1164",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "g_RoboZGoldData",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4C54. struct RoboData: ball scale, state routine table [11] (+0x4C5C), glow colour, flash cells, smoke cells. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboData: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
+  },
+  {
+   "address": "801D121C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "g_RoboZGoldCommandLists",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4D0C. 220 pad-mask lists; six tables +0x56F8..+0x5A70. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D1F80",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "g_RoboZGoldBss",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x5A70. struct RoboBss (0x1BE2, offset-asserted): hands, channels +0x8, ball +0xE0, particles +0x110, bolts +0x390, actors +0x430, flash +0x440, motion +0x451, smoke +0x460, rings +0xF60, sparks +0x18E0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboBss: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
+  },
+  {
+   "address": "801D87B8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "g_RoboZGoldData",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4C54. struct RoboData: ball scale, state routine table [11] (+0x4C5C), glow colour, flash cells, smoke cells. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboData: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
+  },
+  {
+   "address": "801D8870",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "g_RoboZGoldCommandLists",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4D0C. 220 pad-mask lists; six tables +0x56F8..+0x5A70. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D95D4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "g_RoboZGoldBss",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x5A70. struct RoboBss (0x1BE2, offset-asserted): hands, channels +0x8, ball +0xE0, particles +0x110, bolts +0x390, actors +0x430, flash +0x440, motion +0x451, smoke +0x460, rings +0xF60, sparks +0x18E0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboBss: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
+  }
+ ],
+ "externals": [
+  {
+   "address": "801CC5D0",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_GetActors",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x00C0. Robo-Z Gold, his companion, the opponent, its companion (Tsutomu_GetActors instructions). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CC64C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_SwapActors",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x013C. Swaps entries 0/2 and 1/3 (a counter). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CC670",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_AttackReset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0160. Setup: ball, particles, flash, bolts cleared; both channels idle. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CC73C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_AttackStart",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x022C. (actor, frames): channel 0 if idle else 1; stage 11 event 1; the four bolts round the opponent; sound 0x1B09. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CC834",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_AttackUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0324. PostPose: charge / debris / trail particles and the flash drawn; each channel runs its state routine (data +0x4C5C table); stage 11 rider. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CC9F0",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateIdle",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x04E0. State 0: nothing. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CC9F8",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateCharge",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x04E8. State 1: a charge particle round hand slot 1 each frame, bolts close in; at 3/8 the ball starts at the hand. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CCC98",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateLaunch",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0788. State 2: at 1/8 event 0x836, the charge becomes debris, the ball goes up (z 300), bolts jump; sound 0x1B07. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CCE24",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateThrow",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0914. State 3: the ball flies (z + 0x25 a frame) with its trail; at 1/4 it homes on 1000 behind the opponent head. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CCFB4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateHome",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0AA4. State 4: the ball steers (9 / 0x25 / 0x25) toward the opponent, above the floor; 1/8 later on. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD110",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateLand",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0C00. State 5: the ball eases onto the opponent (Approach >> 2); 1/8 later judged. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD234",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateJudge",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0D24. State 6: hit -> 9 (sound 0x1B08, flash, stage 11 rider); counter -> 8 (swap); miss -> 7. Returns 1 / 2 / 0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD450",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateHit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0F40. State 9: eight debris pieces from the ball each frame (an unused offset turned too); at 1/2, 10. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD650",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateEnd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1140. State 10: idle, event 0x835. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CD694",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateMiss",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1184. State 7: at 1/2, 10. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CD6F4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_StateCounter",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x11E4. State 8: the ball lands for 16 frames; after 5/8 of the bar thrown again (3) at a quarter speed; sound 0x1B07. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD854",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_TrailAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1344. A trail particle (kind 1) in the first free of 16. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD8E4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_BoltsInit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x13D4. The four bolts at their starts round the opponent, palette row 0x40. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CD9F0",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_ChargeAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x14E0. A charge particle (kind 2); retail searches without a bound before refusing an index past 15. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CDA70",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_DebrisAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1560. A debris particle (kind 5) with a velocity; the same unbounded search. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CDB18",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_BurstStart",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1608. The hit flash at a point, cell 0, size 0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CDB5C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_TrailDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x164C. Trail sprites (64 x 64 of record 1, turned by their age) until age 0x1000. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CDC50",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_BoltsDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1740. The four bolt quads round the opponent (the pair centre for ids 10 / 14); a cycling glow quad once each arrives. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CDF48",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_ChargeDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1A38. Charge particles brighten and fly a quarter of the way to the hand each frame; within 3 gone. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE06C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_DebrisDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1B5C. Debris fall and fade (-10 a frame); gone at the floor. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE1A4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_BurstDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1C94. The flash: 16 cells (data +0x4C8C), record 2 CLUT rows, size + 0x14 a frame; 16.16 frame word. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE2B8",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_BallDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1DA8. The ball: prop model (g_PropNodesP1 / P2) at pos, turned, scaled x 4, lit by the opponent, stage view. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE408",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_BallAim",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1EF8. Ball rotation from its velocity (ratan2, SquareRoot0). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE4A4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Approach",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1F94. p moves 1 / 2^shift of the way to t; returns |dx| + |dy| + |dz|. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE528",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Steer",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2018. Velocity steps toward a target per axis. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CE5F4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Sprite",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x20E4. bag2_sprites.c Sprite (Shorty_Sprite instructions). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CE994",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Quad",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2484. A textured quad between two world corners (RotTransPers4), corner order turned, OT offset. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CEC4C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_MotionReset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x273C. Setup: no motion, node 11 holds node 13 (head), node 24 a copy; full size (0 in Dance View); smoke, sparks, rings off. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CED7C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_MotionEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x286C. Hand codes 0x83E (node 12 shrinks), 0x848 (rocket), 0x849 (spin), stage 11: 0x852 (sink), 0x85C..0x85E (rings); a 33-case switch. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CEF44",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_MotionUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2A34. PrePose: shrink, spin or sink. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CEFCC",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_MotionDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2ABC. PostPose: rocket steps, smoke and sparks with his view (or smoke off), the rings. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CF070",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Shrink",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2B60. Node 12 scale words = sin(0x400..0x800), 0x40 a frame: 0x1000 down to 0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801CF0E4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Spin",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2BD4. Node 24 matrix turned about y 0x100 a frame; head put back past half a turn; done after two turns. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CF24C",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Rocket",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2D3C. Motions 1..5: sparks, smoke, the head flies off (node 11 holds node 24), smoke. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CF4E4",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_SparkAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2FD4. A spark at the head node, size from the stage record +4 (stage 11 rules). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CF754",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_SparksDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x3244. final_link/robo_z_gold_3244.c: 32 sparks, 4 frames, record 2 texels. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CF8F8",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_SmokeAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x33E8. Up to count puffs of a kind (five-case switch, read-only table +0xAC): head, rocket, body, floor. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801CFEEC",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_SmokeDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x39DC. Puffs drift, slow, age through cells (data +0x4CCC); executable effect records 80055FCC / 8005605C. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0214",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Sink",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x3D04. Motions 100..102 (stage 11): rings, floor smoke, sinks 3 a frame shaking to 0xA00 down, then hidden. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D03C0",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_RingSpawn",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x3EB0. A ring (16): at his feet or nodes C / D, eight points per edge. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0658",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_RingsUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4148. Rings rise and fall (t + 0x20 to 0x800), widen past the top, drawn. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0800",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_RingDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x42F0. Eight additive bands, screen-space facing test (OuterProduct0), texels of 80055E44. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0BA8",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_NodeMap",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4698. g_CharSetup[side][11]: track map, root list, special nodes 13 / 8 / 7 / 5. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0CC0",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Event",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x47B0. g_ActorEventHandlers[side][11]: arms (nodes 15 / 18), camera shake 0x834, nodes hidden 0x835 / 0x836, motion codes, vibration. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0F58",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_AttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4A48. g_CharAttackEventTable[side][11]: AttackStart(actor, frames). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D0F80",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_PrePose",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4A70. g_CharPrePoseTable[side][11]: MotionUpdate. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D0FA0",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_PostPose",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4A90. g_CharPostPoseTable[side][11]: AttackUpdate, MotionDraw. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D0FCC",
+   "component": "Robo-Z Gold - Costume 1 - P1",
+   "name": "RoboZGold_Setup",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4ABC. g_CharInit[side][11]: hands 20 / 22 copy 16, 21 / 23 copy 19; Event 0, AttackReset, MotionReset. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D3C24",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_GetActors",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x00C0. Robo-Z Gold, his companion, the opponent, its companion (Tsutomu_GetActors instructions). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D3CA0",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_SwapActors",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x013C. Swaps entries 0/2 and 1/3 (a counter). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D3CC4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_AttackReset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0160. Setup: ball, particles, flash, bolts cleared; both channels idle. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D3D90",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_AttackStart",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x022C. (actor, frames): channel 0 if idle else 1; stage 11 event 1; the four bolts round the opponent; sound 0x1B09. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D3E88",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_AttackUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0324. PostPose: charge / debris / trail particles and the flash drawn; each channel runs its state routine (data +0x4C5C table); stage 11 rider. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4044",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateIdle",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x04E0. State 0: nothing. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D404C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateCharge",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x04E8. State 1: a charge particle round hand slot 1 each frame, bolts close in; at 3/8 the ball starts at the hand. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D42EC",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateLaunch",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0788. State 2: at 1/8 event 0x836, the charge becomes debris, the ball goes up (z 300), bolts jump; sound 0x1B07. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4478",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateThrow",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0914. State 3: the ball flies (z + 0x25 a frame) with its trail; at 1/4 it homes on 1000 behind the opponent head. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4608",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateHome",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0AA4. State 4: the ball steers (9 / 0x25 / 0x25) toward the opponent, above the floor; 1/8 later on. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4764",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateLand",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0C00. State 5: the ball eases onto the opponent (Approach >> 2); 1/8 later judged. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4888",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateJudge",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0D24. State 6: hit -> 9 (sound 0x1B08, flash, stage 11 rider); counter -> 8 (swap); miss -> 7. Returns 1 / 2 / 0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4AA4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateHit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x0F40. State 9: eight debris pieces from the ball each frame (an unused offset turned too); at 1/2, 10. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4CA4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateEnd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1140. State 10: idle, event 0x835. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D4CE8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateMiss",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1184. State 7: at 1/2, 10. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D4D48",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_StateCounter",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x11E4. State 8: the ball lands for 16 frames; after 5/8 of the bar thrown again (3) at a quarter speed; sound 0x1B07. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4EA8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_TrailAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1344. A trail particle (kind 1) in the first free of 16. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D4F38",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_BoltsInit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x13D4. The four bolts at their starts round the opponent, palette row 0x40. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D5044",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_ChargeAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x14E0. A charge particle (kind 2); retail searches without a bound before refusing an index past 15. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D50C4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_DebrisAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1560. A debris particle (kind 5) with a velocity; the same unbounded search. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D516C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_BurstStart",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1608. The hit flash at a point, cell 0, size 0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D51B0",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_TrailDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x164C. Trail sprites (64 x 64 of record 1, turned by their age) until age 0x1000. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D52A4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_BoltsDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1740. The four bolt quads round the opponent (the pair centre for ids 10 / 14); a cycling glow quad once each arrives. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D559C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_ChargeDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1A38. Charge particles brighten and fly a quarter of the way to the hand each frame; within 3 gone. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D56C0",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_DebrisDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1B5C. Debris fall and fade (-10 a frame); gone at the floor. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D57F8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_BurstDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1C94. The flash: 16 cells (data +0x4C8C), record 2 CLUT rows, size + 0x14 a frame; 16.16 frame word. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D590C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_BallDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1DA8. The ball: prop model (g_PropNodesP1 / P2) at pos, turned, scaled x 4, lit by the opponent, stage view. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D5A5C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_BallAim",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1EF8. Ball rotation from its velocity (ratan2, SquareRoot0). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D5AF8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Approach",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x1F94. p moves 1 / 2^shift of the way to t; returns |dx| + |dy| + |dz|. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D5B7C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Steer",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2018. Velocity steps toward a target per axis. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D5C48",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Sprite",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x20E4. bag2_sprites.c Sprite (Shorty_Sprite instructions). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D5FE8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Quad",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2484. A textured quad between two world corners (RotTransPers4), corner order turned, OT offset. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D62A0",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_MotionReset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x273C. Setup: no motion, node 11 holds node 13 (head), node 24 a copy; full size (0 in Dance View); smoke, sparks, rings off. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D63D0",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_MotionEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x286C. Hand codes 0x83E (node 12 shrinks), 0x848 (rocket), 0x849 (spin), stage 11: 0x852 (sink), 0x85C..0x85E (rings); a 33-case switch. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D6598",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_MotionUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2A34. PrePose: shrink, spin or sink. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D6620",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_MotionDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2ABC. PostPose: rocket steps, smoke and sparks with his view (or smoke off), the rings. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D66C4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Shrink",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2B60. Node 12 scale words = sin(0x400..0x800), 0x40 a frame: 0x1000 down to 0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D6738",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Spin",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2BD4. Node 24 matrix turned about y 0x100 a frame; head put back past half a turn; done after two turns. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D68A0",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Rocket",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2D3C. Motions 1..5: sparks, smoke, the head flies off (node 11 holds node 24), smoke. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D6B38",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_SparkAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x2FD4. A spark at the head node, size from the stage record +4 (stage 11 rules). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D6DA8",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_SparksDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x3244. final_link/robo_z_gold_3244.c: 32 sparks, 4 frames, record 2 texels. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D6F4C",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_SmokeAdd",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x33E8. Up to count puffs of a kind (five-case switch, read-only table +0xAC): head, rocket, body, floor. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D7540",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_SmokeDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x39DC. Puffs drift, slow, age through cells (data +0x4CCC); executable effect records 80055FCC / 8005605C. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D7868",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Sink",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x3D04. Motions 100..102 (stage 11): rings, floor smoke, sinks 3 a frame shaking to 0xA00 down, then hidden. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D7A14",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_RingSpawn",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x3EB0. A ring (16): at his feet or nodes C / D, eight points per edge. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D7CAC",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_RingsUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4148. Rings rise and fall (t + 0x20 to 0x800), widen past the top, drawn. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D7E54",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_RingDraw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x42F0. Eight additive bands, screen-space facing test (OuterProduct0), texels of 80055E44. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D81FC",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_NodeMap",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4698. g_CharSetup[side][11]: track map, root list, special nodes 13 / 8 / 7 / 5. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D8314",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Event",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x47B0. g_ActorEventHandlers[side][11]: arms (nodes 15 / 18), camera shake 0x834, nodes hidden 0x835 / 0x836, motion codes, vibration. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D85AC",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_AttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4A48. g_CharAttackEventTable[side][11]: AttackStart(actor, frames). Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  },
+  {
+   "address": "801D85D4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_PrePose",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4A70. g_CharPrePoseTable[side][11]: MotionUpdate. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D85F4",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_PostPose",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4A90. g_CharPostPoseTable[side][11]: AttackUpdate, MotionDraw. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Byte-exact: compiles to the retail words with PsyQ CC1PSX 2.95.2 -O2 -G0 (tools/psyq_match.py --bag2-character roboz_gold, 2026-12-06)."
+  },
+  {
+   "address": "801D8620",
+   "component": "Robo-Z Gold - Costume 1 - P2",
+   "name": "RoboZGold_Setup",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4ABC. g_CharInit[side][11]: hands 20 / 22 copy 16, 21 / 23 copy 19; Event 0, AttackReset, MotionReset. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+  }
+ ]
+}
