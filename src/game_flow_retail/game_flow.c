@@ -682,15 +682,13 @@ void HudPopup_DrawGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p)
 {
     u8 count = count_arg;
     s32 i;
-    s16 t;
     p->jitter_tick = (u16)p->jitter_tick + (u16)g_FrameStep;
     for (i = 0; i < count; i++)
         HudPopup_DrawGlyph(def + i, (u8)p->type, p->glyph + i, p->miss, p->jitter_tick, i);
     if (p->jitter_tick >= 3)
         p->jitter_tick = 0;
-    t = (u16)p->timer + (u16)g_FrameStep;
-    p->timer = t;
-    if (!(t < p->duration)) {
+    p->timer = (u16)p->timer + (u16)g_FrameStep;
+    if (p->timer >= p->duration) {
         u8 next = PopupNextState[p->type];
         u8 open = g_LampMeter.matched ^ 1;
         p->timer = 0;
@@ -2707,9 +2705,11 @@ void Hiro_PlayVoice(s32 side)
  * length are read as bytes (lbu), as retail does. */
 void TimingGauge_BuildTimes(void)
 {
-    u8 at = *(u8 *)&g_BarJudgeOffset;
-    u8 good = g_JudgeWindowGood, perfect = g_JudgeWindowPerfect;
+    u8 at, good, perfect;
     g_GaugeTime[0] = 0;
+    at = *(u8 *)&g_BarJudgeOffset;
+    good = g_JudgeWindowGood;
+    perfect = g_JudgeWindowPerfect;
     g_GaugeTime[1] = at - good;
     g_GaugeTime[2] = at - perfect;
     g_GaugeTime[3] = at;
@@ -2736,7 +2736,7 @@ s32 TimingGauge_TimeToX(s32 t)
     for (i = 1; i < 7; i++) {
         s32 hi = g_GaugeTime[i];
         if (t < hi) {
-            s32 lo = g_GaugeTime[i - 1], x0 = g_GaugeX[i - 1];
+            s32 x0 = g_GaugeX[i - 1], lo = g_GaugeTime[i - 1];
             s32 span = hi - lo;
             return x0 + ((t - lo) * (g_GaugeX[i] - x0) + (span >> 1)) / span;
         }
@@ -3020,14 +3020,14 @@ void Match_StartMusic(void)
 /* 80098834 (48 B) Retail: match step 1 -> 2 once the XA clock reaches the chart's first beat frame. */
 void Match_WaitIntroTime(void)
 {
-    if (!(g_XaClock < g_ChartFirstBeatFrame))
+    if (g_ChartFirstBeatFrame <= g_XaClock)
         g_FlowStep = MATCH_STEP_INTRO_BEATS;
 }
 
 /* 80098864 (48 B) Retail: match step 2 -> 3 once the look-ahead beat index reaches the intro beats. */
 void Match_WaitBeatIndex(void)
 {
-    if (!(g_BeatAheadIndex < g_ChartIntroBeats))
+    if (g_ChartIntroBeats <= g_BeatAheadIndex)
         g_FlowStep = MATCH_STEP_DANCE;
 }
 
@@ -3741,141 +3741,27 @@ void Sfx_PlayQueuedOnBeat(void) __attribute__((noinline));
  * so the flag +0x0D and the words +0x38 / +0x84 written below stay raw byte offsets. */
 #define MF_CTRL(s) (g_SideAnimCtrl + (s) * 0x98)
 
-static void MatchFrame_DecayTimers(void) __attribute__((noinline));
+/* Retail has these sections inside Match_UpdateFrame. The original compiler inlines them again; the newer GCC
+ * keeps them apart so that its code fits the retail slot. */
+#if __GNUC__ < 3
+#define MATCH_FRAME_PART static inline
+#else
+#define MATCH_FRAME_PART static __attribute__((noinline))
+#endif
+MATCH_FRAME_PART void MatchFrame_DecayTimers(void);
 static inline void MatchFrame_NextSection(void) __attribute__((always_inline));
-static void MatchFrame_Hype(void) __attribute__((noinline));
+MATCH_FRAME_PART void MatchFrame_Hype(void);
 static inline void MatchFrame_Input(void) __attribute__((always_inline));
-static void MatchFrame_JudgeBar(s32 human0, s32 human1) __attribute__((noinline));
+MATCH_FRAME_PART void MatchFrame_JudgeBar(s32 human0, s32 human1);
 static inline void MatchFrame_CommandRows(void) __attribute__((always_inline));
 static inline void MatchFrame_ReadyGo(void) __attribute__((always_inline));
 static inline void MatchFrame_SongEnd(void) __attribute__((always_inline));
 static inline void MatchFrame_Fever(void) __attribute__((always_inline));
-static void MatchFrame_Flush(void) __attribute__((noinline));
-
-/* 8009A058 (13628 B) Retail: the per-frame match update. Paused: exe frame updates and the pause menu only.
- * Otherwise: the match step (jump table 8008F7D4), the beat clock (beat/bar ticks, look-ahead beat, chart
- * sections and solo turns, hype voice/level), pad or CPU input, and once per bar the judgement (CPU moves,
- * misses, attacks, counters, dodges, hits, big moves, streaks, points), the command rows, the Ready/GO intro,
- * the song-end and Fever steps, then the clip requests per side and the HUD.
- * Retail is one body; the reconstruction splits its sections into the MatchFrame_* helpers that follow it
- * (each called once, in the retail order) so that the code fits the retail slot. */
-void Match_UpdateFrame(void)
-{
-    if (g_PauseActive != 0) {
-        Exe_FrameUpdateA();
-        Exe_FrameUpdateB();
-        Pause_UpdateMenu();
-        return;
-    }
-
-    switch ((u32)g_FlowStep) {
-    case MATCH_STEP_START_MUSIC:
-        Match_StartMusic();
-        if (g_MatchMusicStarted == 0)
-            return;
-        break;
-    case MATCH_STEP_WAIT_FIRST_BEAT: Match_WaitIntroTime(); break;
-    case MATCH_STEP_INTRO_BEATS: Match_WaitBeatIndex(); break;
-    case MATCH_STEP_DANCE: Match_WaitBeatPassed(); break;
-    case MATCH_STEP_SONG_END: MatchEnd_DecideWinner(); break;
-    case MATCH_STEP_WAIT_IDLE: MatchEnd_WaitIdleAndBranch(); break;
-    case MATCH_STEP_FEVER_LOAD: FeverTime_Begin(); break;
-    case MATCH_STEP_FEVER_PLAY: FeverTime_Update(); break;
-    case MATCH_STEP_EXIT: Match_SetExitPhase(); break;
-    default: break;                       /* MATCH_STEP_CONTINUE (the 1P caller's countdown) and >= 10 */
-    }
-
-    g_BeatTick = 0;
-    g_BeatAheadTick = 0;
-    g_JudgeTick = 0;
-    g_BarTick = 0;
-    g_HypeLevelUpTick = 0;
-    g_HypeVoiceTick = 0;
-    g_SideAnim[0].cur_clip = -1;
-    g_SideAnim[1].cur_clip = -1;
-    /* one-time latch of the x2 bonus bars set by the lamp-meter finale */
-    if (g_BonusLatched == 0 && (s8)g_LampMatchPlayers < 0) {
-        g_BonusLatched = 1;
-        if (g_LampMatchLatched & 1)
-            g_BonusBars[0] = 8;
-        if (g_LampMatchLatched & 2)
-            g_BonusBars[1] = 8;
-    }
-
-    if (g_ChartTotalBeats < g_BeatIndex || ((u32)(g_FlowStep - MATCH_STEP_INTRO_BEATS) >= 2 && g_FlowStep != MATCH_STEP_FEVER_PLAY)) {
-        /* beat engine inactive: clear the beat/section state, run the side timers down */
-        g_FramesSinceBeat = 0;
-        g_FramesSinceAheadBeat = 0;
-        g_SectionTurn = 0;
-        g_TurnOwner = 0;
-        g_TurnOwner2 = 0;
-        g_NextSectionType = 0;
-        g_NextSectionBeats = 0;
-        MatchFrame_DecayTimers();
-    } else {
-        s16 bi = g_BeatIndex, ahead;
-        /* beat advance; every 4th beat starts a bar */
-        if (!(g_XaClock < g_BeatTimes[bi]) && g_XaWaitStart == 0) {
-            s16 nb = bi + 1;
-            g_BeatIndex = nb;
-            g_BeatTick = 1;
-            if (((nb - 1) & 3) == 0) {
-                u16 start;
-                g_BarTick = 1;
-                g_BarBeat = bi;
-                g_BarJudged = 0;
-                start = g_BeatTimes[nb - 1];
-                g_BarStartFrame = start;
-                g_BarFrames = g_BeatTimes[nb + 3] - start;
-                g_BarJudgeOffset = g_BeatTimes[nb + 2] - start;
-                TimingGauge_BuildTimes();
-            }
-        }
-        /* look-ahead beat (4 frames early) and the chart section countdown */
-        ahead = g_BeatAheadIndex;
-        if (!(g_XaClock + 4 < g_BeatTimes[ahead])) {
-            s16 left;
-            g_BeatAheadIndex = ahead + 1;
-            g_BeatAheadTick = 1;
-            left = g_SectionBeatsLeft - 1;
-            g_SectionBeatsLeft = left;
-            if (left <= 0)
-                MatchFrame_NextSection();
-            MatchFrame_Hype();
-        }
-
-        /* positions inside the beat/bar */
-        bi = g_BeatIndex;
-        if (bi > 0) {
-            g_FramesSinceBeat = g_XaClock - (u16)g_BeatTimes[bi - 1];
-            g_FramesSinceBar = g_XaClock - g_BarStartFrame;
-            g_FramesSinceAheadBeat = g_XaClock - ((u16)g_BeatTimes[g_BeatAheadIndex - 1] - 4);
-        } else {
-            g_FramesSinceBeat = g_XaClock;
-            g_FramesSinceAheadBeat = g_XaClock + 4;
-        }
-        ahead = g_BeatAheadIndex;
-        g_BeatPosition = (ahead << 8) +
-            ((s32)g_FramesSinceAheadBeat << 8) / (g_BeatTimes[ahead] - g_BeatTimes[ahead - 1]);
-
-        if (g_FlowStep != MATCH_STEP_FEVER_PLAY)
-            MatchFrame_Input();
-    }
-
-    if (g_MatchFinished == 0)
-        MatchFrame_CommandRows();
-    if (g_ReadyGoStep >= 0)
-        MatchFrame_ReadyGo();
-    if (g_FlowStep == MATCH_STEP_SONG_END)
-        MatchFrame_SongEnd();
-    if (g_FlowStep == MATCH_STEP_FEVER_PLAY)
-        MatchFrame_Fever();
-    MatchFrame_Flush();
-}
+MATCH_FRAME_PART void MatchFrame_Flush(void);
 
 /* (part of 8009A058) the attack timers of both sides run down by the frame step (+0x1E clamps at <= 0,
  * +0x24 only below 0). */
-static void MatchFrame_DecayTimers(void)
+MATCH_FRAME_PART void MatchFrame_DecayTimers(void)
 {
     MatchSide *ms = g_MatchSide;
     u16 step = (u16)g_FrameStep;
@@ -4033,7 +3919,7 @@ static inline void MatchFrame_NextSection(void)
 
 /* (part of 8009A058) on a look-ahead beat outside Practice: the hype voice (once, lamp match running) and
  * the hype level at bar boundaries of a "both" section with 8+ beats left. */
-static void MatchFrame_Hype(void)
+MATCH_FRAME_PART void MatchFrame_Hype(void)
 {
     if (g_GameType == 3)
         return;
@@ -4064,49 +3950,6 @@ static void MatchFrame_Hype(void)
     }
 }
 
-/* (part of 8009A058) input for steps 2/3 (not Fever playback): pad reading (human sides) or the CPU's
- * command input, the timer decay, then the bar judgement once per bar. */
-static inline void MatchFrame_Input(void)
-{
-    MatchSide *ms = g_MatchSide;
-    SideAnim *sa = g_SideAnim;
-    s32 human0 = 0, human1 = 0, judge_time;
-    s16 bb;
-    /* 1P: the active side is human (the other is the CPU), VS: both, Demo (0): none */
-    if (g_GameType != 0) {
-        if (g_GameType == 2 || (s8)g_ActiveSide == 0)
-            human0 = 1;
-        if (g_GameType == 2 || (s8)g_ActiveSide != 0)
-            human1 = 1;
-    }
-    /* judgement frame: the bar's 4th beat (the next bar's when input already started past it) minus the
-     * good window */
-    bb = g_BarBeat;
-    if (g_BeatTimes[bb + 3] < sa[0].window_open)
-        judge_time = g_BeatTimes[bb + 7] - (s8)g_JudgeWindowGood;
-    else
-        judge_time = g_BeatTimes[bb + 3] - (s8)g_JudgeWindowGood;
-    /* QUIRK (retail): the side index 1 when P2 is human picks whose +0x04 is tested */
-    if (sa[human1].last_read_clock < judge_time && !(g_XaClock < judge_time)) {
-        sa[0].steps_latched = sa[0].steps_entered;
-        sa[1].steps_latched = sa[1].steps_entered;
-    }
-    if (human0)
-        PadJudge_ReadBar(0, ms[0].command_id, judge_time);
-    else
-        Cpu_AdvanceCommandInput(&ms[0], &sa[0]);
-    if (human1)
-        PadJudge_ReadBar(1, ms[1].command_id, judge_time);
-    else
-        Cpu_AdvanceCommandInput(&ms[1], &sa[1]);
-    MatchFrame_DecayTimers();
-
-    /* once per bar, at the 4th beat + the good window: judge the bar */
-    if (g_FlowStep < MATCH_STEP_SONG_END && g_BarJudged == 0 &&
-        !(g_XaClock < g_BeatTimes[g_BarBeat + 3] + (s8)g_JudgeWindowGood))
-        MatchFrame_JudgeBar(human0, human1);
-}
-
 /* the per-bar judgement scratch (retail: stack sp+0x18..0x55 of 8009A058) */
 typedef struct {
     s32 result[2];      /* judged command / clip per side */
@@ -4119,111 +3962,14 @@ typedef struct {
     u8 autohit[2];      /* 2 = the attacker (6/7/15) allows no defence */
 } BarJudge;
 
-static void MatchFrame_JudgeSide(s32 s, BarJudge *bj) __attribute__((noinline));
-static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj) __attribute__((noinline));
+MATCH_FRAME_PART void MatchFrame_JudgeSide(s32 s, BarJudge *bj);
+MATCH_FRAME_PART void MatchFrame_ResolveAttack(s32 s, BarJudge *bj);
 static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj) __attribute__((always_inline));
-static void MatchFrame_AddPoints(s32 s, s32 cmd) __attribute__((noinline));
-
-/* (part of 8009A058) the bar judgement: CPU moves, misses, attack answers (counter, dodge, hit), new
- * attacks, big moves, end poses, voices, streaks, points, the next clip and its length. */
-static void MatchFrame_JudgeBar(s32 human0, s32 human1)
-{
-    MatchSide *ms = g_MatchSide;
-    BarJudge bj;
-    s32 s, short_section;
-
-    if (human0)
-        PadJudge_FinishBar(0, ms[0].command_id);
-    if (human1)
-        PadJudge_FinishBar(1, ms[1].command_id);
-
-    /* attack situation per side */
-    for (s = 0; s < 2; s++) {
-        MatchSide *m = &ms[s], *o = &ms[s ^ 1];
-        bj.idle[s] = (m->attack_state == 0);
-        bj.incoming[s] = 0;
-        if (o->attack_state != 0 && (o->attack_power & 1))
-            bj.incoming[s] = 1;
-        else if (m->attack_state != 0 && !(m->attack_power & 1))
-            bj.incoming[s] = 2;
-        bj.launch[s] = 0;
-        bj.counter[s] = 0;
-        bj.dodge[s] = 0;
-        bj.autohit[s] = 0;
-    }
-    g_BarJudged = 1;
-    g_JudgeTick = 1;
-
-    /* judge each side's bar (Practice: only the active side; the other side's result/bars stay unset and
-     * are never read) */
-    for (s = 0; s < 2; s++) {
-        if (g_GameType == 3 && s != (s8)g_ActiveSide)
-            continue;
-        MatchFrame_JudgeSide(s, &bj);
-    }
-    for (s = 0; s < 2; s++) {
-        if (bj.incoming[s] != 0)
-            MatchFrame_ResolveAttack(s, &bj);
-    }
-    /* scores never go below 0: the excess is taken back from the other side */
-    if ((s32)g_Score[0] < 0) {
-        u32 v = g_Score[0];
-        g_Score[0] = 0;
-        g_Score[1] += v;
-    }
-    if ((s32)g_Score[1] < 0) {
-        u32 v = g_Score[1];
-        g_Score[1] = 0;
-        g_Score[0] += v;
-    }
-    Score_UpdateTier(0);
-    Score_UpdateTier(1);
-
-    /* launch new attacks from the stock, in sections with a bar left */
-    short_section = g_SectionBeatsLeft < 4;
-    for (s = 0; s < 2; s++) {
-        MatchSide *m = &ms[s];
-        bj.idle[s] = (m->attack_state == 0);
-        if (bj.launch[s] == 0)
-            continue;
-        if (!short_section && m->attack_stock != 0 && bj.idle[s]) {
-            if (g_GameType != 3) {
-                s16 bb = g_BarBeat;
-                m->attack_stock--;
-                m->attack_state = 1;
-                m->attack_power = 1;
-                m->attack_timer = (u16)g_BeatTimes[bb + 11] - (u16)g_BeatTimes[bb + 3];
-            }
-            continue;
-        }
-        bj.result[s] = 0;
-        g_SideAnim[s].judged_cmd = 0;
-        g_SideAnim[s].next_clip = 0x7B;
-    }
-
-    for (s = 0; s < 2; s++) {
-        if (g_GameType == 3 && s != (s8)g_ActiveSide)
-            continue;
-        MatchFrame_ScoreSide(s, &bj);
-    }
-
-    /* an attack in flight runs for one bar */
-    for (s = 0; s < 2; s++) {
-        if (ms[s].attack_state != 0) {
-            s16 bb = g_BarBeat;
-            ms[s].attack_bar_timer = (u16)g_BeatTimes[bb + 7] - (u16)g_BeatTimes[bb + 3];
-        }
-    }
-    if (g_BonusBars[0] != 0)
-        g_BonusBars[0]--;
-    if (g_BonusBars[1] != 0)
-        g_BonusBars[1]--;
-    Command_SelectNext();
-}
+MATCH_FRAME_PART void MatchFrame_AddPoints(s32 s, s32 cmd);
 
 /* (part of 8009A058) one side's bar: the CPU's move (Demo: both sides; 1P: the inactive side), the
  * timing (good / perfect / miss chain), the next clip, and the answer to an incoming attack. */
-static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
+MATCH_FRAME_PART void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
 {
     MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
@@ -4356,7 +4102,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
 /* (part of 8009A058) an incoming attack on side s: counter (sent back one power stronger; cancelled in a
  * section's last bar), hit (3 sit-out bars, 1000 + 200 per power moves from s to the other side),
  * imperfect dodge (200 + 40 per power), perfect dodge (nothing). */
-static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
+MATCH_FRAME_PART void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
 {
     MatchSide *ms = g_MatchSide;
     MatchSide *m = &ms[s], *t;
@@ -4433,7 +4179,7 @@ static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
  * 60 (special) when perfect, a miss chain's last clip 1, doubled in bonus bars; then the score tier and
  * the last result (kept for moves, specials and the miss chain; an attack/dodge/counter keeps it unless
  * the steps latch is negative). */
-static void MatchFrame_AddPoints(s32 s, s32 cmd)
+MATCH_FRAME_PART void MatchFrame_AddPoints(s32 s, s32 cmd)
 {
     MatchSide *m = g_MatchSide + s;
     u32 pts = 0;
@@ -4583,6 +4329,146 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
         s16 bb = g_BarBeat;
         j->clip_param = g_BeatTimes[bb + nbars * 4 + 3] - g_BeatTimes[bb + 3];
     }
+}
+
+/* (part of 8009A058) the bar judgement: CPU moves, misses, attack answers (counter, dodge, hit), new
+ * attacks, big moves, end poses, voices, streaks, points, the next clip and its length. */
+MATCH_FRAME_PART void MatchFrame_JudgeBar(s32 human0, s32 human1)
+{
+    MatchSide *ms = g_MatchSide;
+    BarJudge bj;
+    s32 s, short_section;
+
+    if (human0)
+        PadJudge_FinishBar(0, ms[0].command_id);
+    if (human1)
+        PadJudge_FinishBar(1, ms[1].command_id);
+
+    /* attack situation per side */
+    for (s = 0; s < 2; s++) {
+        MatchSide *m = &ms[s], *o = &ms[s ^ 1];
+        bj.idle[s] = (m->attack_state == 0);
+        bj.incoming[s] = 0;
+        if (o->attack_state != 0 && (o->attack_power & 1))
+            bj.incoming[s] = 1;
+        else if (m->attack_state != 0 && !(m->attack_power & 1))
+            bj.incoming[s] = 2;
+        bj.launch[s] = 0;
+        bj.counter[s] = 0;
+        bj.dodge[s] = 0;
+        bj.autohit[s] = 0;
+    }
+    g_BarJudged = 1;
+    g_JudgeTick = 1;
+
+    /* judge each side's bar (Practice: only the active side; the other side's result/bars stay unset and
+     * are never read) */
+    for (s = 0; s < 2; s++) {
+        if (g_GameType == 3 && s != (s8)g_ActiveSide)
+            continue;
+        MatchFrame_JudgeSide(s, &bj);
+    }
+    for (s = 0; s < 2; s++) {
+        if (bj.incoming[s] != 0)
+            MatchFrame_ResolveAttack(s, &bj);
+    }
+    /* scores never go below 0: the excess is taken back from the other side */
+    if ((s32)g_Score[0] < 0) {
+        u32 v = g_Score[0];
+        g_Score[0] = 0;
+        g_Score[1] += v;
+    }
+    if ((s32)g_Score[1] < 0) {
+        u32 v = g_Score[1];
+        g_Score[1] = 0;
+        g_Score[0] += v;
+    }
+    Score_UpdateTier(0);
+    Score_UpdateTier(1);
+
+    /* launch new attacks from the stock, in sections with a bar left */
+    short_section = g_SectionBeatsLeft < 4;
+    for (s = 0; s < 2; s++) {
+        MatchSide *m = &ms[s];
+        bj.idle[s] = (m->attack_state == 0);
+        if (bj.launch[s] == 0)
+            continue;
+        if (!short_section && m->attack_stock != 0 && bj.idle[s]) {
+            if (g_GameType != 3) {
+                s16 bb = g_BarBeat;
+                m->attack_stock--;
+                m->attack_state = 1;
+                m->attack_power = 1;
+                m->attack_timer = (u16)g_BeatTimes[bb + 11] - (u16)g_BeatTimes[bb + 3];
+            }
+            continue;
+        }
+        bj.result[s] = 0;
+        g_SideAnim[s].judged_cmd = 0;
+        g_SideAnim[s].next_clip = 0x7B;
+    }
+
+    for (s = 0; s < 2; s++) {
+        if (g_GameType == 3 && s != (s8)g_ActiveSide)
+            continue;
+        MatchFrame_ScoreSide(s, &bj);
+    }
+
+    /* an attack in flight runs for one bar */
+    for (s = 0; s < 2; s++) {
+        if (ms[s].attack_state != 0) {
+            s16 bb = g_BarBeat;
+            ms[s].attack_bar_timer = (u16)g_BeatTimes[bb + 7] - (u16)g_BeatTimes[bb + 3];
+        }
+    }
+    if (g_BonusBars[0] != 0)
+        g_BonusBars[0]--;
+    if (g_BonusBars[1] != 0)
+        g_BonusBars[1]--;
+    Command_SelectNext();
+}
+
+/* (part of 8009A058) input for steps 2/3 (not Fever playback): pad reading (human sides) or the CPU's
+ * command input, the timer decay, then the bar judgement once per bar. */
+static inline void MatchFrame_Input(void)
+{
+    MatchSide *ms = g_MatchSide;
+    SideAnim *sa = g_SideAnim;
+    s32 human0 = 0, human1 = 0, judge_time;
+    s16 bb;
+    /* 1P: the active side is human (the other is the CPU), VS: both, Demo (0): none */
+    if (g_GameType != 0) {
+        if (g_GameType == 2 || (s8)g_ActiveSide == 0)
+            human0 = 1;
+        if (g_GameType == 2 || (s8)g_ActiveSide != 0)
+            human1 = 1;
+    }
+    /* judgement frame: the bar's 4th beat (the next bar's when input already started past it) minus the
+     * good window */
+    bb = g_BarBeat;
+    if (g_BeatTimes[bb + 3] < sa[0].window_open)
+        judge_time = g_BeatTimes[bb + 7] - (s8)g_JudgeWindowGood;
+    else
+        judge_time = g_BeatTimes[bb + 3] - (s8)g_JudgeWindowGood;
+    /* QUIRK (retail): the side index 1 when P2 is human picks whose +0x04 is tested */
+    if (sa[human1].last_read_clock < judge_time && !(g_XaClock < judge_time)) {
+        sa[0].steps_latched = sa[0].steps_entered;
+        sa[1].steps_latched = sa[1].steps_entered;
+    }
+    if (human0)
+        PadJudge_ReadBar(0, ms[0].command_id, judge_time);
+    else
+        Cpu_AdvanceCommandInput(&ms[0], &sa[0]);
+    if (human1)
+        PadJudge_ReadBar(1, ms[1].command_id, judge_time);
+    else
+        Cpu_AdvanceCommandInput(&ms[1], &sa[1]);
+    MatchFrame_DecayTimers();
+
+    /* once per bar, at the 4th beat + the good window: judge the bar */
+    if (g_FlowStep < MATCH_STEP_SONG_END && g_BarJudged == 0 &&
+        !(g_XaClock < g_BeatTimes[g_BarBeat + 3] + (s8)g_JudgeWindowGood))
+        MatchFrame_JudgeBar(human0, human1);
 }
 
 /* (part of 8009A058) the HUD command rows: a side's row while it dances (before the first section: both),
@@ -4835,7 +4721,7 @@ static inline void MatchFrame_Fever(void)
 
 /* (part of 8009A058) the clip requests per side (forced clip, next clip with its pending event, or none;
  * Fever Time: only the dancer animates), the queued voice, the score panel pulse and the HUD. */
-static void MatchFrame_Flush(void)
+MATCH_FRAME_PART void MatchFrame_Flush(void)
 {
     MatchSide *ms = g_MatchSide;
     SideAnim *sa = g_SideAnim;
@@ -4876,6 +4762,127 @@ static void MatchFrame_Flush(void)
     if (g_BonusBars[1] != 0)
         g_ScorePanelPulse[1] = 1;
     Hud_DrawMatchOverlay();
+}
+
+/* 8009A058 (13628 B) Retail: the per-frame match update. Paused: exe frame updates and the pause menu only.
+ * Otherwise: the match step (jump table 8008F7D4), the beat clock (beat/bar ticks, look-ahead beat, chart
+ * sections and solo turns, hype voice/level), pad or CPU input, and once per bar the judgement (CPU moves,
+ * misses, attacks, counters, dodges, hits, big moves, streaks, points), the command rows, the Ready/GO intro,
+ * the song-end and Fever steps, then the clip requests per side and the HUD.
+ * Retail is one body; the reconstruction splits its sections into the MatchFrame_* helpers above it, each called
+ * once in the retail order. The original compiler inlines them back into one body. */
+void Match_UpdateFrame(void)
+{
+    if (g_PauseActive != 0) {
+        Exe_FrameUpdateA();
+        Exe_FrameUpdateB();
+        Pause_UpdateMenu();
+        return;
+    }
+
+    switch ((u32)g_FlowStep) {
+    case MATCH_STEP_START_MUSIC:
+        Match_StartMusic();
+        if (g_MatchMusicStarted == 0)
+            return;
+        break;
+    case MATCH_STEP_WAIT_FIRST_BEAT: Match_WaitIntroTime(); break;
+    case MATCH_STEP_INTRO_BEATS: Match_WaitBeatIndex(); break;
+    case MATCH_STEP_DANCE: Match_WaitBeatPassed(); break;
+    case MATCH_STEP_SONG_END: MatchEnd_DecideWinner(); break;
+    case MATCH_STEP_WAIT_IDLE: MatchEnd_WaitIdleAndBranch(); break;
+    case MATCH_STEP_FEVER_LOAD: FeverTime_Begin(); break;
+    case MATCH_STEP_FEVER_PLAY: FeverTime_Update(); break;
+    case MATCH_STEP_EXIT: Match_SetExitPhase(); break;
+    default: break;                       /* MATCH_STEP_CONTINUE (the 1P caller's countdown) and >= 10 */
+    }
+
+    g_BeatTick = 0;
+    g_BeatAheadTick = 0;
+    g_JudgeTick = 0;
+    g_BarTick = 0;
+    g_HypeLevelUpTick = 0;
+    g_HypeVoiceTick = 0;
+    g_SideAnim[0].cur_clip = -1;
+    g_SideAnim[1].cur_clip = -1;
+    /* one-time latch of the x2 bonus bars set by the lamp-meter finale */
+    if (g_BonusLatched == 0 && (s8)g_LampMatchPlayers < 0) {
+        g_BonusLatched = 1;
+        if (g_LampMatchLatched & 1)
+            g_BonusBars[0] = 8;
+        if (g_LampMatchLatched & 2)
+            g_BonusBars[1] = 8;
+    }
+
+    if (g_ChartTotalBeats < g_BeatIndex || ((u32)(g_FlowStep - MATCH_STEP_INTRO_BEATS) >= 2 && g_FlowStep != MATCH_STEP_FEVER_PLAY)) {
+        /* beat engine inactive: clear the beat/section state, run the side timers down */
+        g_FramesSinceBeat = 0;
+        g_FramesSinceAheadBeat = 0;
+        g_SectionTurn = 0;
+        g_TurnOwner = 0;
+        g_TurnOwner2 = 0;
+        g_NextSectionType = 0;
+        g_NextSectionBeats = 0;
+        MatchFrame_DecayTimers();
+    } else {
+        s16 bi = g_BeatIndex, ahead;
+        /* beat advance; every 4th beat starts a bar */
+        if (!(g_XaClock < g_BeatTimes[bi]) && g_XaWaitStart == 0) {
+            s16 nb = bi + 1;
+            g_BeatIndex = nb;
+            g_BeatTick = 1;
+            if (((nb - 1) & 3) == 0) {
+                u16 start;
+                g_BarTick = 1;
+                g_BarBeat = bi;
+                g_BarJudged = 0;
+                start = g_BeatTimes[nb - 1];
+                g_BarStartFrame = start;
+                g_BarFrames = g_BeatTimes[nb + 3] - start;
+                g_BarJudgeOffset = g_BeatTimes[nb + 2] - start;
+                TimingGauge_BuildTimes();
+            }
+        }
+        /* look-ahead beat (4 frames early) and the chart section countdown */
+        ahead = g_BeatAheadIndex;
+        if (!(g_XaClock + 4 < g_BeatTimes[ahead])) {
+            s16 left;
+            g_BeatAheadIndex = ahead + 1;
+            g_BeatAheadTick = 1;
+            left = g_SectionBeatsLeft - 1;
+            g_SectionBeatsLeft = left;
+            if (left <= 0)
+                MatchFrame_NextSection();
+            MatchFrame_Hype();
+        }
+
+        /* positions inside the beat/bar */
+        bi = g_BeatIndex;
+        if (bi > 0) {
+            g_FramesSinceBeat = g_XaClock - (u16)g_BeatTimes[bi - 1];
+            g_FramesSinceBar = g_XaClock - g_BarStartFrame;
+            g_FramesSinceAheadBeat = g_XaClock - ((u16)g_BeatTimes[g_BeatAheadIndex - 1] - 4);
+        } else {
+            g_FramesSinceBeat = g_XaClock;
+            g_FramesSinceAheadBeat = g_XaClock + 4;
+        }
+        ahead = g_BeatAheadIndex;
+        g_BeatPosition = (ahead << 8) +
+            ((s32)g_FramesSinceAheadBeat << 8) / (g_BeatTimes[ahead] - g_BeatTimes[ahead - 1]);
+
+        if (g_FlowStep != MATCH_STEP_FEVER_PLAY)
+            MatchFrame_Input();
+    }
+
+    if (g_MatchFinished == 0)
+        MatchFrame_CommandRows();
+    if (g_ReadyGoStep >= 0)
+        MatchFrame_ReadyGo();
+    if (g_FlowStep == MATCH_STEP_SONG_END)
+        MatchFrame_SongEnd();
+    if (g_FlowStep == MATCH_STEP_FEVER_PLAY)
+        MatchFrame_Fever();
+    MatchFrame_Flush();
 }
 
 /* 8009D594 (200 B) Retail: leave a VS match. A challenger match the challenger won hands the 1P game
@@ -4934,7 +4941,9 @@ void VsMatch_Update(void)
                 Pause_CheckOpen();
             if ((g_FlowStep == MATCH_STEP_FEVER_LOAD && g_FlowSubStep >= 2) || g_FlowStep == MATCH_STEP_FEVER_PLAY) {
                 u8 w = g_MatchWinner;
-                u32 pressed = (w & 1) ? g_Pad[0].pressed : 0;
+                u32 pressed = 0;
+                if (w & 1)
+                    pressed = g_Pad[0].pressed;
                 if (w & 2)
                     pressed |= g_Pad[1].pressed;
                 if (pressed & 0x800)
@@ -5078,8 +5087,9 @@ void PracticeResult_StartReplayMusic(void)
     s16 playing = g_XaTrackPlaying;
     g_XaClock = 0;
     if (playing == -1) {
-        u8 stage = g_SceneStage;
+        u8 stage;
         g_XaWaitStart = 1;
+        stage = g_SceneStage;
         Xa_ApplyTrackVolume(stage);
         Xa_Play(stage, 0);
         g_XaStartSnapshot = g_XaStartPos;
@@ -5307,13 +5317,12 @@ void Practice_Update(void)
         if (g_PracticeCommentPlayed == 0 && g_FlowStep >= MATCH_STEP_SONG_END) {
             s32 beats = g_ChartScoringBeats;
             s32 score = (s32)g_Score[(s8)g_ActiveSide];
-            s32 id;
-            if (score < (beats * 15000) / 256)
-                id = 0x4C01;
-            else if (score < (beats * 21000) / 256)
+            s32 id = 0x4C01;
+            if (score >= (beats * 15000) / 256) {
                 id = 0x4C00;
-            else
-                id = 0x4C02;
+                if (score >= (beats * 21000) / 256)
+                    id = 0x4C02;
+            }
             Sfx_PlayInSlot(0xE, id, -1, -1, -1);
             g_PracticeCommentPlayed = 1;
         }

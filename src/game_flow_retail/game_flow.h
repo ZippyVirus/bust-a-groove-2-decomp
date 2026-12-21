@@ -25,7 +25,7 @@ extern s16 g_ChartIntroBeats;
 extern s16 g_ChartTotalBeats;
 extern s16 g_BeatAheadIndex;
 extern s16 g_BarFrames;
-extern u8 g_PauseChoice;
+extern s8 g_PauseChoice;
 extern PracticeRecord *g_PracticeRecord;   /* 801CC500 */
 extern s16 g_LoopSfxFadeMode;
 extern u8 g_LoopSfxFadeTarget;
@@ -65,8 +65,8 @@ extern u8 *g_PrimNext;               /* 80052E10 */
 extern u32 *g_OrderingTableTop;      /* 8006EE74 */
 
 void Frame_EndCleanup(void);
-void Sfx_PlayInSlot(s32 slot, s32 id, s32 vol_l, s32 vol_r, s32 extra);
-void Sound_SetReverb(s32 mode, s32 depth_l, s32 depth_r);
+s32 Sfx_PlayInSlot(s32 slot, s32 id, s32 vol_l, s32 vol_r, s32 extra);
+s32 Sound_SetReverb(s32 mode, s32 depth_l, s32 depth_r);
 s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 
@@ -84,9 +84,9 @@ extern u32 g_XaStartSnapshot, g_XaStartPos, g_XaCurPos;
 
 s32 Pad_ReadPressedCheckConnected(u32 *pressed);          /* Game Flow 80097384 */
 void Xa_RequestFade(s32 frames);
-void Sfx_Play(s32 id, s32 vol_l, s32 vol_r, s32 extra);
+s32 Sfx_Play(s32 id, s32 vol_l, s32 vol_r, s32 extra);
 void Xa_ApplyTrackVolume(s32 track);
-void Xa_Play(s32 track, s32 mode);
+s32 Xa_Play(s32 track, s32 mode);
 
 /* ---- batch 4 (2026-11-25) ---- */
 extern PadState g_Pad[2];            /* 8005FD60 */
@@ -97,7 +97,7 @@ extern u8 g_TextSetIndex;            /* 8005E6A6 */
 extern ScoreCounter g_ScoreCounter[] __attribute__((aligned(16)));  /* 8009EE50 */
 extern void (*LampMeter_Handlers[])(void);   /* 8009EB18 */
 
-void Font_DrawText(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, const char *text);
+s32 Font_DrawText(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, const char *text);
 void Hud_DrawNameLabel(s32 side);
 void Hud_DrawScore(s32 x, s32 y, u32 score, ScoreCounter *counter, s32 side);
 void Hud_DrawScorePanelP1(void);
