@@ -39,11 +39,21 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
 - Open: the one failing word above, then record-build, NONMATCHING marks, README, merge.
 - A text search (climb) that does not reach an exact match may change types and so behaviour: adopt only exact
   results, or run game_flow_diff.py first.
-### Where to continue (2026-12-21 23:35)
+## Checkpoint 2026-12-22 03:10: 85 of 102 exact, every behaviour check passes
 
-- Last commit with code: 406c58d. 80/102 exact, 101 behaviour checks pass, 1 fails, 7 MatchFrame_* pieces have no symbol.
-- A search over 12 open functions runs until about 02:30 (climb.py in the temp folder ghidra-gfr, results in climb/).
-  Adopt only functions that reached 0; anything else can change types and so behaviour.
-- LampMeter_Update: the version in y3f.py with picks 4,4 is structurally closer in places (j + 1 kept in a register,
-  px and y computed before the call) but 12 bytes too long, so it does not link; the committed one is 36 bytes short.
-- Then: the failing word, record-build, NONMATCHING marks, README, review, merge.
+- Compiler: PsyQ CC1PSX GCC 2.95.2 `-O2 -G0` through maspsx. 85 of 102 functions give the retail bytes.
+- Behaviour of the whole CC1PSX build against the captures: 102 pass, 0 fail, 7 `MatchFrame_*` pieces have no symbol.
+  The failing word 801FFDE8 went away when HudPopup_DrawSpinningGlyph became exact.
+- Nothing came out of the 3-hour text search (climb.py): none of its 12 functions reached 0. Reading the shape of the
+  source from the retail listing and testing a few dozen variants did better on every function tried.
+- Close: Hud_DrawCommandRow 267 of 271 words, LoopSfx_UpdateFade 156 of 158, Chart_Load 111 of 112,
+  GameFlow_Init 48 of 50, Hud_DrawCommandFrame 144 of 152, Hud_DrawJitterWord 118 of 126.
+- Then: record-build, NONMATCHING marks, README, review, merge.
+
+### More patterns
+- **Repeat the body in every `case` or `if` arm.** The compiler merges equal tails itself, and the merge point shows
+  in the listing. One shared copy written by hand gives other registers.
+- **Chained assignments** (`p->u0 = p->u2 = x`) set the store order.
+- **Read `tpage` into a local right after `SetSprt`.**
+- **Halving:** `sll 15 / sra 16` is an unsigned value halved and stored as `s16`.
+- **`sltiu` in a switch** means the switch value is unsigned.

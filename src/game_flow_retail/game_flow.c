@@ -411,34 +411,32 @@ void LampMeter_UpdateMatchFinale(void)
  * SetPolyFT4, which only writes the length and code bytes (+3, +7); the fields are stored first here. */
 extern s16 g_SinTable[];
 void SetPolyFT4(POLY_FT4 *p);
-void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, s32 u_arg, s32 v_arg,
+void PolyFT4_DrawRotScaledCentered(s32 r_arg, s32 g_arg, s32 b_arg, s32 cx_arg, s32 cy_arg, s32 u_arg, s32 v_arg,
                                    s32 clut_arg, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 scale, s32 angle_arg,
                                    u32 *ot)
 {
     /* stack arguments are words; the routine reads them at the retail widths (lh / lbu / lhu) */
-    s16 cx = cx_arg, w = w_arg, h = h_arg, cy = cy_arg, angle = angle_arg;
-    u8 u = u_arg, v = v_arg;
+    u8 r = r_arg, g = g_arg, b = b_arg, u = u_arg, v = v_arg;
+    s16 cx = cx_arg, cy = cy_arg, w = w_arg, h = h_arg, angle = angle_arg;
     u16 clut = clut_arg, tpage = tpage_arg;
+    POLY_FT4 *p;
     s32 hw = w >> 1, hh = h >> 1;
     s32 c = g_SinTable[(angle & 0xFFF) + 0x400];
     s32 s = g_SinTable[angle & 0xFFF];
-    s32 ax = (s32)((u32)(c * hw - s * hh) * (u32)scale) >> 24;
-    s32 ay = (s32)((u32)(s * hw + c * hh) * (u32)scale) >> 24;
-    u16 bx = (s32)((u32)(c * -hw - s * hh) * (u32)scale) >> 24;
-    s32 by = (s32)((u32)(s * -hw + c * hh) * (u32)scale) >> 24;
-    POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
+    s32 ax = ((c * hw - s * hh) * scale) >> 24;
+    s32 ay = ((s * hw + c * hh) * scale) >> 24;
+    s32 bx = ((c * -hw - s * hh) * scale) >> 24;
+    s32 by = ((s * -hw + c * hh) * scale) >> 24;
+    p = (POLY_FT4 *)g_PrimNext;
     g_PrimNext = (u8 *)(p + 1);
+    SetPolyFT4(p);
     p->r0 = r;
     p->g0 = g;
-    p->u1 = u + w;
     p->b0 = b;
-    p->u2 = u;
-    p->u0 = u;
-    p->v0 = v;
-    p->v1 = v;
-    p->v2 = v + h;
-    p->u3 = u + w;
-    p->v3 = v + h;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + w;
+    p->v2 = p->v3 = v + h;
     p->tpage = tpage;
     p->clut = clut;
     p->x0 = cx - ax;
@@ -447,9 +445,8 @@ void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, 
     p->y1 = cy - by;
     p->x2 = cx + bx;
     p->y2 = cy + by;
-    p->y3 = cy + ay;
     p->x3 = cx + ax;
-    SetPolyFT4(p);
+    p->y3 = cy + ay;
     GF_ADD_PRIM(ot, p);
 }
 
@@ -675,17 +672,24 @@ void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v,
 void HudPopup_DrawGlyph(PopupGlyphDef *def, s32 type_arg, PopupGlyph *g, s32 miss_arg, s16 jitter, u8 index)
 {
     u8 type = type_arg, miss = miss_arg;
-    HudTimSprite *t;
-    u16 clut;
+    u8 u, v;
+    u16 tpage, clut;
+    s16 scale;
     if (jitter >= 3)
         PopupJitterFns[g_PauseFlag](g, type, index);
-    t = &g_HudSprites[2];
-    if (miss == 0)
-        clut = t->clut + ((u16)def->clut_row << 6);
-    else
-        clut = t->clut + 0x140;
-    PolyFT4_DrawScaledCenteredY85(0x80, 0x80, 0x80, g->x, g->y, t->u + def->u, t->v + def->v, clut, def->w, def->h,
-                                  t->tpage, g->scale, 0, g_OrderingTableTop);
+    u = g_HudSprites[2].u + def->u;
+    v = g_HudSprites[2].v + def->v;
+    tpage = g_HudSprites[2].tpage;
+    if (miss == 0) {
+        scale = g->scale;
+clut = g_HudSprites[2].clut + ((u16)def->clut_row << 6);
+        
+    } else {
+        scale = g->scale;
+clut = g_HudSprites[2].clut + 0x140;
+        
+    }
+    PolyFT4_DrawScaledCenteredY85(0x80, 0x80, 0x80, g->x, g->y, u, v, clut, def->w, def->h, tpage, scale, 0, g_OrderingTableTop);
 }
 
 /* 800919F8 (520 B) Retail: a POLY_FT4 of w x h texels centred on (cx, cy), scaled by scale/4096 (the height
@@ -741,42 +745,41 @@ s32 rand(void);
 void HudPopup_JitterGlyph(PopupGlyph *g, s32 type_arg, s32 index_arg)
 {
     u8 type = type_arg, index = index_arg;
-    u32 scale;
     switch (type) {
     case 0:
     case 1:
-    case 2:
-        g->y = g->home_y - 1 + rand() % 2;
-        if (index != 0)
-            goto common;
-        if (type != 2)
-            scale = (rand() % 16) * 0x70 + 0xE80;
+        g->y = g->home_y + (rand() % 2 - 1);
+        if (index == 0)
+            g->scale = (rand() % 16) * 0x70 + 0xE80;
         else
-            scale = (rand() % 16) * 0x60 + 0xE00;
+            g->scale = (rand() % 16) * 64 + 0xE00;
         break;
-    case 3: {
-        s32 r;
-        g->x = (u16)g->home_x - 1 + rand() % 3;
-        g->y = (u16)g->home_y - 1 + rand() % 3;
-        r = rand();
-        g->scale = (((r % 16) * 64 + 0xE00) * 0x73) / 100;
-        return;
-    }
+    case 2:
+        g->y = g->home_y + (rand() % 2 - 1);
+        if (index == 0)
+            g->scale = (rand() % 16) * 0x60 + 0xE00;
+        else
+            g->scale = (rand() % 16) * 64 + 0xE00;
+        break;
+    case 3:
+        g->x = g->home_x + (rand() % 3 - 1);
+        g->y = g->home_y + (rand() % 3 - 1);
+        g->scale = ((rand() % 16) * 64 + 0xE00) * 115 / 100;
+        break;
     case 4:
-    case 5:
-        g->x = (u16)g->home_x - 2 + rand() % 5;
-        g->y = g->home_y - 2 + rand() % 5;
-        if (type == 4 || index != 0)
-            goto common;
-        scale = (rand() % 16) * 0x60 + 0xF00;
+        g->x = g->home_x + (rand() % 5 - 2);
+        g->y = g->home_y + (rand() % 5 - 2);
+        g->scale = (rand() % 16) * 64 + 0xE00;
         break;
-    default:
-        return;
+    case 5:
+        g->x = g->home_x + (rand() % 5 - 2);
+        g->y = g->home_y + (rand() % 5 - 2);
+        if (index == 0)
+            g->scale = (rand() % 16) * 0x60 + 0xF00;
+        else
+            g->scale = (rand() % 16) * 64 + 0xE00;
+        break;
     }
-    g->scale = scale;
-    return;
-common:
-    g->scale = (rand() % 16) * 64 + 0xE00;
 }
 
 void HudPopup_JitterNone(void) {
@@ -833,66 +836,62 @@ void HudPopup_UpdateGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p, u8 *d
     u8 count = count_arg;
     s16 finished = 0;
     s32 i;
-    PopupGlyph *g = p->glyph;
-    p->jitter_tick = (u16)p->jitter_tick + (u16)g_FrameStep;
-    for (i = 0; i < count; i++, def++, g++) {
+    p->jitter_tick += g_FrameStep;
+    for (i = 0; i < count; i++) {
+        PopupGlyph *g = &p->glyph[i];
+        s16 a;
         s8 type = p->type;
-        u8 lit = g_LampMeter.col[type - 3].count;
+        u8 row = g_LampMeter.col[type - 3].count % 3;
         s16 hx = g->home_x, hy = g->home_y;
-        s16 dx = ((((type - 3) << 4) | 7) - (hx - 0xE8)) >> 1;
-        /* lit % 3 (retail: reciprocal multiply 0xAAAAAAAB; (lit * 171) >> 9 is the same quotient for a byte) */
-        u8 row = lit - ((lit * 171) >> 9) * 3;
-        s16 dy = (0xDB - hy - ((row + 1) * 7 + 3)) >> 1;
-        s16 t;
-        s32 fs;
+        u32 tx = ((type - 3) << 4) | 7;
+        u32 ty = (row + 1) * 7 + 3;
+        
+        s32 cy = 0xDB - hy;
+        s16 dx = (tx - (hx - 0xE8)) >> 1;
+        s16 dy = (cy - ty) >> 1;
         switch (g->state) {
         case 0:
-            HudPopup_DrawGlyph(def, p->type, g, p->miss, p->jitter_tick, i);
-            t = (u16)g->timer + (u16)g_FrameStep;
-            goto next_state;
-        case 1: {
-            s16 *sn = &g_SinTable[(g->timer & 0x3F) << 6];
-            g->x = (hx * 0x1000 + *sn * dx) >> 12;
-            g->y = (hy * 0x1000 + *sn * dy) >> 12;
-            fs = g_FrameStep;
-            g->rot.vy = (u16)g->rot.vy + g->spin.vy * fs;
-            g->scale = ((*sn * 3) >> 1) + 0x1000;
-            g->rot.vx = (u16)g->rot.vx + g->spin.vx * fs;
-            g->rot.vz = (u16)g->rot.vz + g->spin.vz * fs;
-            HudPopup_DrawSpinningGlyph(g, def, g_OrderingTableTop, p->miss);
-            t = (u16)g->timer + (u16)g_FrameStep;
-        next_state:
-            g->timer = t;
-            if (!(t < g->duration)) {
-                u16 step = p->duration;
+            HudPopup_DrawGlyph(&def[i], (u8)p->type, g, p->miss, p->jitter_tick, i);
+            g->timer += g_FrameStep;
+            if (g->timer >= g->duration) {
+                g->duration = p->duration;
                 g->timer = 0;
-                g->duration = step;
                 g->state++;
             }
             break;
-        }
-        case 2: {
-            s16 a = g->timer << 6;
-            s16 *cq = &g_SinTable[(a & 0xFC0) + 0x400];
-            g->x = ((hx + dx) * 0x1000 + dx * 0x1000 - *cq * dx) >> 12;
-            g->y = ((hy + dy) * 0x1000 + dy * 0x1000 - *cq * dy) >> 12;
-            fs = g_FrameStep;
-            g->rot.vx = (u16)g->rot.vx + g->spin.vx * fs;
-            g->rot.vy = (u16)g->rot.vy + g->spin.vy * fs;
+        case 1:
+            g->x = (hx * 0x1000 + g_SinTable[(g->timer << 6) & 0xFC0] * dx) >> 12;
+            g->y = (hy * 0x1000 + g_SinTable[(g->timer << 6) & 0xFC0] * dy) >> 12;
+            g->scale = ((g_SinTable[(g->timer << 6) & 0xFC0] * 3) >> 1) + 0x1000;
+            g->rot.vx += g->spin.vx * g_FrameStep;
+            g->rot.vy += g->spin.vy * g_FrameStep;
+            g->rot.vz += g->spin.vz * g_FrameStep;
+            HudPopup_DrawSpinningGlyph(g, &def[i], g_OrderingTableTop, p->miss);
+            g->timer += g_FrameStep;
+            if (g->timer >= g->duration) {
+                g->duration = p->duration;
+                g->timer = 0;
+                g->state++;
+            }
+            break;
+        case 2:
+            a = g->timer << 6;
+            g->x = ((hx + dx) * 0x1000 + (dx * 0x1000 - g_SinTable[(a & 0xFC0) + 0x400] * dx)) >> 12;
+            g->y = ((hy + dy) * 0x1000 + (dy * 0x1000 - g_SinTable[(a & 0xFC0) + 0x400] * dy)) >> 12;
             g->scale = (g_SinTable[(a + 0x400) & 0xFFF] * 5) >> 1;
-            g->rot.vz = (u16)g->rot.vz + g->spin.vz * fs;
-            HudPopup_DrawSpinningGlyph(g, def, g_OrderingTableTop, p->miss);
-            t = (u16)g->timer + (u16)g_FrameStep;
-            g->timer = t;
-            if (!(t < g->duration)) {
+            g->rot.vx += g->spin.vx * g_FrameStep;
+            g->rot.vy += g->spin.vy * g_FrameStep;
+            g->rot.vz += g->spin.vz * g_FrameStep;
+            HudPopup_DrawSpinningGlyph(g, &def[i], g_OrderingTableTop, p->miss);
+            g->timer += g_FrameStep;
+            if (g->timer >= g->duration) {
                 g->timer = 0;
                 g->state++;
             }
             break;
-        }
         case 3:
-            finished = finished + 1;
-            if (!(finished < count)) {
+            finished++;
+            if (finished >= count) {
                 *done = (type + 3) * (g_LampMeter.matched ^ 1);
                 p->state = 0;
             }
@@ -915,59 +914,49 @@ void SetRotMatrix(void *m);
 void ApplyRotMatrixLV(void *v0, void *v1);
 void HudPopup_DrawSpinningGlyph(PopupGlyph *glyph, PopupGlyphDef *def, u32 *ot, s32 alt_arg)
 {
-    struct {
-        u32 m[8];
-        s32 c[4][4];
-    } f;
     u8 alt = alt_arg;
+    struct { u32 w[8]; } m;
+    struct { s32 vx, vy, vz, pad; } c0, c1, c2, c3;
     POLY_FT4 *p;
-    s32 k;
-    for (k = 0; k < 8; k++)
-        f.m[k] = g_IdentityMatrix[k];
-    RotMatrix(&glyph->rot, f.m);
-    SetRotMatrix(f.m);
-    f.c[0][0] = -((def->w * glyph->scale) >> 13);
-    f.c[1][0] = (def->w * glyph->scale) >> 13;
-    f.c[2][0] = f.c[0][0];
-    f.c[3][0] = f.c[1][0];
-    f.c[0][1] = -((def->h * glyph->scale) >> 13);
-    f.c[1][1] = f.c[0][1];
-    f.c[2][1] = (def->h * glyph->scale) >> 13;
-    f.c[3][1] = f.c[2][1];
-    f.c[0][2] = 0;
-    f.c[1][2] = 0;
-    f.c[2][2] = 0;
-    f.c[3][2] = 0;
-    ApplyRotMatrixLV(f.c[0], f.c[0]);
-    ApplyRotMatrixLV(f.c[1], f.c[1]);
-    ApplyRotMatrixLV(f.c[2], f.c[2]);
-    ApplyRotMatrixLV(f.c[3], f.c[3]);
+    m.w[0] = g_IdentityMatrix[0];
+    m.w[1] = g_IdentityMatrix[1];
+    m.w[2] = g_IdentityMatrix[2];
+    m.w[3] = g_IdentityMatrix[3];
+    m.w[4] = g_IdentityMatrix[4];
+    m.w[5] = g_IdentityMatrix[5];
+    m.w[6] = g_IdentityMatrix[6];
+    m.w[7] = g_IdentityMatrix[7];
+    RotMatrix(&glyph->rot, &m);
+    SetRotMatrix(&m);
+    c0.vx = c2.vx = -((def->w * glyph->scale) >> 13);
+    c1.vx = c3.vx = (def->w * glyph->scale) >> 13;
+    c0.vy = c1.vy = -((def->h * glyph->scale) >> 13);
+    c2.vy = c3.vy = (def->h * glyph->scale) >> 13;
+    c0.vz = c1.vz = c2.vz = c3.vz = 0;
+    ApplyRotMatrixLV(&c0, &c0);
+    ApplyRotMatrixLV(&c1, &c1);
+    ApplyRotMatrixLV(&c2, &c2);
+    ApplyRotMatrixLV(&c3, &c3);
     p = (POLY_FT4 *)g_PrimNext;
     SetPolyFT4(p);
-    p->b0 = 0x80;
-    p->g0 = 0x80;
-    p->r0 = 0x80;
+    p->r0 = p->g0 = p->b0 = 0x80;
     if (alt == 0)
         p->clut = g_HudSprites[2].clut + ((u16)def->clut_row << 6);
     else
         p->clut = g_HudSprites[2].clut + 0x140;
     p->tpage = g_HudSprites[2].tpage;
-    p->u2 = def->u;
-    p->u0 = def->u;
-    p->v1 = def->v;
-    p->v0 = def->v;
-    p->u3 = def->u + def->w;
-    p->u1 = def->u + def->w;
-    p->v3 = def->v + def->h;
-    p->v2 = def->v + def->h;
-    p->x0 = (u16)glyph->x + (u16)f.c[0][0];
-    p->x1 = (u16)glyph->x + (u16)f.c[1][0];
-    p->x2 = (u16)glyph->x + (u16)f.c[2][0];
-    p->x3 = (u16)glyph->x + (u16)f.c[3][0];
-    p->y0 = (u16)glyph->y + (u16)f.c[0][1];
-    p->y1 = (u16)glyph->y + (u16)f.c[1][1];
-    p->y2 = (u16)glyph->y + (u16)f.c[2][1];
-    p->y3 = (u16)glyph->y + (u16)f.c[3][1];
+    p->u0 = p->u2 = def->u;
+    p->v0 = p->v1 = def->v;
+    p->u1 = p->u3 = def->u + def->w;
+    p->v2 = p->v3 = def->v + def->h;
+    p->x0 = glyph->x + c0.vx;
+    p->x1 = glyph->x + c1.vx;
+    p->x2 = glyph->x + c2.vx;
+    p->x3 = glyph->x + c3.vx;
+    p->y0 = glyph->y + c0.vy;
+    p->y1 = glyph->y + c1.vy;
+    p->y2 = glyph->y + c2.vy;
+    p->y3 = glyph->y + c3.vy;
     GF_ADD_PRIM(ot, p);
     g_PrimNext = g_PrimNext + sizeof(POLY_FT4);
 }
@@ -990,11 +979,11 @@ void Hud_DrawJitterWord(void)
         x = (s16)(JitterWord_XAdjust[i] + pen + 0x86) + rand() % 5;
         y = rand() % 5 + 0x66;
         scale = (rand() % 16) * 64 + 0xE00;
-        g = &JitterWord_Glyphs[i];
+        g = JitterWord_Glyphs; g += i;
         PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, x, y, (u8)(g_HudSprites[2].u + JitterWord_Glyphs[i].u), (u8)(g_HudSprites[2].v + JitterWord_Glyphs[i].v),
                                        (u16)(g_HudSprites[2].clut + (g->clut_row << 6)), JitterWord_Glyphs[i].w, JitterWord_Glyphs[i].h, g_HudSprites[2].tpage, scale,
                                        0, g_OrderingTableTop + 1);
-        pen = pen + JitterWord_XAdjust[i] + JitterWord_Glyphs[i].w;
+        pen += JitterWord_Glyphs[i].w + JitterWord_XAdjust[i];
     }
 }
 
@@ -1278,16 +1267,20 @@ void SetSprt(SPRT *p);
 void Hud_DrawNameLabel(s32 side_arg)
 {
     u32 side = side_arg & 0xFF;
-    DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
-    SPRT *sp = (SPRT *)(mode + 1);
+    DR_TPAGE *mode;
+    SPRT *sp = (SPRT *)g_PrimNext;
     u8 chr = (g_Actors[side * 2])->character;
     u8 costume = (g_Actors[side * 2])->costume;
     HudTimSprite *tex;
+    u16 tpage;
     s16 x;
+    mode = (DR_TPAGE *)sp;
+    sp = (SPRT *)((DR_TPAGE *)sp + 1);
     g_PrimNext = (u8 *)(sp + 1);
     tex = &g_CharTexSlots[side * 19 + chr][NameLabel_Records[costume][chr].sprite];
     x = NameLabel_AnchorX[side] - NameLabel_Records[costume][chr].w * side;
     SetSprt(sp);
+    tpage = tex->tpage;
     sp->r0 = 0x80;
     sp->g0 = 0x80;
     sp->b0 = 0x80;
@@ -1298,7 +1291,7 @@ void Hud_DrawNameLabel(s32 side_arg)
     sp->clut = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
     sp->w = NameLabel_Records[costume][chr].w;
     sp->h = NameLabel_Records[costume][chr].h;
-    SetDrawTPage(mode, 1, 1, tex->tpage);
+    SetDrawTPage(mode, 1, 1, tpage);
     GF_ADD_PRIM(g_OrderingTableTop, sp);
     GF_ADD_PRIM(g_OrderingTableTop, mode);
 }
@@ -2501,52 +2494,73 @@ void Sfx_SetSlotVolume(s32 slot, s32 left, s32 right);
  * the base, sent to slot 15 (left) and slot 16 (right). Division by a zero span traps as in retail. */
 void LoopSfx_UpdateFade(void)
 {
-    s16 mode = g_LoopSfxFadeMode;
-    s32 t, d, k, vol, base;
-    if (mode == -1)
+    s16 half;
+    s32 vol, k;
+    if (g_LoopSfxFadeMode == -1)
         return;
-    t = (s16)(g_LoopSfxFadeElapsed + 1);
-    g_LoopSfxFadeElapsed = t;
-    d = g_LoopSfxFadeDuration;
-    if (d < t) {
+    g_LoopSfxFadeElapsed++;
+    if (g_LoopSfxFadeElapsed > g_LoopSfxFadeDuration) {
         g_LoopSfxFadeMode = -1;
         return;
     }
-    if (mode == 1) {
-        if (!(g_LoopSfxVolume < g_LoopSfxFadeTarget)) {
-            g_LoopSfxFadeMode = -1;
-            return;
-        }
-        k = (t << 12) / d;
-        base = g_LoopSfxFadeStart;
-        vol = (k * (g_LoopSfxFadeTarget - base)) / 4096 + base;
-    } else if (mode == 0) {
-        s32 half = d / 2;
-        if (t < half) {
-            if (!(g_LoopSfxVolume < g_LoopSfxFadeTarget))
+    switch (g_LoopSfxFadeMode) {
+    case 0:
+        half = g_LoopSfxFadeDuration / 2;
+        if (g_LoopSfxFadeElapsed < half) {
+            if (g_LoopSfxVolume >= g_LoopSfxFadeTarget)
                 return;
-            k = (t << 12) / half;
-            base = g_LoopSfxFadeStart;
-            vol = (k * (g_LoopSfxFadeTarget - base)) / 4096 + base;
+            vol = g_LoopSfxFadeElapsed << 12;
+            k = vol / half;
+            vol = k;
+            vol *= (g_LoopSfxFadeTarget - g_LoopSfxFadeStart);
+            vol = vol / 4096;
+            vol += g_LoopSfxFadeStart;
+            Sfx_SetSlotVolume(15, (s16)vol, 0);
+            Sfx_SetSlotVolume(16, 0, (s16)vol);
+            g_LoopSfxVolume = vol;
         } else {
-            k = ((t - half) << 12) / half;
-            base = g_LoopSfxFadeEnd;
-            vol = ((0x1000 - k) * (g_LoopSfxFadeTarget - base)) / 4096 + base;
+            vol = (g_LoopSfxFadeElapsed - half) << 12;
+            k = vol / half;
+            vol = 0x1000 - k;
+            vol *= (g_LoopSfxFadeTarget - g_LoopSfxFadeEnd);
+            vol = vol / 4096;
+            vol += g_LoopSfxFadeEnd;
+            Sfx_SetSlotVolume(15, (s16)vol, 0);
+            Sfx_SetSlotVolume(16, 0, (s16)vol);
+            g_LoopSfxVolume = vol;
         }
-    } else if (mode == 2) {
-        if (!(g_LoopSfxFadeTarget < g_LoopSfxVolume)) {
+        break;
+    case 1:
+        if (g_LoopSfxVolume >= g_LoopSfxFadeTarget) {
             g_LoopSfxFadeMode = -1;
             return;
         }
-        k = (t << 12) / d;
-        base = g_LoopSfxFadeEnd;
-        vol = ((0x1000 - k) * (g_LoopSfxFadeStart - base)) / 4096 + base;
-    } else {
-        return;
+        vol = g_LoopSfxFadeElapsed << 12;
+            k = vol / g_LoopSfxFadeDuration;
+            vol = k;
+            vol *= (g_LoopSfxFadeTarget - g_LoopSfxFadeStart);
+            vol = vol / 4096;
+            vol += g_LoopSfxFadeStart;
+        Sfx_SetSlotVolume(15, (s16)vol, 0);
+            Sfx_SetSlotVolume(16, 0, (s16)vol);
+            g_LoopSfxVolume = vol;
+        break;
+    case 2:
+        if (g_LoopSfxVolume <= g_LoopSfxFadeTarget) {
+            g_LoopSfxFadeMode = -1;
+            return;
+        }
+        vol = g_LoopSfxFadeElapsed << 12;
+            k = vol / g_LoopSfxFadeDuration;
+            vol = 0x1000 - k;
+            vol *= (g_LoopSfxFadeStart - g_LoopSfxFadeEnd);
+            vol = vol / 4096;
+            vol += g_LoopSfxFadeEnd;
+        Sfx_SetSlotVolume(15, (s16)vol, 0);
+            Sfx_SetSlotVolume(16, 0, (s16)vol);
+            g_LoopSfxVolume = vol;
+        break;
     }
-    Sfx_SetSlotVolume(15, (s16)vol, 0);
-    Sfx_SetSlotVolume(16, 0, (s16)vol);
-    g_LoopSfxVolume = vol;
 }
 
 /* 80097AAC (104 B) Retail: play the queued sound in slot 14 on a beat with index % 4 == 2. */
@@ -2634,31 +2648,28 @@ extern u8 g_CommandsStarted;
 void Hud_DrawCommandFrame(s32 x, s32 y)
 {
     u16 tpage = g_HudSprites[0].tpage;
-    s32 shiftLast = 0, shiftOther = 0;
+    s32 shiftOther = 0, shiftLast = 0;
     u32 phase = g_BeatAheadIndex & 3;
-    s32 px = x;
-    s32 clutLast, clutOther;
+    s32 px;
     s32 i;
-    __asm__ volatile("" : : "m"(y));   /* retail spills y to its argument home slot */
     if (g_CommandsStarted != 0 && g_FramesSinceAheadBeat < 5) {
         if (phase == 0)
             shiftLast = -1;
         else
             shiftOther = -1;
     }
-    clutLast = (shiftLast + 5) << 6;
-    clutOther = (shiftOther + 3) << 6;
-    for (i = 0; i < 7; i++) {
+    px = x;
+    i = 0;
+    for (; i < 7; i++) {
         u16 clut;
         u8 u, v, u0, v0;
         DR_TPAGE *mode;
         SPRT *sprt;
-        u32 *ot;
         if (i == 6) {
-            clut = g_HudSprites[3].clut + clutLast;
+            clut = g_HudSprites[3].clut + ((shiftLast + 5) << 6);
             px++;
         } else {
-            clut = g_HudSprites[3].clut + clutOther;
+            clut = g_HudSprites[3].clut + ((shiftOther + 3) << 6);
         }
         u0 = g_HudSprites[0].u;
         v0 = g_HudSprites[0].v;
@@ -2671,8 +2682,9 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
             u = u0 + 0xA8;
             v = v0 + 0x70;
         }
-        mode = (DR_TPAGE *)g_PrimNext;
-        sprt = (SPRT *)(mode + 1);
+        sprt = (SPRT *)g_PrimNext;
+        mode = (DR_TPAGE *)sprt;
+        sprt = (SPRT *)((DR_TPAGE *)sprt + 1);
         g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         SetSemiTrans(sprt, 1);
@@ -2684,13 +2696,12 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
         sprt->u0 = u;
         sprt->v0 = v;
         sprt->clut = clut;
-        sprt->h = 0x11;
         sprt->w = 0x1C;
+        sprt->h = 0x11;
         SetDrawTPage(mode, 1, 1, tpage);
         px += 0x1C;
-        ot = g_OrderingTableTop;
-        GF_ADD_PRIM(ot + 3, sprt);
-        GF_ADD_PRIM(ot + 3, mode);
+        GF_ADD_PRIM(g_OrderingTableTop + 3, sprt);
+        GF_ADD_PRIM(g_OrderingTableTop + 3, mode);
     }
 }
 
@@ -2754,95 +2765,103 @@ extern u8 TimingGauge_ColorBase[];
  * (on the first button the caller's registers: here 0). Retail spills all four arguments to their home slots. */
 void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
 {
-    s32 n = 0, i, px, u = 0, v = 0;
-    __asm__ volatile("" : : "m"(x), "m"(y), "m"(buttons), "m"(side));   /* the retail home-slot spills */
+    s32 n, i, px;
+    s32 u, v;
+    n = 0;
     while (buttons[n] != 0)
         n++;
     px = x + 0xAD;
     for (i = 0; i < n; i++) {
-        u32 clut = g_HudSprites[3].clut;
-        s32 row = 0, shade, du;
-        u8 u0 = g_HudSprites[0].u, v0 = g_HudSprites[0].v;
-        s8 progress;
+        u16 clut = g_HudSprites[3].clut;
+        s32 row = 0;
+        s32 shade;
+        u16 tpage;
+        SideAnim *a;
+        s32 k;
         DR_TPAGE *mode;
         SPRT *sprt;
-        u32 *ot;
-        u16 tpage;
-        switch (buttons[i]) {
-        case 0x80:
-            u = 0xCC;
-            goto face;
-        case 0x10:
-            u = 0xB6;
-        face:
-            clut = g_HudSprites[4].clut;
-            v = 0x4D;
-            row = 0xE;
-            break;
-        case 0x20:
-            u = u0 + 0xD8;
-            v = v0 + 0x40;
-            break;
-        case 0x40:
-            u = u0 + 0x80;
-            v = v0 + 0x4D;
-            break;
-        case 0x1000:
-            du = 0xAC;
-            goto dpad;
-        case 0x2000:
-            row = 3;
-            du = 0x80;
-            goto dpad;
+        switch ((u32)buttons[i]) {
         case 0x4000:
             row = 1;
-            du = 0xC2;
-            goto dpad;
+            clut = g_HudSprites[9].clut;
+            u = g_HudSprites[0].u + 0xC2;
+            v = g_HudSprites[0].v + 0x40;
+            break;
         case 0x8000:
             row = 2;
-            du = 0x96;
-        dpad:
-            u = u0 + du;
-            v = v0 + 0x40;
             clut = g_HudSprites[9].clut;
+            u = g_HudSprites[0].u + 0x96;
+            v = g_HudSprites[0].v + 0x40;
+            break;
+        case 0x2000:
+            row = 3;
+            clut = g_HudSprites[9].clut;
+            u = g_HudSprites[0].u + 0x80;
+            v = g_HudSprites[0].v + 0x40;
+            break;
+        case 0x1000:
+            clut = g_HudSprites[9].clut;
+            u = g_HudSprites[0].u + 0xAC;
+            v = g_HudSprites[0].v + 0x40;
+            break;
+        case 0x20:
+            u = g_HudSprites[0].u + 0xD8;
+            v = g_HudSprites[0].v + 0x40;
+            break;
+        case 0x40:
+            u = g_HudSprites[0].u + 0x80;
+            v = g_HudSprites[0].v + 0x4D;
+            break;
+        case 0x10:
+            u = 0xB6;
+            v = 0x4D;
+            clut = g_HudSprites[4].clut;
+            row = 0xE;
+            break;
+        case 0x80:
+            u = 0xCC;
+            v = 0x4D;
+            clut = g_HudSprites[4].clut;
+            row = 0xE;
             break;
         }
-        progress = g_SideAnim[side].steps_entered;
-        if (progress < 0)
+        shade = 0x80;
+        if (g_SideAnim[side].steps_entered < 0)
             shade = 0;
-        else if (progress < n - i || i <= 0)
-            shade = 0x80;
-        else
+        else if (g_SideAnim[side].steps_entered >= n - i && i > 0)
             shade = 0x40;
-        mode = (DR_TPAGE *)g_PrimNext;
-        sprt = (SPRT *)(mode + 1);
+        sprt = (SPRT *)g_PrimNext;
+        mode = (DR_TPAGE *)sprt;
+        sprt = (SPRT *)((DR_TPAGE *)sprt + 1);
         g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
+        tpage = g_HudSprites[0].tpage;
         sprt->r0 = shade;
         sprt->g0 = shade;
         sprt->b0 = shade;
-        tpage = g_HudSprites[0].tpage;
         sprt->x0 = px;
+        sprt->y0 = y + 2;
         sprt->u0 = u;
         sprt->v0 = v;
-        sprt->y0 = y + 2;
-        sprt->h = 0xD;
-        sprt->w = 0x15;
         sprt->clut = clut + (row << 6);
+        sprt->w = 0x15;
+        sprt->h = 0xD;
         SetDrawTPage(mode, 1, 1, tpage);
-        ot = g_OrderingTableTop;
-        GF_ADD_PRIM(ot + 3, sprt);
-        GF_ADD_PRIM(ot + 3, mode);
-        px -= (i == 0) ? 0x1E : 0x1C;
+        GF_ADD_PRIM(g_OrderingTableTop + 3, sprt);
+        GF_ADD_PRIM(g_OrderingTableTop + 3, mode);
+        if (i == 0)
+            px -= 0x1E;
+        else
+            px -= 0x1C;
     }
     Hud_DrawCommandFrame(x, y);
     if (g_GameType == 3) {
         s16 rect[4];
-        if ((g_SideAnim + side)->gauge_flash_req != 0 && g_CommandsStarted != 0)
-            (g_SideAnim + side)->gauge_flash_timer = 0x3C;
-        TimingGauge_Draw(x + 2, y + 0x13, side, (g_SideAnim + side)->gauge_flash_timer);
-        rect[1] = y + 0x13;
+        if (g_SideAnim[side].gauge_flash_req != 0 && g_CommandsStarted != 0)
+            g_SideAnim[side].gauge_flash_timer = 0x3C;
+        TimingGauge_Draw(x + 2, y + 0x13, side, g_SideAnim[side].gauge_flash_timer);
         rect[0] = x;
+        rect[1] = y + 0x13;
         rect[2] = 0xBC;
         rect[3] = 3;
         Tile_AddRect(rect, TimingGauge_ColorBase, g_OrderingTableTop + 3);
@@ -2969,11 +2988,12 @@ void MatchEnd_DecideWinner(void)
             g_MatchWinner = 2;
         for (i = 0; i < 2; i++) {
             u8 w = g_MatchWinner;
+            s32 r;
             if (MatchEnd_WinnerPoseFlags[i + (w - 1) * 2] != 0) {
-                s32 r = rand();
-                g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2]->character] + 0x8C;
+                r = rand() % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2]->character] + 0x8C;
+                g_ResultClip[i] = r;
             } else if (w == 3 && i != 0) {
-                s32 r = rand() & 1;
+                r = rand() & 1;
                 if (r >= g_ResultClip[0] - 0x96)
                     r++;
                 g_ResultClip[1] = r + 0x96;
@@ -3352,19 +3372,28 @@ void TimingGauge_ScaleToPixels(s32 width) __attribute__((noinline));
 void Chart_Load(s32 chart)
 {
     u16 *h = g_ChartTable[chart];
-    s32 first = h[0], dur = h[1], beats = h[2], intro = h[3];
-    s32 acc;
+    s32 first;
+    u16 base;
+    u16 dur, beats, intro;
+    s32 step, n, acc;
     u32 i;
+    first = h[0];
+    dur = h[1];
+    beats = h[2];
+    intro = h[3];
     g_ChartSections = h + 4;
     g_ChartCursor = h + 4;
-    g_ChartDuration = dur;
-    g_ChartScoringBeats = beats - intro;
-    acc = beats / 2;
-    g_ChartIntroBeats = intro;
-    g_ChartTotalBeats = beats;
+    step = (s16)dur;
+    base = first;
+    n = (s16)beats;
+    acc = n / 2;
     g_ChartFirstBeatFrame = first;
-    for (i = 0; i < 0x1B0; i++, acc += (s16)dur)
-        g_BeatTimes[i] = first + acc / (s16)beats;
+    g_ChartDuration = dur;
+    g_ChartTotalBeats = beats;
+    g_ChartScoringBeats = beats - intro;
+    g_ChartIntroBeats = intro;
+    for (i = 0; i < 0x1B0; i++, acc += step)
+        g_BeatTimes[i] = base + acc / n;
     g_BarStartFrame = 0;
     g_BarBeat = 0;
     g_FramesSinceBar = 0;
