@@ -39,3 +39,11 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
 - Open: the one failing word above, then record-build, NONMATCHING marks, README, merge.
 - A text search (climb) that does not reach an exact match may change types and so behaviour: adopt only exact
   results, or run game_flow_diff.py first.
+### Where to continue (2026-12-21 23:35)
+
+- Last commit with code: 406c58d. 80/102 exact, 101 behaviour checks pass, 1 fails, 7 MatchFrame_* pieces have no symbol.
+- A search over 12 open functions runs until about 02:30 (climb.py in the temp folder ghidra-gfr, results in climb/).
+  Adopt only functions that reached 0; anything else can change types and so behaviour.
+- LampMeter_Update: the version in y3f.py with picks 4,4 is structurally closer in places (j + 1 kept in a register,
+  px and y computed before the call) but 12 bytes too long, so it does not link; the committed one is 36 bytes short.
+- Then: the failing word, record-build, NONMATCHING marks, README, review, merge.
