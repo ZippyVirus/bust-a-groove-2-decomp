@@ -4,7 +4,7 @@ Chart_Load,448,436,12,112,no
 Command_SelectNext,1224,1084,3,306,no
 Continue_DrawCountdown,240,240,60,60,yes
 Continue_DrawGameOver,320,320,80,80,yes
-Cpu_AdvanceCommandInput,664,668,4,167,no
+Cpu_AdvanceCommandInput,664,664,166,166,yes
 Dancer_StartVibration,40,40,10,10,yes
 Dancer_VibrationEventB,8,8,2,2,yes
 Dancer_VibrationEventC,8,8,2,2,yes
@@ -12,7 +12,7 @@ FeverTime_Begin,372,372,93,93,yes
 FeverTime_Update,224,224,56,56,yes
 GameFlow_FinishMatch,880,880,220,220,yes
 GameFlow_Init,200,200,48,50,no
-GameFlow_Update,1208,1204,40,302,no
+GameFlow_Update,1208,1208,302,302,yes
 Hiro_PlayVoice,300,300,75,75,yes
 HudPopup_DrawGlyph,292,292,25,73,no
 HudPopup_DrawGlyphs,292,292,73,73,yes
@@ -21,16 +21,16 @@ HudPopup_DrawSpinningGlyph,756,804,16,201,no
 HudPopup_InitGlyphs,344,344,86,86,yes
 HudPopup_JitterGlyph,824,724,4,206,no
 HudPopup_JitterNone,8,8,2,2,yes
-HudPopup_LayoutGlyphs,284,280,23,71,no
+HudPopup_LayoutGlyphs,284,284,71,71,yes
 HudPopup_ResetSide,196,196,49,49,yes
 HudPopup_Spawn,112,112,28,28,yes
 HudPopup_StartMissText,52,52,13,13,yes
 HudPopup_UpdateGlyphs,1164,1108,4,291,no
-HudPopup_UpdateSide,844,796,4,211,no
+HudPopup_UpdateSide,844,844,211,211,yes
 Hud_AddResetDrawMode,152,152,38,38,yes
 Hud_AnimateAttackStock,332,332,83,83,yes
-Hud_DrawAttackStockP1,492,492,121,123,no
-Hud_DrawAttackStockP2,484,476,45,121,no
+Hud_DrawAttackStockP1,492,492,123,123,yes
+Hud_DrawAttackStockP2,484,484,121,121,yes
 Hud_DrawBanner_80092A10,280,280,70,70,yes
 Hud_DrawBanner_80092B28,284,284,71,71,yes
 Hud_DrawBothSides,232,232,58,58,yes
@@ -38,8 +38,8 @@ Hud_DrawButtonPopup,1692,1356,1,423,no
 Hud_DrawCommandFrame,608,604,38,152,no
 Hud_DrawCommandRow,1084,1024,4,271,no
 Hud_DrawJitterWord,504,492,11,126,no
-Hud_DrawMatchOverlay,460,444,12,115,no
-Hud_DrawNameLabel,540,532,1,135,no
+Hud_DrawMatchOverlay,460,460,115,115,yes
+Hud_DrawNameLabel,540,536,16,135,no
 Hud_DrawScore,1216,856,2,304,no
 Hud_DrawScorePanelP1,344,344,86,86,yes
 Hud_DrawScorePanelP2,336,336,84,84,yes
@@ -55,7 +55,7 @@ LoopSfx_FadeSwell,60,60,15,15,yes
 LoopSfx_FadeUp,64,64,16,16,yes
 LoopSfx_StartPair,148,148,37,37,yes
 LoopSfx_UpdateFade,632,556,10,158,no
-MatchEnd_DecideWinner,1592,1576,87,398,no
+MatchEnd_DecideWinner,1592,1592,392,398,no
 MatchEnd_WaitIdleAndBranch,280,280,70,70,yes
 Match_Prepare,944,944,236,236,yes
 Match_ResetState,596,596,149,149,yes
@@ -73,7 +73,7 @@ Pause_UpdateMenu,384,384,96,96,yes
 PolyFT4_DrawRotScaledCentered,640,544,2,160,no
 PolyFT4_DrawScaledCenteredY85,520,532,0,133,no
 PolyGT4_DrawGradientRect,484,484,121,121,yes
-PolyGT4_DrawGradientRectMirrored,496,488,69,124,no
+PolyGT4_DrawGradientRectMirrored,496,496,124,124,yes
 PracticeResult_DrawAndInput,1296,1296,324,324,yes
 PracticeResult_ResetChoice,12,12,3,3,yes
 PracticeResult_StartReplayMusic,160,160,40,40,yes

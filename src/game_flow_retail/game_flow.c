@@ -540,13 +540,12 @@ void HudPopup_UpdateSide(s32 side_arg, s32 level_arg)
 {
     u8 side = side_arg, level = level_arg;
     HudPopupSide *s = g_HudPopups + side;
-    MatchSide *ms = g_MatchSide + side;
     u8 miss;
     s32 k;
-    if (g_JudgeTick != 0 && (level >= 3 || (ms->miss != 0 && ms->hit_flag_b == 0)) &&
-        (s->last_streak != level || (s->last_miss == 0 && ms->miss != 0)))
+    if (g_JudgeTick != 0 && (level >= 3 || ((g_MatchSide + side)->miss != 0 && (g_MatchSide + side)->hit_flag_b == 0)) &&
+        (s->last_streak != level || (s->last_miss == 0 && (g_MatchSide + side)->miss != 0)))
         HudPopup_Spawn(s->popup, level, side);
-    miss = ms->miss;
+    miss = (g_MatchSide + side)->miss;
     s->last_streak = level;
     s->last_miss = miss;
     for (k = 0; k < 2; k++) {
@@ -630,13 +629,13 @@ void HudPopup_LayoutGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p, s32 x
         PopupGlyph *g = &p->glyph[i];
         g->x = g->home_x = (def[i].w >> 1) + (x + advance) + ((-PopupSpacingSum[p->type]) >> 1) + (s8)PopupSpacing[p->type][i];
         g->y = g->home_y = y;
+        advance += def[i].w + (s8)PopupSpacing[p->type][i];
         g->rot.vx = 0;
         g->rot.vy = 0;
         g->rot.vz = 0;
         g->scale = 0x1000;
         g->timer = 0;
         g->duration = 0;
-        advance += def[i].w + (s8)PopupSpacing[p->type][i];
     }
     p->timer = 0;
     p->duration = g_BarFrames;
@@ -1200,45 +1199,49 @@ void Result_DrawDraw(void);
  * P2 WINS / DRAW; 1P: WIN or LOSE by the active side, DRAW); in step 5 it hides after 140 frames. */
 void Hud_DrawMatchOverlay(void)
 {
-    s32 step;
-    u8 w;
-    if (g_GameType == 3) {
-        HudPopup_UpdateSide(g_ActiveSide, (u8)g_MatchSide[g_ActiveSide].streak);
-        Hud_DrawButtonPopup(g_ActiveSide);
-        return;
-    }
-    if (g_FlowStep < MATCH_STEP_FEVER_LOAD)
-        Hud_DrawBothSides();
-    step = g_FlowStep;
-    if ((u32)(step - MATCH_STEP_SONG_END) >= 2)
-        return;
-    if (step == MATCH_STEP_WAIT_IDLE) {
-        s16 t = (u16)g_ResultBannerTimer + (u16)g_FrameStep;
-        g_ResultBannerTimer = t;
-        if (!(t < 0x8C)) {
-            g_ResultBannerTimer = 0x8C;
-            return;
+    if (g_GameType != 3) {
+        if (g_FlowStep < MATCH_STEP_FEVER_LOAD)
+            Hud_DrawBothSides();
+        if (g_FlowStep == MATCH_STEP_SONG_END || g_FlowStep == MATCH_STEP_WAIT_IDLE) {
+            if (g_FlowStep == MATCH_STEP_WAIT_IDLE) {
+                g_ResultBannerTimer += g_FrameStep;
+                if (g_ResultBannerTimer >= 0x8C) {
+                    g_ResultBannerTimer = 0x8C;
+                    return;
+                }
+            }
+            if (g_GameType == 2) {
+                switch (g_MatchWinner) {
+                case 1:
+                    Result_DrawP1Wins();
+                    break;
+                case 2:
+                    Result_DrawP2Wins();
+                    break;
+                case 3:
+                    Result_DrawDraw();
+                    break;
+                }
+            } else {
+                switch (g_MatchWinner) {
+                default:
+                    break;
+                case 1:
+                case 2:
+                    if (g_MatchWinner == g_ActiveSide + 1)
+                        Result_DrawWin1P();
+                    else
+                        Result_DrawLose1P();
+                    break;
+                case 3:
+                    Result_DrawDraw();
+                    break;
+                }
+            }
         }
-    }
-    w = g_MatchWinner;
-    if (g_GameType == 2) {
-        if (w == 2)
-            Result_DrawP2Wins();
-        else if (w < 3) {
-            if (w == 1)
-                Result_DrawP1Wins();
-        } else if (w == 3)
-            Result_DrawDraw();
     } else {
-        if (w == 0)
-            return;
-        if (w < 3) {
-            if (w == g_ActiveSide + 1)
-                Result_DrawWin1P();
-            else
-                Result_DrawLose1P();
-        } else if (w == 3)
-            Result_DrawDraw();
+        HudPopup_UpdateSide((u8)g_ActiveSide, (u8)g_MatchSide[g_ActiveSide].streak);
+        Hud_DrawButtonPopup((u8)g_ActiveSide);
     }
 }
 
@@ -1293,28 +1296,26 @@ void SetSprt(SPRT *p);
 void Hud_DrawNameLabel(s32 side_arg)
 {
     u32 side = side_arg & 0xFF;
-    Actor *actor = g_Actors[side * 2];
     DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
     SPRT *sp = (SPRT *)(mode + 1);
-    u8 chr = actor->character;
-    u8 costume = actor->costume;
-    NameLabelRecord *rec = &NameLabel_Records[costume][chr];
+    u8 chr = (g_Actors[side * 2])->character;
+    u8 costume = (g_Actors[side * 2])->costume;
     HudTimSprite *tex;
     s16 x;
     g_PrimNext = (u8 *)(sp + 1);
-    tex = &g_CharTexSlots[side * 19 + chr][rec->sprite];
-    x = NameLabel_AnchorX[side] - rec->w * side;
+    tex = &g_CharTexSlots[side * 19 + chr][NameLabel_Records[costume][chr].sprite];
+    x = NameLabel_AnchorX[side] - NameLabel_Records[costume][chr].w * side;
     SetSprt(sp);
     sp->r0 = 0x80;
     sp->g0 = 0x80;
     sp->b0 = 0x80;
     sp->x0 = x;
     sp->y0 = 0xC6;
-    sp->u0 = tex->u + rec->u;
-    sp->v0 = tex->v + rec->v;
+    sp->u0 = tex->u + NameLabel_Records[costume][chr].u;
+    sp->v0 = tex->v + NameLabel_Records[costume][chr].v;
     sp->clut = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
-    sp->w = rec->w;
-    sp->h = rec->h;
+    sp->w = NameLabel_Records[costume][chr].w;
+    sp->h = NameLabel_Records[costume][chr].h;
     SetDrawTPage(mode, 1, 1, tex->tpage);
     GF_ADD_PRIM(g_OrderingTableTop, sp);
     GF_ADD_PRIM(g_OrderingTableTop, mode);
@@ -1557,8 +1558,8 @@ void Hud_DrawAttackStockP1(void)
 {
     s16 dx = 0, dy = 0;
     DR_TPAGE *mode;
-    SPRT *sp;
     u16 tpage;
+    SPRT *sp;
     if (g_ScorePanelFx[0].effect == 2)
         HUD_SHAKE(g_ScorePanelFx[0], dx, dy)
     Hud_AnimateAttackStock(g_MatchSide[0].attack_stock, &g_AttackStockAnim[0]);
@@ -1573,7 +1574,7 @@ void Hud_DrawAttackStockP1(void)
     sp->b0 = 0x80;
     sp->x0 = 0x18 - dx;
     sp->y0 = 0xCD - dy;
-    sp->u0 = g_HudSprites[0].u + (g_AttackStockAnim[0].u + 2);
+    sp->u0 = g_HudSprites[0].u + 2 + g_AttackStockAnim[0].u;
     sp->v0 = g_HudSprites[0].v + 0xAC;
     sp->clut = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
     sp->w = 0x17;
@@ -1595,8 +1596,12 @@ void Hud_DrawAttackStockP2(void)
     if (g_ScorePanelFx[1].effect == 2)
         HUD_SHAKE(g_ScorePanelFx[1], dx, dy)
     Hud_AnimateAttackStock(g_MatchSide[1].attack_stock, &g_AttackStockAnim[1]);
-    p = (POLY_FT4 *)g_PrimNext;
-    g_PrimNext += sizeof(POLY_FT4);
+    {
+        u8 *next = g_PrimNext;
+        p = (POLY_FT4 *)next;
+        next += sizeof(POLY_FT4);
+        g_PrimNext = next;
+    }
     SetPolyFT4(p);
     tpage = g_HudSprites[0].tpage;
     p->r0 = 0x80;
@@ -1605,12 +1610,12 @@ void Hud_DrawAttackStockP2(void)
     p->u1 = p->u3 = g_HudSprites[0].u + g_AttackStockAnim[1].u + 1;
     p->v0 = p->v1 = g_HudSprites[0].v + 0xAC;
     p->u0 = p->u2 = g_HudSprites[0].u + g_AttackStockAnim[1].u + 0x19;
+    p->v2 = p->v3 = g_HudSprites[0].v + 0xBA;
     p->x0 = p->x2 = dx + 0x1D1;
     p->y0 = p->y1 = dy + 0xCD;
     p->x1 = p->x3 = dx + 0x1E9;
     p->y2 = p->y3 = dy + 0xDB;
     p->tpage = tpage;
-    p->v2 = p->v3 = g_HudSprites[0].v + 0xBA;
     p->clut = g_HudSprites[6].clut + (g_AttackStockAnim[1].palette << 6);
     GF_ADD_PRIM(g_OrderingTableTop, p);
 }
@@ -1717,7 +1722,7 @@ void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x,
     p->r3 = c2.r;
     p->g3 = c2.g;
     p->b3 = c2.b;
-    p->u0 = p->u2 = (s8)u + (w - 1);
+    p->u0 = p->u2 = u + (w - 1);
     p->v0 = p->v1 = v;
     p->u1 = p->u3 = u;
     p->v2 = p->v3 = v + h;
@@ -2254,81 +2259,75 @@ void GameFlow_Update(void)
     switch (g_FlowPhase) {
     case 0:
         Match_Prepare();
-        return;
-    case 2:
-        GameFlow_FinishMatch();
-        return;
-    case 1:
         break;
-    default:
-        return;
-    }
-    Match_Update();
-    if (g_StageSkipEnabled != 0) {
-        if (g_ChallengerFlag != 0)
-            goto challenger;
-        if (g_PauseActive == 0 && g_FlowStep < MATCH_STEP_SONG_END) {
-            PadState *pad = &g_Pad[g_ActiveSide];
-            if ((pad->held & 1) && (pad->pressed & 0x800)) {
-                g_MatchWinner = g_ActiveSide + 1;
-                g_FlowPhase = 2;
-                g_RouteBranchFlagA = 1;
-                return;
+    case 1:
+        Match_Update();
+        if (g_StageSkipEnabled != 0) {
+            if (g_ChallengerFlag != 0)
+                goto challenger;
+            if (g_PauseActive == 0 && g_FlowStep < MATCH_STEP_SONG_END) {
+                if ((g_Pad[g_ActiveSide].held & 1) && (g_Pad[g_ActiveSide].pressed & 0x800)) {
+                    g_MatchWinner = g_ActiveSide + 1;
+                    g_FlowPhase = 2;
+                    g_RouteBranchFlagA = 1;
+                    break;
+                }
             }
         }
-    }
-    if (g_ChallengerFlag == 0)
-        goto normal;
-challenger: {
-        s32 bright = (g_ChallengerFlag * 255) / 90;
-        s32 text;
-        DR_TPAGE *mode;
-        TILE *tile;
-        u32 *ot;
-        const char *str;
-        if (bright >= 0x100)
-            bright = 0xFF;
-        mode = (DR_TPAGE *)g_PrimNext;
-        tile = (TILE *)(mode + 1);
-        g_PrimNext = (u8 *)(tile + 1);
-        SetDrawTPage(mode, 1, 1, 0x40);
-        SetTile(tile);
-        SetSemiTrans(tile, 1);
-        tile->w = 0x200;
-        tile->b0 = bright;
-        tile->g0 = bright;
-        tile->r0 = bright;
-        tile->h = 0xF0;
-        tile->x0 = 0;
-        tile->y0 = 0;
-        ot = g_OrderingTableTop;
-        GF_ADD_PRIM(ot + 1, tile);
-        GF_ADD_PRIM(ot + 1, mode);
-        text = (g_SinTable[((g_ChallengerFlag << 11) / 90) & 0xFFF] * 192) / 4096;
-        if (text > 0x80)
-            text = 0x80;
-        str = (const char *)g_ChallengerTextSets[g_TextSetIndex][1];
-        Font_DrawText((u8)text, (u8)text, (u8)text, (s16)((0x200 - Font_TextWidth(str, 1)) / 2), 0x64, 0x10, 2, 1,
-                      str);
-        g_ChallengerFlag = (u8)g_ChallengerFlag + (u8)g_FrameStep;
-        if (g_ChallengerFlag >= 0x60)
-            g_FlowPhase = 2;
-        goto pause;
-    }
-normal:
-    if (g_FlowStep >= MATCH_STEP_SONG_END)
-        goto result;
-    if (g_PauseActive == 0 && g_StageObject[0] != 0xB && (g_Pad[(s8)(g_ActiveSide ^ 1)].pressed & 0x800)) {
-        g_ChallengerFlag = 1;
-        Xa_RequestFade(0x43);
-    }
-pause:
-    if (g_FlowStep < MATCH_STEP_SONG_END && g_ChallengerFlag == 0)
-        Pause_CheckOpen();
-result:
-    if ((g_FlowStep == MATCH_STEP_FEVER_LOAD && g_FlowSubStep >= 2) || g_FlowStep == MATCH_STEP_FEVER_PLAY) {
-        if (g_Pad[g_ActiveSide].pressed & 0x800)
-            g_FlowPhase = 2;
+        if (g_ChallengerFlag == 0)
+            goto normal;
+    challenger: {
+            s32 bright = (g_ChallengerFlag * 255) / 90;
+            s32 text;
+            DR_TPAGE *mode;
+            TILE *tile;
+            if (bright >= 0x100)
+                bright = 0xFF;
+            tile = (TILE *)g_PrimNext;
+            mode = (DR_TPAGE *)tile;
+            tile = (TILE *)((u8 *)tile + sizeof(DR_TPAGE));
+            g_PrimNext = (u8 *)(tile + 1);
+            SetDrawTPage(mode, 1, 1, 0x40);
+            SetTile(tile);
+            SetSemiTrans(tile, 1);
+            tile->w = 0x200;
+            tile->h = 0xF0;
+            tile->b0 = bright;
+            tile->g0 = bright;
+            tile->r0 = bright;
+            tile->x0 = 0;
+            tile->y0 = 0;
+            GF_ADD_PRIM(g_OrderingTableTop + 1, tile);
+            GF_ADD_PRIM(g_OrderingTableTop + 1, mode);
+            text = (g_SinTable[((g_ChallengerFlag << 11) / 90) & 0xFFF] * 192) / 4096;
+            if (text > 0x80)
+                text = 0x80;
+            Font_DrawText((u8)text, (u8)text, (u8)text, (s16)((0x200 - Font_TextWidth((const char *)g_ChallengerTextSets[g_TextSetIndex][1], 1)) >> 1), 0x64, 0x10, 2, 1,
+                          (const char *)g_ChallengerTextSets[g_TextSetIndex][1]);
+            g_ChallengerFlag = (u8)g_ChallengerFlag + (u8)g_FrameStep;
+            if (g_ChallengerFlag >= 0x60)
+                g_FlowPhase = 2;
+            goto pause;
+        }
+    normal:
+        if (g_FlowStep >= MATCH_STEP_SONG_END)
+            goto result;
+        if (g_PauseActive == 0 && g_StageObject[0] != 0xB && (g_Pad[(s8)(g_ActiveSide ^ 1)].pressed & 0x800)) {
+            g_ChallengerFlag = 1;
+            Xa_RequestFade(0x43);
+        }
+    pause:
+        if (g_FlowStep < MATCH_STEP_SONG_END && g_ChallengerFlag == 0)
+            Pause_CheckOpen();
+    result:
+        if ((g_FlowStep == MATCH_STEP_FEVER_LOAD && g_FlowSubStep >= 2) || g_FlowStep == MATCH_STEP_FEVER_PLAY) {
+            if (g_Pad[g_ActiveSide].pressed & 0x800)
+                g_FlowPhase = 2;
+        }
+        break;
+    case 2:
+        GameFlow_FinishMatch();
+        break;
     }
 }
 
@@ -2983,16 +2982,18 @@ void MatchEnd_DecideWinner(void)
             break;
         if (g_Score[0] == g_Score[1])
             g_MatchWinner = 3;
+        else if ((s32)g_Score[1] < (s32)g_Score[0])
+            g_MatchWinner = 1;
         else
-            g_MatchWinner = (s32)g_Score[1] < (s32)g_Score[0] ? 1 : 2;
+            g_MatchWinner = 2;
         for (i = 0; i < 2; i++) {
             u8 w = g_MatchWinner;
-            if (MatchEnd_WinnerPoseFlags[(w - 1) * 2 + i] != 0) {
+            if (MatchEnd_WinnerPoseFlags[i + (w - 1) * 2] != 0) {
                 s32 r = rand();
                 g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2]->character] + 0x8C;
             } else if (w == 3 && i != 0) {
                 s32 r = rand() & 1;
-                if (!(r < g_ResultClip[0] - 0x96))
+                if (r >= g_ResultClip[0] - 0x96)
                     r++;
                 g_ResultClip[1] = r + 0x96;
             } else {
@@ -3015,33 +3016,15 @@ void MatchEnd_DecideWinner(void)
             lo = g_Score[1];
         }
         thr = (g_ChartScoringBeats * 24000) / 256;
-        if (hi < thr) {
-            g_FlowSubStep = 2;
-            break;
-        }
-        if (g_StageObject[0] == 11 && g_MatchWinner == 3) {
-            g_FlowSubStep = 2;
-            break;
-        }
-        g_FeverMode = 1;
-        {
-            u8 stage = g_StageObject[0];
-            if (stage == 11) {
-                s8 s11 = g_Stage11Side;
-                if (s11 == ((g_MatchWinner - 1) ^ 1))
-                    g_ResultClip[s11] = 0;
-                if (g_StageObject[0] == stage) {
-                    g_FlowSubStep = 2;
-                    break;
-                }
+        if (hi >= thr && !(g_StageObject[0] == 11 && g_MatchWinner == 3)) {
+            g_FeverMode = 1;
+            if (g_StageObject[0] == 11 && g_Stage11Side == ((g_MatchWinner - 1) ^ 1))
+                g_ResultClip[g_Stage11Side] = 0;
+            if (g_StageObject[0] != 11 && lo >= (g_ChartScoringBeats * 24000) / 256) {
+                s32 d = g_Score[0] - g_Score[1];
+                if ((d < 0 ? -d : d) < 1000)
+                    g_FeverMode = 2;
             }
-        }
-        if (!(lo < (g_ChartScoringBeats * 24000) / 256)) {
-            u32 d = g_Score[0] - g_Score[1];
-            if ((s32)d < 0)
-                d = -d;
-            if ((s32)d < 1000)
-                g_FeverMode = 2;
         }
         g_FlowSubStep = 2;
         break;
@@ -3070,7 +3053,10 @@ void MatchEnd_DecideWinner(void)
     case 4:
         if (g_SoundSlots[14].id == 0xFFFF) {
             s32 c = g_PlayerCharacter[g_MatchWinner - 1];
-            Sfx_PlayInSlot(0xE, (c == 10 || c == 14) ? 0x1A08 : 0x100, -1, -1, -1);
+            if (c == 10 || c == 14)
+                Sfx_PlayInSlot(0xE, 0x1A08, -1, -1, -1);
+            else
+                Sfx_PlayInSlot(0xE, 0x100, -1, -1, -1);
             g_FlowSubStep = 5;
         }
         break;
@@ -3517,8 +3503,8 @@ void VsMatch_LoadScene(void)
 
 extern u8 CpuTiming_VariantsByLen[6];   /* 8009ED90: timing variants per command length 2..7 {3,4,1,3,3,1} */
 extern u8 g_CpuLevel;                /* 8005FB51 */
-extern u16 CpuTiming_Len2[], CpuTiming_Len3[], CpuTiming_Len4[], CpuTiming_Len5[], CpuTiming_Len6[],
-    CpuTiming_Len7[];                /* 8009ED2C..: press beat positions, (len - 1) per count */
+extern u16 CpuTiming_Len2[][1], CpuTiming_Len3[][2], CpuTiming_Len4[][3], CpuTiming_Len5[][4],
+    CpuTiming_Len6[][5], CpuTiming_Len7[][6];   /* 8009ED2C..: press beat positions, [variant][press] */
 
 /* 80099DC0 (664 B) Retail: CPU input for a side (its MatchSide and SideAnim). Once per command the CPU picks
  * a timing variant 1..n (cpu_variant = rand() % CpuTiming_VariantsByLen[len - 2] + 1). Per frame step a
@@ -3528,33 +3514,26 @@ extern u16 CpuTiming_Len2[], CpuTiming_Len3[], CpuTiming_Len4[], CpuTiming_Len5[
  * Retail quirk: a length above 7 takes no table entry and compares with the caller's $s2 (kept here). */
 void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu)
 {
-    s32 stale, pos, beat, at, i;
-    u32 len;
-    __asm__ volatile("move %0, $18" : "=r"(stale) : : "$18");   /* the caller's $s2: keep it out of $s2's way */
+    s32 at, beat, i;
     if (side->cpu_variant == 0 && side->command_len >= 2)
         side->cpu_variant = rand() % CpuTiming_VariantsByLen[side->command_len - 2] + 1;
     for (i = 0; i < g_FrameStep; i++)
         if (rand() % ((g_CpuLevel + 0x32) * 8) <= 0)
             cpu->steps_entered = -1;
     cpu->gauge_flash_req = 0;
-    pos = cpu->steps_entered;
-    if (pos < 0)
-        return;
-    len = side->command_len;
-    if (!(pos < (s32)len - 1) || len < 2)
+    if (cpu->steps_entered < 0 || cpu->steps_entered >= side->command_len - 1 || side->command_len < 2)
         return;
     beat = g_BeatPosition & 0x3FF;
-    switch (len - 2) {
-    case 0: at = CpuTiming_Len2[cpu->steps_entered + (side->cpu_variant - 1) * 1]; break;
-    case 1: at = CpuTiming_Len3[cpu->steps_entered + (side->cpu_variant - 1) * 2]; break;
-    case 2: at = CpuTiming_Len4[cpu->steps_entered + (side->cpu_variant - 1) * 3]; break;
-    case 3: at = CpuTiming_Len5[cpu->steps_entered + (side->cpu_variant - 1) * 4]; break;
-    case 4: at = CpuTiming_Len6[cpu->steps_entered + (side->cpu_variant - 1) * 5]; break;
-    case 5: at = CpuTiming_Len7[cpu->steps_entered + (side->cpu_variant - 1) * 6]; break;
-    default: at = stale; break;
+    switch (side->command_len - 2) {
+    case 0: at = CpuTiming_Len2[side->cpu_variant - 1][cpu->steps_entered]; break;
+    case 1: at = CpuTiming_Len3[side->cpu_variant - 1][cpu->steps_entered]; break;
+    case 2: at = CpuTiming_Len4[side->cpu_variant - 1][cpu->steps_entered]; break;
+    case 3: at = CpuTiming_Len5[side->cpu_variant - 1][cpu->steps_entered]; break;
+    case 4: at = CpuTiming_Len6[side->cpu_variant - 1][cpu->steps_entered]; break;
+    case 5: at = CpuTiming_Len7[side->cpu_variant - 1][cpu->steps_entered]; break;
     }
-    if (!(beat < at))
-        cpu->steps_entered += 1;
+    if (beat >= at)
+        cpu->steps_entered++;
 }
 
 /* ---- Match_UpdateFrame: globals (retail access widths); the side records are MatchSide / SideAnim
