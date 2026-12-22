@@ -1,4 +1,4 @@
-"""Print or update the decompilation progress table from decomp/game_flow/retail_ledger.csv."""
+"""Print or update the decompilation progress table from retail_ledger.csv files."""
 import argparse
 import csv
 from pathlib import Path
@@ -12,8 +12,10 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER_PATH = ROOT / 'decomp/game_flow/retail_ledger.csv'
 BYTE_MATCH_PATH = ROOT / 'decomp/game_flow/byte_match.csv'
+DANCE_VIEW_LEDGER_PATH = ROOT / 'decomp/dance_view/retail_ledger.csv'
 
 MAIN_EXE_TEXT_BYTES = 0x4E800
+DANCE_VIEW_TEXT_BYTES = 10212
 # Other overlay code byte totals are not measured yet.
 OTHER_CODE_BYTES = {}
 
@@ -21,12 +23,13 @@ START_MARKER = '<!-- progress:start -->'
 END_MARKER = '<!-- progress:end -->'
 
 
-def load_game_flow_stats(path, byte_match_path=BYTE_MATCH_PATH):
+def load_ledger_stats(path, total_code_bytes=None, byte_match_path=None):
     with open(path, encoding='utf-8', newline='') as f:
         rows = [row for row in csv.DictReader(f) if row['kind'] == 'function']
 
     functions = len(rows)
-    code_bytes = sum(int(row['bytes']) for row in rows)
+    ledger_bytes = sum(int(row['bytes']) for row in rows)
+    code_bytes = ledger_bytes if total_code_bytes is None else total_code_bytes
     c_bytes = sum(int(row['bytes']) for row in rows if row['build'] == 'C')
     captured_bytes = sum(int(row['bytes']) for row in rows if 'captured' in row['verification'])
     synthetic_bytes = sum(int(row['bytes']) for row in rows if 'synthetic' in row['verification'])
@@ -55,43 +58,65 @@ def load_game_flow_stats(path, byte_match_path=BYTE_MATCH_PATH):
     }
 
 
+def load_game_flow_stats(path, byte_match_path=BYTE_MATCH_PATH):
+    return load_ledger_stats(path, byte_match_path=byte_match_path)
+
+
 def pct(part, total):
     return f'{(100.0 * part / total) if total else 0.0:.1f}%'
 
 
-def build_table(stats):
+def format_component_row(name, functions_label, stats):
     code_bytes = stats['code_bytes']
-    whole_code_bytes = MAIN_EXE_TEXT_BYTES + code_bytes + sum(OTHER_CODE_BYTES.values())
-    whole_c = pct(stats['c_bytes'], whole_code_bytes)
-    if not OTHER_CODE_BYTES:
-        whole_c = f'{whole_c} (upper bound: character and stage overlays not counted yet)'
-
     if stats['scored_functions']:
-        game_flow_exact = (
+        exact = (
             f"{stats['exact_functions']} of {stats['scored_functions']} functions, "
             f"{pct(stats['exact_bytes'], code_bytes)} of bytes"
         )
     else:
-        game_flow_exact = 'not scored'
+        exact = 'not scored'
+    return (
+        f'| {name} | {functions_label} | {code_bytes:,} '
+        f"| {pct(stats['c_bytes'], code_bytes)} "
+        f"| {pct(stats['captured_bytes'], code_bytes)} "
+        f"| {pct(stats['synthetic_bytes'], code_bytes)} "
+        f"| {exact} |"
+    )
+
+
+def build_table(stats, dance_view_stats=None):
+    components = [stats]
+    if dance_view_stats is not None:
+        components.append(dance_view_stats)
+
+    whole_code_bytes = MAIN_EXE_TEXT_BYTES + sum(s['code_bytes'] for s in components) + sum(OTHER_CODE_BYTES.values())
+    whole_c_bytes = sum(s['c_bytes'] for s in components)
+    whole_captured_bytes = sum(s['captured_bytes'] for s in components)
+    whole_synthetic_bytes = sum(s['synthetic_bytes'] for s in components)
+    whole_exact_bytes = sum(s['exact_bytes'] for s in components)
+
+    whole_c = pct(whole_c_bytes, whole_code_bytes)
+    if not OTHER_CODE_BYTES:
+        whole_c = f'{whole_c} (upper bound: character and stage overlays not counted yet)'
 
     lines = [
         '| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
-        (
-            f"| Game Flow | {stats['functions']} | {code_bytes:,} "
-            f"| {pct(stats['c_bytes'], code_bytes)} "
-            f"| {pct(stats['captured_bytes'], code_bytes)} "
-            f"| {pct(stats['synthetic_bytes'], code_bytes)} "
-            f"| {game_flow_exact} |"
-        ),
-        (
-            f"| Whole game | - | {whole_code_bytes:,} "
-            f"| {whole_c} "
-            f"| {pct(stats['captured_bytes'], whole_code_bytes)} "
-            f"| {pct(stats['synthetic_bytes'], whole_code_bytes)} "
-            f"| {pct(stats['exact_bytes'], whole_code_bytes)} |"
-        ),
+        format_component_row('Game Flow', stats['functions'], stats),
     ]
+    if dance_view_stats is not None:
+        lines.append(
+            format_component_row('Dance View', f"{dance_view_stats['functions']} reconstructed", dance_view_stats)
+        )
+    lines.append(
+        (
+            f'| Whole game | - | {whole_code_bytes:,} '
+            f'| {whole_c} '
+            f'| {pct(whole_captured_bytes, whole_code_bytes)} '
+            f'| {pct(whole_synthetic_bytes, whole_code_bytes)} '
+            f'| {pct(whole_exact_bytes, whole_code_bytes)} |'
+        )
+    )
     return '\n'.join(lines)
 
 
@@ -113,7 +138,15 @@ def main():
     parser.add_argument('--write', type=Path, help='Replace the progress table between markers in this file.')
     args = parser.parse_args()
 
-    table = build_table(load_game_flow_stats(LEDGER_PATH))
+    game_flow_stats = load_game_flow_stats(LEDGER_PATH)
+    dance_view_stats = None
+    if DANCE_VIEW_LEDGER_PATH.exists():
+        dance_view_stats = load_ledger_stats(
+            DANCE_VIEW_LEDGER_PATH,
+            total_code_bytes=DANCE_VIEW_TEXT_BYTES,
+        )
+
+    table = build_table(game_flow_stats, dance_view_stats)
     if args.write:
         target = args.write if args.write.is_absolute() else ROOT / args.write
         write_readme(target, table)

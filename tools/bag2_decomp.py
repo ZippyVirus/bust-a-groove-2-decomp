@@ -84,6 +84,13 @@ PROGRAMS = {
         archive='extracted/USA/BUST2.BIN', sha1='be2da351b8ec1098ff25f66da022da91063eb9a3', symbols=SELECT_SYMBOLS,
         entries=[dict(name='character_select', archive_entry=5, header=12, size=0x75FC, vram=0x8008F6C0, bss=0x28,
                       components=['Character Select'], text=[(0xAC, 0x69FC)])]),
+    # Split reference for Dance View. The two reconstructed routines are
+    # built and exercised by dance_view_diff.py; there is no overlay link yet.
+    'dance_view_retail': dict(
+        archive='extracted/USA/BUST2.BIN', sha1='cb85dc82151d2301e1b5400b73309353949f4ab9',
+        symbols=['decomp/dance_view/symbols.csv'],
+        entries=[dict(name='dance_view', archive_entry=6, header=12, size=0x2EFC, vram=0x8008F6C0,
+                      components=['Dance View'], text=[(0x2C8, 0x2AAC)])]),
     # Retail USA Game Flow (mode 0, BUST2.BIN entry 4 at 8008F6C0), the retail-path decompilation (2026-11-25).
     # The body is 0xF73B bytes (not a word multiple): split with one zero pad byte, compared without it.
     # Layout (decomp/game_flow/coverage.md): jump tables and strings 0..0x1A4, code 0x1A4..0xF260, data tables to
@@ -1499,6 +1506,8 @@ def main():
     if args.command == 'split':
         split(args.program, args.rebase)
     elif args.command == 'build':
+        if args.program == 'dance_view_retail':
+            parser.error('Dance View has no full overlay link; use tools/dance_view_diff.py to build and test its C')
         sys.exit(build(args.program, args.match, compiler=args.compiler))
     elif args.command == 'report':
         match_functions(args.program, args.compiler)

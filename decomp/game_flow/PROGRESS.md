@@ -1,6 +1,7 @@
 # Byte-exact match of Game Flow (PROGRESS)
 
-STATUS: IN PROGRESS. Branch `opencode/game-flow-psyq-20261221`.
+STATUS: DONE (2026-12-22). 91 of 102 functions give the retail bytes with PsyQ CC1PSX GCC 2.95.2; 11 are marked
+`NONMATCHING` in the source and belong to the byte-exact backfill.
 
 Goal: `src/game_flow_retail` compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`, assembled through
 maspsx) gives the retail bytes, function by function. Score: `python tools/bag2_decomp.py report game_flow_retail`;
@@ -19,12 +20,28 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
 - **Neighbouring records go through the array base** (`fx = g_ScorePanelFx; fx[1].effect`), not `&array[1]`.
 - **Jump tables align relative to the object's own rodata,** as PSYLINK places them (`tools/bag2_decomp.py`).
 
-## Left
-- Match or mark `NONMATCHING` the remaining functions.
-- Behaviour proof of both builds with `game_flow_diff` and the captures being recorded on
-  `opencode/game-flow-capture-20261221`. Until then `link/build.sha256` still names the build verified before this
-  branch, and `compiler` stays `gcc`.
-- Score one main-executable function under CC1PSX 2.95.2.
+## How it works
+
+**Problem.** Two compilers turn the same C into different instructions, so a decompilation can behave like retail and
+still not be the retail source. If the original compiler (CC1PSX GCC 2.95.2) gives the retail bytes, the C has the same
+shape as the original: same types, statement order and data layout.
+
+**Scoring.** `report` compiles each function with CC1PSX, assembles it through maspsx (which copies the original
+assembler's quirks), links it at its own retail address and compares the 32-bit words. Linking each function alone
+matters: one function of the wrong length would otherwise move all later ones and make every call look different.
+
+**Matching one function.** Read the retail listing and ask which C makes the compiler do that, then compile a few dozen
+spellings of it and keep the best. Worked example, `Hud_DrawButtonPopup`: retail stores icon and palette separately in
+each of the 8 button cases, then tests a flag. Our C had one shared store after the switch. Writing the stores in each
+case took the difference from 6,837 points to 94, and an unsigned switch value plus the order of one sum took it to 0.
+
+**What the shape reveals.** `LampFinaleDelay` was declared `[2][3][3]`. Retail computes `(r * 3 + i) * 3`, which the
+compiler only does for `[6][3]` indexed by `r * 3 + i`. `k * 12 + 0x24` added to a base means a pointer to the column
+is held in a variable. `Hud_DrawScore` turned out to read the shake timer of the wrong side in the old C.
+
+**Behaviour.** `game_flow_diff.py` loads RAM and registers recorded from the running retail game, runs the retail
+routine and ours on them, and compares registers, memory and calls. It covers the recorded states only (27 per function
+in most cases, 18 for `LampMeter_UpdateMatchFinale`), so it is evidence, not proof, for the 11 inexact functions.
 
 ## Checkpoint 2026-12-21 23:25: the CC1PSX build links and runs
 
@@ -67,3 +84,20 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
 - `Hud_DrawScore` read the shake timer of side 0 for both sides in the old C; retail uses the side being drawn.
 - Bounded attempts finished without an exact match: `PolyFT4_DrawScaledCenteredY85` and `Command_SelectNext`
   (right size, 1,719 points left).
+
+## Result 2026-12-22
+
+- 91 of 102 exact. New: `Hud_DrawButtonPopup`. `game_flow_diff.py` on this build: 102 pass, 0 fail, 7 `MatchFrame_*`
+  entries have no symbol.
+- `LampMeter_UpdateMatchFinale` 376 of 572 words (was 31), `LampMeter_Update` 256 of 735, `Command_SelectNext` right size.
+- `Match_UpdateFrame` (3,407 words) got no byte-matching attempt. Split its parts first; the 7 `MatchFrame_*` ranges are
+  in it.
+- The GCC 12 build no longer links (`HudPopup_JitterGlyph` is 4 bytes over its slot). Nothing uses it now.
+- `tools/match_search.py` runs with the real compiler. In one minute it improved neither `GameFlow_Init` nor
+  `Hud_DrawJitterWord`.
+
+### More patterns
+- **Index the global in every access** (`g_ButtonPopup[side].timer`), without a record pointer. The compiler shares the
+  address itself, and in the retail registers.
+- **A byte loaded twice** in one block was used once at 16 bits and once at 32: `(s16)(dir << 4)` and `dir * n`.
+- **`x + n * 22 + 0x80` against `x + (n * 22 + 0x80)`** decides whether the constant becomes `-0x80`.

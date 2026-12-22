@@ -1,6 +1,8 @@
 # Bust a Groove 2 (SLUS-01159) Decompilation
 
-This repository is a functional decompilation of the retail Game Flow overlay from Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. It behaves like the original, checked by a differential harness and a cold-booted disc that plays to the credits, but does not produce identical bytes yet.
+This repository contains retail decompilations of Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. Its behavior was checked by a differential harness and a cold-booted disc that plays to the credits; the build does not yet match the retail bytes.
+
+The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3.
 
 You need your own copy of the game; this repository contains no game data.
 
@@ -9,8 +11,9 @@ You need your own copy of the game; this repository contains no game data.
 <!-- progress:start -->
 | Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 80 of 102 functions, 45.4% of bytes |
-| Whole game | - | 379,940 | 15.4% (upper bound: character and stage overlays not counted yet) | 11.9% | 1.5% | 7.0% |
+| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
+| Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | not scored |
+| Whole game | - | 390,152 | 15.3% (upper bound: character and stage overlays not counted yet) | 11.6% | 1.8% | 9.5% |
 <!-- progress:end -->
 
 ## Building
@@ -42,8 +45,12 @@ for GNU `as`), then the usual GNU link. Put `CC1PSX.EXE` from PsyQ 4.6 at `psyq/
 (or set `BAG2_PSYQ_CC1`); the SDK is not redistributed here. Each program picks its compiler with
 `compiler=` in `PROGRAMS` (default `gcc`).
 
-`game_flow_retail` links with GCC 12 (PSn00bSDK) by default. That reproduces the overlay's behaviour, not its
-retail bytes. The same C also compiles with CC1PSX, and one command scores it function by function:
+`game_flow_retail` is built with CC1PSX. 91 of its 102 functions give the retail bytes; the other 11 carry a
+`NONMATCHING` comment in the source with their best result and the reason. The whole build, exact or not, behaves like
+retail in every recorded state (`game_flow_diff.py`). `--compiler gcc` no longer links this program: GCC 12 makes
+`HudPopup_JitterGlyph` 4 bytes longer than its slot.
+
+One command scores it function by function:
 
 ```
 python tools/bag2_decomp.py split game_flow_retail
@@ -55,10 +62,40 @@ bytes, relocations included. A function of the wrong length would otherwise move
 them would count as a difference. The current count is in the Byte-exact column of the progress table. The scores land in
 `BAG2_build/decomp/game_flow_retail/match_report.json`.
 
-`build --compiler psyq` does not link yet: `VsMatch_Update` and `Practice_Update` come out 8 bytes longer than the room
-before the next routine that must stay at its retail address.
+`python tools/match_search.py game_flow_retail <function> --minutes 1` tries small C rewrites of one function against
+the retail bytes. Use it for the last few words; it does not find a different source shape. Run `game_flow_diff.py`
+after adopting anything it writes.
 
 `game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
+
+### Recording captures
+
+`tools/game_flow_capture.py` cold-boots the retail USA disc (read only) in a DuckStation that you own, stops at the
+entry of every Game Flow routine while the game runs, and saves the CPU registers, the 2 MB of RAM and the scratchpad
+(3 per routine by default). It never writes game memory and uses no save states.
+
+Start a windowed DuckStation with its built-in MCP server on a free port, then:
+
+```
+python tools/game_flow_capture.py --port PORT --pid PID --emu-dir DUCKSTATION_DIR --minutes 60
+```
+
+The script must be the emulator's only MCP client, so play by writing commands to `queue.txt` in the output folder,
+one per line (`tap Cross`, `tap Down 2 1`, `shot a.png`, `state`, `missing`); replies appear in `answers.txt`. Play the
+attract demo, 1P, versus and practice, including pause, retry and quit, until `missing` stops shrinking.
+
+Captures go to `BAG2_build/decomp/game_flow_retail/captures/<routine>/` (or `--out`, or `GAME_FLOW_CAPTURES`). They
+are game data: never commit them. To test a build against a set recorded elsewhere (PowerShell):
+
+```
+python tools/bag2_decomp.py build game_flow_retail
+$env:GAME_FLOW_CAPTURES = 'PATH\TO\captures'
+python -B tools/game_flow_diff.py
+```
+
+A routine with no capture is still run, but only from generated states, so its `pass` is weaker evidence. Calls out of
+the routine under test are stubbed and compared by target and arguments, so hardware, sound and drawing are not
+checked.
 
 ## Layout
 

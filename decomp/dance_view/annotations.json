@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "about": "Dance View overlay, USA BUST2.BIN row 6, loaded at 8008F6C0 in game type 4. Retail-only annotations derived from BAG2CE decomp/dance_view/annotations.json.",
+  "sections": [
+    {
+      "component": "Dance View",
+      "functions": [
+        {
+          "entry": "80091C30",
+          "name": "DanceView_Init",
+          "confidence": "Confirmed",
+          "comment": "State 24 init (exe 800354EC): packs the viewed dancer and FF for the other side, writes the stage kind and scene parameters, and calls Scene_LoadStep(0)."
+        },
+        {
+          "entry": "80091D5C",
+          "name": "DanceView_Start",
+          "confidence": "Confirmed",
+          "comment": "Called once the scene loads. Binds the four actor controllers, sets camera and menu state, builds the ROUTE list, sets SPEED to 30, and starts the stage song."
+        },
+        {
+          "entry": "8008FAC4",
+          "name": "DanceView_UpdateScene",
+          "confidence": "Likely",
+          "comment": "Per-frame viewer menu, move requests, camera, zoom and drawing. Unreconstructed.",
+          "evidence": "Retail menu strings at 8008F928 and Actor_RequestClip calls at 80090B68..80090BAC."
+        }
+      ],
+      "labels": [
+        {"address": "800927EE", "name": "DanceView_Speed", "confidence": "Confirmed", "comment": "u16 ticks per beat, initially 30."},
+        {"address": "800927C0", "name": "DanceView_RouteCount", "confidence": "Confirmed", "comment": "Entries in the ROUTE list."},
+        {"address": "800925C0", "name": "DanceView_RouteList", "confidence": "Confirmed", "comment": "8 bytes per entry: clip data word, zero halfword, clip number and padding."},
+        {"address": "8009258C", "name": "DanceView_RouteLists", "confidence": "Confirmed", "comment": "Pointers to the ROUTE clip lists, positive bytes followed by a terminator."},
+        {"address": "800922C8", "name": "DanceView_MenuClips", "confidence": "Likely", "comment": "Clip number per motion-menu entry."},
+        {"address": "80092320", "name": "DanceView_MenuBeats", "confidence": "Likely", "comment": "Length in beats per motion-menu entry."},
+        {"address": "80092458", "name": "DanceView_ZoomMax", "confidence": "Likely", "comment": "s16 per stage kind."},
+        {"address": "80092470", "name": "DanceView_ZoomMin", "confidence": "Likely", "comment": "s16 per stage kind."}
+      ]
+    }
+  ]
+}

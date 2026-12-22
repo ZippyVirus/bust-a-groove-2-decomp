@@ -1,0 +1,3 @@
+kind,address,name,bytes,build,verification
+function,80091C30,DanceView_Init,300,C,synthetic
+function,80091D5C,DanceView_Start,1040,C,synthetic

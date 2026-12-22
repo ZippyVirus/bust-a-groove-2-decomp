@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "about": "Retail pad judgement in the USA main executable, SLUS-01159.",
+  "externals": [
+    {
+      "address": "80011C3C",
+      "name": "PadJudge_ReadBar",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "80011F00",
+      "name": "PadJudge_FinishBar",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "80011758",
+      "name": "PadJudge_CountCommandSteps",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "80011700",
+      "name": "PadJudge_OpenWindow",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "800118F4",
+      "name": "PadJudge_MatchBackward",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "80011A04",
+      "name": "PadJudge_RecognizeCommand",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "80012084",
+      "name": "PadJudge_ResetSides",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    }
+  ]
+}

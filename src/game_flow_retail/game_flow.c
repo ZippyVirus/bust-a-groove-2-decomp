@@ -4251,7 +4251,7 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
         }
     } else if ((u32)(cmd - 0x32) < 0x1F) {      /* special moves 50..80 */
         m->streak++;
-        for (k = 0; k < 0x18; k++) {
+        for (k = 0; k < 0x18; k++) {                /* all three rows of 8 */
             if (cmd == g_SpecialStartIds[0][k]) {
                 m->streak = 1;
                 break;
