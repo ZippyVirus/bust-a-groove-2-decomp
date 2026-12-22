@@ -2613,11 +2613,19 @@
   },
   {
    "address": "8008A318",
-   "name": "g_PackedPlayer",
-   "type": "u8[2]",
+   "name": "g_PackedPlayerP1",
+   "type": "u8",
    "confidence": "Confirmed",
    "evidence": "800962F4 step 1; packed player byte (0x8008A318 P1, 0x8008A319 P2) is costume << 5 | id.",
-   "comment": "Dancer id + costume*32 per side for the scene loader. Retail packed only costume 1 (+0x20)."
+   "comment": "P1's dancer id + costume*32 for the scene loader; a separate variable from P2's (each store loads its own address in retail). Retail packed only costume 1 (+0x20)."
+  },
+  {
+   "address": "8008A319",
+   "name": "g_PackedPlayerP2",
+   "type": "u8",
+   "confidence": "Confirmed",
+   "evidence": "800962F4 step 1; packed player byte (0x8008A318 P1, 0x8008A319 P2) is costume << 5 | id.",
+   "comment": "P2's dancer id + costume*32 for the scene loader. Retail packed only costume 1 (+0x20)."
   },
   {
    "address": "8008A31C",

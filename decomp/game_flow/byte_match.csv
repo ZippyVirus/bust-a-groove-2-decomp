@@ -8,7 +8,7 @@ Cpu_AdvanceCommandInput,664,668,4,167,no
 Dancer_StartVibration,40,40,10,10,yes
 Dancer_VibrationEventB,8,8,2,2,yes
 Dancer_VibrationEventC,8,8,2,2,yes
-FeverTime_Begin,372,372,87,93,no
+FeverTime_Begin,372,372,93,93,yes
 FeverTime_Update,224,224,56,56,yes
 GameFlow_FinishMatch,880,880,86,220,no
 GameFlow_Init,200,212,3,53,no
@@ -22,7 +22,7 @@ HudPopup_InitGlyphs,344,344,86,86,yes
 HudPopup_JitterGlyph,824,724,4,206,no
 HudPopup_JitterNone,8,8,2,2,yes
 HudPopup_LayoutGlyphs,284,264,7,71,no
-HudPopup_ResetSide,196,192,16,49,no
+HudPopup_ResetSide,196,196,49,49,yes
 HudPopup_Spawn,112,112,28,28,yes
 HudPopup_StartMissText,52,52,13,13,yes
 HudPopup_UpdateGlyphs,1164,1108,4,291,no
@@ -38,7 +38,7 @@ Hud_DrawButtonPopup,1692,1356,1,423,no
 Hud_DrawCommandFrame,608,604,38,152,no
 Hud_DrawCommandRow,1084,1024,4,271,no
 Hud_DrawJitterWord,504,492,23,126,no
-Hud_DrawMatchOverlay,460,448,17,115,no
+Hud_DrawMatchOverlay,460,444,12,115,no
 Hud_DrawNameLabel,540,540,4,135,no
 Hud_DrawScore,1216,868,4,304,no
 Hud_DrawScorePanelP1,344,344,80,86,no
@@ -57,12 +57,12 @@ LoopSfx_StartPair,148,148,31,37,no
 LoopSfx_UpdateFade,632,556,10,158,no
 MatchEnd_DecideWinner,1592,1576,87,398,no
 MatchEnd_WaitIdleAndBranch,280,280,70,70,yes
-Match_Prepare,944,924,13,236,no
-Match_ResetState,596,596,127,149,no
+Match_Prepare,944,928,16,236,no
+Match_ResetState,596,596,149,149,yes
 Match_SetExitPhase,16,16,4,4,yes
 Match_StartMusic,244,244,61,61,yes
 Match_StopAudio,60,60,15,15,yes
-Match_Update,552,548,53,138,no
+Match_Update,552,552,138,138,yes
 Match_UpdateFrame,13628,12864,151,3407,no
 Match_WaitBeatIndex,48,48,12,12,yes
 Match_WaitBeatPassed,56,56,14,14,yes
@@ -82,7 +82,7 @@ PracticeResult_WaitReplayEnd,44,44,11,11,yes
 Practice_DrawHud,516,516,129,129,yes
 Practice_ExitToMenu,104,104,26,26,yes
 Practice_Init,116,116,29,29,yes
-Practice_LoadScene,736,736,174,184,no
+Practice_LoadScene,736,736,184,184,yes
 Practice_Update,732,732,183,183,yes
 Result_DrawDraw,276,276,69,69,yes
 Result_DrawLose1P,552,552,138,138,yes
@@ -98,6 +98,6 @@ TimingGauge_ScaleToPixels,112,112,28,28,yes
 TimingGauge_TimeToX,152,152,38,38,yes
 VsMatch_Exit,200,200,50,50,yes
 VsMatch_Init,108,108,27,27,yes
-VsMatch_LoadScene,612,608,56,153,no
+VsMatch_LoadScene,612,612,153,153,yes
 VsMatch_Update,348,348,87,87,yes
 func_800962EC,8,8,2,2,yes

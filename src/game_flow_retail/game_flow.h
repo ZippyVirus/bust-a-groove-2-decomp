@@ -56,7 +56,7 @@ extern s16 g_GameType;               /* 8005E6A4 */
 extern s32 g_UnknownE6CC;
 extern s32 g_XaWaitStart;
 extern u8 g_MatchMusicStarted;
-extern u8 g_RetryRequested;
+extern s8 g_RetryRequested;
 extern u8 g_PracticeCommentPlayed;
 extern u32 g_Score[2];
 extern s16 g_ScoreTierThresholds[4];
@@ -75,7 +75,7 @@ extern s8 g_ChallengerFlag;          /* read signed (lb) by VsMatch_Exit */
 extern u8 g_StageSkipEnabled;
 extern SaveBlock g_Save;             /* 8004F650 */
 extern u8 g_MatchWinner;             /* 0 none, else winning side + 1 */
-extern u8 g_ActiveSide;
+extern s8 g_ActiveSide;
 extern s32 g_TotalScore;
 extern s8 g_PauseActive;
 extern u8 g_BeatTick, g_BeatAheadTick, g_JudgeTick, g_BarTick;

@@ -528,7 +528,8 @@ Runtime/global,8008A308,g_SceneStage,global u8,Likely,docs/ANSWER_KEY_STAGES.md 
 Runtime/global,8008A30C,g_FeverParam,global u32,Unknown,Set on the Fever path (match_end_vs_practice.c).
 Runtime/global,8008A310,g_SceneParam310,global pointer,Unknown,800962F4 stores 0x800DDF98 (also passed to FUN_8001DFAC).
 Runtime/global,8008A314,g_SceneParam314,global pointer,Unknown,800962F4 stores 0x80155234.
-Runtime/global,8008A318,g_PackedPlayer,global u8[2],Confirmed,"800962F4 step 1; packed player byte (0x8008A318 P1, 0x8008A319 P2) is costume << 5 | id."
+Runtime/global,8008A318,g_PackedPlayerP1,global u8,Confirmed,"800962F4 step 1; packed player byte (0x8008A318 P1, 0x8008A319 P2) is costume << 5 | id."
+Runtime/global,8008A319,g_PackedPlayerP2,global u8,Confirmed,"800962F4 step 1; packed player byte (0x8008A318 P1, 0x8008A319 P2) is costume << 5 | id."
 Runtime/global,8008A31C,g_FeverDancer,global pointer,Likely,The dancer is *0x8008A31C; FeverTime_Begin stores the winner's 0x80060E30 entry.
 Runtime/global,8008A34C,g_XaCurPos,global int,Unknown,docs/PS1_SDK_REFERENCE.md: position packed minute<<16|second<<8|sector; compared with 0x8005F7D4 to detect that the stream moved (docs/ENDINGS.md).
 Runtime/global,8008A350,g_XaTrackPlaying,global s16,Likely,"docs/PS1_SDK_REFERENCE.md: track now playing, -1 = none."
