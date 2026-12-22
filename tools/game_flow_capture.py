@@ -193,6 +193,8 @@ def pump():
             if f[0] == 'tap':
                 for _ in range(int(f[2]) if len(f) > 2 else 1):
                     slot = int(f[3]) if len(f) > 3 else 0
+                    while call('get_status')['state'] == 'paused':   # a press sent while stopped would be lost
+                        on_break(); call('continue')
                     call('press_button', button=f[1], slot=slot, duration_frames=3); time.sleep(.12)
                     call('release_button', button=f[1], slot=slot); time.sleep(.35)
             elif f[0] == 'hold':
