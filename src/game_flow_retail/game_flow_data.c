@@ -6,6 +6,15 @@
  * retail; the bytes between objects are zero alignment padding. The built overlay is byte-identical to the build that
  * linked the split's data, so every address below is the retail address. Names, types and evidence: game_flow.c's
  * declarations, decomp/game_flow/retail_symbols.csv and decomp/game_flow/annotations.json. */
+#include "common.h"
+#include "game_flow_types.h"
+
+/* The overlay's own variables: CC1PSX places them in the order it first sees them, so they are declared here in
+ * address order before game_flow.h (which declares g_ScoreCounter). */
+extern s16 g_ResultBannerTimer;
+extern ScorePanelFx g_ScorePanelFx[2];
+extern AttackStockAnim g_AttackStockAnim[2];
+
 #include "game_flow.h"
 
 #define ALIGNED __attribute__((aligned(4)))

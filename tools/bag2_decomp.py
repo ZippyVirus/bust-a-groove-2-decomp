@@ -1186,7 +1186,9 @@ def linker_script(program, ld, replaced=None, swallowed=()):
 
     ld = re.sub(r'(\S+?\.c\.o)\(\.text\);', expand_text, ld)
     if PROGRAMS[program].get('pin_functions'):
-        pass                                   # retail rodata (.rodata) stays first; C's .rodata.* follows the code
+        # Retail rodata stays first: the overlay's ID word (its own section: retail had it in an earlier object, so
+        # the 8-byte aligned jump tables start 4 bytes in), then CC1PSX's .rodata. GCC 12's .rodata.* follows the code.
+        ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.overlay_id);\n        \1(.rodata);', ld)
     else:
         ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
     late = PROGRAMS[program].get('text_after_data', [])

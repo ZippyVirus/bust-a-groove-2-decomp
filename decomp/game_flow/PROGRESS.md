@@ -25,3 +25,17 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
   `opencode/game-flow-capture-20261221`. Until then `link/build.sha256` still names the build verified before this
   branch, and `compiler` stays `gcc`.
 - Score one main-executable function under CC1PSX 2.95.2.
+
+## Checkpoint 2026-12-21 23:25: the CC1PSX build links and runs
+
+- `build game_flow_retail --compiler psyq` links. Three things were needed: LampMeter_Update rewritten (it overran
+  its slot by 12 bytes), the overlay ID word in its own section (`.overlay_id`: retail's jump tables start 4 bytes into
+  the overlay, so the ID was in an earlier object), and the overlay's variables declared in address order in
+  game_flow_data.c (CC1PSX places them in the order it first sees them).
+- Behaviour of that build against the captures (`game_flow_diff.py`): 101 pass, 1 FAIL
+  (HudPopup_DrawSpinningGlyph: one word at 801FFDE8, probably left-over stack), 7 without a symbol.
+- The GCC 12 build no longer links (GameFlow_Update is 16 bytes over its slot), so `compiler='psyq'` is next.
+- The report shows 73 exact, not 80: it probably still assumes .rodata starts at the ID word (only functions using
+  strings or jump tables dropped). Next: teach the scorer (tools/match_report.py) the 4-byte start, expect 80.
+- A text search (climb) that does not reach an exact match may change types and so behaviour: adopt only exact
+  results, or run game_flow_diff.py first.

@@ -51,7 +51,7 @@ void LampMeter_Init(void)
 
 /* 8008F6C0: the overlay id word. Every mode overlay starts with its id (Title 8, Stage Play 7, Select 6, Dance View 5,
  * Game Flow 4); it must stay the first word of the image (first object in this file's .rodata). */
-const s32 GameFlow_OverlayId = 4;
+const s32 GameFlow_OverlayId __attribute__((section(".overlay_id"))) = 4;
 
 extern u8 LampFinaleDelay[2][3][3]; /* 8009E928: two tables of fly-out delays [column][lamp] */
 extern s16 g_SinTable[];             /* 4096 entries, 4096 = 1.0 */
@@ -75,138 +75,123 @@ extern u8 LampFlyoffDir[];          /* 8009E920: [2][3] spin directions (1 / 0xF
  * state 3 spins by dir * frame step^2 * 32. */
 void LampMeter_Update(void)
 {
-    LampMeter *m = &g_LampMeter;
     u8 u0 = g_HudSprites[0].u + 0xF0, v0 = g_HudSprites[0].v + 0xF8;
     u8 steady[3];
     MeterColumn *col;
     MeterLamp *lamp;
-    s32 l, j, n;
-    if (m->event[0] >= 6) {
-        col = m->col + (m->event[0] - 6);
+    s32 l, j, r;
+    if (g_LampMeter.event[0] >= 6) {
+        l = g_LampMeter.event[0] - 6;
+        col = &g_LampMeter.col[l];
         col->count = col->count % 3 + 1;
-        n = col->shown;
-        if (n == 3) {
-            col->flyoff_active = 1;
-            col->flyoff[2].state = 1;
-            col->flyoff[1].state = 1;
-            col->flyoff[0].state = 1;
+        if (col->shown == 3) {
             col->pending++;
+            col->flyoff_active = 1;
+            col->flyoff[0].state = col->flyoff[1].state = col->flyoff[2].state = 1;
         } else {
-            col->shown = n + 1;
-            (col->lit + (u8)(n + 1) - 1)->state = 3;     /* the lamp just shown */
+            col->shown++;
+            lamp = &col->lit[col->shown - 1];
+            lamp->state = 3;                              /* the lamp just shown */
         }
     }
-    if (m->event[1] >= 6) {
-        col = m->col + (m->event[1] - 6);
+    if (g_LampMeter.event[1] >= 6) {
+        l = g_LampMeter.event[1] - 6;
+        col = &g_LampMeter.col[l];
         col->count = col->count % 3 + 1;
-        n = col->shown;
-        if (n == 3) {
+        if (col->shown == 3) {
             col->pending++;
-            if (m->event[0] != m->event[1]) {
+            if (g_LampMeter.event[0] != g_LampMeter.event[1]) {
                 col->flyoff_active = 1;
-                col->flyoff[2].state = 1;
-                col->flyoff[1].state = 1;
-                col->flyoff[0].state = 1;
+                col->flyoff[0].state = col->flyoff[1].state = col->flyoff[2].state = 1;
             }
         } else {
-            col->shown = n + 1;
-            lamp = col->lit + (u8)(n + 1) - 1;
+            col->shown++;
+            lamp = &col->lit[col->shown - 1];
             lamp->state = 3;
-            if (m->event[0] == m->event[1])
+            if (g_LampMeter.event[0] == g_LampMeter.event[1])
                 lamp->state = 1;
         }
     }
-    if ((m->event[0] | m->event[1]) != 0) {
-        if (m->col[0].count == m->col[1].count && m->col[0].count == m->col[2].count) {
-            u8 a = m->event[0], b = m->event[1];
-            m->matched = 1;
-            m->match_by[0] = a / 6;
-            m->match_by[1] = b / 6;
+    if ((g_LampMeter.event[0] | g_LampMeter.event[1]) != 0) {
+        if (g_LampMeter.col[0].count == g_LampMeter.col[1].count && g_LampMeter.col[0].count == g_LampMeter.col[2].count) {
+            g_LampMeter.matched = 1;
+            g_LampMeter.match_by[0] = g_LampMeter.event[0] / 6;
+            g_LampMeter.match_by[1] = g_LampMeter.event[1] / 6;
         }
-        m->event[0] = 0;
-        m->event[1] = 0;
+        g_LampMeter.event[0] = 0;
+        g_LampMeter.event[1] = 0;
     }
     for (l = 0; l < 3; l++) {
         u8 finished = 0;
-        s32 r;
-        col = &m->col[l];
-        r = rand() & 1;
-        for (j = 0; j < col->flyoff_active * 3; j++) {
+        col = &g_LampMeter.col[l];
+        for (j = 0, r = rand() & 1; j < col->flyoff_active * 3; j++) {
             s16 x = l * 16 + 0xEF;
             s16 y = 219 - j * 7;
-            u16 clut = g_HudSprites[1].clut + ((l + 1) << 6);
-            s16 m1, t, dur, rot;
-            lamp = col->flyoff + j;
+            u16 clut;
+            s16 m1;
+            lamp = &col->flyoff[j];
+            clut = g_HudSprites[1].clut + ((l + 1) << 6);
             switch (lamp->state) {
             case 0:
                 break;
             case 1:
-                lamp->duration = 8;
-                lamp->field_0x00 = 0;
                 lamp->angle = 0;
+                lamp->duration = 8;
                 lamp->dir = LampFlyoffDir[j + r * 3];
+                lamp->field_0x00 = 0;
                 lamp->state++;
                 if (col->pending != 0) {
                     col->shown = 0;
-                    col->lit[2].state = 0;
-                    col->lit[1].state = 0;
-                    col->lit[0].state = 0;
+                    col->lit[0].state = col->lit[1].state = col->lit[2].state = 0;
                     do {
-                        n = col->shown;
-                        (col->lit + n)->state = 3 - n * 2;
+                        col->lit[col->shown].state = 3 - col->shown * 2;
+                        col->shown++;
                         col->pending--;
-                        col->shown = n + 1;
                     } while (col->pending != 0);
                 }
                 /* fall through */
             case 2:
-                m1 = (j + 1) * (lamp->dir << 3);
-                t = lamp->timer;
-                dur = lamp->duration;
-                rot = ((u16)lamp->angle + lamp->dir * (g_FrameStep << 5)) & 0xFFF;
-                lamp->angle = rot;
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (m1 * t) / dur), (s16)(y - (t << 4) / dur),
-                                              u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage, 0x1000,
-                                              lamp->angle, g_OrderingTableTop);
-                t = (u16)lamp->timer + (u16)g_FrameStep;
-                lamp->timer = t;
-                if (t >= lamp->duration) {
+                m1 = (j + 1) * (lamp->dir * 8);
+                lamp->angle = (lamp->angle + lamp->dir * (g_FrameStep * 32)) & 0xFFF;
+                y -= (lamp->timer * 16) / lamp->duration;
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x + (m1 * lamp->timer) / lamp->duration, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                                              0x1000, lamp->angle, g_OrderingTableTop);
+                lamp->timer += g_FrameStep;
+                if (lamp->timer >= lamp->duration) {
                     lamp->timer = 0;
                     lamp->duration = 0x18;
                     lamp->state++;
                 }
                 break;
             case 3:
-                m1 = (j + 1) * (lamp->dir << 3);
-                t = lamp->timer;
-                dur = lamp->duration;
-                rot = ((u16)lamp->angle + lamp->dir * (g_FrameStep << 5) * g_FrameStep) & 0xFFF;
-                lamp->angle = rot;
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)((s16)(x + m1) + (m1 * t) / dur),
-                                              (s16)(y + (t * 83) / dur), u0, v0, clut, 0xF, 6,
-                                              g_HudSprites[0].tpage, 0x1000, lamp->angle,
-                                              g_OrderingTableTop);
-                t = (u16)lamp->timer + (u16)g_FrameStep;
-                lamp->timer = t;
-                if (t >= lamp->duration) {
+                m1 = (j + 1) * (lamp->dir * 8);
+                lamp->angle = (lamp->angle + lamp->dir * (g_FrameStep * 32) * g_FrameStep) & 0xFFF;
+                y += (lamp->timer * 83) / lamp->duration;
+                x += m1;
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x + (m1 * lamp->timer) / lamp->duration, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                                              0x1000, lamp->angle, g_OrderingTableTop);
+                lamp->timer += g_FrameStep;
+                if (lamp->timer >= lamp->duration) {
                     lamp->timer = 0;
                     lamp->duration = 0;
                     lamp->state++;
                 }
                 break;
             case 4:
-                if (++finished >= 3)
+                finished++;
+                if (finished >= 3)
                     col->flyoff_active = 0;
                 break;
             }
         }
         steady[l] = 0;
         for (j = 0; j < col->shown; j++) {
-            s16 x = l * 16 + 0xEF;
-            s16 y = 219 - j * 7;
-            u16 clut = g_HudSprites[1].clut + ((l + 1) << 6);
-            s16 t;
-            lamp = col->lit + j;
+            s16 x, y;
+            u16 clut;
+            lamp = &col->lit[j];
+            x = l * 16 + 0xEF;
+            y = 219 - j * 7;
+            clut = g_HudSprites[1].clut + ((l + 1) << 6);
             switch (lamp->state) {
             case 0:
                 break;
@@ -216,11 +201,10 @@ void LampMeter_Update(void)
                 lamp->state++;
                 /* fall through */
             case 2:
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
-                t = (u16)lamp->timer + (u16)g_FrameStep;
-                lamp->timer = t;
-                if (t >= lamp->duration)
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                                              0x1000, 0, g_OrderingTableTop);
+                lamp->timer += g_FrameStep;
+                if (lamp->timer >= lamp->duration)
                     lamp->state++;
                 break;
             case 3:
@@ -232,12 +216,10 @@ void LampMeter_Update(void)
                 /* fall through */
             case 4:
                 lamp->scale = 0x2000 - g_SinTable[(((lamp->timer << 10) / lamp->duration) & 0xFFF) + 0x400] * 2;
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              g_HudSprites[0].tpage, lamp->scale, 0,
-                                              g_OrderingTableTop);
-                t = (u16)lamp->timer + (u16)g_FrameStep;
-                lamp->timer = t;
-                if (t >= lamp->duration) {
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                                              lamp->scale, 0, g_OrderingTableTop);
+                lamp->timer += g_FrameStep;
+                if (lamp->timer >= lamp->duration) {
                     lamp->scale = 0x2000;
                     lamp->timer = 0;
                     lamp->duration = 0x10;
@@ -246,33 +228,33 @@ void LampMeter_Update(void)
                 break;
             case 5:
                 lamp->scale = 0x2000 - g_SinTable[((lamp->timer << 10) / lamp->duration) & 0xFFF];
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              g_HudSprites[0].tpage, lamp->scale, 0,
-                                              g_OrderingTableTop);
-                t = (u16)lamp->timer + (u16)g_FrameStep;
-                lamp->timer = t;
-                if (t >= lamp->duration) {
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                                              lamp->scale, 0, g_OrderingTableTop);
+                lamp->timer += g_FrameStep;
+                if (lamp->timer >= lamp->duration) {
                     lamp->scale = 0x1000;
                     lamp->state++;
                     if (j == 2 && col->pending != 0) {
-                        col->flyoff_active = 1;
                         col->shown = 0;
-                        col->flyoff[2].state = 1;
-                        col->flyoff[1].state = 1;
-                        col->flyoff[0].state = 1;
+                        col->flyoff_active = 1;
+                        col->flyoff[0].state = col->flyoff[1].state = col->flyoff[2].state = 1;
                     }
                 }
                 break;
             case 6:
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                                              0x1000, 0, g_OrderingTableTop);
                 steady[l]++;
                 break;
             }
         }
     }
-    if (m->matched == 1 && m->col[0].count + m->col[1].count + m->col[2].count == steady[0] + steady[1] + steady[2])
-        m->finale = 1;
+    if (g_LampMeter.matched == 1) {
+        l = g_LampMeter.col[0].count + g_LampMeter.col[1].count + g_LampMeter.col[2].count;
+        j = steady[0] + steady[1] + steady[2];
+        if (l == j)
+            g_LampMeter.finale = 1;
+    }
 }
 
 /* 800905B8 (2288 B) Retail: lamp-meter handler of the 1P lamp-match finale (finale_state). 1: the top lamp of
@@ -285,8 +267,8 @@ void LampMeter_Update(void)
  * quirks kept: every column uses column 0's lamp count, and the spin step is (dir as unsigned) * frame step * 32. */
 void LampMeter_UpdateMatchFinale(void)
 {
-    LampMeter *m = &g_LampMeter;
     u8 u0 = g_HudSprites[0].u + 0xF0, v0 = g_HudSprites[0].v + 0xF8;
+    LampMeter *m = &g_LampMeter;
     s32 i, j, k;
     MeterLamp *lamp;
     switch (m->finale_state) {
@@ -295,14 +277,14 @@ void LampMeter_UpdateMatchFinale(void)
     case 1:
         k = (u8)(m->col[0].count - 1);
         lamp = m->col[0].lit + k;
-        lamp->timer = 0;
         lamp->duration = 0x20;
         m->pulse_count = 0;
-        g_LampMatchPlayers = g_LampMatchLatched = m->match_by[0] + m->match_by[1] * 2;
+        g_LampMatchLatched = g_LampMatchPlayers = m->match_by[0] + m->match_by[1] * 2;
+        lamp->timer = 0;
         m->finale_state++;
         /* fall through */
     case 2: {
-        s32 a;
+        u16 a;
         s16 y, scale, t;
         k = (u8)(m->col[0].count - 1);
         lamp = m->col[0].lit + k;
@@ -310,18 +292,18 @@ void LampMeter_UpdateMatchFinale(void)
         y = 219 - k * 7;
         scale = (u16)g_SinTable[a & 0xFFF] + 0x1000;
         for (i = 0; i < 3; i++) {
-            s16 x = i * 16 + 0xEF;
+            s32 x = i * 16 + 0xEF;
             u16 clut = g_HudSprites[1].clut + ((i + 1) << 6);
             PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
                                           scale, 0, g_OrderingTableTop);
             for (j = 0; j < k; j++)
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, (s16)(219 - j * 7), u0, v0, clut, 0xF, 6,
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, (219 - j * 7), u0, v0, clut, 0xF, 6,
                                               g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
             t = (u16)lamp->timer + (u16)g_FrameStep;
             lamp->timer = t;
             if (t >= lamp->duration) {
-                lamp->timer = 0;
                 lamp->duration = 0x20;
+                lamp->timer = 0;
                 if ((u8)++m->pulse_count >= m->pulse_limit) {
                     m->pulse_count = 0;
                     m->pulse_limit = 1;
@@ -337,11 +319,11 @@ void LampMeter_UpdateMatchFinale(void)
         MeterColumn *col = m->col;
         for (i = 0; i < 3; i++, col++) {
             u8 *delay = LampFinaleDelay[r][i];
-            col->flyoff_active = 1;
             j = m->col[0].count - 1;
+            col->flyoff_active = 1;
             for (lamp = col->lit + j; j >= 0; j--, lamp--) {
-                lamp->timer = 0;
                 lamp->duration = *delay++;
+                lamp->timer = 0;
                 lamp->dir = 1 - (rand() & 1) * 2;
                 lamp->scale = 0x1000;
                 lamp->state = 1;
@@ -355,8 +337,8 @@ void LampMeter_UpdateMatchFinale(void)
             MeterColumn *col = &m->col[i];
             u8 done = 0;
             for (j = 0; j < m->col[0].count; j++) {
-                s16 x = i * 16 + 0xEF;
                 s16 y = 219 - j * 7;
+                s16 x = i * 16 + 0xEF;
                 u16 clut = g_HudSprites[1].clut + ((i + 1) << 6);
                 s16 m1, t, dur, rot;
                 lamp = col->lit + j;
@@ -375,12 +357,12 @@ void LampMeter_UpdateMatchFinale(void)
                     }
                     break;
                 case 2:
-                    m1 = (j + 1) * (lamp->dir << 4);
                     t = lamp->timer;
                     dur = lamp->duration;
                     rot = ((u16)lamp->angle + lamp->dir * (g_FrameStep << 5)) & 0xFFF;
                     lamp->angle = rot;
-                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (m1 * t) / dur),
+                    m1 = (j + 1) * (lamp->dir << 4);
+                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (t * m1) / dur),
                                                   (s16)(y - (t << 5) / dur), u0, v0, clut, 0xF, 6,
                                                   g_HudSprites[0].tpage, 0x1000, lamp->angle,
                                                   g_OrderingTableTop);
@@ -442,18 +424,18 @@ void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, 
     s32 s = g_SinTable[angle & 0xFFF];
     s32 ax = (s32)((u32)(c * hw - s * hh) * (u32)scale) >> 24;
     s32 ay = (s32)((u32)(s * hw + c * hh) * (u32)scale) >> 24;
-    s32 bx = (s32)((u32)(c * -hw - s * hh) * (u32)scale) >> 24;
+    u16 bx = (s32)((u32)(c * -hw - s * hh) * (u32)scale) >> 24;
     s32 by = (s32)((u32)(s * -hw + c * hh) * (u32)scale) >> 24;
     POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
     g_PrimNext = (u8 *)(p + 1);
     p->r0 = r;
     p->g0 = g;
+    p->u1 = u + w;
     p->b0 = b;
+    p->u2 = u;
     p->u0 = u;
     p->v0 = v;
-    p->u1 = u + w;
     p->v1 = v;
-    p->u2 = u;
     p->v2 = v + h;
     p->u3 = u + w;
     p->v3 = v + h;
@@ -465,8 +447,8 @@ void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, 
     p->y1 = cy - by;
     p->x2 = cx + bx;
     p->y2 = cy + by;
-    p->x3 = cx + ax;
     p->y3 = cy + ay;
+    p->x3 = cx + ax;
     SetPolyFT4(p);
     GF_ADD_PRIM(ot, p);
 }
@@ -722,12 +704,12 @@ void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v,
     sw = (scale * w) >> 12;
     sh = ((scale * h) * 85 / 100) >> 12;
     x0 = cx - sw / 2;
-    x1 = x0 + sw;
     y0 = cy - sh / 2;
+    x1 = x0 + sw;
     y1 = y0 + sh;
         g_PrimNext = (u8 *)(p + 1);
     SetPolyFT4(p);
-    if (semi != 0)
+    if (0 != semi)
         SetSemiTrans(p, 1);
     if (semi != 0)
         tpage = tpage | ((semi - 1) << 5);
@@ -741,13 +723,13 @@ void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v,
     p->tpage = tpage;
     p->clut = clut;
     p->x0 = x0;
-    p->y0 = y0;
+    p->y3 = y1;
     p->x1 = x1;
+    p->y2 = y1;
     p->y1 = y0;
     p->x2 = x0;
-    p->y2 = y1;
     p->x3 = x1;
-    p->y3 = y1;
+    p->y0 = y0;
     GF_ADD_PRIM(ot, p);
 }
 
@@ -759,12 +741,12 @@ s32 rand(void);
 void HudPopup_JitterGlyph(PopupGlyph *g, s32 type_arg, s32 index_arg)
 {
     u8 type = type_arg, index = index_arg;
-    s16 scale;
+    u32 scale;
     switch (type) {
     case 0:
     case 1:
     case 2:
-        g->y = (u16)g->home_y - 1 + rand() % 2;
+        g->y = g->home_y - 1 + rand() % 2;
         if (index != 0)
             goto common;
         if (type != 2)
@@ -783,7 +765,7 @@ void HudPopup_JitterGlyph(PopupGlyph *g, s32 type_arg, s32 index_arg)
     case 4:
     case 5:
         g->x = (u16)g->home_x - 2 + rand() % 5;
-        g->y = (u16)g->home_y - 2 + rand() % 5;
+        g->y = g->home_y - 2 + rand() % 5;
         if (type == 4 || index != 0)
             goto common;
         scale = (rand() % 16) * 0x60 + 0xF00;
@@ -1012,7 +994,7 @@ void Hud_DrawJitterWord(void)
         PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, x, y, (u8)(g_HudSprites[2].u + JitterWord_Glyphs[i].u), (u8)(g_HudSprites[2].v + JitterWord_Glyphs[i].v),
                                        (u16)(g_HudSprites[2].clut + (g->clut_row << 6)), JitterWord_Glyphs[i].w, JitterWord_Glyphs[i].h, g_HudSprites[2].tpage, scale,
                                        0, g_OrderingTableTop + 1);
-        pen = pen + (JitterWord_Glyphs[i].w + JitterWord_XAdjust[i]);
+        pen = pen + JitterWord_XAdjust[i] + JitterWord_Glyphs[i].w;
     }
 }
 
@@ -2651,9 +2633,9 @@ extern u8 g_CommandsStarted;
  * others' on the other beats. Each sprite and its DR_TPAGE go into ordering table slot 3. */
 void Hud_DrawCommandFrame(s32 x, s32 y)
 {
+    u16 tpage = g_HudSprites[0].tpage;
     s32 shiftLast = 0, shiftOther = 0;
     u32 phase = g_BeatAheadIndex & 3;
-    u16 tpage = g_HudSprites[0].tpage;
     s32 px = x;
     s32 clutLast, clutOther;
     s32 i;
@@ -2698,11 +2680,11 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
         sprt->g0 = 0x7F;
         sprt->b0 = 0x7F;
         sprt->x0 = px;
+        sprt->y0 = y;
         sprt->u0 = u;
         sprt->v0 = v;
         sprt->clut = clut;
         sprt->h = 0x11;
-        sprt->y0 = y;
         sprt->w = 0x1C;
         SetDrawTPage(mode, 1, 1, tpage);
         px += 0x1C;
@@ -2793,8 +2775,8 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
         case 0x10:
             u = 0xB6;
         face:
-            v = 0x4D;
             clut = g_HudSprites[4].clut;
+            v = 0x4D;
             row = 0xE;
             break;
         case 0x20:
@@ -2820,9 +2802,9 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
             row = 2;
             du = 0x96;
         dpad:
-            clut = g_HudSprites[9].clut;
             u = u0 + du;
             v = v0 + 0x40;
+            clut = g_HudSprites[9].clut;
             break;
         }
         progress = g_SideAnim[side].steps_entered;
@@ -2836,17 +2818,17 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
         sprt = (SPRT *)(mode + 1);
         g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
-        tpage = g_HudSprites[0].tpage;
         sprt->r0 = shade;
         sprt->g0 = shade;
         sprt->b0 = shade;
+        tpage = g_HudSprites[0].tpage;
         sprt->x0 = px;
         sprt->u0 = u;
         sprt->v0 = v;
         sprt->y0 = y + 2;
+        sprt->h = 0xD;
         sprt->w = 0x15;
         sprt->clut = clut + (row << 6);
-        sprt->h = 0xD;
         SetDrawTPage(mode, 1, 1, tpage);
         ot = g_OrderingTableTop;
         GF_ADD_PRIM(ot + 3, sprt);
@@ -2855,13 +2837,12 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
     }
     Hud_DrawCommandFrame(x, y);
     if (g_GameType == 3) {
-        SideAnim *sa = g_SideAnim + side;
         s16 rect[4];
-        if (sa->gauge_flash_req != 0 && g_CommandsStarted != 0)
-            sa->gauge_flash_timer = 0x3C;
-        TimingGauge_Draw(x + 2, y + 0x13, side, sa->gauge_flash_timer);
-        rect[0] = x;
+        if ((g_SideAnim + side)->gauge_flash_req != 0 && g_CommandsStarted != 0)
+            (g_SideAnim + side)->gauge_flash_timer = 0x3C;
+        TimingGauge_Draw(x + 2, y + 0x13, side, (g_SideAnim + side)->gauge_flash_timer);
         rect[1] = y + 0x13;
+        rect[0] = x;
         rect[2] = 0xBC;
         rect[3] = 3;
         Tile_AddRect(rect, TimingGauge_ColorBase, g_OrderingTableTop + 3);
@@ -3217,7 +3198,6 @@ static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, u8 *ids)
  * cpu_variant = 0. Last, the pad judge window opens with the input delay. */
 void Command_SelectNext(void)
 {
-    s32 beats = g_SectionBeatsLeft;
     s32 s;
     for (s = 0; s < 2; s++) {
         MatchSide *m;
@@ -3230,14 +3210,14 @@ void Command_SelectNext(void)
         m = g_MatchSide + s;
         if (m->sitout_bars != 0) {
             m->command_id = 0;
-        } else if ((beats < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0) {
+        } else if (((g_SectionBeatsLeft) < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0) {
             m->command_id = 0;
         } else if (g_SectionTurn == 3) {
             s32 sp = m->last_result;
             if (sp != 0 && sp < 0x2B)
                 m->command_id = Cmd_BothTurnPairTable[sp * 2 + (m->last_perfect ^ 1)];
             else
-                m->command_id = g_CmdByLevel[(u16)m->level];
+                m->command_id = g_CmdByLevel[m->level];
         } else if (g_SectionTurn != s + 1) {
             m->command_id = 0;
         } else {
@@ -3248,22 +3228,21 @@ void Command_SelectNext(void)
                 pick = m->command_id == 0;
             }
             if (pick) {
-                s32 lv = (u16)m->level;
                 s32 cls;
-                if (beats < 6)
+                if ((g_SectionBeatsLeft) < 6)
                     cls = 0;
-                else if (beats < 10)
+                else if ((g_SectionBeatsLeft) < 10)
                     cls = 1;
-                else if (beats < 14)
+                else if ((g_SectionBeatsLeft) < 14)
                     cls = 0;
                 else
-                    cls = beats < 0x12 ? 2 : 0;
+                    cls = (g_SectionBeatsLeft) < 0x12 ? 2 : 0;
                 if (cls == 0)
-                    m->command_id = Command_PickStart(m->special_used_a, 2, lv >> 1, g_SpecialStartIds);
+                    m->command_id = Command_PickStart(m->special_used_a, 2, ((u16)m->level) >> 1, g_SpecialStartIds);
                 else if (cls == 1)
-                    m->command_id = Command_PickStart(m->special_used_b, 5, lv * 5 / 4, g_SpecialStartIds + 8);
+                    m->command_id = Command_PickStart(m->special_used_b, 5, ((u16)m->level) * 5 / 4, g_SpecialStartIds + 8);
                 else
-                    m->command_id = Command_PickStart(m->special_used_c, 3, lv * 3 / 4, g_SpecialStartIds + 0x10);
+                    m->command_id = Command_PickStart(m->special_used_c, 3, ((u16)m->level) * 3 / 4, g_SpecialStartIds + 0x10);
             }
         }
         id = m->command_id;
@@ -3373,16 +3352,17 @@ void TimingGauge_ScaleToPixels(s32 width) __attribute__((noinline));
 void Chart_Load(s32 chart)
 {
     u16 *h = g_ChartTable[chart];
-    s16 first = h[0], dur = h[1], beats = h[2], intro = h[3];
+    s32 first = h[0], dur = h[1], beats = h[2], intro = h[3];
     s32 acc;
     u32 i;
-    g_ChartSections = g_ChartCursor = h + 4;
-    g_ChartFirstBeatFrame = first;
-    g_ChartTotalBeats = beats;
+    g_ChartSections = h + 4;
+    g_ChartCursor = h + 4;
     g_ChartDuration = dur;
     g_ChartScoringBeats = beats - intro;
+    acc = beats / 2;
     g_ChartIntroBeats = intro;
-    acc = (s16)beats / 2;
+    g_ChartTotalBeats = beats;
+    g_ChartFirstBeatFrame = first;
     for (i = 0; i < 0x1B0; i++, acc += (s16)dur)
         g_BeatTimes[i] = first + acc / (s16)beats;
     g_BarStartFrame = 0;
@@ -3398,8 +3378,8 @@ void Chart_Load(s32 chart)
     g_NextSectionType = 0;
     g_NextSectionBeats = 0;
     g_TurnOwner = 0;
-    g_JudgeWindowPerfect = 1;
     g_TurnOwner2 = 0;
+    g_JudgeWindowPerfect = 1;
     g_JudgeWindowGood = 5;
     g_InputWindowDelay = 5;
     g_BarFrames = g_BeatTimes[4] - g_BeatTimes[0];
