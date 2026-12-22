@@ -67,7 +67,7 @@ def test_compile_psyq_pipeline(monkeypatch, tmp_path):
     ]
     assert calls[3][0] == [
         str(tools['as']), '-EL', '-march=r3000', '-mtune=r3000', '-no-pad-sections', '-O1', '-G0',
-        str(unit_ms_s), '-o', str(obj),
+        '-I', str(inc_a), '-I', str(inc_b), str(unit_ms_s), '-o', str(obj),
     ]
     assert unit_ms_s.read_text(encoding='utf-8') == maspsx_out
 

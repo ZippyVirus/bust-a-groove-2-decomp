@@ -40,9 +40,54 @@ byte for byte. `--compiler psyq` builds C with it: the mipsel preprocessor, then
 [maspsx](https://github.com/mkst/maspsx) (MIT, vendored in `tools/maspsx`, which emulates the ASPSX 2.86 assembler
 for GNU `as`), then the usual GNU link. Put `CC1PSX.EXE` from PsyQ 4.6 at `psyq/bin/` under `BAG2_PROJECT`
 (or set `BAG2_PSYQ_CC1`); the SDK is not redistributed here. Each program picks its compiler with
-`compiler=` in `PROGRAMS` (default `gcc`). `game_flow_retail` still uses GCC 12 (PSn00bSDK). That reproduces
-the overlay's behaviour, not its retail bytes, because its C uses C99 syntax and attributes that CC1PSX
-rejects. Porting it to C89 is the next step toward exact matches. `game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
+`compiler=` in `PROGRAMS` (default `gcc`).
+
+`game_flow_retail` links with GCC 12 (PSn00bSDK) by default. That reproduces the overlay's behaviour, not its
+retail bytes. The same C also compiles with CC1PSX, and one command scores it function by function:
+
+```
+python tools/bag2_decomp.py split game_flow_retail
+python tools/bag2_decomp.py report game_flow_retail
+```
+
+`report` compiles with CC1PSX, links every function at its own retail address, and compares each one with the split
+bytes, relocations included. A function of the wrong length would otherwise move the ones after it, and every call to
+them would count as a difference. Current result: **21 of 102 functions are byte-exact**. The scores land in
+`BAG2_build/decomp/game_flow_retail/match_report.json`.
+
+`build --compiler psyq` does not link yet: `VsMatch_Update` and `Practice_Update` come out 8 bytes longer than the room
+before the next routine that must stay at its retail address.
+
+`game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
+
+### Recording captures
+
+`tools/game_flow_capture.py` cold-boots the retail USA disc (read only) in a DuckStation that you own, stops at the
+entry of every Game Flow routine while the game runs, and saves the CPU registers, the 2 MB of RAM and the scratchpad
+(3 per routine by default). It never writes game memory and uses no save states.
+
+Start a windowed DuckStation with its built-in MCP server on a free port, then:
+
+```
+python tools/game_flow_capture.py --port PORT --pid PID --emu-dir DUCKSTATION_DIR --minutes 60
+```
+
+The script must be the emulator's only MCP client, so play by writing commands to `queue.txt` in the output folder,
+one per line (`tap Cross`, `tap Down 2 1`, `shot a.png`, `state`, `missing`); replies appear in `answers.txt`. Play the
+attract demo, 1P, versus and practice, including pause, retry and quit, until `missing` stops shrinking.
+
+Captures go to `BAG2_build/decomp/game_flow_retail/captures/<routine>/` (or `--out`, or `GAME_FLOW_CAPTURES`). They
+are game data: never commit them. To test a build against a set recorded elsewhere (PowerShell):
+
+```
+python tools/bag2_decomp.py build game_flow_retail
+$env:GAME_FLOW_CAPTURES = 'PATH\TO\captures'
+python -B tools/game_flow_diff.py
+```
+
+A routine with no capture is still run, but only from generated states, so its `pass` is weaker evidence. Calls out of
+the routine under test are stubbed and compared by target and arguments, so hardware, sound and drawing are not
+checked.
 
 ## Layout
 
