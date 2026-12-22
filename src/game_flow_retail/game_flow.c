@@ -600,19 +600,16 @@ void HudPopup_UpdateSide(s32 side_arg, s32 level_arg)
 void HudPopup_Spawn(HudPopup *popup, s32 kind_arg, s32 side_arg)
 {
     u8 kind = kind_arg, side = side_arg;
-    MatchSide *ms = g_MatchSide + side;
-    s32 i = 0;
-    do {
-        i++;
+    s32 i;
+    for (i = 0; i < 2; i++, popup++) {
         if (popup->state == 0) {
             popup->state = 1;
             popup->type = kind - 3;
+            popup->miss = g_MatchSide[side].miss;
             popup->jitter_tick = 0;
-            popup->miss = ms->miss;
             return;
         }
-        popup++;
-    } while (i < 2);
+    }
 }
 
 /* 800915A8 (52 B) Retail: start a pop-up's miss text at (x, y); its lifetime is 3/4 of a bar
@@ -667,12 +664,10 @@ void HudPopup_LayoutGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p, s32 x
  * by the frame step; at its lifetime the timer resets, and a negative type frees the slot. */
 void HudPopup_DrawMissText(HudPopup *p)
 {
-    void **set = g_ChallengerTextSets[g_TextSetIndex];
-    s16 t;
-    Font_DrawText(0x80, 0x80, 0x80, p->text_x, p->text_y, 0xD, 0, 2, (const char *)set[0]);
-    t = (u16)p->text_timer + (u16)g_FrameStep;
-    p->text_timer = t;
-    if (!(t < p->text_duration)) {
+    Font_DrawText(0x80, 0x80, 0x80, p->text_x, p->text_y, 0xD, 0, 2,
+                  (const char *)g_ChallengerTextSets[g_TextSetIndex][0]);
+    p->text_timer += g_FrameStep;
+    if (p->text_timer >= p->text_duration) {
         s8 kind = p->type;
         p->text_timer = 0;
         p->text_duration = 0;
@@ -2576,13 +2571,9 @@ void Dancer_VibrationEventC(Actor *actor) {
  * (slot 15 id 12, slot 16 id 13 at the current volume). */
 void LoopSfx_StartPair(void)
 {
-    g_LoopSfxFadeEnd = 0;
-    g_LoopSfxFadeStart = 0;
-    g_LoopSfxFadeTarget = 0;
+    g_LoopSfxVolume = g_LoopSfxFadeTarget = g_LoopSfxFadeStart = g_LoopSfxFadeEnd = 0;
     g_LoopSfxFadeMode = -1;
-    g_LoopSfxVolume = 0;
-    g_LoopSfxFadeElapsed = 0;
-    g_LoopSfxFadeDuration = 0;
+    g_LoopSfxFadeDuration = g_LoopSfxFadeElapsed = 0;
     Sfx_PlayInSlot(15, 12, 0, 0, -1);
     Sfx_PlayInSlot(16, 13, 0, g_LoopSfxVolume, -1);
 }
@@ -2983,11 +2974,9 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
 void Hud_AddResetDrawMode(void)
 {
     DR_TPAGE *p = (DR_TPAGE *)g_PrimNext;
-    u32 *ot;
     g_PrimNext = (u8 *)(p + 1);
     SetDrawTPage(p, 1, 1, GetTPage(0, 0, 0, 0));
-    ot = g_OrderingTableTop;
-    GF_ADD_PRIM(ot + 3, p);
+    GF_ADD_PRIM(g_OrderingTableTop + 3, p);
 }
 
 /* 800986A8 (152 B) Retail: tier = number of thresholds (scaled by the chart's scoring beats / 256,

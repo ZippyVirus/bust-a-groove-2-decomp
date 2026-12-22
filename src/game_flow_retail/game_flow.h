@@ -51,7 +51,7 @@ extern MatchSide g_MatchSide[2] __attribute__((aligned(4)));   /* 8005FC18 */
 extern SideAnim g_SideAnim[2];       /* 8005E2E8 */
 extern u8 g_NextOverlayMode;         /* 80060CC4 */
 extern s32 g_NextState;              /* 80060CC0 */
-extern s16 g_QueuedBeatSound;        /* 8005F7C2, -1 = none */
+extern u16 g_QueuedBeatSound;        /* 8005F7C2, 0xFFFF = none */
 extern s16 g_GameType;               /* 8005E6A4 */
 extern s32 g_UnknownE6CC;
 extern s32 g_XaWaitStart;
