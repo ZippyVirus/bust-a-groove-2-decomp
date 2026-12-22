@@ -863,6 +863,10 @@ def match_functions(program, compiler=None):
     rows = match_report.compare(baserom.read_bytes(), elf.read_bytes(), functions)
     print(match_report.format_table(rows))
     (out / 'match_report.json').write_bytes(match_report.format_json(rows).encode('utf-8'))
+    # tracked: tools/progress.py counts the exact functions from it
+    component = ROOT / 'decomp' / program.removesuffix('_retail')
+    if component.is_dir():
+        (component / 'byte_match.csv').write_bytes(match_report.format_csv(rows).encode('utf-8'))
 
 
 def elf_sections(elf):

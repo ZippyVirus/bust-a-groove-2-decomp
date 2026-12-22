@@ -2722,11 +2722,9 @@ void TimingGauge_BuildTimes(void)
 /* 80097C98 (112 B) Retail: mark i in pixels = (width * time[i] + time[3]/2) / time[3] (signed div). */
 void TimingGauge_ScaleToPixels(s32 width)
 {
-    s32 span = g_GaugeTime[3];
-    u32 half = (u32)span >> 1;
     u32 i;
     for (i = 0; i < 7; i++)
-        g_GaugeX[i] = (s32)(width * g_GaugeTime[i] + half) / span;
+        g_GaugeX[i] = (width * g_GaugeTime[i] + (g_GaugeTime[3] >> 1)) / g_GaugeTime[3];
 }
 
 /* 80097D08 (152 B) Retail: interpolate a bar tick to a gauge x between the marks; past the last mark,
