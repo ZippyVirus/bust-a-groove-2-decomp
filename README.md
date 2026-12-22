@@ -1,6 +1,8 @@
 # Bust a Groove 2 (SLUS-01159) Decompilation
 
-This repository is a functional decompilation of the retail Game Flow overlay from Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. It behaves like the original, checked by a differential harness and a cold-booted disc that plays to the credits, but does not produce identical bytes yet.
+This repository contains retail decompilations of Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. Its behavior was checked by a differential harness and a cold-booted disc that plays to the credits; the build does not yet match the retail bytes.
+
+The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3.
 
 You need your own copy of the game; this repository contains no game data.
 
@@ -10,7 +12,8 @@ You need your own copy of the game; this repository contains no game data.
 | Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 0.0% |
-| Whole game | - | 379,940 | 15.4% (upper bound: character and stage overlays not counted yet) | 11.9% | 1.5% | 0.0% |
+| Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | 0.0% |
+| Whole game | - | 390,152 | 15.3% (upper bound: character and stage overlays not counted yet) | 11.6% | 1.8% | 0.0% |
 <!-- progress:end -->
 
 ## Building
