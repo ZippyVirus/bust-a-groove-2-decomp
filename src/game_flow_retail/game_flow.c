@@ -53,7 +53,7 @@ void LampMeter_Init(void)
  * Game Flow 4); it must stay the first word of the image (first object in this file's .rodata). */
 const s32 GameFlow_OverlayId __attribute__((section(".overlay_id"))) = 4;
 
-extern u8 LampFinaleDelay[2][3][3]; /* 8009E928: two tables of fly-out delays [column][lamp] */
+extern u8 LampFinaleDelay[6][3]; /* 8009E928: fly-out delays, [table * 3 + column][lamp], two tables */
 extern s16 g_SinTable[];             /* 4096 entries, 4096 = 1.0 */
 void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 x, s32 y, s32 u, s32 v, s32 clut, s32 w, s32 h,
                                    s32 tpage, s32 scale, s32 angle, u32 *ot);
@@ -73,6 +73,7 @@ extern u8 LampFlyoffDir[];          /* 8009E920: [2][3] spin directions (1 / 0xF
  * (6) are counted. With the match on, the finale handler is selected (finale) once every column's steady count
  * equals its count. Retail quirks kept: state 1 of a fly-off clears field_0x00 (not its timer), and fly-off
  * state 3 spins by dir * frame step^2 * 32. */
+/* NONMATCHING: 24 bytes too short. Expression order in fly-off states 2 and 3. */
 void LampMeter_Update(void)
 {
     u8 u0 = g_HudSprites[0].u + 0xF0, v0 = g_HudSprites[0].v + 0xF8;
@@ -135,26 +136,27 @@ void LampMeter_Update(void)
             case 0:
                 break;
             case 1:
+                lamp->field_0x00 = 0;
                 lamp->angle = 0;
                 lamp->duration = 8;
                 lamp->dir = LampFlyoffDir[j + r * 3];
-                lamp->field_0x00 = 0;
                 lamp->state++;
                 if (col->pending != 0) {
                     col->shown = 0;
                     col->lit[0].state = col->lit[1].state = col->lit[2].state = 0;
                     do {
                         col->lit[col->shown].state = 3 - col->shown * 2;
-                        col->shown++;
                         col->pending--;
+                        col->shown++;
                     } while (col->pending != 0);
                 }
                 /* fall through */
             case 2:
-                m1 = (j + 1) * (lamp->dir * 8);
+                m1 = (j + 1) * (s16)(lamp->dir * 8);
                 lamp->angle = (lamp->angle + lamp->dir * (g_FrameStep * 32)) & 0xFFF;
+                x += (m1 * lamp->timer) / lamp->duration;
                 y -= (lamp->timer * 16) / lamp->duration;
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x + (m1 * lamp->timer) / lamp->duration, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
                                               0x1000, lamp->angle, g_OrderingTableTop);
                 lamp->timer += g_FrameStep;
                 if (lamp->timer >= lamp->duration) {
@@ -164,10 +166,10 @@ void LampMeter_Update(void)
                 }
                 break;
             case 3:
-                m1 = (j + 1) * (lamp->dir * 8);
                 lamp->angle = (lamp->angle + lamp->dir * (g_FrameStep * 32) * g_FrameStep) & 0xFFF;
-                y += (lamp->timer * 83) / lamp->duration;
+                m1 = (j + 1) * (s16)(lamp->dir * 8);
                 x += m1;
+                y += (lamp->timer * 83) / lamp->duration;
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x + (m1 * lamp->timer) / lamp->duration, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
                                               0x1000, lamp->angle, g_OrderingTableTop);
                 lamp->timer += g_FrameStep;
@@ -265,143 +267,144 @@ void LampMeter_Update(void)
  * state 1. 4: lamps wait their delay x 8, fly up and out (2), drop away (3), then count as done (4); a column with
  * all its lamps done stops (flyoff_active), and when all three have stopped the finale ends (state 0). Retail
  * quirks kept: every column uses column 0's lamp count, and the spin step is (dir as unsigned) * frame step * 32. */
+/* NONMATCHING: 16 bytes too short. State 1 keeps the column pointer in s3 (retail s7), and x and
+ * clut swap s3/s4; the two flying states follow from that. */
 void LampMeter_UpdateMatchFinale(void)
 {
     u8 u0 = g_HudSprites[0].u + 0xF0, v0 = g_HudSprites[0].v + 0xF8;
-    LampMeter *m = &g_LampMeter;
-    s32 i, j, k;
+    s32 i, j, n;
     MeterLamp *lamp;
-    switch (m->finale_state) {
+    MeterColumn *col;
+    switch (g_LampMeter.finale_state) {
     case 0:
         break;
-    case 1:
-        k = (u8)(m->col[0].count - 1);
-        lamp = m->col[0].lit + k;
-        lamp->duration = 0x20;
-        m->pulse_count = 0;
-        g_LampMatchLatched = g_LampMatchPlayers = m->match_by[0] + m->match_by[1] * 2;
+    case 1: {
+        u8 k;
+        k = g_LampMeter.col[0].count - 1;
+        col = &g_LampMeter.col[0];
+        lamp = &col->lit[k];
         lamp->timer = 0;
-        m->finale_state++;
+        lamp->duration = 0x20;
+        g_LampMeter.pulse_count = 0;
+        g_LampMatchLatched = g_LampMatchPlayers = g_LampMeter.match_by[0] + g_LampMeter.match_by[1] * 2;
+        g_LampMeter.finale_state++;
+    }
         /* fall through */
     case 2: {
-        u16 a;
-        s16 y, scale, t;
-        k = (u8)(m->col[0].count - 1);
-        lamp = m->col[0].lit + k;
-        a = (lamp->timer << 11) / lamp->duration;
-        y = 219 - k * 7;
-        scale = (u16)g_SinTable[a & 0xFFF] + 0x1000;
+        s16 scale;
+        u8 k;
+        MeterColumn *c = &g_LampMeter.col[0];
+        k = c->count - 1;
+        lamp = &c->lit[k];
+        scale = g_SinTable[((lamp->timer << 11) / lamp->duration) & 0xFFF] + 0x1000;
         for (i = 0; i < 3; i++) {
-            s32 x = i * 16 + 0xEF;
+            s16 x = i * 16 + 0xEF;
             u16 clut = g_HudSprites[1].clut + ((i + 1) << 6);
+            s16 y = 219 - k * 7;
             PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
                                           scale, 0, g_OrderingTableTop);
-            for (j = 0; j < k; j++)
-                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, (219 - j * 7), u0, v0, clut, 0xF, 6,
+            for (j = 0; j < k; j++) {
+                y = 219 - j * 7;
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
                                               g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
-            t = (u16)lamp->timer + (u16)g_FrameStep;
-            lamp->timer = t;
-            if (t >= lamp->duration) {
-                lamp->duration = 0x20;
+            }
+            lamp->timer += g_FrameStep;
+            if (lamp->timer >= lamp->duration) {
                 lamp->timer = 0;
-                if ((u8)++m->pulse_count >= m->pulse_limit) {
-                    m->pulse_count = 0;
-                    m->pulse_limit = 1;
+                lamp->duration = 0x20;
+                g_LampMeter.pulse_count++;
+                if (g_LampMeter.pulse_count >= g_LampMeter.pulse_limit) {
+                    g_LampMeter.pulse_count = 0;
+                    g_LampMeter.pulse_limit = 1;
                     if ((s8)g_LampMatchPlayers == -1)
-                        m->finale_state++;
+                        g_LampMeter.finale_state++;
                 }
             }
         }
-        return;
+        break;
     }
     case 3: {
         s32 r = rand() & 1;
-        MeterColumn *col = m->col;
-        for (i = 0; i < 3; i++, col++) {
-            u8 *delay = LampFinaleDelay[r][i];
-            j = m->col[0].count - 1;
+        for (i = 0; i < 3; i++) {
+            col = &g_LampMeter.col[i];
             col->flyoff_active = 1;
-            for (lamp = col->lit + j; j >= 0; j--, lamp--) {
-                lamp->duration = *delay++;
+            n = 0;
+            for (j = g_LampMeter.col[0].count - 1; j >= 0; j--) {
+                lamp = &col->lit[j];
+                lamp->duration = LampFinaleDelay[r * 3 + i][n++];
                 lamp->timer = 0;
                 lamp->dir = 1 - (rand() & 1) * 2;
                 lamp->scale = 0x1000;
                 lamp->state = 1;
             }
         }
-        m->finale_state++;
+        g_LampMeter.finale_state++;
     }
         /* fall through */
     case 4:
         for (i = 0; i < 3; i++) {
-            MeterColumn *col = &m->col[i];
             u8 done = 0;
-            for (j = 0; j < m->col[0].count; j++) {
-                s16 y = 219 - j * 7;
+            col = &g_LampMeter.col[i];
+            for (j = 0; j < g_LampMeter.col[0].count; j++) {
                 s16 x = i * 16 + 0xEF;
-                u16 clut = g_HudSprites[1].clut + ((i + 1) << 6);
-                s16 m1, t, dur, rot;
-                lamp = col->lit + j;
+                s16 y = 219 - j * 7;
+                u16 clut;
+                s16 m;
+                lamp = &col->lit[j];
+                clut = g_HudSprites[1].clut + ((i + 1) << 6);
                 switch (lamp->state) {
                 case 0:
                     break;
                 case 1:
                     PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
                                                   g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
-                    t = (u16)lamp->timer + (u16)g_FrameStep;
-                    lamp->timer = t;
-                    if (t >= lamp->duration * 8) {
+                    lamp->timer += g_FrameStep;
+                    if (lamp->timer >= lamp->duration * 8) {
                         lamp->timer = 0;
                         lamp->duration = 0x18;
                         lamp->state++;
                     }
                     break;
                 case 2:
-                    t = lamp->timer;
-                    dur = lamp->duration;
-                    rot = ((u16)lamp->angle + lamp->dir * (g_FrameStep << 5)) & 0xFFF;
-                    lamp->angle = rot;
-                    m1 = (j + 1) * (lamp->dir << 4);
-                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (t * m1) / dur),
-                                                  (s16)(y - (t << 5) / dur), u0, v0, clut, 0xF, 6,
-                                                  g_HudSprites[0].tpage, 0x1000, lamp->angle,
-                                                  g_OrderingTableTop);
-                    t = (u16)lamp->timer + (u16)g_FrameStep;
-                    lamp->timer = t;
-                    if (t >= lamp->duration) {
+                    m = (j + 1) * (s16)(lamp->dir << 4);
+                    lamp->angle = (lamp->angle + lamp->dir * (g_FrameStep << 5)) & 0xFFF;
+                    x += (m * lamp->timer) / lamp->duration;
+                    y -= (lamp->timer << 5) / lamp->duration;
+                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                                  g_HudSprites[0].tpage, 0x1000, lamp->angle, g_OrderingTableTop);
+                    lamp->timer += g_FrameStep;
+                    if (lamp->timer >= lamp->duration) {
                         lamp->timer = 0;
                         lamp->duration = 0x24;
                         lamp->state++;
                     }
                     break;
                 case 3:
-                    m1 = (j + 1) * (lamp->dir << 4);
-                    t = lamp->timer;
-                    dur = lamp->duration;
-                    rot = ((u16)lamp->angle + lamp->dir * (g_FrameStep << 5)) & 0xFFF;
-                    lamp->angle = rot;
-                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)((s16)(x + m1) + (m1 * t) / dur),
-                                                  (s16)(y + (t * 83) / dur), u0, v0, clut, 0xF, 6,
-                                                  g_HudSprites[0].tpage, 0x1000, lamp->angle,
-                                                  g_OrderingTableTop);
-                    t = (u16)lamp->timer + (u16)g_FrameStep;
-                    lamp->timer = t;
-                    if (t >= lamp->duration) {
+                    m = (j + 1) * (s16)(lamp->dir << 4);
+                    lamp->angle = (lamp->angle + lamp->dir * (g_FrameStep << 5)) & 0xFFF;
+                    x += m;
+                    x += (m * lamp->timer) / lamp->duration;
+                    y += (lamp->timer * 83) / lamp->duration;
+                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                                  g_HudSprites[0].tpage, 0x1000, lamp->angle, g_OrderingTableTop);
+                    lamp->timer += g_FrameStep;
+                    if (lamp->timer >= lamp->duration) {
                         lamp->timer = 0;
                         lamp->duration = 0;
                         lamp->state++;
                     }
                     break;
                 case 4:
-                    if (++done >= m->col[0].count)
+                    done++;
+                    if (done >= g_LampMeter.col[0].count)
                         col->flyoff_active = 0;
                     break;
                 }
             }
         }
-        if ((m->col[0].flyoff_active | m->col[1].flyoff_active | m->col[2].flyoff_active) == 0)
-            m->finale_state = 0;
-        return;
+        if ((g_LampMeter.col[0].flyoff_active | g_LampMeter.col[1].flyoff_active | g_LampMeter.col[2].flyoff_active) == 0)
+            g_LampMeter.finale_state = 0;
+        break;
     }
 }
 
@@ -705,6 +708,8 @@ clut = g_HudSprites[2].clut + 0x140;
  * (fewer values live across the calls), with the same final packet. */
 void SetPolyFT4(POLY_FT4 *p);
 void SetSemiTrans(void *p, s32 abe);
+/* NONMATCHING: 12 bytes too long. Retail reads ot from the stack at the end; this build keeps it in
+ * a saved register and spills g and b instead. */
 void PolyFT4_DrawScaledCenteredY85(s32 r_arg, s32 g_arg, s32 b_arg, s32 cx_arg, s32 cy_arg, s32 u_arg, s32 v_arg,
                                    s32 clut_arg, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 scale, s32 semi, u32 *ot)
 {
@@ -845,6 +850,7 @@ void HudPopup_InitGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p)
  * (*done = g_LampMeter.event[side]) becomes (type + 3) * (meter not matched), i.e. event 6..8 = column type-3,
  * and the word slot is freed. Spins advance by spin * frame step. */
 void HudPopup_DrawSpinningGlyph(PopupGlyph *glyph, PopupGlyphDef *def, u32 *ot, s32 alt_arg);
+/* NONMATCHING: 4 bytes too short. Register choice in the glyph loop. */
 void HudPopup_UpdateGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p, u8 *done)
 {
     u8 count = count_arg;
@@ -983,6 +989,7 @@ extern PopupGlyphDef JitterWord_Glyphs[];   /* nine glyph defs */
 extern s8 JitterWord_XAdjust[];
 void PolyFT4_DrawScaledCentered_Exe(s32 r, s32 g, s32 b, s32 cx, s32 cy, s32 u, s32 v, s32 clut, s32 w,
                                     s32 h, s32 tpage, s32 scale, s32 semi, u32 *ot);
+/* NONMATCHING: 118 of 126 words. Operand order and v1 against v0 in one expression. */
 void Hud_DrawJitterWord(void)
 {
     s32 i;
@@ -1247,15 +1254,6 @@ void Hud_DrawBothSides(void)
     LampMeter_Handlers[g_LampMeter.finale]();
     Hud_DrawButtonPopup(0);
     Hud_DrawButtonPopup(1);
-}
-
-/* Retail inline idiom (PsyQ addPrim): link a primitive at the head of an ordering-table entry. */
-static inline __attribute__((always_inline)) void hud_link_prim(u32 *ot, void *prim)
-{
-    u32 *p = (u32 *)prim;
-    __asm__ volatile("" ::: "memory");   /* retail reads the entry after every field store (they may alias) */
-    *p = (*p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
 }
 
 extern s16 g_SinTable[];              /* 8004F800, 4096 entries, 1.0 = 0x1000 */
@@ -1774,66 +1772,92 @@ void PolyFT4_DrawScaledCentered_Exe(s32 r, s32 g, s32 b, s32 x, s32 y, s32 u, s3
 void Hud_DrawButtonPopup(s32 side_arg)
 {
     u32 side = side_arg & 0xFF;
-    ButtonPopup *bp;
-    s16 t, angle;
+    s16 angle;
     s32 scale;
+    Rgb4 c;
     if (g_JudgeTick != 0) {
-        MatchSide *ms = g_MatchSide + side;
-        if (ms->perfect == 1 && ms->result_kind != 0) {
-            u16 button;
-            u8 icon;
-            u16 clut;
-            if (ms->result_kind == 1)
+        if (g_MatchSide[side].perfect == 1 && g_MatchSide[side].result_kind != 0) {
+            u32 button;
+            s32 found;
+            if (g_MatchSide[side].result_kind == 1)
                 button = g_SideAnim[side].first_mask;
             else
-                button = ms->first_mask;
+                button = g_MatchSide[side].first_mask;
+            found = 0;
             switch (button) {
-            case 0x0020: icon = 0; clut = g_HudSprites[3].clut; break;            /* circle */
-            case 0x0040: icon = 1; clut = g_HudSprites[3].clut; break;            /* cross */
-            case 0x0010: icon = 2; clut = g_HudSprites[4].clut + 0x380; break;    /* triangle */
-            case 0x0080: icon = 3; clut = g_HudSprites[4].clut + 0x380; break;    /* square */
-            case 0x2000: icon = 4; clut = g_HudSprites[9].clut + 0xC0; break;     /* right */
-            case 0x8000: icon = 5; clut = g_HudSprites[9].clut + 0x80; break;     /* left */
-            case 0x1000: icon = 6; clut = g_HudSprites[9].clut; break;            /* up */
-            case 0x4000: icon = 7; clut = g_HudSprites[9].clut + 0x40; break;     /* down */
-            default: goto draw;
+            case 0x0020: /* circle */
+                g_ButtonPopup[side].icon = 0;
+                g_ButtonPopup[side].clut = g_HudSprites[3].clut;
+                found = 1;
+                break;
+            case 0x0040: /* cross */
+                g_ButtonPopup[side].icon = 1;
+                g_ButtonPopup[side].clut = g_HudSprites[3].clut;
+                found = 1;
+                break;
+            case 0x0010: /* triangle */
+                g_ButtonPopup[side].icon = 2;
+                g_ButtonPopup[side].clut = g_HudSprites[4].clut + 0x380;
+                found = 1;
+                break;
+            case 0x0080: /* square */
+                g_ButtonPopup[side].icon = 3;
+                g_ButtonPopup[side].clut = g_HudSprites[4].clut + 0x380;
+                found = 1;
+                break;
+            case 0x2000: /* right */
+                g_ButtonPopup[side].icon = 4;
+                g_ButtonPopup[side].clut = g_HudSprites[9].clut + 0xC0;
+                found = 1;
+                break;
+            case 0x8000: /* left */
+                g_ButtonPopup[side].icon = 5;
+                g_ButtonPopup[side].clut = g_HudSprites[9].clut + 0x80;
+                found = 1;
+                break;
+            case 0x1000: /* up */
+                g_ButtonPopup[side].icon = 6;
+                g_ButtonPopup[side].clut = g_HudSprites[9].clut;
+                found = 1;
+                break;
+            case 0x4000: /* down */
+                g_ButtonPopup[side].icon = 7;
+                g_ButtonPopup[side].clut = g_HudSprites[9].clut + 0x40;
+                found = 1;
+                break;
             }
-            bp = &g_ButtonPopup[side];
-            bp->icon = icon;
-            bp->clut = clut;
-            bp->timer = 0;
-            bp->active = 1;
+            if (found) {
+                g_ButtonPopup[side].timer = 0;
+                g_ButtonPopup[side].active = 1;
+            }
         }
     }
-draw:
-    bp = &g_ButtonPopup[side];
-    if (bp->active != 1)
-        return;
-    t = (u16)bp->timer + (u16)g_FrameStep;
-    bp->timer = t;
-    if (t >= 12) {
-        bp->timer = 12;
-        bp->active = 0;
-    }
-    angle = (bp->timer << 10) / 12 + 0x200;
-    scale = (g_SinTable[angle & 0xFFF] >> 1) + 0x800;
-    if (bp->icon < 4)
-        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0].u - 0x38),
-                                       (u8)(g_HudSprites[0].v + bp->icon * 24 + 0x60), bp->clut, 0x28, 0x18,
-                                       g_HudSprites[0].tpage, scale, 0, g_OrderingTableTop + 1);
-    else
-        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79,
-                                       (u8)(g_HudSprites[0].u + (bp->icon - 4) * 22 + 0x80), (u8)(g_HudSprites[0].v + 0x40),
-                                       bp->clut, 0x15, 0xC, g_HudSprites[0].tpage, scale * 2, 0,
-                                       g_OrderingTableTop + 1);
-    if (angle < 0x401) {
-        s32 s = g_SinTable[angle & 0xFFF];
-        Rgb4 *glow = &ButtonGlowColor[bp->icon];
-        PolyFT4_DrawScaledCentered_Exe((u8)((glow->r * s) >> 12), (u8)((glow->g * s) >> 12), (u8)((glow->b * s) >> 12),
-                                       ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0].u - 0x38),
-                                       (u8)(g_HudSprites[0].v - 0x40), (u16)(g_HudSprites[1].clut + 0x100),
-                                       0x37, 0x20, g_HudSprites[0].tpage, (scale * 15) / 10, 2,
-                                       g_OrderingTableTop + 2);
+    if (g_ButtonPopup[side].active == 1) {
+        g_ButtonPopup[side].timer += g_FrameStep;
+        if (g_ButtonPopup[side].timer >= 12) {
+            g_ButtonPopup[side].timer = 12;
+            g_ButtonPopup[side].active = 0;
+        }
+        angle = (g_ButtonPopup[side].timer << 10) / 12 + 0x200;
+        scale = (g_SinTable[angle & 0xFFF] >> 1) + 0x800;
+        if (g_ButtonPopup[side].icon < 4)
+            PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0].u + 0xC8),
+                                           (u8)(g_HudSprites[0].v + (g_ButtonPopup[side].icon * 24 + 0x60)),
+                                           g_ButtonPopup[side].clut, 0x28, 0x18, g_HudSprites[0].tpage, scale, 0,
+                                           g_OrderingTableTop + 1);
+        else
+            PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79,
+                                           (u8)(g_HudSprites[0].u + 0x80 + (g_ButtonPopup[side].icon - 4) * 22),
+                                           (u8)(g_HudSprites[0].v + 0x40), g_ButtonPopup[side].clut, 0x15, 0xC,
+                                           g_HudSprites[0].tpage, scale * 2, 0, g_OrderingTableTop + 1);
+        if (angle < 0x401) {
+            c.r = (ButtonGlowColor[g_ButtonPopup[side].icon].r * g_SinTable[angle & 0xFFF]) >> 12;
+            c.g = (ButtonGlowColor[g_ButtonPopup[side].icon].g * g_SinTable[angle & 0xFFF]) >> 12;
+            c.b = (ButtonGlowColor[g_ButtonPopup[side].icon].b * g_SinTable[angle & 0xFFF]) >> 12;
+            PolyFT4_DrawScaledCentered_Exe(c.r, c.g, c.b, ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0].u + 0xC8),
+                                           (u8)(g_HudSprites[0].v + 0xC0), (u16)(g_HudSprites[1].clut + 0x100), 0x37,
+                                           0x20, g_HudSprites[0].tpage, (scale * 15) / 10, 2, g_OrderingTableTop + 2);
+        }
     }
 }
 
@@ -2358,6 +2382,7 @@ void GameFlow_Update(void)
 
 /* 800972BC (200 B) Retail: state 14, 1P story init. Stage skip stays enabled only when all eighteen
  * per-character clear flags of the save block (g_Save.cleared, +0x1F..+0x30) are set. */
+/* NONMATCHING: 48 of 50 words. Only the order of the step/phase zero stores differs. */
 void GameFlow_Init(void)
 {
     u32 i;
@@ -2542,6 +2567,7 @@ void Sfx_SetSlotVolume(s32 slot, s32 left, s32 right);
  * the target; mode 0 rises start -> target over the first half (only while below the target), then falls
  * target -> end over the second. Progress is (t << 12) / span, the volume k * delta / 4096 (signed) plus
  * the base, sent to slot 15 (left) and slot 16 (right). Division by a zero span traps as in retail. */
+/* NONMATCHING: 156 of 158 words. One temporary is in v0 instead of v1. */
 void LoopSfx_UpdateFade(void)
 {
     s16 half;
@@ -2814,6 +2840,7 @@ extern u8 TimingGauge_ColorBase[];
  * frames, +0xF, while +0xE is set and commands run) and its 188x3 base. Retail quirks kept: the X and Square
  * (0x80/0x10) glyphs use absolute texture u/v, and an unknown button reuses the previous button's u/v
  * (on the first button the caller's registers: here 0). Retail spills all four arguments to their home slots. */
+/* NONMATCHING: 267 of 271 words. The address of g_PrimNext is in a2 instead of v1. */
 void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
 {
     s32 n, i, px;
@@ -3258,19 +3285,6 @@ static inline s32 Command_LengthClass(s16 left)
     return (left < 0x12) * 2;
 }
 
-/* the start id of a section-length class: the highest k <= start whose history byte hist[base - k] is 0
- * (start itself when none is); k may exceed base (retail reads below the history row) */
-static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, s32 cls)
-{
-    s32 k;
-    for (k = start; k >= 0; k--)
-        if (hist[base - k] == 0)
-            break;
-    if (k < 0)
-        k = start;
-    return g_SpecialStartIds[cls][base - k];
-}
-
 /* 80099280 (1224 B) Retail: choose each side's next command (Practice: the active side only), command_id.
  * 0 while the side sits out, or once commands started (beats left < 4 or no turn); the both-turn section
  * (turn 3) takes a pair-table entry of the side's last result (1..0x2A, column last_perfect ^ 1) or the
@@ -3280,6 +3294,7 @@ static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, s32 cls)
  * used-flag row; others 0. Then prev_first_mask = first_mask, first_mask = the command's first button,
  * command_len = its length (ids below 0x32 from the short table, others the long table at id - 0x32),
  * cpu_variant = 0. Last, the pad judge window opens with the input delay. */
+/* NONMATCHING: right size. Different saved registers for the hoisted table addresses. */
 void Command_SelectNext(void)
 {
     s32 s;
@@ -3453,6 +3468,7 @@ void TimingGauge_ScaleToPixels(s32 width) __attribute__((noinline));
  * sections follow). Beat i falls at first + (beats/2 + i * duration) / beats (signed, 432 beats); the
  * beat and section state resets, judge windows 1/5, input delay 5, bar = beat 4 - beat 0, judge offset
  * = beat 3 - beat 0, then the timing gauge is rebuilt (182 px). */
+/* NONMATCHING: 111 of 112 words. Retail masks a value with 0xFFFF where this build moves it. */
 void Chart_Load(s32 chart)
 {
     u16 *h = g_ChartTable[chart];
@@ -4740,6 +4756,7 @@ MATCH_FRAME_PART void MatchFrame_Flush(void)
  * the song-end and Fever steps, then the clip requests per side and the HUD.
  * Retail is one body; the reconstruction splits its sections into the MatchFrame_* helpers above it, each called
  * once in the retail order. The original compiler inlines them back into one body. */
+/* NONMATCHING: 764 bytes too short. Not worked on for byte matching yet, only for behaviour. */
 void Match_UpdateFrame(void)
 {
     if (g_PauseActive != 0) {

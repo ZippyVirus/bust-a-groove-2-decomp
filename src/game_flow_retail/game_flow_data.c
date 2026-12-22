@@ -33,18 +33,10 @@ void LampMeter_UpdateMatchFinale(void);
 /* 8009E920: lamp fly-off direction per lamp: 1 or 0xFF (read unsigned) */
 u8 LampFlyoffDir[6] ALIGNED = { 1, 255, 1, 255, 1, 255 };
 
-/* 8009E928: lamp-match finale delays per side, column and row */
-u8 LampFinaleDelay[2][3][3] ALIGNED = {
-    {
-        { 1, 6, 7 },
-        { 2, 5, 8 },
-        { 3, 4, 9 },
-    },
-    {
-        { 3, 4, 9 },
-        { 2, 5, 8 },
-        { 1, 6, 7 },
-    },
+/* 8009E928: lamp-match finale delays, [table * 3 + column][lamp]; the game picks one of the two tables */
+u8 LampFinaleDelay[6][3] ALIGNED = {
+    { 1, 6, 7 }, { 2, 5, 8 }, { 3, 4, 9 },
+    { 3, 4, 9 }, { 2, 5, 8 }, { 1, 6, 7 },
 };
 
 /* 8009E93C: letters per pop-up word type 0..5 */

@@ -34,7 +34,7 @@ Hud_DrawAttackStockP2,484,484,121,121,yes
 Hud_DrawBanner_80092A10,280,280,70,70,yes
 Hud_DrawBanner_80092B28,284,284,71,71,yes
 Hud_DrawBothSides,232,232,58,58,yes
-Hud_DrawButtonPopup,1692,1356,1,423,no
+Hud_DrawButtonPopup,1692,1692,423,423,yes
 Hud_DrawCommandFrame,608,608,152,152,yes
 Hud_DrawCommandRow,1084,1084,267,271,no
 Hud_DrawJitterWord,504,504,118,126,no
@@ -48,8 +48,8 @@ Hud_ResetMatchState,384,384,96,96,yes
 Hud_ScoreColorForScore,1132,1132,283,283,yes
 Hud_UpdateScorePanelColors,1164,1164,291,291,yes
 LampMeter_Init,472,472,118,118,yes
-LampMeter_Update,2940,2904,245,735,no
-LampMeter_UpdateMatchFinale,2288,2172,27,572,no
+LampMeter_Update,2940,2916,256,735,no
+LampMeter_UpdateMatchFinale,2288,2272,376,572,no
 LoopSfx_FadeDown,64,64,16,16,yes
 LoopSfx_FadeSwell,60,60,15,15,yes
 LoopSfx_FadeUp,64,64,16,16,yes
