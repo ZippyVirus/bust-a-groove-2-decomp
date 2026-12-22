@@ -17,46 +17,35 @@ s32 rand(void);
  * match, column 1 or 2 (rand) moves to its count % 3 + 1. Every shown lamp starts steady (state 6). */
 void LampMeter_Init(void)
 {
-    LampMeter *m = &g_LampMeter;
     s32 i, j;
-    memset(m, 0, sizeof(LampMeter));
+    memset(&g_LampMeter, 0, sizeof(LampMeter));
     g_LampMatchPlayers = 0;
     g_LampMatchLatched = 0;
     if (g_GameType == 3) {
-        m->matched = 1;
-        m->finale = 1;
-        m->finale_state = 0;
+        g_LampMeter.matched = 1;
+        g_LampMeter.finale = 1;
+        g_LampMeter.finale_state = 0;
         return;
     }
-    for (i = 0; i < 3; i++) {
-        u8 n = rand() % 3 + 1;
-        m->col[i].shown = n;
-        m->col[i].count = n;
-    }
-    {
-        u8 a = m->col[1].count, b = m->col[2].count;
-        m->finale_state = 1;
-        m->event[1] = 0;
-        m->event[0] = 0;
-        m->match_by[1] = 0;
-        m->match_by[0] = 0;
-        m->matched = 0;
-        m->finale = 0;
-        m->pulse_count = 0;
-        m->pulse_limit = 5;
-        if (a == b) {
-            MeterColumn *col = &m->col[rand() % 2 + 1];
-            u8 n = col->count % 3 + 1;
-            col->shown = n;
-            col->count = n;
-        }
+    for (i = 0; i < 3; i++)
+        g_LampMeter.col[i].count = g_LampMeter.col[i].shown = rand() % 3 + 1;
+    g_LampMeter.finale_state = 1;
+    g_LampMeter.event[0] = g_LampMeter.event[1] = 0;
+    g_LampMeter.match_by[0] = g_LampMeter.match_by[1] = 0;
+    g_LampMeter.matched = 0;
+    g_LampMeter.finale = 0;
+    g_LampMeter.pulse_count = 0;
+    g_LampMeter.pulse_limit = 5;
+    if (g_LampMeter.col[1].count == g_LampMeter.col[2].count) {
+        i = rand() % 2 + 1;
+        g_LampMeter.col[i].count = g_LampMeter.col[i].shown = g_LampMeter.col[i].count % 3 + 1;
     }
     for (i = 0; i < 3; i++) {
-        MeterColumn *col = &m->col[i];
+        MeterColumn *col = &g_LampMeter.col[i];
         col->pending = 0;
         col->flyoff_active = 0;
         for (j = 0; j < col->shown; j++)
-            (col->lit + j)->state = 6;
+            col->lit[j].state = 6;
     }
 }
 
@@ -629,7 +618,7 @@ void HudPopup_StartMissText(HudPopup *popup, s16 x, s16 y)
  * the word then shows for one bar (timer 0, duration = bar). The type, the spacing and the width are read again
  * after the position stores, as retail does. Register arguments are taken as words and narrowed here, as the
  * retail entry does (andi / sll+sra). */
-extern s8 *PopupSpacing[];           /* per word type: signed extra spacing per glyph */
+extern u8 *PopupSpacing[];           /* per word type: extra spacing per glyph, signed (cast where read) */
 extern s8 PopupSpacingSum[];
 void HudPopup_LayoutGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p, s32 x_arg, s16 y)
 {
@@ -1096,13 +1085,16 @@ void Hud_DrawStageNumber(s32 stage_arg)
     if (stage < 10) {
         num[0] = stage + '0';
         num[1] = 0;
+        w10 = Font_TextWidth(Str_10, 1);
     } else {
         num[2] = 0;
         num[0] = stage / 10 + '0';
         num[1] = stage % 10 + '0';
+        w10 = Font_TextWidth(Str_10, 1);
     }
-    w10 = Font_TextWidth(Str_10, 1);
-    x = x + (w10 - Font_TextWidth(num, 1)) / 2;
+    w10 -= Font_TextWidth(num, 1);
+    w10 /= 2;
+    x += w10;
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x18, 8, 0, 1, stage);
 }
 
@@ -1176,34 +1168,31 @@ void Hud_ResetMatchState(void)
     s32 side;
     g_ResultBannerTimer = 0;
     for (side = 0; side < 2; side++) {
-        ScorePanelFx *fx = &g_ScorePanelFx[side];
-        AttackStockAnim *st = &g_AttackStockAnim[side];
-        ScoreCounter *sc = &g_ScoreCounter[side];
-        fx->out_left.r = 0;
-        fx->out_left.g = 0;
-        fx->out_left.b = 0;
-        fx->out_right.r = 0;
-        fx->out_right.g = 0;
-        fx->out_right.b = 0;
-        fx->cur_right.r = 0;
-        fx->cur_right.g = 0;
-        fx->cur_right.b = 0x7F;
-        fx->cur_left.r = 0;
-        fx->cur_left.g = 0;
-        fx->cur_left.b = 0x7F;
-        fx->effect = 0;
-        fx->timer = 0;
-        st->shown = 2;
-        st->frame = 0;
-        st->lose_step = 0;
-        st->u = 0;
-        st->palette = 0;
-        st->idle_timer = 0;
-        st->lose_timer = 0;
-        sc->shown = 0;
-        sc->last_target = 0;
-        sc->step = 0;
-        sc->unk_0C = 0;
+        g_ScorePanelFx[side].out_left.r = 0;
+        g_ScorePanelFx[side].out_left.g = 0;
+        g_ScorePanelFx[side].out_left.b = 0;
+        g_ScorePanelFx[side].out_right.r = 0;
+        g_ScorePanelFx[side].out_right.g = 0;
+        g_ScorePanelFx[side].out_right.b = 0;
+        g_ScorePanelFx[side].cur_right.r = 0;
+        g_ScorePanelFx[side].cur_right.g = 0;
+        g_ScorePanelFx[side].cur_right.b = 0x7F;
+        g_ScorePanelFx[side].cur_left.r = 0;
+        g_ScorePanelFx[side].cur_left.g = 0;
+        g_ScorePanelFx[side].cur_left.b = 0x7F;
+        g_ScorePanelFx[side].effect = 0;
+        g_ScorePanelFx[side].timer = 0;
+        g_AttackStockAnim[side].shown = 2;
+        g_AttackStockAnim[side].frame = 0;
+        g_AttackStockAnim[side].lose_step = 0;
+        g_AttackStockAnim[side].u = 0;
+        g_AttackStockAnim[side].palette = 0;
+        g_AttackStockAnim[side].idle_timer = 0;
+        g_AttackStockAnim[side].lose_timer = 0;
+        g_ScoreCounter[side].shown = 0;
+        g_ScoreCounter[side].last_target = 0;
+        g_ScoreCounter[side].step = 0;
+        g_ScoreCounter[side].unk_0C = 0;
         HudPopup_ResetSide(&g_HudPopups[side]);
         g_ButtonPopup[side].active = 0;
     }
@@ -1341,17 +1330,17 @@ void Hud_DrawNameLabel(s32 side_arg)
     sp->w = rec->w;
     sp->h = rec->h;
     SetDrawTPage(mode, 1, 1, tex->tpage);
-    hud_link_prim(g_OrderingTableTop, sp);
-    hud_link_prim(g_OrderingTableTop, mode);
+    GF_ADD_PRIM(g_OrderingTableTop, sp);
+    GF_ADD_PRIM(g_OrderingTableTop, mode);
 }
 
 void Hud_UpdateScorePanelColors(s32 side, Rgb4 *left, Rgb4 *right);
 /* Colours are passed by value as Rgb4 (byte aligned: the retail callers copy it with lwl/lwr, the callees home
  * it in the argument area and read its bytes). */
-void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x, s32 y, s32 u, s32 v, s32 clut,
-                              s32 w, s32 h, s32 tpage, s32 abr, u32 *ot);
-void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x, s32 y, s32 u, s32 v,
-                                      s32 clut, s32 w, s32 h, s32 tpage, s32 abr, u32 *ot);
+void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w,
+        s16 h, u16 tpage, s32 abr, u32 *ot);
+void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w,
+        s16 h, u16 tpage, s32 abr, u32 *ot);
 
 /* 80093FA4 (344 B) Retail: P1 score panel: update its colours, then a 200x20 gradient (left colour on the
  * left edge) at (18, 202) minus the shake offset, ordering-table slot 1. */
@@ -1568,8 +1557,8 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
         sp->h = 5;
         sp->clut = g_HudSprites[4].clut;
         SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
-        hud_link_prim(g_OrderingTableTop, sp);
-        hud_link_prim(g_OrderingTableTop, mode);
+        GF_ADD_PRIM(g_OrderingTableTop, sp);
+        GF_ADD_PRIM(g_OrderingTableTop, mode);
         n++;
     } while (!last);
 }
@@ -1601,8 +1590,8 @@ void Hud_DrawAttackStockP1(void)
     sp->h = 0xE;
     sp->clut = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
     SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
-    hud_link_prim(g_OrderingTableTop, sp);
-    hud_link_prim(g_OrderingTableTop, mode);
+    GF_ADD_PRIM(g_OrderingTableTop, sp);
+    GF_ADD_PRIM(g_OrderingTableTop, mode);
 }
 
 void SetPolyFT4(POLY_FT4 *p);
@@ -1651,7 +1640,7 @@ void Hud_DrawAttackStockP2(void)
     p->v3 = uv;
     p->v2 = uv;
     p->clut = g_HudSprites[6].clut + (anim->palette << 6);
-    hud_link_prim(g_OrderingTableTop, p);
+    GF_ADD_PRIM(g_OrderingTableTop, p);
 }
 
 extern u8 Stock_U[];                  /* 8009EC38 {0x36, 0x1C, 0, 0}: icon u by stock */
@@ -1665,27 +1654,22 @@ extern u8 StockLose_Steps[];          /* read at [shown - 1] */
  * play the losing steps, then show one less. Timers add the low byte of the frame step. */
 void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *a)
 {
-    u8 shown = a->shown;
-    u8 t;
-    if (shown == (u8)stock) {
-        a->u = Stock_U[shown];
-        a->palette = StockIdle_PaletteBase[shown] + StockIdle_PaletteCycle[a->frame];
-        t = a->idle_timer + *(u8 *)&g_FrameStep;
-        a->idle_timer = t;
-        if (t >= 12) {
-            a->frame = (s32)(a->frame + 1) % (s32)StockIdle_FrameCount[shown];
+    s32 shown = a->shown;
+    if ((u8)shown == (u8)stock) {
+        a->u = Stock_U[(u8)shown];
+        a->palette = StockIdle_PaletteBase[(u8)shown] + StockIdle_PaletteCycle[a->frame];
+        a->idle_timer += g_FrameStep;
+        if (a->idle_timer >= 12) {
+            a->frame = (a->frame + 1) % StockIdle_FrameCount[(u8)shown];
             a->idle_timer = 0;
         }
     } else {
-        u8 step = a->lose_step;
         a->u = Stock_U[1];
-        a->palette = StockLose_PaletteBase[a->shown - 1] + step;
-        t = a->lose_timer + *(u8 *)&g_FrameStep;
-        a->lose_timer = t;
-        if (t >= 12) {
-            step = step + 1;
-            a->lose_step = step;
-            if (!(step < StockLose_Steps[a->shown - 1])) {
+        a->palette = StockLose_PaletteBase[a->shown - 1] + a->lose_step;
+        a->lose_timer += g_FrameStep;
+        if (a->lose_timer >= 12) {
+            a->lose_step++;
+            if (a->lose_step >= StockLose_Steps[a->shown - 1]) {
                 a->lose_step = 0;
                 a->frame = 0;
                 a->idle_timer = 0;
@@ -1702,27 +1686,16 @@ void SetSemiTrans(void *p, s32 abe);
 /* 80095520 (484 B) Retail: a Gouraud-shaded textured rectangle (POLY_GT4): colours by value
  * (c0 top-left, c1 top-right, c2 bottom-left, c3 bottom-right); abr 0 opaque, else semi-transparent
  * with blend mode abr - 1 in the texture page. Linked at *ot. */
-void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32 y_arg, s32 u_arg, s32 v_arg,
-                              s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
+void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w,
+        s16 h, u16 tpage, s32 abr, u32 *ot)
 {
     POLY_GT4 *p = (POLY_GT4 *)g_PrimNext;
-    s16 x, y, w, h;
-    u8 u, v;
-    u16 tpage;
     g_PrimNext = (u8 *)(p + 1);
     SetPolyGT4(p);
     if (abr != 0)
         SetSemiTrans(p, 1);
-    /* the stack arguments are read after the calls */
-    tpage = tpage_arg;
     if (abr != 0)
         tpage = tpage | ((abr - 1) << 5);
-    x = x_arg;
-    y = y_arg;
-    w = w_arg;
-    h = h_arg;
-    u = u_arg;
-    v = v_arg;
     p->r0 = c0.r;
     p->g0 = c0.g;
     p->b0 = c0.b;
@@ -1735,50 +1708,31 @@ void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32
     p->r3 = c3.r;
     p->g3 = c3.g;
     p->b3 = c3.b;
-    p->u0 = u;
-    p->u2 = u;
-    p->u1 = u + w;
-    p->u3 = u + w;
-    p->v0 = v;
-    p->v1 = v;
-    p->v2 = v + h;
-    p->v3 = v + h;
-    p->clut = clut;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + w;
+    p->v2 = p->v3 = v + h;
     p->tpage = tpage;
-    p->x0 = x;
-    p->x2 = x;
-    p->x1 = x + w;
-    p->x3 = x + w;
-    p->y0 = y;
-    p->y1 = y;
-    p->y2 = y + h;
-    p->y3 = y + h;
-    hud_link_prim(ot, p);
+    p->clut = clut;
+    p->x0 = p->x2 = x;
+    p->y0 = p->y1 = y;
+    p->x1 = p->x3 = x + w;
+    p->y2 = p->y3 = y + h;
+    GF_ADD_PRIM(ot, p);
 }
 
 /* 80095704 (496 B) Retail: PolyGT4_DrawGradientRect flipped horizontally: c0/c1 and c2/c3 trade
  * sides and u runs from u + w - 1 (left) down to u (right). */
-void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32 y_arg, s32 u_arg,
-                                      s32 v_arg, s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
+void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w,
+        s16 h, u16 tpage, s32 abr, u32 *ot)
 {
     POLY_GT4 *p = (POLY_GT4 *)g_PrimNext;
-    s16 x, y, w, h;
-    u8 u, v;
-    u16 tpage;
     g_PrimNext = (u8 *)(p + 1);
     SetPolyGT4(p);
     if (abr != 0)
         SetSemiTrans(p, 1);
-    /* the stack arguments are read after the calls */
-    tpage = tpage_arg;
     if (abr != 0)
         tpage = tpage | ((abr - 1) << 5);
-    x = x_arg;
-    y = y_arg;
-    w = w_arg;
-    h = h_arg;
-    u = u_arg;
-    v = v_arg;
     p->r0 = c1.r;
     p->g0 = c1.g;
     p->b0 = c1.b;
@@ -1791,25 +1745,17 @@ void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_
     p->r3 = c2.r;
     p->g3 = c2.g;
     p->b3 = c2.b;
-    p->u0 = u + w - 1;
-    p->u2 = u + w - 1;
-    p->u1 = u;
-    p->u3 = u;
-    p->v0 = v;
-    p->v1 = v;
-    p->v2 = v + h;
-    p->v3 = v + h;
-    p->clut = clut;
+    p->u0 = p->u2 = u + w - 1;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u;
+    p->v2 = p->v3 = v + h;
     p->tpage = tpage;
-    p->x0 = x;
-    p->x2 = x;
-    p->x1 = x + w;
-    p->x3 = x + w;
-    p->y0 = y;
-    p->y1 = y;
-    p->y2 = y + h;
-    p->y3 = y + h;
-    hud_link_prim(ot, p);
+    p->clut = clut;
+    p->x0 = p->x2 = x;
+    p->y0 = p->y1 = y;
+    p->x1 = p->x3 = x + w;
+    p->y2 = p->y3 = y + h;
+    GF_ADD_PRIM(ot, p);
 }
 
 extern s16 ButtonPopup_X[2];          /* 8009EC64 {214, 470} */
@@ -1957,7 +1903,7 @@ extern u8 g_RouteTable[];            /* 800526AC: 17 stage bytes per route */
 extern s8 g_RouteIndex;              /* 8005FB50 */
 extern u8 g_RouteNode;               /* 8005FC7C */
 extern s8 g_RouteNodeState[];        /* 8005FB78 */
-extern u8 g_PlayerCommandMode[2];    /* 8005FBBC */
+extern u8 g_RouteBranchFlagB;    /* 8005FBBC */
 extern s8 Retail_SecretOf[];         /* 8009EC74: secret rival of a character */
 extern u8 g_SideAnimCtrl[];
 extern Actor *g_Actors[];
@@ -1995,25 +1941,19 @@ void LoopSfx_StartPair(void) __attribute__((noinline));
 void Match_Prepare(void)
 {
     if (g_FlowSubStep == 0) {
-        s32 side = g_ActiveSide;
-        s32 rival = (side + 1) & 1;
-        s32 stage = (s8)g_RouteTable[g_RouteIndex * 17 + g_RouteNode];
         s32 c;
-        g_StageId = stage;
-        g_PlayerCharacter[rival] = stage;
-        c = g_RouteNodeState[g_RouteNode];
-        g_PlayerCommandMode[rival] = g_PlayerCommandMode[side];
-        if (c >= 2)
-            g_PlayerCharacter[rival] = Retail_SecretOf[stage];
-        side = g_ActiveSide;
-        c = g_PlayerCharacter[side];
+        g_StageId = (s8)g_RouteTable[g_RouteNode + g_RouteIndex * 17];
+        g_PlayerCharacter[(g_ActiveSide + 1) & 1] = g_StageId;
+        g_PlayerCommandMode[(g_ActiveSide + 1) & 1] = g_PlayerCommandMode[g_ActiveSide];
+        if ((s8)g_RouteNodeState[g_RouteNode] >= 2)
+            g_PlayerCharacter[(g_ActiveSide + 1) & 1] = Retail_SecretOf[g_StageId];
+        c = g_PlayerCharacter[g_ActiveSide];
         if (c == 12)
             c = 5;
-        rival = (side + 1) & 1;
-        if (c == g_PlayerCharacter[rival])
-            g_PlayerCostume[rival] = (g_PlayerCostume[side] + 1) & 1;
+        if (c == g_PlayerCharacter[(g_ActiveSide + 1) & 1])
+            g_PlayerCostume[(g_ActiveSide + 1) & 1] = (g_PlayerCostume[g_ActiveSide] + 1) & 1;
         else
-            g_PlayerCostume[rival] = 0;
+            g_PlayerCostume[(g_ActiveSide + 1) & 1] = 0;
         g_FlowSubStep = 1;
     }
     switch (g_FlowStep) {
@@ -2040,8 +1980,8 @@ void Match_Prepare(void)
         if (g_PlayerCostume[1] == 1)
             ch += 0x20;
         g_PackedPlayerP2 = ch;
-        g_SceneParam314 = g_P2ModelArea;
         g_SceneParam310 = g_SceneLoadBuffer;
+        g_SceneParam314 = g_P2ModelArea;
         g_SceneParam304 = g_StageCameraData;
         g_SceneStage = *(u8 *)&g_StageId;
         Scene_LoadStep(0);
@@ -2213,6 +2153,7 @@ extern s32 g_AutosaveExitState;      /* 80060A40 */
 extern s32 g_AutosaveExitNextState;  /* 80060A44 */
 extern u8 g_AutosaveExitOverlayMode; /* 80060A48 */
 extern u8 g_RouteBranchFlagA;
+extern u8 g_RouteBranchFlagB;
 extern u8 g_FeverMode;
 extern u8 g_PlayerCommandMode[];     /* byte +2: set when the stage ended without Fever */
 extern u8 g_RouteNode;
@@ -2236,11 +2177,10 @@ void Match_ReplayReset(void);
  * when the total passes the save's score threshold, unsigned, else state 6). */
 void GameFlow_FinishMatch(void)
 {
-    s32 side;
     Frame_EndCleanup();
+    g_FlowPhase = 0;
     g_FlowStep = 0;
     g_FlowSubStep = 0;
-    g_FlowPhase = 0;
     if (g_ChallengerFlag != 0) {
         Match_StopAudio();
         g_GlobalState = 0x21;
@@ -2249,54 +2189,47 @@ void GameFlow_FinishMatch(void)
         g_GameType = 2;
         return;
     }
-    side = g_ActiveSide;
-    if (g_MatchWinner == side + 1) {
-        s32 i, advanced;
-        u8 flagA, flagB;
-        RouteBranch *row;
-        g_TotalScore += g_Score[side];
+    if (g_MatchWinner == g_ActiveSide + 1) {
+        u32 i;
+        s32 advanced;
+        g_TotalScore += g_Score[g_ActiveSide];
         if ((s8)g_LampMatchPlayers < 0)
             g_RouteBranchFlagA = 1;
         if (g_FeverMode == 0)
-            g_PlayerCommandMode[2] = 1;
+            g_RouteBranchFlagB = 1;
         Match_StopAudio();
         if (g_RouteNode == 7 || g_RouteNode == 12 || g_RouteNode == 16) {
             Campaign_RecordClearUnlocks();
             g_GlobalState = 0x20;                /* autosave, then state 33: overlay mode 3, state 26 (ending) */
+            g_FlowPhase = 0;
             g_AutosaveExitState = 0x21;
             g_AutosaveExitOverlayMode = 3;
-            g_FlowPhase = 0;
             g_AutosaveExitNextState = 0x1A;
             return;
         }
         advanced = 0;
-        flagA = g_RouteBranchFlagA;
-        flagB = g_PlayerCommandMode[2];
         g_CpuLevel += 10;
         g_StagesCleared += 1;
-        for (i = 0, row = Route_BranchTable; i < 3; i++, row++) {
-            if (g_RouteNode == row->node) {
-                if (flagA != 0 || flagB == 0) {
-                    g_RouteNode = row->next_b;
-                    g_RouteBranchTaken[row->record_index] = row->record_b;
+        for (i = 0; i < 3; i++) {
+            if (g_RouteNode == Route_BranchTable[i].node) {
+                if (g_RouteBranchFlagA != 0 || g_RouteBranchFlagB == 0) {
+                    g_RouteNode = Route_BranchTable[i].next_b;
+                    g_RouteBranchTaken[Route_BranchTable[i].record_index] = Route_BranchTable[i].record_b;
                 } else {
-                    g_RouteNode = row->next_a;
-                    g_RouteBranchTaken[row->record_index] = row->record_a;
+                    g_RouteNode = Route_BranchTable[i].next_a;
+                    g_RouteBranchTaken[Route_BranchTable[i].record_index] = Route_BranchTable[i].record_a;
                 }
-                flagA = 0;
-                flagB = 0;
+                g_RouteBranchFlagA = 0;
+                g_RouteBranchFlagB = 0;
                 advanced = 1;
                 break;
             }
         }
-        g_PlayerCommandMode[2] = flagB;
-        g_RouteBranchFlagA = flagA;
         if (!advanced)
             g_RouteNode++;
         if (g_RouteNode == 9) {
-            s32 route = g_RouteIndex;
-            if (g_Save.route_cleared[route] != 0 &&
-                g_Save.unlock[Route_SecretCharacterByRoute[route] - 10] == 0) {
+            if (g_Save.route_cleared[g_RouteIndex] != 0 &&
+                g_Save.unlock[Route_SecretCharacterByRoute[g_RouteIndex] - 10] == 0) {
                 g_RouteNodeState[9] = 2;
                 return;
             }
@@ -2313,7 +2246,10 @@ void GameFlow_FinishMatch(void)
     g_GlobalState = 0x21;
     g_NextOverlayMode = 4;
     g_TotalScore += g_Score[g_ActiveSide];
-    g_NextState = (g_SaveScoreThreshold < (u32)g_TotalScore) ? 0x1E : 6;
+    if (g_SaveScoreThreshold < (u32)g_TotalScore)
+        g_NextState = 0x1E;
+    else
+        g_NextState = 6;
 }
 
 extern u8 *g_StageObject;
@@ -2428,7 +2364,7 @@ result:
  * per-character clear flags of the save block (g_Save.cleared, +0x1F..+0x30) are set. */
 void GameFlow_Init(void)
 {
-    u32 i = 0;
+    u32 i;
     g_GameType = 1;
     g_UnknownE6CC = 0;
     Sound_SetReverb(3, 0x7F, 0x7F);
@@ -2437,15 +2373,13 @@ void GameFlow_Init(void)
     g_ChallengerFlag = 0;
     g_RetryRequested = 0;
     g_StageSkipEnabled = 1;
-    do {
+    for (i = 0; i < 0x12; i++)
         if (g_Save.cleared[i] == 0) {
             g_StageSkipEnabled = 0;
             break;
         }
-        i++;
-    } while (i < 0x12);
-    g_FlowPhase = 0;
     g_FlowStep = 0;
+    g_FlowPhase = 0;
     g_FlowSubStep = 0;
     g_GlobalState = 0xF;
 }
@@ -2828,13 +2762,12 @@ void TimingGauge_Draw(s32 x, s32 y, s32 side, s32 flash)
         }
     }
     if (g_CommandsStarted != 0) {
-        SideAnim *sa = g_SideAnim + side;
         s32 px;
-        if (sa->input_time >= 0) {
-            px = TimingGauge_TimeToX(sa->input_time);
-            sa->input_gauge_x = px;
+        if (g_SideAnim[side].input_time >= 0) {
+            px = TimingGauge_TimeToX(g_SideAnim[side].input_time);
+            g_SideAnim[side].input_gauge_x = px;
         } else {
-            px = sa->input_gauge_x;
+            px = g_SideAnim[side].input_gauge_x;
         }
         if ((u32)px < 0xC5) {
             rect[0] = x + px;
@@ -2848,7 +2781,10 @@ void TimingGauge_Draw(s32 x, s32 y, s32 side, s32 flash)
     rect[3] = 3;
     rect[0] = g_GaugeX[1] + x;
     rect[2] = g_GaugeX[5] - g_GaugeX[1] + 1;
-    Tile_AddRect(rect, flash > 0 ? TimingGauge_ColorWindowFlash : TimingGauge_ColorWindow, g_OrderingTableTop + 3);
+    if (flash > 0)
+        Tile_AddRect(rect, TimingGauge_ColorWindowFlash, g_OrderingTableTop + 3);
+    else
+        Tile_AddRect(rect, TimingGauge_ColorWindow, g_OrderingTableTop + 3);
 }
 
 extern u8 TimingGauge_ColorBase[];
@@ -3292,7 +3228,7 @@ extern u8 g_SectionTurn, g_CommandsStarted, g_InputWindowDelay;
 extern u8 g_SpecialStartIds[];       /* +0 / +8 / +0x10: start ids for the three section lengths */
 extern u8 g_CmdByLevel[];            /* command id by level */
 extern u8 Cmd_OwnTurnNextSpecial[31];   /* 8009ECF0: [last special - 0x32] the special that continues it, 0 none */
-extern u8 g_PlayerCommandMode[2];
+extern u8 g_RouteBranchFlagB;
 extern u16 **g_CommandTableShort[], **g_CommandTableLong[];   /* [char * 8 + mode * 2 + side][id] button lists */
 void PadJudge_OpenWindow(s32 delay);
 
@@ -3476,20 +3412,18 @@ void TimingGauge_ScaleToPixels(s32 width) __attribute__((noinline));
 void Chart_Load(s32 chart)
 {
     u16 *h = g_ChartTable[chart];
-    u16 first = h[0], dur = h[1], beats = h[2], intro = h[3];
-    s32 div = (s16)beats, acc = (s16)beats / 2;
+    s16 first = h[0], dur = h[1], beats = h[2], intro = h[3];
+    s32 acc;
     u32 i;
-    g_ChartCursor = h + 4;
-    g_ChartSections = h + 4;
+    g_ChartSections = g_ChartCursor = h + 4;
     g_ChartFirstBeatFrame = first;
     g_ChartTotalBeats = beats;
     g_ChartDuration = dur;
     g_ChartScoringBeats = beats - intro;
     g_ChartIntroBeats = intro;
-    for (i = 0; i < 0x1B0; i++) {
-        g_BeatTimes[i] = first + acc / div;
-        acc += (s16)dur;
-    }
+    acc = (s16)beats / 2;
+    for (i = 0; i < 0x1B0; i++, acc += (s16)dur)
+        g_BeatTimes[i] = first + acc / (s16)beats;
     g_BarStartFrame = 0;
     g_BarBeat = 0;
     g_FramesSinceBar = 0;
@@ -3678,7 +3612,7 @@ extern u16 Voice_BigMoveB_MF[] __asm__("Voice_BigMoveB");  /* 8009ED98 u16[3]: k
 extern s16 g_SfxSide;
 extern u16 g_CommandPoints[];
 extern SpecialClipEntry SpecialClipMap[];   /* 8009EDB8: bars 0 ends */
-extern u8 g_PlayerCommandMode[2];
+extern u8 g_RouteBranchFlagB;
 extern u8 g_IntroPose[2], g_ReadyStarted, g_ReadyGoSfxIndex, g_StagesCleared;
 extern u32 g_ReadyGoFrames;
 extern u16 ReadyGo_SfxTime[], ReadyGo_SfxId[];
@@ -5127,7 +5061,6 @@ void PracticeResult_DrawAndInput(void)
     s32 rate, w;
     u16 pressed;
     s8 old;
-    u8 c;
     Font_DrawText(0x80, 0x80, 0x80, 0xC8, 0x18, 0x13, 0, 1, Str_RESULT);
     Font_DrawText(0x80, 0x80, 0x80, 0x78, 0x32, 0x11, 0, 1, Str_FINISH_COMBO);
     Font_DrawNumber(0x80, 0x80, 0x80, 0x78, 0x40, 0x12, 0, 1, g_BigMoveCount[g_ActiveSide]);
@@ -5151,10 +5084,14 @@ void PracticeResult_DrawAndInput(void)
     }
     if (old != (s8)g_PauseChoice)
         Sfx_Play(0x18, -1, -1, -1);
-    c = (s8)g_PauseChoice != 0 ? 0x40 : 0x80;
-    Font_DrawText(c, c, c, 0x78, 0xC8, 0x14, 0, 1, Str_RETRY_Result);
-    c = (s8)g_PauseChoice != 0 ? 0x80 : 0x40;
-    Font_DrawText(c, c, c, 0x12C, 0xC8, 0x14, 0, 1, Str_QUIT_Result);
+    rate = 0x40;
+    if ((s8)g_PauseChoice == 0)
+        rate = 0x80;
+    Font_DrawText((u8)rate, (u8)rate, (u8)rate, 0x78, 0xC8, 0x14, 0, 1, Str_RETRY_Result);
+    rate = 0x40;
+    if ((s8)g_PauseChoice != 0)
+        rate = 0x80;
+    Font_DrawText((u8)rate, (u8)rate, (u8)rate, 0x12C, 0xC8, 0x14, 0, 1, Str_QUIT_Result);
     if (pressed & 0x840) {
         g_FlowPhase = 0;
         g_FlowStep = 0;
@@ -5197,7 +5134,6 @@ void PracticeResult_Update(void)
     s32 clip = -1, data;
     DR_TPAGE *p;
     TILE *t;
-    u32 *ot;
     u8 fade;
     switch (g_FlowStep) {
     case 0:
@@ -5213,33 +5149,29 @@ void PracticeResult_Update(void)
     g_PracticeResultFade += g_FrameStep * 4;
     if (g_PracticeResultFade > 0x40)
         g_PracticeResultFade = 0x40;
-    p = (DR_TPAGE *)g_PrimNext;
-    t = (TILE *)(p + 1);
+    t = (TILE *)g_PrimNext;
+    p = (DR_TPAGE *)t;
+    t = (TILE *)((u8 *)t + sizeof(DR_TPAGE));
     g_PrimNext = (u8 *)(t + 1);
     SetDrawTPage(p, 1, 1, 0x40);
     SetTile(t);
     SetSemiTrans(t, 1);
     fade = (u8)g_PracticeResultFade;
-    t->h = 0xF0;
-    t->w = 0x200;
     t->b0 = fade;
     t->g0 = fade;
     t->r0 = fade;
     t->x0 = 0;
     t->y0 = 0;
-    ot = g_OrderingTableTop;
-    GF_ADD_PRIM(ot, t);
-    GF_ADD_PRIM(ot, p);
+    t->w = 0x200;
+    t->h = 0xF0;
+    GF_ADD_PRIM(g_OrderingTableTop, t);
+    GF_ADD_PRIM(g_OrderingTableTop, p);
     if (g_FlowStep == 1) {
         PracticeRecord *rec = g_PracticeRecord;
-        s32 i = rec->play_index;
-        if (i < rec->count) {
-            PracticeRecordEntry *e = &rec->entry[i];
-            if (!(g_XaClock < e->time)) {
-                clip = e->clip_id;
-                data = e->clip_param;
-                rec->play_index = i + 1;
-            }
+        if (rec->play_index < rec->count && rec->entry[rec->play_index].time <= g_XaClock) {
+            clip = rec->entry[rec->play_index].clip_id;
+            data = rec->entry[rec->play_index].clip_param;
+            rec->play_index++;
         }
     }
     if (clip >= 0)
