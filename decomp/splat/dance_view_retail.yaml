@@ -1,0 +1,32 @@
+# USA BUST2.BIN row 6 body, split for analysis.
+name: Dance View (USA retail)
+sha1: cb85dc82151d2301e1b5400b73309353949f4ab9
+options:
+  basename: dance_view_retail
+  base_path: ../..
+  target_path: BAG2_build/decomp/dance_view_retail/baserom.bin
+  platform: psx
+  compiler: GCC
+  asm_path: BAG2_build/decomp/dance_view_retail/asm
+  src_path: BAG2_build/decomp/dance_view_retail/generated_src
+  build_path: BAG2_build/decomp/dance_view_retail/build
+  ld_script_path: BAG2_build/decomp/dance_view_retail/dance_view_retail.ld
+  symbol_addrs_path: BAG2_build/decomp/dance_view_retail/symbol_addrs.txt
+  undefined_funcs_auto_path: BAG2_build/decomp/dance_view_retail/undefined_funcs_auto.txt
+  undefined_syms_auto_path: BAG2_build/decomp/dance_view_retail/undefined_syms_auto.txt
+  create_undefined_funcs_auto: True
+  create_undefined_syms_auto: True
+  use_legacy_include_asm: True
+  emit_subalign: False
+  generate_asm_macros_files: False
+  find_file_boundaries: False
+segments:
+  - name: dance_view
+    type: code
+    start: 0x0
+    vram: 0x8008F6C0
+    subsegments:
+      - [0x0, rodata, dance_view_strings]
+      - [0x2C8, asm, dance_view]
+      - [0x2AAC, data, dance_view_tables]
+  - [0x2EFC]

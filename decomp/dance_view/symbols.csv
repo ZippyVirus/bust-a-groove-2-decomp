@@ -1,0 +1,12 @@
+component,address,name,kind,confidence,evidence
+Dance View,8008FAC4,DanceView_UpdateScene,function,Likely,Retail menu and clip-request references
+Dance View,80091C30,DanceView_Init,function,Confirmed,Retail state 24 initializer call
+Dance View,80091D5C,DanceView_Start,function,Confirmed,Retail state 25 update call
+Dance View,800922C8,DanceView_MenuClips,data,Likely,Motion menu clip table
+Dance View,80092320,DanceView_MenuBeats,data,Likely,Motion menu lengths
+Dance View,80092458,DanceView_ZoomMax,data,Likely,Retail zoom bounds
+Dance View,80092470,DanceView_ZoomMin,data,Likely,Retail zoom bounds
+Dance View,8009258C,DanceView_RouteLists,data,Confirmed,Retail route setup reads this table
+Dance View,800925C0,DanceView_RouteList,global,Confirmed,Retail route setup writes these records
+Dance View,800927C0,DanceView_RouteCount,global,Confirmed,Retail route setup stores the count
+Dance View,800927EE,DanceView_Speed,global,Confirmed,Retail start initializes this to 30
