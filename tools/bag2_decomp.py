@@ -3,6 +3,7 @@
   python tools/bag2_decomp.py split select             extract the bytes, write symbols, run splat
   python tools/bag2_decomp.py split select --rebase    accept a newer CE candidate snapshot
   python tools/bag2_decomp.py build select             compile + link from source, audit, compare
+  python tools/bag2_decomp.py report game_flow_retail  compile with the retail compiler, score each function
   python tools/bag2_decomp.py status [program]         per-function status table (docs/DECOMP_STATUS.md)
 
 A program is a link group: one or more archive entries that are in RAM together and call each other, split
@@ -25,6 +26,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import function_ranges
+import match_report
+from psyq_sections import split_text_sections
 
 
 def project_file(relative):
@@ -209,7 +214,7 @@ def psyq_cc1():
         )
 
 
-def compile_psyq(source, obj, includes=(), defines=()):
+def compile_psyq(source, obj, includes=(), defines=(), function_sections=False):
     """Compile a C unit with the retail PsyQ CC1PSX (GCC 2.95.2) + maspsx pipeline."""
     source, obj = Path(source), Path(obj)
     obj.parent.mkdir(parents=True, exist_ok=True)
@@ -236,10 +241,11 @@ def compile_psyq(source, obj, includes=(), defines=()):
         [sys.executable, str(maspsx), '--aspsx-version=2.86', '--expand-div', str(unit_s)],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )
-    unit_ms_s.write_text(ms_res.stdout, encoding='utf-8')
+    asm = split_text_sections(ms_res.stdout) if function_sections else ms_res.stdout
+    unit_ms_s.write_text(asm, encoding='utf-8')
     subprocess.run(
         [str(tools['as']), '-EL', '-march=r3000', '-mtune=r3000', '-no-pad-sections', '-O1', '-G0',
-         str(unit_ms_s), '-o', str(obj)],
+         *[arg for inc in includes for arg in ('-I', str(inc))], str(unit_ms_s), '-o', str(obj)],
         cwd=ROOT, check=True,
     )
 
@@ -666,6 +672,40 @@ def report_build_hash(program, group):
               f'({(recorded or "none")[:16]}...): verify it, then record it with `record-build {program}`')
 
 
+def compile_objects(program, ld, compiler):
+    """Compile (or assemble) every object file the linker script names."""
+    out = work(program)
+    tools = toolchain()
+    data_source = PROGRAMS[program].get('data_source')
+    for obj in sorted(set(re.findall(r'(BAG2_build/decomp/[^\s()]+\.o)', ld))):
+        target = ROOT / obj
+        source = ROOT / obj[len(f'BAG2_build/decomp/{program}/build/'):-2]
+        if source.parent == out / 'generated_src':
+            source = ROOT / 'src' / program / source.name     # splat's listing names; the real source is src/
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.suffix == '.c':
+            includes = [ROOT / 'include', out, ROOT / 'src' / program]
+            if compiler == 'psyq':
+                defines = [f[2:] for f in PROGRAMS[program].get('cflags', ()) if f.startswith('-D')]
+                compile_psyq(source, target, includes, defines,
+                             function_sections=PROGRAMS[program].get('function_sections', False))
+                continue
+            command = [str(tools['gcc']), *GCC_FLAGS,
+                       *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
+                       *PROGRAMS[program].get('cflags', ()),
+                       # data in C keeps its definition order (the retail layout), all-zero tables included
+                       *(['-fno-toplevel-reorder', '-fno-zero-initialized-in-bss']
+                         if obj.endswith(f'{data_source}.o') else []),
+                       *[arg for inc in includes for arg in ('-I', str(inc))],
+                       '-c', str(source), '-o', str(target)]
+        elif source.suffix == '.s':
+            command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
+                       '-no-pad-sections', '-I', str(ROOT / 'include'), '-I', str(out), str(source), '-o', str(target)]
+        else:
+            raise ValueError(f'no rule for {obj}')
+        subprocess.run(command, cwd=ROOT, check=True)
+
+
 def build(program, require_match=False, compiler=None):
     if compiler is None:
         compiler = PROGRAMS[program].get('compiler', DEFAULT_PROGRAM_COMPILER)
@@ -713,34 +753,12 @@ def build(program, require_match=False, compiler=None):
                         c_object, ld)
         if not n:
             raise SystemExit(f'{program}: data_source set but the linker script has no asm/data objects')
-    for obj in sorted(set(re.findall(r'(BAG2_build/decomp/[^\s()]+\.o)', ld))):
-        target = ROOT / obj
-        source = ROOT / obj[len(f'BAG2_build/decomp/{program}/build/'):-2]
-        if source.parent == out / 'generated_src':
-            source = ROOT / 'src' / program / source.name     # splat's listing names; the real source is src/
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if source.suffix == '.c':
-            includes = [ROOT / 'include', out, ROOT / 'src' / program]
-            if compiler == 'psyq':
-                defines = [f[2:] for f in PROGRAMS[program].get('cflags', ()) if f.startswith('-D')]
-                compile_psyq(source, target, includes, defines)
-                continue
-            command = [str(tools['gcc']), *GCC_FLAGS,
-                       *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
-                       *PROGRAMS[program].get('cflags', ()),
-                       # data in C keeps its definition order (the retail layout), all-zero tables included
-                       *(['-fno-toplevel-reorder', '-fno-zero-initialized-in-bss']
-                         if obj.endswith(f'{data_source}.o') else []),
-                       *[arg for inc in includes for arg in ('-I', str(inc))],
-                       '-c', str(source), '-o', str(target)]
-        elif source.suffix == '.s':
-            command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
-                       '-no-pad-sections', '-I', str(ROOT / 'include'), '-I', str(out), str(source), '-o', str(target)]
-        else:
-            raise ValueError(f'no rule for {obj}')
-        subprocess.run(command, cwd=ROOT, check=True)
-    script = linker_script(program, ld, replaced, swallowed)
     elf = out / f'{program}.elf'
+    # a build that fails must not leave the previous program behind for the harness or the match report
+    for old in (elf, *(out / f'{e["name"]}.bin' for e in PROGRAMS[program]['entries'])):
+        old.unlink(missing_ok=True)
+    compile_objects(program, ld, compiler)
+    script = linker_script(program, ld, replaced, swallowed)
     subprocess.run([str(tools['ld']), '-EL', '-nostdlib', '--no-check-sections', '--emit-relocs', '-T', str(script),
                     *[a for p in externals + ([out / 'ce_c_bindings.ld', out / 'inner_labels.ld'] if replaced else [])
                       for a in ('-T', str(p))],
@@ -786,6 +804,65 @@ def build(program, require_match=False, compiler=None):
             print(f'  first differences: {entry["vram"] + i:08X}: built {image[i]:02X} split {expected[i]:02X}')
     report_build_hash(program, b''.join(built[e['name']] for e in PROGRAMS[program]['entries']))
     return 1 if failed else 0
+
+
+def link_at_retail(program, retail):
+    """Link the program's C once more with every function at its own retail address, for the match report.
+
+    In the playable link a function of another length moves the ones after it, so every call to them would count
+    as a difference. Here the functions may overlap, and all other symbols get their retail addresses from the
+    split, so a function's bytes depend on its own code only. Returns (elf, {name: (file offset, size)})."""
+    out = work(program)
+    entry = PROGRAMS[program]['entries'][0]
+    ld = (out / f'{program}.ld').read_text(encoding='utf-8')
+    objects = sorted(set(re.findall(r'(BAG2_build/decomp/\S+?\.c\.o)\(\.text\);', ld)))
+    defined = set()
+    for obj in objects:
+        listing = subprocess.run([str(toolchain()['nm']), '--defined-only', str(ROOT / obj)], capture_output=True,
+                                 text=True, check=True).stdout
+        defined |= {line.split()[-1] for line in listing.splitlines()}
+    symbols = {}
+    for name in ('symbol_addrs.txt', *EXTERNAL_FILES):
+        for m in re.finditer(r'^(\w+) = (0x[0-9A-Fa-f]+);', (out / name).read_text(encoding='utf-8'), re.M):
+            symbols.setdefault(m.group(1), m.group(2))
+    each = lambda sections: ' '.join(f'{o}({sections})' for o in objects)
+    script = [f'{n} = {a};' for n, a in symbols.items() if n not in defined and n not in retail]
+    script += ['SECTIONS', '{', f'    .rodata_c 0x{entry["vram"]:X} : {{ {each(".rodata .rodata.*")} }}']
+    script += [f'    .match.{n} 0x{a:X} : {{ {each(f".text.{n}")} }}' for n, (a, _s) in retail.items()]
+    # helpers retail does not have as functions of their own: out of the way, inside jal range
+    script += [f'    .rest 0x80200000 : {{ {each(".text .text.* .data .data.* .bss .bss.* COMMON")} }}',
+               '    /DISCARD/ : { *(*) }', '}']
+    path, elf = out / 'match.ld', out / 'match.elf'
+    path.write_text('\n'.join(script) + '\n', encoding='utf-8')
+    subprocess.run([str(toolchain()['ld']), '-EL', '-nostdlib', '--no-check-sections', '-T', str(path),
+                    '-o', str(elf)], cwd=ROOT, check=True)
+    listing = subprocess.run([str(toolchain()['objdump']), '-h', str(elf)], capture_output=True, text=True,
+                             check=True).stdout
+    built = {}
+    for line in listing.splitlines():
+        p = line.split()
+        if len(p) >= 7 and p[0].isdigit() and p[1].startswith('.match.'):
+            built[p[1][len('.match.'):]] = (int(p[5], 16), int(p[2], 16))
+    return elf, built
+
+
+def match_functions(program, compiler=None):
+    """Score every retail function against the C, compiled with the retail compiler, and write match_report.json."""
+    entries = PROGRAMS[program]['entries']
+    if len(entries) != 1:
+        raise SystemExit(f'{program}: report supports single-entry programs only ({len(entries)} entries)')
+    out = work(program)
+    baserom = out / 'baserom.bin'
+    if not (baserom.is_file() and (out / 'asm/nonmatchings').is_dir()):
+        raise SystemExit(f'{program}: no split in {out}; run `split` first')
+    ld = (out / f'{program}.ld').read_text(encoding='utf-8')
+    compile_objects(program, '\n'.join(re.findall(r'BAG2_build/decomp/\S+?\.c\.o\(\.text\);', ld)), compiler or COMPILER)
+    retail = function_ranges.split_functions(out / 'asm/nonmatchings')
+    elf, built = link_at_retail(program, retail)
+    functions = function_ranges.report_functions(retail, entries[0]['vram'], built)
+    rows = match_report.compare(baserom.read_bytes(), elf.read_bytes(), functions)
+    print(match_report.format_table(rows))
+    (out / 'match_report.json').write_bytes(match_report.format_json(rows).encode('utf-8'))
 
 
 def elf_sections(elf):
@@ -1406,11 +1483,11 @@ def replay(files, receipt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['split', 'build', 'record-build', 'status'])
+    parser.add_argument('command', choices=['split', 'build', 'report', 'record-build', 'status'])
     parser.add_argument('program', nargs='?', default='select', choices=sorted(PROGRAMS))
     parser.add_argument('--match', action='store_true', help='build: fail unless byte-identical to the split bytes')
     parser.add_argument('--compiler', choices=['psyq', 'gcc'], default=None,
-                        help="build: C compiler (default: the program's own; psyq = retail GCC 2.95.2)")
+                        help="build, report: C compiler (default: the program's own; report: psyq = retail GCC 2.95.2)")
     parser.add_argument('--rebase', action='store_true', help='split: accept a newer CE snapshot')
     args = parser.parse_args()
     if args.command == 'split':
@@ -1419,6 +1496,8 @@ def main():
         if args.program == 'dance_view_retail':
             parser.error('Dance View has no full overlay link; use tools/dance_view_diff.py to build and test its C')
         sys.exit(build(args.program, args.match, compiler=args.compiler))
+    elif args.command == 'report':
+        match_functions(args.program, args.compiler)
     elif args.command == 'record-build':
         # after a verified build (harness + cold boot): its hash becomes the one later checkouts must reproduce
         link = PROGRAMS[args.program].get('source_link')

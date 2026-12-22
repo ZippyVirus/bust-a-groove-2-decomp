@@ -9,6 +9,14 @@ typedef unsigned short u16;
 typedef signed int s32;
 typedef unsigned int u32;
 
+/* Byte offset of a struct member as a constant expression. The retail compiler (CC1PSX, GCC 2.95.2) has no
+ * __builtin_offsetof; newer GCC accepts the null-pointer form only as an extension. */
+#if __GNUC__ < 4
+#define OFFSETOF(type, member) ((u32)&((type *)0)->member)
+#else
+#define OFFSETOF(type, member) __builtin_offsetof(type, member)
+#endif
+
 #include "include_asm.h"
 
 #endif
