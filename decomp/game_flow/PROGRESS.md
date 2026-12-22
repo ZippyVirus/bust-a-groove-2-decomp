@@ -57,3 +57,13 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
 - **Read `tpage` into a local right after `SetSprt`.**
 - **Halving:** `sll 15 / sra 16` is an unsigned value halved and stored as `s16`.
 - **`sltiu` in a switch** means the switch value is unsigned.
+
+## Checkpoint 2026-12-22 03:45: 90 of 102 exact, every behaviour check passes
+
+- New exact matches: `PolyFT4_DrawRotScaledCentered`, `Hud_DrawCommandFrame`, `Hud_ScoreColorForScore`,
+  `Hud_DrawScore`, `Hud_UpdateScorePanelColors`.
+- `game_flow_diff.py` on the CC1PSX 2.95.2 build: 102 pass, 0 fail, 7 `MatchFrame_*` entries have no symbol.
+  That run is the behaviour evidence for the 12 functions that are not byte-exact yet.
+- `Hud_DrawScore` read the shake timer of side 0 for both sides in the old C; retail uses the side being drawn.
+- Bounded attempts finished without an exact match: `PolyFT4_DrawScaledCenteredY85` and `Command_SelectNext`
+  (right size, 1,719 points left).

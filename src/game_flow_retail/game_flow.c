@@ -416,10 +416,14 @@ void PolyFT4_DrawRotScaledCentered(s32 r_arg, s32 g_arg, s32 b_arg, s32 cx_arg, 
                                    u32 *ot)
 {
     /* stack arguments are words; the routine reads them at the retail widths (lh / lbu / lhu) */
-    u8 r = r_arg, g = g_arg, b = b_arg, u = u_arg, v = v_arg;
-    s16 cx = cx_arg, cy = cy_arg, w = w_arg, h = h_arg, angle = angle_arg;
+    u8 r = r_arg, g = g_arg, b = b_arg;
+    s16 cx = cx_arg, cy = cy_arg;
+    u8 u = u_arg, v = v_arg;
+    s16 w = w_arg, h = h_arg;
     u16 clut = clut_arg, tpage = tpage_arg;
+    s16 angle = angle_arg;
     POLY_FT4 *p;
+    u8 *next;
     s32 hw = w >> 1, hh = h >> 1;
     s32 c = g_SinTable[(angle & 0xFFF) + 0x400];
     s32 s = g_SinTable[angle & 0xFFF];
@@ -427,8 +431,10 @@ void PolyFT4_DrawRotScaledCentered(s32 r_arg, s32 g_arg, s32 b_arg, s32 cx_arg, 
     s32 ay = ((s * hw + c * hh) * scale) >> 24;
     s32 bx = ((c * -hw - s * hh) * scale) >> 24;
     s32 by = ((s * -hw + c * hh) * scale) >> 24;
-    p = (POLY_FT4 *)g_PrimNext;
-    g_PrimNext = (u8 *)(p + 1);
+    next = g_PrimNext;
+    p = (POLY_FT4 *)next;
+    next += sizeof(POLY_FT4);
+    g_PrimNext = next;
     SetPolyFT4(p);
     p->r0 = r;
     p->g0 = g;
@@ -667,8 +673,8 @@ void HudPopup_DrawGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p)
  * drawn from HUD sheet 2 at its position and scale, in its CLUT row or row 5 for a missed word. */
 extern void (*PopupJitterFns[])(PopupGlyph *g, s32 type, s32 index);
 extern u8 g_PauseFlag;
-void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
-                                   u16 tpage, s32 scale, s32 semi, u32 *ot);
+void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx, s32 cy, s32 u, s32 v, s32 clut, s32 w, s32 h,
+                                   s32 tpage, s32 scale, s32 semi, u32 *ot);
 void HudPopup_DrawGlyph(PopupGlyphDef *def, s32 type_arg, PopupGlyph *g, s32 miss_arg, s16 jitter, u8 index)
 {
     u8 type = type_arg, miss = miss_arg;
@@ -699,27 +705,35 @@ clut = g_HudSprites[2].clut + 0x140;
  * (fewer values live across the calls), with the same final packet. */
 void SetPolyFT4(POLY_FT4 *p);
 void SetSemiTrans(void *p, s32 abe);
-void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage,
-                                   s32 scale, s32 semi, u32 *ot)
+void PolyFT4_DrawScaledCenteredY85(s32 r_arg, s32 g_arg, s32 b_arg, s32 cx_arg, s32 cy_arg, s32 u_arg, s32 v_arg,
+                                   s32 clut_arg, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 scale, s32 semi, u32 *ot)
 {
-    POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
+    /* stack arguments are words; the routine reads them at the retail widths (lh / lbu / lhu) */
+    u8 r = r_arg, g = g_arg, b = b_arg;
+    s16 cx = cx_arg, cy = cy_arg;
+    u8 u = u_arg, v = v_arg;
+    u16 clut = clut_arg;
+    s16 w = w_arg, h = h_arg;
+    u16 tpage = tpage_arg;
+    POLY_FT4 *p;
     s32 x0, x1, y0, y1;
     s32 sw, sh;
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
     sw = (scale * w) >> 12;
     sh = ((scale * h) * 85 / 100) >> 12;
     x0 = cx - sw / 2;
     y0 = cy - sh / 2;
     x1 = x0 + sw;
     y1 = y0 + sh;
-        g_PrimNext = (u8 *)(p + 1);
     SetPolyFT4(p);
-    if (0 != semi)
+    if (semi != 0) {
         SetSemiTrans(p, 1);
-    if (semi != 0)
-        tpage = tpage | ((semi - 1) << 5);
-    p->b0 = b;
-    p->g0 = g;
+        tpage |= (semi - 1) << 5;
+    }
     p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
     p->u0 = p->u2 = u;
     p->v0 = p->v1 = v;
     p->u1 = p->u3 = u + w - 1;
@@ -727,13 +741,13 @@ void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v,
     p->tpage = tpage;
     p->clut = clut;
     p->x0 = x0;
-    p->y3 = y1;
+    p->y0 = y0;
     p->x1 = x1;
-    p->y2 = y1;
     p->y1 = y0;
     p->x2 = x0;
+    p->y2 = y1;
     p->x3 = x1;
-    p->y0 = y0;
+    p->y3 = y1;
     GF_ADD_PRIM(ot, p);
 }
 
@@ -1348,49 +1362,68 @@ void Hud_ScoreColorForScore(s32 score, Rgb4 *left, Rgb4 *right);
 void Hud_UpdateScorePanelColors(s32 side, Rgb4 *left, Rgb4 *right)
 {
     ScorePanelFx *fx;
-    s16 effect, t;
+    s32 s, u, r, g, b;
     Hud_ScoreColorForScore(g_Score[side], left, right);
-    fx = &g_ScorePanelFx[side];
     if (g_ScoreFlashRequest[side] != 0) {
-        fx->effect = 1;
-        fx->timer = 0;
+        g_ScorePanelFx[side].effect = 1;
+        g_ScorePanelFx[side].timer = 0;
         g_ScoreFlashRequest[side] = 0;
     }
     if (g_ScoreShakeRequest[side] != 0) {
-        fx->effect = 2;
-        fx->timer = 0;
+        g_ScorePanelFx[side].effect = 2;
+        g_ScorePanelFx[side].timer = 0;
         g_ScoreShakeRequest[side] = 0;
     }
-    effect = fx->effect;
-    if (effect == 1) {
-        s32 s = g_SinTable[(fx->timer * 0xA5) & 0xFFF];
-        s32 u = s + 0x1000;
-        s32 g = (u * 16) >> 13;
-        s32 r = g + (((0x1000 - s) * 0x7F) >> 13);
-        s32 b = (u * 15) >> 11;
-        left->r = r;
-        right->r = r;
-        left->g = g;
-        right->g = g;
-        left->b = b;
-        right->b = b;
-    } else if (effect == 0) {
-        s32 i;
-        for (i = 0; i < 6; i++) {
-            /* the left colour bytes against cur_left, then the right ones against cur_right (r, g, b) */
-            u8 *out = i < 3 ? &left->r + i : &right->r + (i - 3);
-            u8 *cur = i < 3 ? &fx->cur_left.r + i : &fx->cur_right.r + (i - 3);
-            if (*out != *cur) {
-                u8 c = *cur + 1 - ((((s32)*out - *cur) >> 6) & 2);
-                *cur = c;
-                *out = c;
-            }
+    switch (g_ScorePanelFx[side].effect) {
+    case 0:
+        fx = &g_ScorePanelFx[side];
+        if (left->r != fx->cur_left.r) {
+            s32 d = -(((left->r - fx->cur_left.r) >> 6) & 2) + 1;
+            fx->cur_left.r += d;
+            left->r = fx->cur_left.r;
         }
+        if (left->g != fx->cur_left.g) {
+            s32 d = -(((left->g - fx->cur_left.g) >> 6) & 2) + 1;
+            fx->cur_left.g += d;
+            left->g = fx->cur_left.g;
+        }
+        if (left->b != fx->cur_left.b) {
+            s32 d = -(((left->b - fx->cur_left.b) >> 6) & 2) + 1;
+            fx->cur_left.b += d;
+            left->b = fx->cur_left.b;
+        }
+        if (right->r != fx->cur_right.r) {
+            s32 d = -(((right->r - fx->cur_right.r) >> 6) & 2) + 1;
+            fx->cur_right.r += d;
+            right->r = fx->cur_right.r;
+        }
+        if (right->g != fx->cur_right.g) {
+            s32 d = -(((right->g - fx->cur_right.g) >> 6) & 2) + 1;
+            fx->cur_right.g += d;
+            right->g = fx->cur_right.g;
+        }
+        if (right->b != fx->cur_right.b) {
+            s32 d = -(((right->b - fx->cur_right.b) >> 6) & 2) + 1;
+            fx->cur_right.b += d;
+            right->b = fx->cur_right.b;
+        }
+        break;
+    case 1:
+        s = g_SinTable[(g_ScorePanelFx[side].timer * 0xA5) & 0xFFF];
+        u = s + 0x1000;
+        g = (u * 16) >> 13;
+        r = g + (((-s + 0x1000) * 0x7F) >> 13);
+        b = (u * 15) >> 11;
+        right->r = left->r = r;
+        right->g = left->g = g;
+        right->b = left->b = b;
+        break;
+    case 2:
+        break;
     }
-    t = (u16)fx->timer + (u16)g_FrameStep;
-    fx->timer = t;
-    if (t >= 0x61)
-        fx->effect = 0;
+    g_ScorePanelFx[side].timer += g_FrameStep;
+    if (g_ScorePanelFx[side].timer >= 0x61)
+        g_ScorePanelFx[side].effect = 0;
     if (g_ScorePanelPulse[side] == 1) {
         right->r = -0x80 - ((g_SinTable[((u32)g_MatchTimer << 6) & 0xFFF] * 0x7F) >> 12);
         right->g = -0x80 - ((g_SinTable[(((u32)g_MatchTimer << 6) & 0xFFF) + 0x400] * -0x7F) >> 12);
@@ -1410,55 +1443,47 @@ extern Rgb4 ScoreColor_Right[5];    /* 8009EC14 */
  * half the band: a zero band traps, as in retail) and then holds the next colour. */
 void Hud_ScoreColorForScore(s32 score, Rgb4 *left, Rgb4 *right)
 {
-    s16 th[5];
-    s32 beats = g_ChartScoringBeats;
-    s32 k, i, span, lead, blend, d;
-    Rgb4 *l0, *l1, *r0, *r1;
-    th[0] = 0;
-    th[1] = (beats * 4500) / 256;
-    th[2] = (beats * 9300) / 256;
-    th[3] = (beats * 14100) / 256;
-    th[4] = (beats * 18900) / 256;
-    i = 4;
-    if (score < th[4]) {
-        i = 0;
-        for (k = 3; k >= 0; k--) {
-            if (!(score < th[k])) {
-                i = k;
-                break;
-            }
-        }
+    s16 th[5] = { 0, g_ChartScoringBeats * 4500 / 256, g_ChartScoringBeats * 9300 / 256, g_ChartScoringBeats * 14100 / 256, g_ChartScoringBeats * 18900 / 256 };
+    u8 idx = 0;
+    s32 i;
+    s16 span, lead, d;
+    s32 blend;
+    s32 lr, lg, lb, rr, rg, rb;
+    for (i = 5; i > 0; i--) {
+        if (score < th[i - 1])
+            continue;
+        idx = i - 1;
+        break;
     }
-    if (i == 4) {
+    if (idx == 4) {
         *left = ScoreColor_Left[4];
         *right = ScoreColor_Right[4];
         return;
     }
-    span = (s16)(th[i + 1] - th[i]);
-    lead = (s16)(span / 10);
-    blend = span / 2;
-    d = (s16)(score - th[i]);
-    l0 = &ScoreColor_Left[i];
-    l1 = &ScoreColor_Left[i + 1];
-    r0 = &ScoreColor_Right[i];
-    r1 = &ScoreColor_Right[i + 1];
+    span = th[idx + 1] - th[idx];
+    d = score - th[idx];lead = span / 10;blend = span / 2;
+    rr = ScoreColor_Right[idx + 1].r - ScoreColor_Right[idx].r;
+    rg = ScoreColor_Right[idx + 1].g - ScoreColor_Right[idx].g;
+    rb = ScoreColor_Right[idx + 1].b - ScoreColor_Right[idx].b;lr = ScoreColor_Left[idx + 1].r - ScoreColor_Left[idx].r;
+    lg = ScoreColor_Left[idx + 1].g - ScoreColor_Left[idx].g;
+    lb = ScoreColor_Left[idx + 1].b - ScoreColor_Left[idx].b;
     if (d < lead)
-        *left = *l0;
+        *left = ScoreColor_Left[idx];
     else if (lead + blend < d)
-        *left = *l1;
+        *left = ScoreColor_Left[idx + 1];
     else {
-        left->r = l0->r + ((l1->r - l0->r) * (d - lead)) / blend;
-        left->g = l0->g + ((l1->g - l0->g) * (d - lead)) / blend;
-        left->b = l0->b + ((l1->b - l0->b) * (d - lead)) / blend;
+        left->r = ScoreColor_Left[idx].r + lr * (d - lead) / blend;
+        left->g = ScoreColor_Left[idx].g + lg * (d - lead) / blend;
+        left->b = ScoreColor_Left[idx].b + lb * (d - lead) / blend;
     }
     if (d < lead)
-        *right = *r0;
+        *right = ScoreColor_Right[idx];
     else if (lead + blend < d)
-        *right = *r1;
+        *right = ScoreColor_Right[idx + 1];
     else {
-        right->r = r0->r + ((r1->r - r0->r) * (d - lead)) / blend;
-        right->g = r0->g + ((r1->g - r0->g) * (d - lead)) / blend;
-        right->b = r0->b + ((r1->b - r0->b) * (d - lead)) / blend;
+        right->r = ScoreColor_Right[idx].r + rr * (d - lead) / blend;
+        right->g = ScoreColor_Right[idx].g + rg * (d - lead) / blend;
+        right->b = ScoreColor_Right[idx].b + rb * (d - lead) / blend;
     }
 }
 
@@ -1471,58 +1496,83 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
 {
     s32 x = (s16)x_arg, y = (s16)y_arg;
     s32 target = score;
+    s32 n;
     s16 dx = 0, dy = 0;
-    s32 value, n, last;
-    ScorePanelFx *fx = &g_ScorePanelFx[side];
-    if (fx->effect == 2) {
-        s32 sgn = side * 2 - 1;
-        HUD_SHAKE(g_ScorePanelFx[0], dx, dy)
-        dx = (s16)(dx * sgn);
-        dy = (s16)(dy * sgn);
+    s32 value, yy, digit, q;
+    if (g_ScorePanelFx[side].effect == 2) {
+        HUD_SHAKE(g_ScorePanelFx[side], dx, dy)
+        dx = dx * (side * 2 - 1);
+        dy = dy * (side * 2 - 1);
     }
-    if (c->last_target != target)
-        c->step = (((s32)((u32)target - (u32)c->shown) / 10) / 10) * 10;
+    if (c->last_target != target) {
+        digit = (s32)(target - c->shown) / 10;
+        digit = digit / 10;
+        c->step = digit * 10;
+    }
     if (c->shown != target) {
-        s32 step = c->step;
-        s32 v = (u32)c->shown + (u32)step * (u32)g_FrameStep;
-        c->shown = v;
-        if ((step > 0 && target < v) || (step < 0 && v < target) || step == 0) {
+        c->shown += c->step * g_FrameStep;
+        if ((c->step > 0 && c->shown > target) || (c->step < 0 && c->shown < target) || c->step == 0) {
             c->shown = target;
             c->step = 0;
         }
     }
     value = c->shown;
-    y += dy;
-    c->last_target = target;
+    yy = y + dy;
     n = 0;
-    do {
-        DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
-        SPRT *sp = (SPRT *)(mode + 1);
-        s32 digit;
-        g_PrimNext = (u8 *)(sp + 1);
-        last = value < 10;
-        if (last)
-            digit = value;              /* the most significant digit, as is */
-        else {
-            digit = value % 10;
-            value = value / 10;
-        }
-        SetSprt(sp);
-        sp->r0 = 0x80;
-        sp->g0 = 0x80;
-        sp->b0 = 0x80;
-        sp->x0 = x + dx - n * 15;
-        sp->y0 = y;
-        sp->u0 = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
-        sp->v0 = g_HudSprites[0].v + 0x90;
-        sp->w = 0x10;
-        sp->h = 5;
-        sp->clut = g_HudSprites[4].clut;
-        SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
-        GF_ADD_PRIM(g_OrderingTableTop, sp);
-        GF_ADD_PRIM(g_OrderingTableTop, mode);
-        n++;
-    } while (!last);
+    c->last_target = target;
+    while (value >= 10) {
+            u16 tpage;
+            DR_TPAGE *mode;
+            SPRT *sp;
+            sp = (SPRT *)g_PrimNext;
+            mode = (DR_TPAGE *)sp;
+            sp = (SPRT *)((DR_TPAGE *)sp + 1);
+            g_PrimNext = (u8 *)(sp + 1);
+            digit = value / 10;
+            q = digit;
+            digit = value - q * 10;
+            value = q;
+            SetSprt(sp);
+            tpage = g_HudSprites[0].tpage;
+            sp->r0 = 0x80;
+            sp->g0 = 0x80;
+            sp->b0 = 0x80;
+            sp->x0 = x - n * 15 + dx;
+            sp->y0 = yy;
+            sp->u0 = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
+            sp->v0 = g_HudSprites[0].v + 0x90;
+            sp->clut = g_HudSprites[4].clut;
+            sp->w = 0x10;
+            sp->h = 5;
+            SetDrawTPage(mode, 1, 1, tpage);
+            GF_ADD_PRIM(g_OrderingTableTop, sp);
+            GF_ADD_PRIM(g_OrderingTableTop, mode);
+            n++;
+    }
+    {
+            u16 tpage;
+            DR_TPAGE *mode;
+            SPRT *sp;
+            sp = (SPRT *)g_PrimNext;
+            mode = (DR_TPAGE *)sp;
+            sp = (SPRT *)((DR_TPAGE *)sp + 1);
+            g_PrimNext = (u8 *)(sp + 1);
+            SetSprt(sp);
+            tpage = g_HudSprites[0].tpage;
+            sp->r0 = 0x80;
+            sp->g0 = 0x80;
+            sp->b0 = 0x80;
+            sp->x0 = x - n * 15 + dx;
+            sp->y0 = yy;
+            sp->u0 = g_HudSprites[0].u + ((value + 9) % 10) * 16;
+            sp->v0 = g_HudSprites[0].v + 0x90;
+            sp->clut = g_HudSprites[4].clut;
+            sp->w = 0x10;
+            sp->h = 5;
+            SetDrawTPage(mode, 1, 1, tpage);
+            GF_ADD_PRIM(g_OrderingTableTop, sp);
+            GF_ADD_PRIM(g_OrderingTableTop, mode);
+    }
 }
 
 void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *anim);
@@ -2648,6 +2698,7 @@ extern u8 g_CommandsStarted;
 void Hud_DrawCommandFrame(s32 x, s32 y)
 {
     u16 tpage = g_HudSprites[0].tpage;
+    s32 k;
     s32 shiftOther = 0, shiftLast = 0;
     u32 phase = g_BeatAheadIndex & 3;
     s32 px;
@@ -2666,7 +2717,7 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
         DR_TPAGE *mode;
         SPRT *sprt;
         if (i == 6) {
-            clut = g_HudSprites[3].clut + ((shiftLast + 5) << 6);
+            clut = ((shiftLast + 5) << 6) + g_HudSprites[3].clut;
             px++;
         } else {
             clut = g_HudSprites[3].clut + ((shiftOther + 3) << 6);
@@ -3187,16 +3238,29 @@ void Match_SetExitPhase(void)
 extern u8 Cmd_BothTurnPairTable[];   /* both-turn command pairs, 2 per special id */
 extern s16 g_SectionBeatsLeft;
 extern u8 g_SectionTurn, g_CommandsStarted, g_InputWindowDelay;
-extern u8 g_SpecialStartIds[];       /* +0 / +8 / +0x10: start ids for the three section lengths */
+extern u8 g_SpecialStartIds[][8];    /* start ids per section length class */
 extern u8 g_CmdByLevel[];            /* command id by level */
 extern u8 Cmd_OwnTurnNextSpecial[31];   /* 8009ECF0: [last special - 0x32] the special that continues it, 0 none */
 extern u8 g_RouteBranchFlagB;
 extern u16 **g_CommandTableShort[], **g_CommandTableLong[];   /* [char * 8 + mode * 2 + side][id] button lists */
+typedef u16 **CommandTable[4][2];     /* one character: [command mode][side] */
 void PadJudge_OpenWindow(s32 delay);
+
+/* the class of a section by its beats left: 6..9 is 1, 14..17 is 2, all others 0 */
+static inline s32 Command_LengthClass(s16 left)
+{
+    if (left < 6)
+        return 0;
+    if (left < 10)
+        return 1;
+    if (left < 14)
+        return 0;
+    return (left < 0x12) * 2;
+}
 
 /* the start id of a section-length class: the highest k <= start whose history byte hist[base - k] is 0
  * (start itself when none is); k may exceed base (retail reads below the history row) */
-static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, u8 *ids)
+static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, s32 cls)
 {
     s32 k;
     for (k = start; k >= 0; k--)
@@ -3204,7 +3268,7 @@ static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, u8 *ids)
             break;
     if (k < 0)
         k = start;
-    return ids[base - k];
+    return g_SpecialStartIds[cls][base - k];
 }
 
 /* 80099280 (1224 B) Retail: choose each side's next command (Practice: the active side only), command_id.
@@ -3219,57 +3283,77 @@ static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, u8 *ids)
 void Command_SelectNext(void)
 {
     s32 s;
+    s32 left = g_SectionBeatsLeft;
     for (s = 0; s < 2; s++) {
         MatchSide *m;
-        u16 ***tbl;
         u16 *cmd;
-        u16 id;
-        s32 n;
+        s32 n, cls, sp;
         if (g_GameType == 3 && s != g_ActiveSide)
             continue;
-        m = g_MatchSide + s;
-        if (m->sitout_bars != 0) {
+        m = &g_MatchSide[s];
+        if (m->sitout_bars != 0)
             m->command_id = 0;
-        } else if (((g_SectionBeatsLeft) < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0) {
+        else if ((left < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0)
             m->command_id = 0;
-        } else if (g_SectionTurn == 3) {
-            s32 sp = m->last_result;
-            if (sp != 0 && sp < 0x2B)
-                m->command_id = Cmd_BothTurnPairTable[sp * 2 + (m->last_perfect ^ 1)];
+        else if (g_SectionTurn == 3) {
+            sp = m->last_result;
+            if (sp == 0 || sp > 0x2A)
+                m->command_id = g_CmdByLevel[(u16)m->level];
             else
-                m->command_id = g_CmdByLevel[m->level];
-        } else if (g_SectionTurn != s + 1) {
+                m->command_id = Cmd_BothTurnPairTable[sp * 2 + (m->last_perfect ^ 1)];
+        } else if (g_SectionTurn != s + 1)
             m->command_id = 0;
-        } else {
-            s32 sp = m->last_result;
-            s32 pick = 1;
-            if (sp != 0 && sp < 0x51) {
+        else {
+            sp = m->last_result;
+            if (sp == 0 || sp > 0x50) {
+            pick:
+                cls = Command_LengthClass(left);
+                switch (cls) {
+                case 0:
+                    {
+                        s32 k, first = (u16)m->level >> 1;
+                        for (k = first; k >= 0; k--)
+                            if (m->special_used_a[2 - k] == 0)
+                                break;
+                        if (k < 0)
+                            k = first;
+                        m->command_id = g_SpecialStartIds[0][2 - k];
+                    }
+                    break;
+                case 1:
+                    {
+                        s32 k, first = (u16)m->level * 5 / 4;
+                        for (k = first; k >= 0; k--)
+                            if (m->special_used_b[5 - k] == 0)
+                                break;
+                        if (k < 0)
+                            k = first;
+                        m->command_id = g_SpecialStartIds[1][5 - k];
+                    }
+                    break;
+                default:
+                    {
+                        s32 k, first = (u16)m->level * 3 / 4;
+                        for (k = first; k >= 0; k--)
+                            if (m->special_used_c[3 - k] == 0)
+                                break;
+                        if (k < 0)
+                            k = first;
+                        m->command_id = g_SpecialStartIds[2][3 - k];
+                    }
+                    break;
+                }
+            } else {
                 m->command_id = Cmd_OwnTurnNextSpecial[sp - 0x32];
-                pick = m->command_id == 0;
-            }
-            if (pick) {
-                s32 cls;
-                if ((g_SectionBeatsLeft) < 6)
-                    cls = 0;
-                else if ((g_SectionBeatsLeft) < 10)
-                    cls = 1;
-                else if ((g_SectionBeatsLeft) < 14)
-                    cls = 0;
-                else
-                    cls = (g_SectionBeatsLeft) < 0x12 ? 2 : 0;
-                if (cls == 0)
-                    m->command_id = Command_PickStart(m->special_used_a, 2, ((u16)m->level) >> 1, g_SpecialStartIds);
-                else if (cls == 1)
-                    m->command_id = Command_PickStart(m->special_used_b, 5, ((u16)m->level) * 5 / 4, g_SpecialStartIds + 8);
-                else
-                    m->command_id = Command_PickStart(m->special_used_c, 3, ((u16)m->level) * 3 / 4, g_SpecialStartIds + 0x10);
+                if (m->command_id == 0)
+                    goto pick;
             }
         }
-        id = m->command_id;
         m->prev_first_mask = m->first_mask;
-        tbl = id < 0x32 ? g_CommandTableShort : g_CommandTableLong;
-        tbl += s + g_PlayerCommandMode[s] * 2 + g_Actors[s * 2]->character * 8;
-        cmd = (*tbl)[id < 0x32 ? id : id - 0x32];
+        if (m->command_id < 0x32)
+            cmd = ((CommandTable *)g_CommandTableShort)[g_Actors[s * 2]->character][g_PlayerCommandMode[s]][s][m->command_id];
+        else
+            cmd = ((CommandTable *)g_CommandTableLong)[g_Actors[s * 2]->character][g_PlayerCommandMode[s]][s][m->command_id - 0x32];
         m->first_mask = cmd[0];
         for (n = 0; cmd[n] != 0; n++)
             ;
@@ -3568,7 +3652,7 @@ extern u8 g_CpuLevel;
 extern s32 g_DanceRateTotal[2], g_JustCommandTotal[2], g_PerfectCount[2], g_GoodCount[2], g_BigMoveCount[2];
 extern u8 g_HitReactionClip[];       /* [char * 2] clip, [char * 2 + 1] effect */
 extern u8 g_ScoreFlashRequest[2], g_ScoreShakeRequest[2], g_ScorePanelPulse[2];
-extern u8 g_EndPoseCount[], g_VoiceGroup[], g_SpecialStartIds[], g_BaseCharacter[], g_FeverClipCount[];
+extern u8 g_EndPoseCount[], g_VoiceGroup[], g_SpecialStartIds[][8], g_BaseCharacter[], g_FeverClipCount[];
 extern u16 Voice_BigMoveA_Group1[], Voice_BigMoveA_Other[];
 extern u16 Voice_BigMoveB_MF[] __asm__("Voice_BigMoveB");  /* 8009ED98 u16[3]: kept as an alias while
                                      * HudPopup_UpdateGlyphs (batch A) declares it u8[] to read 8009EDE4 from it */
@@ -4152,7 +4236,7 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
     } else if ((u32)(cmd - 0x32) < 0x1F) {      /* special moves 50..80 */
         m->streak++;
         for (k = 0; k < 0x18; k++) {
-            if (cmd == g_SpecialStartIds[k]) {
+            if (cmd == g_SpecialStartIds[0][k]) {
                 m->streak = 1;
                 break;
             }
