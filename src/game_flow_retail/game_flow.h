@@ -17,7 +17,7 @@ extern s32 g_FlowSubStep;            /* 8005E7C0 */
 extern s32 g_UnknownE6B4;            /* 8005E6B4: set when the match audio is stopped (quit) */
 extern s16 g_BeatIndex;              /* 8005F7C0 */
 extern s16 g_XaTrackPlaying;         /* 8008A350: -1 when no XA track plays */
-extern s32 g_XaClock;
+extern volatile s32 g_XaClock;
 
 /* ---- overlay / match globals ---- */
 extern s16 g_ChartFirstBeatFrame;
