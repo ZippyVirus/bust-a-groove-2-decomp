@@ -626,24 +626,17 @@ void HudPopup_LayoutGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p, s32 x
     s16 x = x_arg;
     s16 advance = 0;
     s32 i;
-    PopupGlyph *g = p->glyph;
-    for (i = 0; i < count; i++, def++, g++) {
-        s8 type = p->type;
-        s32 hx = (def->w >> 1) + (x + advance) + ((-PopupSpacingSum[type]) >> 1) + PopupSpacing[type][i];
-        s32 w, sp;
-        g->home_y = y;
-        g->y = y;
-        g->home_x = hx;
-        g->x = hx;
-        sp = PopupSpacing[p->type][i];
-        w = def->w;
+    for (i = 0; i < count; i++) {
+        PopupGlyph *g = &p->glyph[i];
+        g->x = g->home_x = (def[i].w >> 1) + (x + advance) + ((-PopupSpacingSum[p->type]) >> 1) + (s8)PopupSpacing[p->type][i];
+        g->y = g->home_y = y;
         g->rot.vx = 0;
         g->rot.vy = 0;
         g->rot.vz = 0;
         g->scale = 0x1000;
         g->timer = 0;
         g->duration = 0;
-        advance = advance + (w + sp);
+        advance += def[i].w + (s8)PopupSpacing[p->type][i];
     }
     p->timer = 0;
     p->duration = g_BarFrames;
@@ -696,7 +689,7 @@ void HudPopup_DrawGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p)
  * drawn from HUD sheet 2 at its position and scale, in its CLUT row or row 5 for a missed word. */
 extern void (*PopupJitterFns[])(PopupGlyph *g, s32 type, s32 index);
 extern u8 g_PauseFlag;
-void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
                                    u16 tpage, s32 scale, s32 semi, u32 *ot);
 void HudPopup_DrawGlyph(PopupGlyphDef *def, s32 type_arg, PopupGlyph *g, s32 miss_arg, s16 jitter, u8 index)
 {
@@ -721,29 +714,31 @@ void HudPopup_DrawGlyph(PopupGlyphDef *def, s32 type_arg, PopupGlyph *g, s32 mis
  * (fewer values live across the calls), with the same final packet. */
 void SetPolyFT4(POLY_FT4 *p);
 void SetSemiTrans(void *p, s32 abe);
-void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
-                                   u16 tpage, s32 scale, s32 semi, u32 *ot)
+void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage,
+                                   s32 scale, s32 semi, u32 *ot)
 {
-    s16 cx = cx_arg;
     POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-    s32 sw = (s32)((u32)scale * w) >> 12;
-    s32 sh = (s32)((u32)scale * h * 85u) / 100 >> 12;
-    s32 x0 = cx - sw / 2, y0 = cy - sh / 2;
-    s32 x1 = x0 + sw, y1 = y0 + sh;
-    g_PrimNext = (u8 *)(p + 1);
+    s32 x0, x1, y0, y1;
+    s32 sw, sh;
+    sw = (scale * w) >> 12;
+    sh = ((scale * h) * 85 / 100) >> 12;
+    x0 = cx - sw / 2;
+    x1 = x0 + sw;
+    y0 = cy - sh / 2;
+    y1 = y0 + sh;
+        g_PrimNext = (u8 *)(p + 1);
+    SetPolyFT4(p);
+    if (semi != 0)
+        SetSemiTrans(p, 1);
     if (semi != 0)
         tpage = tpage | ((semi - 1) << 5);
-    p->r0 = r;
-    p->g0 = g;
     p->b0 = b;
-    p->u0 = u;
-    p->v0 = v;
-    p->u1 = u + w - 1;
-    p->v1 = v;
-    p->u2 = u;
-    p->v2 = v + h - 1;
-    p->u3 = u + w - 1;
-    p->v3 = v + h - 1;
+    p->g0 = g;
+    p->r0 = r;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + w - 1;
+    p->v2 = p->v3 = v + h - 1;
     p->tpage = tpage;
     p->clut = clut;
     p->x0 = x0;
@@ -754,9 +749,6 @@ void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u
     p->y2 = y1;
     p->x3 = x1;
     p->y3 = y1;
-    SetPolyFT4(p);
-    if (semi != 0)
-        SetSemiTrans(p, 1);
     GF_ADD_PRIM(ot, p);
 }
 
@@ -1011,17 +1003,17 @@ void Hud_DrawJitterWord(void)
 {
     s32 i;
     s16 pen = 0;
-    HudTimSprite *t = &g_HudSprites[2];
     for (i = 0; i < 9; i++) {
-        PopupGlyphDef *g = &JitterWord_Glyphs[i];
         s16 x, y, scale;
-        x = JitterWord_XAdjust[i] + pen + 0x86 + rand() % 5;
+        PopupGlyphDef *g;
+        x = (s16)(JitterWord_XAdjust[i] + pen + 0x86) + rand() % 5;
         y = rand() % 5 + 0x66;
         scale = (rand() % 16) * 64 + 0xE00;
-        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, x, y, (u8)(t->u + g->u), (u8)(t->v + g->v),
-                                       (u16)(t->clut + ((u16)g->clut_row << 6)), g->w, g->h, t->tpage, scale,
+        g = &JitterWord_Glyphs[i];
+        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, x, y, (u8)(g_HudSprites[2].u + JitterWord_Glyphs[i].u), (u8)(g_HudSprites[2].v + JitterWord_Glyphs[i].v),
+                                       (u16)(g_HudSprites[2].clut + (g->clut_row << 6)), JitterWord_Glyphs[i].w, JitterWord_Glyphs[i].h, g_HudSprites[2].tpage, scale,
                                        0, g_OrderingTableTop + 1);
-        pen = pen + (g->w + JitterWord_XAdjust[i]);
+        pen = pen + (JitterWord_Glyphs[i].w + JitterWord_XAdjust[i]);
     }
 }
 
@@ -1080,21 +1072,18 @@ void Hud_DrawStageNumber(s32 stage_arg)
     u8 stage = stage_arg;
     char num[3];
     s16 x;
-    s32 w10;
-    x = ((FontDrawTextWidthFn)Font_DrawText)(0x80, 0x80, 0x80, 0x38, 0x18, 8, 0, 1, Str_STAGE) + 0x38;
+    s32 w;
+    x = (s16)(((FontDrawTextWidthFn)Font_DrawText)(0x80, 0x80, 0x80, 0x38, 0x18, 8, 0, 1, Str_STAGE) + 0x38);
     if (stage < 10) {
         num[0] = stage + '0';
         num[1] = 0;
-        w10 = Font_TextWidth(Str_10, 1);
+        x += (Font_TextWidth(Str_10, 1) - Font_TextWidth(num, 1)) / 2;
     } else {
         num[2] = 0;
         num[0] = stage / 10 + '0';
         num[1] = stage % 10 + '0';
-        w10 = Font_TextWidth(Str_10, 1);
+        x += (Font_TextWidth(Str_10, 1) - Font_TextWidth(num, 1)) / 2;
     }
-    w10 -= Font_TextWidth(num, 1);
-    w10 /= 2;
-    x += w10;
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x18, 8, 0, 1, stage);
 }
 
@@ -1285,14 +1274,11 @@ extern s16 g_SinTable[];              /* 8004F800, 4096 entries, 1.0 = 0x1000 */
 
 /* Retail inline idiom (five HUD routines): the hit-shake offset of a score panel record while its effect
  * is 2: amplitude (0x60 - timer) / 8 horizontally, / 16 vertically, angle timer * 0x200. */
-static inline __attribute__((always_inline)) void hud_shake(const ScorePanelFx *fx, s32 *dx, s32 *dy)
-{
-    s32 t = fx->timer;
-    s32 left = 0x60 - t;
-    s32 a = ((u32)t << 9) & 0xFFF;
-    *dx = (s32)((u32)((left >> 3) * g_SinTable[a]) << 4) >> 16;
-    *dy = (s32)((u32)((left >> 4) * g_SinTable[a + 0x400]) << 4) >> 16;
-}
+#define HUD_SHAKE(fx, dx, dy)                                                              \
+    {                                                                                       \
+        dx = (((0x60 - (fx).timer) >> 3) * g_SinTable[((fx).timer << 9) & 0xFFF]) >> 12;    \
+        dy = (((0x60 - (fx).timer) >> 4) * g_SinTable[(((fx).timer << 9) & 0xFFF) + 0x400]) >> 12; \
+    }
 
 extern Actor *g_Actors[];             /* 80060E30: per side the dancer and its companion (Actor) */
 extern HudTimSprite *g_CharTexSlots[]; /* 19 label-sheet record tables per side, indexed by character */
@@ -1347,9 +1333,9 @@ void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x,
 void Hud_DrawScorePanelP1(void)
 {
     ScorePanelFx *fx = &g_ScorePanelFx[0];
-    s32 dx = 0, dy = 0;
+    s16 dx = 0, dy = 0;
     if (fx->effect == 2)
-        hud_shake(fx, &dx, &dy);
+        HUD_SHAKE(g_ScorePanelFx[0], dx, dy)
     Hud_UpdateScorePanelColors(0, &fx->out_left, &fx->out_right);
     PolyGT4_DrawGradientRect(fx->out_left, fx->out_right, fx->out_left, fx->out_right,
                              (s16)(0x12 - dx), (s16)(0xCA - dy), g_HudSprites[0].u, (u8)(g_HudSprites[0].v + 0x98),
@@ -1361,9 +1347,9 @@ void Hud_DrawScorePanelP1(void)
 void Hud_DrawScorePanelP2(void)
 {
     ScorePanelFx *fx = g_ScorePanelFx;
-    s32 dx = 0, dy = 0;
+    s16 dx = 0, dy = 0;
     if (fx[1].effect == 2)
-        hud_shake(&fx[1], &dx, &dy);
+        HUD_SHAKE(fx[1], dx, dy)
     Hud_UpdateScorePanelColors(1, &fx[1].out_left, &fx[1].out_right);
     PolyGT4_DrawGradientRectMirrored(fx[1].out_left, fx[1].out_right, fx[1].out_left,
                                      fx[1].out_right, (s16)(dx + 0x126), (s16)(dy + 0xCA), g_HudSprites[0].u,
@@ -1509,12 +1495,12 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
 {
     s32 x = (s16)x_arg, y = (s16)y_arg;
     s32 target = score;
-    s32 dx = 0, dy = 0;
+    s16 dx = 0, dy = 0;
     s32 value, n, last;
     ScorePanelFx *fx = &g_ScorePanelFx[side];
     if (fx->effect == 2) {
         s32 sgn = side * 2 - 1;
-        hud_shake(fx, &dx, &dy);
+        HUD_SHAKE(g_ScorePanelFx[0], dx, dy)
         dx = (s16)(dx * sgn);
         dy = (s16)(dy * sgn);
     }
@@ -1569,16 +1555,19 @@ void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *anim);
  * (24, 205) minus the shake offset; u and clut row from the animator. */
 void Hud_DrawAttackStockP1(void)
 {
-    s32 dx = 0, dy = 0;
+    s16 dx = 0, dy = 0;
     DR_TPAGE *mode;
     SPRT *sp;
+    u16 tpage;
     if (g_ScorePanelFx[0].effect == 2)
-        hud_shake(&g_ScorePanelFx[0], &dx, &dy);
+        HUD_SHAKE(g_ScorePanelFx[0], dx, dy)
     Hud_AnimateAttackStock(g_MatchSide[0].attack_stock, &g_AttackStockAnim[0]);
-    mode = (DR_TPAGE *)g_PrimNext;
-    sp = (SPRT *)(mode + 1);
+    sp = (SPRT *)g_PrimNext;
+    mode = (DR_TPAGE *)sp;
+    sp = (SPRT *)((u8 *)sp + sizeof(DR_TPAGE));
     g_PrimNext = (u8 *)(sp + 1);
     SetSprt(sp);
+    tpage = g_HudSprites[0].tpage;
     sp->r0 = 0x80;
     sp->g0 = 0x80;
     sp->b0 = 0x80;
@@ -1586,10 +1575,10 @@ void Hud_DrawAttackStockP1(void)
     sp->y0 = 0xCD - dy;
     sp->u0 = g_HudSprites[0].u + (g_AttackStockAnim[0].u + 2);
     sp->v0 = g_HudSprites[0].v + 0xAC;
+    sp->clut = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
     sp->w = 0x17;
     sp->h = 0xE;
-    sp->clut = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
-    SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
+    SetDrawTPage(mode, 1, 1, tpage);
     GF_ADD_PRIM(g_OrderingTableTop, sp);
     GF_ADD_PRIM(g_OrderingTableTop, mode);
 }
@@ -1600,46 +1589,29 @@ void SetPolyFT4(POLY_FT4 *p);
  * (465, 205) plus the shake offset, ordering-table slot 0. */
 void Hud_DrawAttackStockP2(void)
 {
-    s32 dx = 0, dy = 0;
+    s16 dx = 0, dy = 0;
     POLY_FT4 *p;
-    AttackStockAnim *anim = &g_AttackStockAnim[1];
-    u8 uv;
-    s16 xy;
+    u16 tpage;
     if (g_ScorePanelFx[1].effect == 2)
-        hud_shake(&g_ScorePanelFx[1], &dx, &dy);
-    Hud_AnimateAttackStock(g_MatchSide[1].attack_stock, anim);
+        HUD_SHAKE(g_ScorePanelFx[1], dx, dy)
+    Hud_AnimateAttackStock(g_MatchSide[1].attack_stock, &g_AttackStockAnim[1]);
     p = (POLY_FT4 *)g_PrimNext;
-    g_PrimNext = (u8 *)(p + 1);
+    g_PrimNext += sizeof(POLY_FT4);
     SetPolyFT4(p);
+    tpage = g_HudSprites[0].tpage;
     p->r0 = 0x80;
     p->g0 = 0x80;
     p->b0 = 0x80;
-    uv = g_HudSprites[0].u + anim->u + 1;
-    p->u3 = uv;
-    p->u1 = uv;
-    uv = g_HudSprites[0].v + 0xAC;
-    p->v1 = uv;
-    p->v0 = uv;
-    uv = g_HudSprites[0].u + anim->u + 0x19;
-    p->u2 = uv;
-    p->u0 = uv;
-    xy = dx + 0x1D1;
-    p->x2 = xy;
-    p->x0 = xy;
-    xy = dy + 0xCD;
-    p->y1 = xy;
-    p->y0 = xy;
-    xy = dx + 0x1E9;
-    p->x3 = xy;
-    p->x1 = xy;
-    xy = dy + 0xDB;
-    p->y3 = xy;
-    p->y2 = xy;
-    p->tpage = g_HudSprites[0].tpage;
-    uv = g_HudSprites[0].v + 0xBA;
-    p->v3 = uv;
-    p->v2 = uv;
-    p->clut = g_HudSprites[6].clut + (anim->palette << 6);
+    p->u1 = p->u3 = g_HudSprites[0].u + g_AttackStockAnim[1].u + 1;
+    p->v0 = p->v1 = g_HudSprites[0].v + 0xAC;
+    p->u0 = p->u2 = g_HudSprites[0].u + g_AttackStockAnim[1].u + 0x19;
+    p->x0 = p->x2 = dx + 0x1D1;
+    p->y0 = p->y1 = dy + 0xCD;
+    p->x1 = p->x3 = dx + 0x1E9;
+    p->y2 = p->y3 = dy + 0xDB;
+    p->tpage = tpage;
+    p->v2 = p->v3 = g_HudSprites[0].v + 0xBA;
+    p->clut = g_HudSprites[6].clut + (g_AttackStockAnim[1].palette << 6);
     GF_ADD_PRIM(g_OrderingTableTop, p);
 }
 
@@ -1745,7 +1717,7 @@ void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s16 x,
     p->r3 = c2.r;
     p->g3 = c2.g;
     p->b3 = c2.b;
-    p->u0 = p->u2 = u + w - 1;
+    p->u0 = p->u2 = (s8)u + (w - 1);
     p->v0 = p->v1 = v;
     p->u1 = p->u3 = u;
     p->v2 = p->v3 = v + h;
@@ -2496,7 +2468,10 @@ void Dancer_VibrationEventC(Actor *actor) {
  * (slot 15 id 12, slot 16 id 13 at the current volume). */
 void LoopSfx_StartPair(void)
 {
-    g_LoopSfxVolume = g_LoopSfxFadeTarget = g_LoopSfxFadeStart = g_LoopSfxFadeEnd = 0;
+    g_LoopSfxFadeEnd = 0;
+    g_LoopSfxFadeTarget = 0;
+    g_LoopSfxVolume = 0;
+    g_LoopSfxFadeStart = 0;
     g_LoopSfxFadeMode = -1;
     g_LoopSfxFadeDuration = g_LoopSfxFadeElapsed = 0;
     Sfx_PlayInSlot(15, 12, 0, 0, -1);
