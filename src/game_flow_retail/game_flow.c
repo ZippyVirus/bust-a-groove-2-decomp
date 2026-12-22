@@ -1036,46 +1036,46 @@ void Hud_DrawJitterWord(void)
     }
 }
 
-/* Retail has no such routine: every banner below carries its own inline copy of this sequence. A 7-word
- * packet from g_PrimNext: DR_TPAGE (dfe 1, dtd 1, the record's tpage) then a grey 0x80 SPRT of record t at
- * (u + du, v + dv) with CLUT t->clut + dclut; the SPRT is linked into slot 1 of the top ordering table first
- * and the mode packet after it, so the mode packet runs first. */
-static inline __attribute__((always_inline)) void HudSprite_Add(HudTimSprite *t, s16 x, s16 y, u8 du, u8 dv,
-                                                                 u16 dclut, s16 w, s16 h)
-{
-    DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
-    SPRT *s = (SPRT *)(mode + 1);
-    u32 *ot;
-    g_PrimNext = (u8 *)(s + 1);
-    SetSprt(s);
-    s->r0 = 0x80;
-    s->g0 = 0x80;
-    s->b0 = 0x80;
-    s->x0 = x;
-    s->y0 = y;
-    s->u0 = t->u + du;
-    s->v0 = t->v + dv;
-    s->clut = t->clut + dclut;
-    s->w = w;
-    s->h = h;
-    SetDrawTPage(mode, 1, 1, t->tpage);
-    ot = g_OrderingTableTop;
-    GF_ADD_PRIM(ot + 1, s);
-    GF_ADD_PRIM(ot + 1, mode);
-}
+/* Not a routine in retail: every banner below carries its own copy of this sequence, so it is a macro (an inline
+ * function would compute the record's address at run time; retail folds the index into each load). A 7-word packet
+ * from g_PrimNext: DR_TPAGE (dfe 1, dtd 1, the record's tpage) then a grey 0x80 SPRT of g_HudSprites[n] at
+ * (u + du, v + dv) with CLUT clut + dclut; the SPRT is linked into slot 1 of the top ordering table first and the
+ * mode packet after it, so the mode packet runs first. A plain block, not do { } while (0): GCC 2.95 weighs
+ * registers inside any loop higher, even one that runs once, and then allocates them differently. */
+#define HUD_SPRITE_ADD(n, px, py, du, dv, dclut, pw, ph)     \
+    {                                                        \
+        SPRT *s = (SPRT *)g_PrimNext;                        \
+        DR_TPAGE *mode = (DR_TPAGE *)s;                      \
+        u16 tpage;                                           \
+        s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));            \
+        g_PrimNext = (u8 *)(s + 1);                          \
+        SetSprt(s);                                          \
+        tpage = g_HudSprites[n].tpage;                       \
+        s->r0 = 0x80;                                        \
+        s->g0 = 0x80;                                        \
+        s->b0 = 0x80;                                        \
+        s->x0 = (px);                                        \
+        s->y0 = (py);                                        \
+        s->u0 = g_HudSprites[n].u + (du);                    \
+        s->v0 = g_HudSprites[n].v + (dv);                    \
+        s->clut = g_HudSprites[n].clut + (dclut);            \
+        s->w = (pw);                                         \
+        s->h = (ph);                                         \
+        SetDrawTPage(mode, 1, 1, tpage);                     \
+        GF_ADD_PRIM(g_OrderingTableTop + 1, s);              \
+        GF_ADD_PRIM(g_OrderingTableTop + 1, mode);           \
+    }
 
 /* 80092A10 (280 B) Retail: the "Ready" banner (HUD sheet 2, CLUT row 13) at (157, 103). */
 void Hud_DrawBanner_80092A10(void)
 {
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t, 0x9D, 0x67, 0, -0x43, 0x340, 0xC5, 0x22);
+    HUD_SPRITE_ADD(2, 0x9D, 0x67, 0, -0x43, 0x340, 0xC5, 0x22);
 }
 
 /* 80092B28 (284 B) Retail: the "Go!" banner (HUD sheet 2, CLUT row 13) at (203, 104). */
 void Hud_DrawBanner_80092B28(void)
 {
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t, 0xCB, 0x68, 0x5C, -0x68, 0x340, 0x69, 0x20);
+    HUD_SPRITE_ADD(2, 0xCB, 0x68, 0x5C, -0x68, 0x340, 0x69, 0x20);
 }
 
 /* 80092C44 (324 B) Retail: "STAGE " then the stage number, centred in the width of "10". Font_DrawText's
@@ -1125,49 +1125,41 @@ void Continue_DrawCountdown(s32 count_arg)
 /* 80092E78 (320 B) Retail: the whole GAME OVER image (HUD record 7) centred on the 512x240 screen. */
 void Continue_DrawGameOver(void)
 {
-    HudTimSprite *t = &g_HudSprites[7];
-    HudSprite_Add(t, (0x200 - (s32)t->w) / 2, (0xF0 - (s32)t->h) / 2, 0, 0, 0, t->w, t->h);
+    HUD_SPRITE_ADD(7, (0x200 - g_HudSprites[7].w) / 2, (0xF0 - g_HudSprites[7].h) / 2, 0, 0, 0, g_HudSprites[7].w, g_HudSprites[7].h);
 }
 
 /* 80092FB8 (552 B) Retail: 1P lose banner: two words of HUD sheet 2 in CLUT row 11. */
 void Result_DrawLose1P(void)
 {
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t, 0x83, 0x67, 0, -0x21, 0x2C0, 0x6B, 0x21);
-    HudSprite_Add(t, 0xF5, 0x6B, 0x74, -0x1C, 0x2C0, 0x87, 0x1A);
+    HUD_SPRITE_ADD(2, 0x83, 0x67, 0, -0x21, 0x2C0, 0x6B, 0x21);
+    HUD_SPRITE_ADD(2, 0xF5, 0x6B, 0x74, -0x1C, 0x2C0, 0x87, 0x1A);
 }
 
 /* 800931E0 (548 B) Retail: 1P win banner: two words of HUD sheet 2 in CLUT row 10. */
 void Result_DrawWin1P(void)
 {
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t, 0x99, 0x67, 0, -0x21, 0x280, 0x6B, 0x21);
-    HudSprite_Add(t, 0x10B, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
+    HUD_SPRITE_ADD(2, 0x99, 0x67, 0, -0x21, 0x280, 0x6B, 0x21);
+    HUD_SPRITE_ADD(2, 0x10B, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
 }
 
 /* 80093404 (540 B) Retail: "1P" (HUD record 8, top half) and the win word of sheet 2 (CLUT row 10). */
 void Result_DrawP1Wins(void)
 {
-    HudTimSprite *t8 = &g_HudSprites[8];
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t8, 0x59, 0x66, 0, 0, 0, 0xEB, 0x24);
-    HudSprite_Add(t, 0x14B, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
+    HUD_SPRITE_ADD(8, 0x59, 0x66, 0, 0, 0, 0xEB, 0x24);
+    HUD_SPRITE_ADD(2, 0x14B, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
 }
 
 /* 80093620 (544 B) Retail: "2P" (HUD record 8, 36 rows lower) and the win word of sheet 2 (CLUT row 10). */
 void Result_DrawP2Wins(void)
 {
-    HudTimSprite *t8 = &g_HudSprites[8];
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t8, 0x5C, 0x67, 0, 0x24, 0, 0xE5, 0x21);
-    HudSprite_Add(t, 0x148, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
+    HUD_SPRITE_ADD(8, 0x5C, 0x67, 0, 0x24, 0, 0xE5, 0x21);
+    HUD_SPRITE_ADD(2, 0x148, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
 }
 
 /* 80093840 (276 B) Retail: the draw banner (HUD sheet 2, CLUT row 0). */
 void Result_DrawDraw(void)
 {
-    HudTimSprite *t = &g_HudSprites[2];
-    HudSprite_Add(t, 0xAE, 0x68, 0, 0x70, 0, 0xA4, 0x1F);
+    HUD_SPRITE_ADD(2, 0xAE, 0x68, 0, 0x70, 0, 0xA4, 0x1F);
 }
 
 extern s16 g_ResultBannerTimer;                /* result banner timer (frames of match step 5) */
@@ -1932,23 +1924,24 @@ void RetryMenu_Draw(u8 choice)
                                        (u16)(g_HudSprites[4].clut + 0x80), 0x58, 0x20,
                                        g_HudSprites[0].tpage, 0x1F80, 1, g_OrderingTableTop + 1);
     } else {
-        DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
-        SPRT *sprt = (SPRT *)(mode + 1);
+        SPRT *sprt = (SPRT *)g_PrimNext;
+        DR_TPAGE *mode = (DR_TPAGE *)sprt;
         u16 tpage;
+        sprt = (SPRT *)((u8 *)sprt + sizeof(DR_TPAGE));
         g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         tpage = g_HudSprites[0].tpage;
         SetSemiTrans(sprt, 1);
+        sprt->r0 = 0;
         sprt->g0 = 0xA8;
         sprt->b0 = 0xAF;
-        sprt->r0 = 0;
         sprt->x0 = 0xD4;
         sprt->y0 = 0x68;
         sprt->u0 = g_HudSprites[0].u;
         sprt->v0 = g_HudSprites[0].v + 0xC0;
+        sprt->clut = g_HudSprites[4].clut + 0x80;
         sprt->w = 0x58;
         sprt->h = 0x20;
-        sprt->clut = g_HudSprites[4].clut + 0x80;
         SetDrawTPage(mode, 1, 1, tpage);
         GF_ADD_PRIM(g_OrderingTableTop + 1, sprt);
         GF_ADD_PRIM(g_OrderingTableTop + 1, mode);
@@ -2969,8 +2962,10 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
  * table slot 3 of the top table. */
 void Hud_AddResetDrawMode(void)
 {
-    DR_TPAGE *p = (DR_TPAGE *)g_PrimNext;
-    g_PrimNext = (u8 *)(p + 1);
+    u8 *next = g_PrimNext;
+    DR_TPAGE *p = (DR_TPAGE *)next;
+    next += sizeof(DR_TPAGE);
+    g_PrimNext = next;
     SetDrawTPage(p, 1, 1, GetTPage(0, 0, 0, 0));
     GF_ADD_PRIM(g_OrderingTableTop + 3, p);
 }

@@ -9,8 +9,8 @@ You need your own copy of the game; this repository contains no game data.
 <!-- progress:start -->
 | Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 43 of 102 functions, 12.2% of bytes |
-| Whole game | - | 379,940 | 15.4% (upper bound: character and stage overlays not counted yet) | 11.9% | 1.5% | 1.9% |
+| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 53 of 102 functions, 19.7% of bytes |
+| Whole game | - | 379,940 | 15.4% (upper bound: character and stage overlays not counted yet) | 11.9% | 1.5% | 3.0% |
 <!-- progress:end -->
 
 ## Building
@@ -52,7 +52,7 @@ python tools/bag2_decomp.py report game_flow_retail
 
 `report` compiles with CC1PSX, links every function at its own retail address, and compares each one with the split
 bytes, relocations included. A function of the wrong length would otherwise move the ones after it, and every call to
-them would count as a difference. Current result: **21 of 102 functions are byte-exact**. The scores land in
+them would count as a difference. The current count is in the Byte-exact column of the progress table. The scores land in
 `BAG2_build/decomp/game_flow_retail/match_report.json`.
 
 `build --compiler psyq` does not link yet: `VsMatch_Update` and `Practice_Update` come out 8 bytes longer than the room
