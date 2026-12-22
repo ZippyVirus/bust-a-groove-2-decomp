@@ -1,0 +1,252 @@
+/* Retail USA input judgement, 0x80011700..0x800120BC. See decomp/main_executable/coverage.md. */
+#include "../game_flow_retail/game_flow.h"
+#define V(type,address) (*(volatile type *)(address))
+#define ANIM(side) ((SideAnim *)(0x8005E2E8u+(side)*36))
+#define MODE(side) V(u8,0x8005FBBCu+(side))
+#define ENTRY_MASK(side) V(u16,0x8004EDB4u+MODE(side)*2)
+#define FINAL_MASK(side) V(u16,0x8004EDACu+MODE(side)*2)
+
+/* Command modes (g_PlayerCommandMode 8005FBBC+side; names from the Move Studio):
+ *   mode       FINAL_MASK 8004EDAC   ENTRY_MASK 8004EDB4   Jammer   Dodge
+ *   0 Normal   0x006A (O X R1 R2)     0xF06A (+arrows)      R1 0x08  R2 0x02
+ *   1 Mix      0x00FA (+Tri Sq)       0xF0FA                R1 0x08  R2 0x02
+ *   2 Easy     0xF060 (arrows O X)    0xF060                O  0x20  X  0x40
+ * (Jammer/Dodge one-button sequences: 8004EDBC/C0 for modes 0-1, 8004EDC4/C8 for 2.)
+ * PsyQ pad bits: Up 0x1000 Right 0x2000 Down 0x4000 Left 0x8000, Tri 0x10,
+ * O 0x20, X 0x40, Sq 0x80, L2 0x01 R2 0x02 L1 0x04 R1 0x08. Easy commands are
+ * arrows only, so the final step of an Easy command is an arrow.
+ *
+ * History ring: 0x8005FDB8 + side*0x4A0, 148 entries of 8 bytes; +2 holds the
+ * newly pressed buttons of that sample. Its write index is 0x800606F8.
+ * Clock: g_XaClock 0x8008A354, 60 ticks per second.
+ */
+
+/* 80011700 PadJudge_OpenWindow, Confirmed (2026-11-06, Studio 80011700..80011754).
+ * Called by Command_SelectNext (overlay 80099280) right after a new command is
+ * chosen, with g_InputWindowDelay (0x8005FBF5, 5 after Chart_Load), and by
+ * PadJudge_ResetSides with 0. Both sides, 0 then 1 (counter 1..0, pointer up).
+ * Inputs older than window_open (+0x00) are ignored by ReadBar, so presses made
+ * during the previous bar's judgement (beat 4 + good window) never count twice.
+ */
+void PadJudge_OpenWindow(int delay)
+{
+    int side;
+    for(side=0;side<2;side++) {
+        SideAnim *anim=ANIM(side);
+        if(anim->input_time==-1)anim->input_gauge_x=-1; /* no press last bar: hide marker */
+        anim->input_time=-1;
+        anim->entered_cmd=-1;
+        anim->steps_entered=0;
+        anim->last_read_clock=0;                       /* last_read_clock */
+        anim->window_open=V(s32,0x8008A354)+delay; /* window_open clock */
+    }
+}
+
+/* 80011758 PadJudge_CountCommandSteps, Confirmed purpose/argument roles.
+ * The command is stored final-button-first, followed by preceding arrows in
+ * reverse entry order. The original assumes a readable terminated list,
+ * including its null-address path for command zero. Preserve that observation;
+ * do not treat this analysis C as a portable null-safe implementation.
+ */
+int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frames,
+                              int tolerance,int side,int final_opens,int first_clock)
+{
+    int length=0,matched=0,errors=0,i,index=last-frames+1;
+    const u16 *wanted;
+    while(command[length])length++;
+    if(index<0)index+=148;                 /* native adds once here */
+    wanted=command+length-1;
+    for(i=0;i<frames;i++) {
+        unsigned expected=0,pressed,wrong;
+        if(first_clock+i<final_opens) {
+            if(matched<length-1)expected=*wanted;
+        } else if(matched==length-1)expected=*command;
+        else if(matched>length-1)errors=tolerance;
+        pressed=*(u16 *)(history+index*8+2)&ENTRY_MASK(side);
+        if(pressed) {
+            wrong=pressed&~expected&0xF0FA;
+            while(wrong) {
+                if((wrong&1) && ++errors>tolerance)return -1;
+                wrong>>=1;
+            }
+            if(expected && (pressed&expected)==expected) {
+                wanted--;matched++;errors=0;
+            }
+        }
+        if(++index>147)index=0;
+    }
+    return matched;
+}
+
+#define MSIDE(side) ((MatchSide *)(0x8005FC18u+(side)*0x32))
+
+/* 800118F4 PadJudge_MatchBackward, Confirmed (2026-11-06, Studio pseudocode;
+ * only caller PadJudge_RecognizeCommand 80011BBC).
+ * Walks the history BACKWARD from index (newest first) for frames samples and
+ * matches seq in stored order (final button first). Returns 1 when the whole
+ * sequence was seen, 0 when it was not, -1 on too many wrong buttons.
+ * errors starts at tolerance. In retail only tolerance 0xFF is passed: then a
+ * wrong bit is fatal only while nothing has matched yet (errors still 0xFF), so
+ * the newest press must be exactly the expected button(s); once it matched,
+ * errors becomes 0 and later (older) wrong presses are ignored. For a smaller
+ * tolerance the first wrong bit before any match already fails (errors starts
+ * at the limit). Wrong bits are tested over 16 bits of pressed & ~want & 0xF0FA.
+ */
+int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
+                           int tolerance,int side)
+{
+    int i,bit,errors=tolerance;
+    for(i=0;i<frames;i++) {
+        u16 pressed=*(u16 *)(history+index*8+2)&ENTRY_MASK(side);
+        if(pressed) {
+            u16 want=*seq;
+            int wrong=pressed&~want&0xF0FA;
+            if((tolerance<0xFF || errors==0xFF) && wrong) {
+                for(bit=0;bit<16;bit++,wrong>>=1)
+                    if((wrong&1) && ++errors>tolerance)return -1;
+            }
+            if(*seq && (pressed&want)==want) {seq++;errors=0;}
+        }
+        if(--index<0)index=147;
+    }
+    return *seq==0;
+}
+
+/* 80011A04 PadJudge_RecognizeCommand, Confirmed (2026-11-06; instructions
+ * 80011A04..80011C38, loop 80011B9C..80011C04 re-read).
+ * Decides WHICH command the side's final press completed. Candidates are tried
+ * in order from a static table that this routine rewrites in place:
+ *   seq  0x8004F24C (modes 0-1) / 0x8004F25C (mode 2): {Jammer, Dodge, offered, 0}
+ *   id   0x8004F26C: {0x6E, 0xAA, offered command id, 0}
+ *   tol  0x8004F270: {0xFF, 0xFF, 2, 0}   (slot 2's tolerance is never used)
+ * Jammer/Dodge are recognized by PadJudge_MatchBackward from the final press.
+ * The offered command is recognized when the forward step count from ReadBar
+ * reached its length: (s8)steps_entered >= (u8)command_len (slt at 80011BE4).
+ * An id outside 1..42 / 50..80 clears slot 2 (seq 0, id 0), which ends the
+ * list after Dodge. Returns the id, 0 when nothing matched.
+ */
+u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int side)
+{
+    const u16 **seq=(const u16 **)(MODE(side)>1?0x8004F25Cu:0x8004F24Cu);
+    u8 *id=(u8 *)0x8004F26Cu,*tol=(u8 *)0x8004F270u;
+    u8 *actor=V(u8 *,0x80060E30u+side*8);
+    unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
+    int i;
+    if((unsigned)(command-1)<42) {
+        seq[2]=V(const u16 **,0x8004EDCCu+table_offset)[command];
+        id[2]=(u8)command;
+    } else if((unsigned)(command-50)<31) {
+        seq[2]=V(const u16 **,0x8004F00Cu+table_offset)[command-50];
+        id[2]=(u8)command;
+    } else {
+        seq[2]=0;
+        id[2]=0;
+    }
+    for(i=0;seq[i];i++) {
+        if(i<2) {
+            if(PadJudge_MatchBackward(history,index,seq[i],frames,tol[i],side)>0)
+                return id[i];
+        } else if((int)ANIM(side)->steps_entered>=(int)MSIDE(side)->command_len)
+            return id[i];
+    }
+    return 0;
+}
+
+/* 80011C3C PadJudge_ReadBar, Confirmed purpose and per-side data routing.
+ * Replays newly sampled history in chronological order. The native entry mask
+ * permits command arrows; only the separate final mask updates input_time.
+ * In Mix, FINAL_MASK is 0x00FA and cannot react to a directional bit alone.
+ * Actor +5 chooses the side-specific table, +4 the character, independently
+ * of the controller index used for the history and mode.
+ * Display audit 2026-11-04: the final-mask timestamp write below is independent
+ * of steps_entered. In Mix a face-button entry can therefore update input_time
+ * before the entry sequence is complete.
+ */
+void PadJudge_ReadBar(int side,int command,int final_opens)
+{
+    SideAnim *anim=ANIM(side);
+    int step=V(s32,0x8006EE8C),clock=V(s32,0x8008A354)-step+1;
+    int index=V(s32,0x800606F8)-step+1,i;
+    u8 *history=(u8 *)(0x8005FDB8u+side*0x4A0);
+    anim->gauge_flash_req=0;
+    anim->last_read_clock=V(s32,0x8008A354);
+    while(index<0)index+=148;
+    for(i=0;i<step;i++,clock++) {
+        u16 pressed=*(u16 *)(history+index*8+2);
+        int first_clock=anim->window_open;
+        if(clock>=first_clock && (pressed&ENTRY_MASK(side))) {
+            const u16 *buttons=(const u16 *)0;
+            u8 *actor=V(u8 *,0x80060E30u+side*8);
+            unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
+            if((unsigned)(command-1)<42)
+                buttons=V(const u16 **,0x8004EDCCu+table_offset)[command];
+            else if((unsigned)(command-50)<31)
+                buttons=V(const u16 **,0x8004F00Cu+table_offset)[command-50];
+            anim->steps_entered=PadJudge_CountCommandSteps(history,index,buttons,
+                clock-first_clock+1,2,side,final_opens,first_clock);
+            if(pressed&FINAL_MASK(side))
+                anim->input_time=(s16)(clock-V(u16,0x8005FC0E));
+        }
+        if(++index>147)index=0;
+    }
+}
+
+/* 80011F00 PadJudge_FinishBar, Confirmed (2026-11-06; every instruction of
+ * 80011F00..80012080 read). Called once per bar for each human side by
+ * Match_UpdateFrame D6 at beat 4 + g_JudgeWindowGood, before the bar is judged.
+ * Scans the ring BACKWARD from the newest sample to the earlier of window_open
+ * (+0x00) and g_BarStartFrame and stops at the NEWEST sample that holds a
+ * final-mask button. Only that one press is judged:
+ *   pressed_final (+0x12) = its final-mask buttons (the Just pop-up icon)
+ *   input_time    (+0x08) = clock - g_BarStartFrame
+ *   entered_cmd   (+0x14) = PadJudge_RecognizeCommand(..), 0 = wrong command
+ *   timing_offset (+0x0C) = clock - (g_BarStartFrame + g_BarJudgeOffset),
+ *                           i.e. frames from the bar's 4th beat, signed
+ *   just_flash    (+0x0E) = |timing_offset| <= g_JudgeWindowPerfect
+ * With no final press, input_time stays -1 and entered_cmd stays -1 from
+ * PadJudge_OpenWindow; Match_UpdateFrame then judges nothing for the bar (no
+ * miss: the miss chain needs a press, input_time >= 0).
+ * Loads: g_BarStartFrame is lh for the window minimum (slt, signed) but lhu in
+ * both subtractions; g_BarJudgeOffset 0x8005F7CA lhu; the perfect window lb.
+ */
+void PadJudge_FinishBar(int side,int command)
+{
+    SideAnim *anim=ANIM(side);
+    s32 clock=V(s32,0x8008A354);
+    int start=V(s16,0x8005FC0E),count,i,index=V(s32,0x800606F8);
+    u8 *history=(u8 *)(0x8005FDB8u+side*0x4A0);
+    anim->gauge_flash_req=0;                       /* just_flash */
+    if(anim->window_open<start)start=anim->window_open;
+    count=clock-start+1;
+    for(i=0;i<count;i++,clock--) {
+        u16 pressed=*(u16 *)(history+index*8+2)&FINAL_MASK(side);
+        if(pressed) {
+            s16 offset;
+            anim->first_mask=pressed;                  /* pressed_final */
+            anim->input_time=(s16)(clock-V(u16,0x8005FC0E));
+            anim->entered_cmd=PadJudge_RecognizeCommand(history,index,count-i,command,side);
+            offset=(s16)(clock-(V(u16,0x8005FC0E)+V(u16,0x8005F7CA)));
+            anim->timing_offset=offset;
+            if((offset<0?-offset:offset)<=V(s8,0x8005FB4B))
+                anim->gauge_flash_req=1;
+            return;
+        }
+        if(--index<0) while(index<0)index+=148;   /* 8001204C..80012058 */
+    }
+}
+
+/* 80012084 PadJudge_ResetSides, Confirmed (2026-11-06, Studio 80012084..800120BC).
+ * Called by Match_ResetState (overlay 80099748) when a match (re)starts.
+ * Sides 0 then 1, then a window that opens immediately.
+ */
+void PadJudge_ResetSides(void)
+{
+    int side;
+    for(side=0;side<2;side++) {
+        SideAnim *anim=ANIM(side);
+        anim->gauge_flash_timer=0;
+        anim->input_time=-1;
+        anim->gauge_flash_req=0;
+    }
+    PadJudge_OpenWindow(0);
+}
