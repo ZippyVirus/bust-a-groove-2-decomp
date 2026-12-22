@@ -241,6 +241,10 @@ def compile_psyq(source, obj, includes=(), defines=(), function_sections=False):
          *[arg for inc in includes for arg in ('-I', str(inc))], str(unit_ms_s), '-o', str(obj)],
         cwd=ROOT, check=True,
     )
+    if function_sections:
+        # PSYLINK places sections on 4-byte boundaries: the 8-byte alignment of jump tables is relative to the
+        # start of the object's own rodata, not to the final address.
+        subprocess.run([str(tools['objcopy']), '--set-section-alignment', '.rodata=4', str(obj)], check=True)
 
 
 def entry_bytes(program):
@@ -820,7 +824,10 @@ def link_at_retail(program, retail):
             symbols.setdefault(m.group(1), m.group(2))
     each = lambda sections: ' '.join(f'{o}({sections})' for o in objects)
     script = [f'{n} = {a};' for n, a in symbols.items() if n not in defined and n not in retail]
-    script += ['SECTIONS', '{', f'    .rodata_c 0x{entry["vram"]:X} : {{ {each(".rodata .rodata.*")} }}']
+    # The overlay ID word at the start of the overlay belongs to another object in retail: the tables after it are
+    # 8-byte aligned from vram + 4. In our C it is the first word of the same section, padded to 8 bytes, so the
+    # section starts 4 bytes early to put every table and string at its retail address (no function reads the ID).
+    script += ['SECTIONS', '{', f'    .rodata_c 0x{entry["vram"] - 4:X} : {{ {each(".rodata .rodata.*")} }}']
     script += [f'    .match.{n} 0x{a:X} : {{ {each(f".text.{n}")} }}' for n, (a, _s) in retail.items()]
     # helpers retail does not have as functions of their own: out of the way, inside jal range
     script += [f'    .rest 0x80200000 : {{ {each(".text .text.* .data .data.* .bss .bss.* COMMON")} }}',
