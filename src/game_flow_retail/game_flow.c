@@ -830,9 +830,9 @@ void HudPopup_InitGlyphs(PopupGlyphDef *def, s32 count_arg, HudPopup *p)
 {
     u8 count = count_arg;
     s32 i;
-    PopupGlyph *g = p->glyph;
     p->duration = 0x10;
-    for (i = 0; i < count; i++, g++) {
+    for (i = 0; i < count; i++) {
+        PopupGlyph *g = &p->glyph[i];
         u16 hx = g->home_x, hy = g->home_y;
         u8 delay;
         g->rot.vx = 0;
@@ -1379,13 +1379,13 @@ void Hud_DrawScorePanelP1(void)
 /* 800940FC (336 B) Retail: P2 score panel, mirrored, at (294, 202) plus the shake offset. */
 void Hud_DrawScorePanelP2(void)
 {
-    ScorePanelFx *fx = &g_ScorePanelFx[1];
+    ScorePanelFx *fx = g_ScorePanelFx;
     s32 dx = 0, dy = 0;
-    if (fx->effect == 2)
-        hud_shake(fx, &dx, &dy);
-    Hud_UpdateScorePanelColors(1, &fx->out_left, &fx->out_right);
-    PolyGT4_DrawGradientRectMirrored(fx->out_left, fx->out_right, fx->out_left,
-                                     fx->out_right, (s16)(dx + 0x126), (s16)(dy + 0xCA), g_HudSprites[0].u,
+    if (fx[1].effect == 2)
+        hud_shake(&fx[1], &dx, &dy);
+    Hud_UpdateScorePanelColors(1, &fx[1].out_left, &fx[1].out_right);
+    PolyGT4_DrawGradientRectMirrored(fx[1].out_left, fx[1].out_right, fx[1].out_left,
+                                     fx[1].out_right, (s16)(dx + 0x126), (s16)(dy + 0xCA), g_HudSprites[0].u,
                                      (u8)(g_HudSprites[0].v + 0x98), (u16)(g_HudSprites[4].clut + 0x40),
                                      0xC8, 0x14, g_HudSprites[0].tpage, 0, g_OrderingTableTop + 1);
 }
@@ -1934,7 +1934,6 @@ void RetryMenu_Draw(u8 choice)
     } else {
         DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
         SPRT *sprt = (SPRT *)(mode + 1);
-        u32 *ot;
         u16 tpage;
         g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
@@ -1951,9 +1950,8 @@ void RetryMenu_Draw(u8 choice)
         sprt->h = 0x20;
         sprt->clut = g_HudSprites[4].clut + 0x80;
         SetDrawTPage(mode, 1, 1, tpage);
-        ot = g_OrderingTableTop;
-        GF_ADD_PRIM(ot + 1, sprt);
-        GF_ADD_PRIM(ot + 1, mode);
+        GF_ADD_PRIM(g_OrderingTableTop + 1, sprt);
+        GF_ADD_PRIM(g_OrderingTableTop + 1, mode);
     }
 }
 

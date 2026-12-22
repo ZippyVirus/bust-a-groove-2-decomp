@@ -387,14 +387,17 @@ typedef struct POLY_GT4 {           /* 52 bytes: Gouraud-shaded textured quad */
     u16 pad3;
 } POLY_GT4;
 
-/* PsyQ addPrim (LIBGPU.H) as retail inlines it, spelt out on the tag word: the packet takes the ordering-table
- * entry's 24-bit link (keeping its length byte), then the entry points at the packet (keeping its top byte).
- * ot_entry is a u32 * to the entry; both arguments are evaluated more than once. */
+/* PsyQ addPrim (LIBGPU.H, setaddr / getaddr on P_TAG): the packet takes the ordering-table entry's 24-bit link and
+ * the entry then points at the packet; both keep their top byte (the packet's length). It must stay a 24-bit
+ * bitfield in one comma expression: masks spelt out by hand compile to another instruction order. ot_entry is a
+ * u32 * to the entry; both arguments are evaluated more than once. */
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+} PrimTag;
 #define GF_ADD_PRIM(ot_entry, prim)                                                         \
-    do {                                                                                    \
-        (prim)->tag = ((prim)->tag & 0xFF000000) | (*(ot_entry) & 0xFFFFFF);                \
-        *(ot_entry) = (*(ot_entry) & 0xFF000000) | ((u32)(prim) & 0xFFFFFF);                \
-    } while (0)
+    (((PrimTag *)(prim))->addr = (u32)((PrimTag *)(ot_entry))->addr,                        \
+     ((PrimTag *)(ot_entry))->addr = (u32)(prim))
 
 /* ---- Dancer actors (main-exe objects) ------------------------------------ */
 

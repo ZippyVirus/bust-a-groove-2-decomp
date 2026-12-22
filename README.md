@@ -9,8 +9,8 @@ You need your own copy of the game; this repository contains no game data.
 <!-- progress:start -->
 | Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 42 of 102 functions, 11.6% of bytes |
-| Whole game | - | 379,940 | 15.4% (upper bound: character and stage overlays not counted yet) | 11.9% | 1.5% | 1.8% |
+| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 43 of 102 functions, 12.2% of bytes |
+| Whole game | - | 379,940 | 15.4% (upper bound: character and stage overlays not counted yet) | 11.9% | 1.5% | 1.9% |
 <!-- progress:end -->
 
 ## Building
