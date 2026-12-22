@@ -35,7 +35,7 @@ per function in `byte_match.csv`. A GCC 12 build of the same C can only show equ
 - Behaviour of that build against the captures (`game_flow_diff.py`): 101 pass, 1 FAIL
   (HudPopup_DrawSpinningGlyph: one word at 801FFDE8, probably left-over stack), 7 without a symbol.
 - The GCC 12 build no longer links (GameFlow_Update is 16 bytes over its slot), so `compiler='psyq'` is next.
-- The report shows 73 exact, not 80: it probably still assumes .rodata starts at the ID word (only functions using
-  strings or jump tables dropped). Next: teach the scorer (tools/match_report.py) the 4-byte start, expect 80.
+- `compiler='psyq'` is set. The report counts 80 of 102 exact (the scorer now links .rodata at vram + 4).
+- Open: the one failing word above, then record-build, NONMATCHING marks, README, merge.
 - A text search (climb) that does not reach an exact match may change types and so behaviour: adopt only exact
   results, or run game_flow_diff.py first.

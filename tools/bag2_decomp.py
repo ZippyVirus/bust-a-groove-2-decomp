@@ -101,6 +101,7 @@ PROGRAMS = {
         # the link inputs are committed (splat's script and the external addresses; every `split` refreshes
         # them): `build` needs only src/ and this folder, never the retail archive (2026-11-26)
         source_link='decomp/game_flow/link',
+        compiler='psyq',   # links and behaves like retail since 2026-12-21 (tools/game_flow_diff.py)
         # closer to the retail compiler's block layout (GCC 2.95 keeps one epilogue): bodies fit their slots
         cflags=('-fno-reorder-blocks', '-fno-inline-small-functions', '-fno-inline-functions-called-once',
                 '-fno-ipa-ra'),   # retail calls its routines (no cross-routine inlining); ABI-conformant saves
@@ -824,10 +825,9 @@ def link_at_retail(program, retail):
             symbols.setdefault(m.group(1), m.group(2))
     each = lambda sections: ' '.join(f'{o}({sections})' for o in objects)
     script = [f'{n} = {a};' for n, a in symbols.items() if n not in defined and n not in retail]
-    # The overlay ID word at the start of the overlay belongs to another object in retail: the tables after it are
-    # 8-byte aligned from vram + 4. In our C it is the first word of the same section, padded to 8 bytes, so the
-    # section starts 4 bytes early to put every table and string at its retail address (no function reads the ID).
-    script += ['SECTIONS', '{', f'    .rodata_c 0x{entry["vram"] - 4:X} : {{ {each(".rodata .rodata.*")} }}']
+    # The overlay ID word (.overlay_id) starts the overlay; CC1PSX's jump tables and strings follow it.
+    script += ['SECTIONS', '{', f'    .overlay_id_c 0x{entry["vram"]:X} : {{ {each(".overlay_id")} }}',
+               f'    .rodata_c 0x{entry["vram"] + 4:X} : {{ {each(".rodata .rodata.*")} }}']
     script += [f'    .match.{n} 0x{a:X} : {{ {each(f".text.{n}")} }}' for n, (a, _s) in retail.items()]
     # helpers retail does not have as functions of their own: out of the way, inside jal range
     script += [f'    .rest 0x80200000 : {{ {each(".text .text.* .data .data.* .bss .bss.* COMMON")} }}',
