@@ -149,6 +149,8 @@ void LampMeter_Update(void)
             s16 m1, t, dur, rot;
             lamp = col->flyoff + j;
             switch (lamp->state) {
+            case 0:
+                break;
             case 1:
                 lamp->duration = 8;
                 lamp->field_0x00 = 0;
@@ -217,6 +219,8 @@ void LampMeter_Update(void)
             s16 t;
             lamp = col->lit + j;
             switch (lamp->state) {
+            case 0:
+                break;
             case 1:
                 lamp->timer = 0;
                 lamp->duration = 6;
@@ -297,6 +301,8 @@ void LampMeter_UpdateMatchFinale(void)
     s32 i, j, k;
     MeterLamp *lamp;
     switch (m->finale_state) {
+    case 0:
+        break;
     case 1:
         k = (u8)(m->col[0].count - 1);
         lamp = m->col[0].lit + k;
@@ -366,6 +372,8 @@ void LampMeter_UpdateMatchFinale(void)
                 s16 m1, t, dur, rot;
                 lamp = col->lit + j;
                 switch (lamp->state) {
+                case 0:
+                    break;
                 case 1:
                     PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
                                                   g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
@@ -555,6 +563,8 @@ void HudPopup_UpdateSide(s32 side_arg, s32 level_arg)
     for (k = 0; k < 2; k++) {
         HudPopup *p = &s->popup[k];
         switch (p->state) {
+        case 0:
+            break;
         case 1: {
             s32 x = (side << 8) + (0x100 - PopupWordWidth[p->type]) / 2;
             if (p->miss != 0) {
@@ -1228,7 +1238,7 @@ void Hud_DrawMatchOverlay(void)
     s32 step;
     u8 w;
     if (g_GameType == 3) {
-        HudPopup_UpdateSide(g_ActiveSide, *(u8 *)&g_MatchSide[(s8)g_ActiveSide].streak);   /* low byte (lbu) */
+        HudPopup_UpdateSide(g_ActiveSide, (u8)g_MatchSide[(s8)g_ActiveSide].streak);
         Hud_DrawButtonPopup(g_ActiveSide);
         return;
     }
@@ -1279,8 +1289,8 @@ void Hud_DrawBothSides(void)
     Hud_DrawScorePanelP2();
     Hud_DrawAttackStockP1();
     Hud_DrawAttackStockP2();
-    HudPopup_UpdateSide(0, *(u8 *)&g_MatchSide[0].streak);   /* low byte (lbu) */
-    HudPopup_UpdateSide(1, *(u8 *)&g_MatchSide[1].streak);
+    HudPopup_UpdateSide(0, (u8)g_MatchSide[0].streak);
+    HudPopup_UpdateSide(1, (u8)g_MatchSide[1].streak);
     LampMeter_Handlers[g_LampMeter.finale]();
     Hud_DrawButtonPopup(0);
     Hud_DrawButtonPopup(1);
@@ -2183,8 +2193,8 @@ s32 Campaign_RecordClearUnlocks(void)
         }
     }
     if (g_RouteNodeState[9] >= 2) {
-        changed = 1;
         g_Save.unlock[Route_SecretCharacterByRoute[g_RouteIndex] - 10] = 1;
+        changed = 1;
     }
     n = 0;
     for (i = 0; i < 12; i++)
@@ -5065,15 +5075,14 @@ const char Str_LEVEL[8] = "LEVEL";   /* 8008F7FC */
 void Practice_DrawHud(void)
 {
     s32 x = Practice_HudColumnX[(s8)g_ActiveSide];
-    s32 beats, rest, last;
+    s32 rest, last;
     Font_DrawText(0x80, 0x80, 0x80, x, 0x3C, 0x11, 0, 1, Str_LEVEL);
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x50, 0x12, 0, 1,
                     (u16)g_MatchSide[(s8)g_ActiveSide].level + 1);
     Font_DrawText(0x80, 0x80, 0x80, x, 0x6E, 0x11, 0, 1, Str_POINTS);
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x82, 0x12, 0, 1, g_Score[(s8)g_ActiveSide]);
-    beats = g_ChartTotalBeats;
-    rest = beats - g_BeatAheadIndex + 1;
-    last = beats - ((s16 *)g_ChartSections)[-1];
+    last = g_ChartTotalBeats - ((s16 *)g_ChartSections)[-1];
+    rest = g_ChartTotalBeats - g_BeatAheadIndex + 1;
     if (last < rest)
         rest = last;
     Font_DrawText(0x80, 0x80, 0x80, x, 0xA0, 0x11, 0, 1, Str_REST_TIMES);
