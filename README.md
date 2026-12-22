@@ -60,6 +60,35 @@ before the next routine that must stay at its retail address.
 
 `game_flow_diff.py` replays CPU and RAM states recorded from the running retail game; those recordings are game data and are not included, so point `GAME_FLOW_CAPTURES` at your own set. The disc lands in `build/disc/`.
 
+### Recording captures
+
+`tools/game_flow_capture.py` cold-boots the retail USA disc (read only) in a DuckStation that you own, stops at the
+entry of every Game Flow routine while the game runs, and saves the CPU registers, the 2 MB of RAM and the scratchpad
+(3 per routine by default). It never writes game memory and uses no save states.
+
+Start a windowed DuckStation with its built-in MCP server on a free port, then:
+
+```
+python tools/game_flow_capture.py --port PORT --pid PID --emu-dir DUCKSTATION_DIR --minutes 60
+```
+
+The script must be the emulator's only MCP client, so play by writing commands to `queue.txt` in the output folder,
+one per line (`tap Cross`, `tap Down 2 1`, `shot a.png`, `state`, `missing`); replies appear in `answers.txt`. Play the
+attract demo, 1P, versus and practice, including pause, retry and quit, until `missing` stops shrinking.
+
+Captures go to `BAG2_build/decomp/game_flow_retail/captures/<routine>/` (or `--out`, or `GAME_FLOW_CAPTURES`). They
+are game data: never commit them. To test a build against a set recorded elsewhere (PowerShell):
+
+```
+python tools/bag2_decomp.py build game_flow_retail
+$env:GAME_FLOW_CAPTURES = 'PATH\TO\captures'
+python -B tools/game_flow_diff.py
+```
+
+A routine with no capture is still run, but only from generated states, so its `pass` is weaker evidence. Calls out of
+the routine under test are stubbed and compared by target and arguments, so hardware, sound and drawing are not
+checked.
+
 ## Layout
 
 | Folder | Contents |
