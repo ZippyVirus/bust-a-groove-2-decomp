@@ -4,8 +4,14 @@ import csv
 from pathlib import Path
 import re
 
+try:
+    from . import match_report
+except ImportError:
+    import match_report
+
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER_PATH = ROOT / 'decomp/game_flow/retail_ledger.csv'
+BYTE_MATCH_PATH = ROOT / 'decomp/game_flow/byte_match.csv'
 
 MAIN_EXE_TEXT_BYTES = 0x4E800
 # Other overlay code byte totals are not measured yet.
@@ -15,7 +21,7 @@ START_MARKER = '<!-- progress:start -->'
 END_MARKER = '<!-- progress:end -->'
 
 
-def load_game_flow_stats(path):
+def load_game_flow_stats(path, byte_match_path=BYTE_MATCH_PATH):
     with open(path, encoding='utf-8', newline='') as f:
         rows = [row for row in csv.DictReader(f) if row['kind'] == 'function']
 
@@ -24,7 +30,18 @@ def load_game_flow_stats(path):
     c_bytes = sum(int(row['bytes']) for row in rows if row['build'] == 'C')
     captured_bytes = sum(int(row['bytes']) for row in rows if 'captured' in row['verification'])
     synthetic_bytes = sum(int(row['bytes']) for row in rows if 'synthetic' in row['verification'])
-    exact_bytes = sum(int(row['bytes']) for row in rows if row['verification'] == 'byte-identical to retail')
+
+    bm_path = Path(byte_match_path) if byte_match_path is not None else None
+    if bm_path is not None and bm_path.exists():
+        match_rows = match_report.read_csv(bm_path)
+        exact_rows = [row for row in match_rows if row['exact']]
+        exact_bytes = sum(row['retail_size'] for row in exact_rows)
+        exact_functions = len(exact_rows)
+        scored_functions = len(match_rows)
+    else:
+        exact_bytes = 0
+        exact_functions = 0
+        scored_functions = 0
 
     return {
         'functions': functions,
@@ -33,6 +50,8 @@ def load_game_flow_stats(path):
         'captured_bytes': captured_bytes,
         'synthetic_bytes': synthetic_bytes,
         'exact_bytes': exact_bytes,
+        'exact_functions': exact_functions,
+        'scored_functions': scored_functions,
     }
 
 
@@ -47,15 +66,23 @@ def build_table(stats):
     if not OTHER_CODE_BYTES:
         whole_c = f'{whole_c} (upper bound: character and stage overlays not counted yet)'
 
+    if stats['scored_functions']:
+        game_flow_exact = (
+            f"{stats['exact_functions']} of {stats['scored_functions']} functions, "
+            f"{pct(stats['exact_bytes'], code_bytes)} of bytes"
+        )
+    else:
+        game_flow_exact = 'not scored'
+
     lines = [
-        '| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact |',
+        '| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
         (
             f"| Game Flow | {stats['functions']} | {code_bytes:,} "
             f"| {pct(stats['c_bytes'], code_bytes)} "
             f"| {pct(stats['captured_bytes'], code_bytes)} "
             f"| {pct(stats['synthetic_bytes'], code_bytes)} "
-            f"| {pct(stats['exact_bytes'], code_bytes)} |"
+            f"| {game_flow_exact} |"
         ),
         (
             f"| Whole game | - | {whole_code_bytes:,} "

@@ -56,12 +56,16 @@ Exit codes:
 """
 import argparse
 from collections.abc import Mapping
+import csv
+import io
 import json
 from pathlib import Path
 import struct
 import sys
 
 REQUIRED_FIELDS = ('name', 'retail_offset', 'built_offset', 'retail_size', 'built_size')
+CSV_COLUMNS = ('name', 'retail_size', 'built_size', 'matching_words', 'total_words', 'exact')
+CSV_INT_COLUMNS = ('retail_size', 'built_size', 'matching_words', 'total_words')
 
 
 def _get_field(fn, field):
@@ -200,6 +204,69 @@ def format_json(rows):
         'functions': rows,
     }
     return json.dumps(payload, indent=2) + '\n'
+
+
+def format_csv(rows) -> str:
+    """Serialize per-function match results as CSV sorted by function name."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator='\n')
+    writer.writerow(CSV_COLUMNS)
+    for row in sorted(rows, key=lambda r: r['name']):
+        writer.writerow([
+            row['name'],
+            row['retail_size'],
+            row['built_size'],
+            row['matching_words'],
+            row['total_words'],
+            'yes' if row['exact'] else 'no',
+        ])
+    return buf.getvalue()
+
+
+def read_csv(path):
+    """Read per-function match results from a CSV file produced by format_csv."""
+    path = Path(path)
+    rows = []
+    with path.open(encoding='utf-8', newline='') as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError(f'{path}:1: missing CSV header')
+        missing = [col for col in CSV_COLUMNS if col not in reader.fieldnames]
+        if missing:
+            raise ValueError(f'{path}:1: missing required column(s): {", ".join(missing)}')
+
+        for raw in reader:
+            line_no = reader.line_num
+            if raw.get(None):
+                raise ValueError(f'{path}:{line_no}: unexpected extra column(s)')
+            name = raw['name']
+            if name is None or not name.strip():
+                raise ValueError(f'{path}:{line_no}: name must be non-empty')
+
+            entry = {'name': name}
+            for col in CSV_INT_COLUMNS:
+                val = raw[col]
+                if val is None:
+                    raise ValueError(f'{path}:{line_no}: missing value for {col!r}')
+                try:
+                    num = int(val)
+                except ValueError:
+                    raise ValueError(f'{path}:{line_no}: invalid integer for {col!r}: {val!r}') from None
+                if num < 0:
+                    raise ValueError(f'{path}:{line_no}: {col!r} must be non-negative, got {num}')
+                entry[col] = num
+
+            exact_val = raw['exact']
+            if exact_val == 'yes':
+                entry['exact'] = True
+            elif exact_val == 'no':
+                entry['exact'] = False
+            else:
+                raise ValueError(
+                    f"{path}:{line_no}: invalid value for 'exact': {exact_val!r} (expected 'yes' or 'no')"
+                )
+            rows.append(entry)
+    return rows
 
 
 def load_functions(path):

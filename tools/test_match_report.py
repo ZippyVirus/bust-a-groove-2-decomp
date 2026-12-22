@@ -313,5 +313,119 @@ class CliTests(unittest.TestCase):
         self.assertEqual(res.returncode, 2)
 
 
+class CsvTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_format_csv_and_read_csv_round_trip(self):
+        retail = pack_words(0x10, 0x20, 0x30, 0x40)
+        built = pack_words(0x10, 0x20, 0x30, 0x99)
+        rows = match_report.compare(
+            retail,
+            built,
+            [
+                {'name': 'Beta', 'retail_offset': 8, 'built_offset': 8, 'retail_size': 8, 'built_size': 8},
+                {'name': 'Alpha', 'retail_offset': 0, 'built_offset': 0, 'retail_size': 8, 'built_size': 8},
+            ],
+        )
+        # Pass unsorted rows to verify format_csv sorts by name.
+        csv_text = match_report.format_csv(list(reversed(rows)))
+        self.assertNotIn('\r', csv_text)
+        self.assertTrue(csv_text.endswith('\n'))
+        self.assertEqual(
+            csv_text,
+            'name,retail_size,built_size,matching_words,total_words,exact\n'
+            'Alpha,8,8,2,2,yes\n'
+            'Beta,8,8,1,2,no\n',
+        )
+
+        csv_path = self.tmp / 'byte_match.csv'
+        csv_path.write_bytes(csv_text.encode('utf-8'))
+        parsed = match_report.read_csv(csv_path)
+        self.assertEqual(
+            parsed,
+            [
+                {
+                    'name': 'Alpha',
+                    'retail_size': 8,
+                    'built_size': 8,
+                    'matching_words': 2,
+                    'total_words': 2,
+                    'exact': True,
+                },
+                {
+                    'name': 'Beta',
+                    'retail_size': 8,
+                    'built_size': 8,
+                    'matching_words': 1,
+                    'total_words': 2,
+                    'exact': False,
+                },
+            ],
+        )
+        self.assertEqual(match_report.format_csv(parsed), csv_text)
+
+    def test_read_csv_missing_column_raises(self):
+        csv_path = self.tmp / 'missing_col.csv'
+        csv_path.write_text(
+            'name,retail_size,built_size,matching_words,total_words\n'
+            'Alpha,8,8,2,2\n',
+            encoding='utf-8',
+        )
+        with self.assertRaises(ValueError) as ctx:
+            match_report.read_csv(csv_path)
+        msg = str(ctx.exception)
+        self.assertIn(csv_path.name, msg)
+        self.assertIn('1', msg)
+
+    def test_read_csv_bad_values_raise_with_file_and_line(self):
+        cases = [
+            (
+                'bad_int',
+                'name,retail_size,built_size,matching_words,total_words,exact\n'
+                'Alpha,8,8,2,2,yes\n'
+                'Beta,0x8,8,1,2,no\n',
+                '3',
+            ),
+            (
+                'negative_int',
+                'name,retail_size,built_size,matching_words,total_words,exact\n'
+                'Alpha,-4,8,2,2,yes\n',
+                '2',
+            ),
+            (
+                'bad_exact',
+                'name,retail_size,built_size,matching_words,total_words,exact\n'
+                'Alpha,8,8,2,2,true\n',
+                '2',
+            ),
+            (
+                'empty_name',
+                'name,retail_size,built_size,matching_words,total_words,exact\n'
+                ',8,8,2,2,yes\n',
+                '2',
+            ),
+            (
+                'short_row',
+                'name,retail_size,built_size,matching_words,total_words,exact\n'
+                'Alpha,8,8,2\n',
+                '2',
+            ),
+        ]
+        for label, content, expected_line in cases:
+            with self.subTest(label=label):
+                csv_path = self.tmp / f'{label}.csv'
+                csv_path.write_text(content, encoding='utf-8')
+                with self.assertRaises(ValueError) as ctx:
+                    match_report.read_csv(csv_path)
+                msg = str(ctx.exception)
+                self.assertIn(csv_path.name, msg)
+                self.assertIn(expected_line, msg)
+
+
 if __name__ == '__main__':
     unittest.main()
