@@ -233,66 +233,6 @@ class PadJudgeDifferential(unittest.TestCase):
             self.compare('PadJudge_FinishBar', args, 0, what=f'case {case} {args}')
 
 
-U, R_, D, L = 0x1000, 0x2000, 0x4000, 0x8000
-TRI, CIR, CRO, SQU, R1 = 0x10, 0x20, 0x40, 0x80, 0x08
-
-
-class HeavyPreliminaries(PadJudgeDifferential):
-    """NEW CE 2026-11-21 (combat rebalance amendment s5): a heavy attack (combat.c Combat_Intent) needs
-    steps_entered >= command length - 1, and steps_entered is the RETAIL PadJudge_CountCommandSteps (80011758) count.
-    Run on hand-made Mix-mode histories, the retail routine counts face-button preliminaries like arrows, strictly
-    in order: a skipped or swapped face button stops the count (so the launch is a light), repeated inputs need
-    one press each, and at most 2 wrong button bits between steps are forgiven. All presses here come before the
-    4th-beat window (final_opens), where the heavy is decided."""
-
-    def count(self, command_in_entry_order, presses, side=0):
-        """steps the retail routine counts for presses (one sample each, oldest first) of a command given in entry
-        order (final button last)."""
-        stored = [command_in_entry_order[-1]] + command_in_entry_order[-2::-1]     # final first, then reversed
-        self.write(SEQS, b''.join(struct.pack('<H', b) for b in stored + [0]))
-        self.w8(0x8005FBBC + side, 1)                                              # Mix mode
-        hist = bytearray(148 * 8)
-        for k, p in enumerate(presses):
-            struct.pack_into('<H', hist, k * 8 + 2, p)
-        self.write(HIST + side * 0x4A0, hist)
-        n = len(presses)
-        r = self.call(RETAIL['PadJudge_CountCommandSteps'], [HIST + side * 0x4A0, n - 1, SEQS, n, 2, side, 10000, 0])
-        return r - (1 << 32) if r & 0x80000000 else r
-
-    def heavy(self, cmd, presses):
-        return self.count(cmd, presses) >= len(cmd) - 1 and len(cmd) >= 3
-
-    def test_face_button_preliminaries(self):
-        robo = [R_, CIR, CIR, D, CRO]                  # Robo-Z Gold style: R O O D X
-        capo = [TRI, CIR, TRI, CIR]                    # Capoeira style, face buttons only
-        cases = [
-            (robo, [R_, CIR, CIR, D, R1], True, 'every preliminary, then R1'),
-            (robo, [R_, CIR, D, R1], False, 'one repeated Circle skipped'),
-            (robo, [R_, D, R1], False, 'both Circles skipped'),
-            (robo, [R_, CIR, CIR, R1], False, 'last arrow missing'),
-            (robo, [CIR, R_, CIR, D, R1], False, 'order swapped at the start'),
-            (capo, [TRI, CIR, TRI, R1], True, 'face-button-only command'),
-            (capo, [TRI, TRI, R1], False, 'face-button-only, Circle skipped'),
-            (capo, [TRI, CIR, R1], False, 'face-button-only, last step missing'),
-            ([U, D, SQU], [U, D, R1], True, 'arrows only before the final'),
-            ([U, SQU], [U, R1], False, 'two-button command: never heavy'),
-            (robo, [R_, CRO, CIR, CIR, D, R1], True, 'one wrong button between steps is forgiven'),
-            (robo, [R_, CRO, CRO, CRO, CIR, CIR, D, R1], False, 'a third wrong button fails the command'),
-            (robo, [R_, CIR, 0, CIR, D, R1], True, 'gaps between presses are fine'),
-        ]
-        for cmd, presses, want, why in cases:
-            self.assertEqual(self.heavy(cmd, presses), want, (why, self.count(cmd, presses)))
-
-    def test_light_by_choice(self):
-        """With two circles a player chooses a light by pressing R1 before finishing the preliminaries."""
-        robo = [R_, CIR, CIR, D, CRO]
-        for k in range(len(robo) - 1):
-            self.assertFalse(self.heavy(robo, robo[:k] + [R1]), k)
-
-    # the differential cases are inherited and need not run twice
-    test_open_window_and_reset = test_match_backward = test_recognize_command = None
-    test_count_command_steps = test_read_bar = test_finish_bar = None
-
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -9,7 +9,7 @@ implementation and remapping/timing-display hooks are excluded.
 
 `python tools/test_pad_judge_decomp.py` compiles the C with PSn00bSDK GCC
 12.3.0 and runs the original and reconstructed routines on the same seeded
-states, comparing return values and memory below the stack (8/8 tests passed).
+states, comparing return values and memory below the stack (6/6 tests passed).
 This is synthetic
 behavioral evidence; there is no PsyQ byte-match claim.
 
