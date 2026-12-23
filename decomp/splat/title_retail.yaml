@@ -1,0 +1,37 @@
+# USA BUST2.BIN row 2 body (one zero pad byte), split for analysis.
+name: Title and Options (USA retail)
+sha1: b0db1e6630a4f9ce70a3060a2947ae0a60c5e1b4
+options:
+  basename: title_retail
+  base_path: ../..
+  target_path: BAG2_build/decomp/title_retail/baserom.bin
+  platform: psx
+  compiler: GCC
+  asm_path: BAG2_build/decomp/title_retail/asm
+  src_path: src/title_retail
+  build_path: BAG2_build/decomp/title_retail/build
+  ld_script_path: BAG2_build/decomp/title_retail/title_retail.ld
+  symbol_addrs_path: BAG2_build/decomp/title_retail/symbol_addrs.txt
+  undefined_funcs_auto_path: BAG2_build/decomp/title_retail/undefined_funcs_auto.txt
+  undefined_syms_auto_path: BAG2_build/decomp/title_retail/undefined_syms_auto.txt
+  create_undefined_funcs_auto: True
+  create_undefined_syms_auto: True
+  use_legacy_include_asm: True
+  emit_subalign: False
+  generate_asm_macros_files: False
+  migrate_rodata_to_functions: True
+  find_file_boundaries: False
+segments:
+  - name: title
+    type: code
+    start: 0x0
+    vram: 0x8008F6C0
+    subsegments:
+      - [0x0, rodata, title_strings]
+      - [0x1C, .rodata, ranking]
+      - [0x78, rodata, title_strings_2]
+      - [0x26C, asm, title_logos]
+      - [0x878, c, ranking]
+      - [0x2DE8, asm, title_menus]
+      - [0xC4B8, data, title_tables]
+  - [0xE0EC]

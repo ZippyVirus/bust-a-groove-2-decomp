@@ -1,0 +1,78 @@
+component,address,name,kind,confidence,evidence
+Title and Options,8008FF38,Ranking_LoadAssets,function,Confirmed,loads archive entry 10 to 8009D7B0; opens its sound bank; uploads the TIMs of 8009BD34
+Title and Options,8008FFBC,Ranking_Close,function,Confirmed,stops the sound and closes the bank
+Title and Options,80090008,Ranking_Update,function,Confirmed,state 0x1D frame routine
+Title and Options,80090180,Ranking_Init,function,Confirmed,sets state 0x1D; copies g_Save to the working copy
+Title and Options,8009026C,NameEntry_Update,function,Confirmed,state 0x1F frame routine
+Title and Options,8009042C,NameEntry_Init,function,Confirmed,sets state 0x1F
+Title and Options,80090528,Ranking_SlideIn,function,Confirmed,first half of the opening slide
+Title and Options,80090570,Ranking_SlideStep,function,Confirmed,five-phase slide state machine on g_RankingStep
+Title and Options,800907D8,Ranking_DrawHeading,function,Confirmed,heading (two sprites) and the background (two sprites)
+Title and Options,80090BE4,Ranking_SlideBounce,function,Confirmed,second half: rows slide while the background bounces
+Title and Options,80090C40,Ranking_DrawTable,function,Confirmed,six rows: place; face; letters; score
+Title and Options,8009150C,NameEntry_Step,function,Confirmed,letter / END / done phases
+Title and Options,80091610,NameEntry_InsertRecord,function,Confirmed,finds the rank and writes character; command mode and score
+Title and Options,80091750,NameEntry_PickLetter,function,Confirmed,left/right letters; Cross accepts; Triangle deletes
+Title and Options,80091C78,NameEntry_PickEnd,function,Confirmed,END or delete after the third letter
+Title and Options,80091ED4,NameEntry_LetterAt,function,Confirmed,index 0..30 to character
+Title and Options,80091F04,NameEntry_IndexOf,function,Confirmed,character to index
+Title and Options,80091F60,Ranking_DrawText,function,Confirmed,letter glyph sprites
+Title and Options,800921EC,Ranking_DrawNumber,function,Confirmed,seven decimal digits; leading zeros skipped
+Main Executable,8004F650,g_Save,global,Confirmed,save block; copied whole by Ranking_Init
+Main Executable,8004F800,g_SinTable,data,Confirmed,4096 s16 entries
+Main Executable,80052E10,g_PrimNext,global,Confirmed,next GPU packet
+Main Executable,8005E6B4,g_UnknownE6B4,global,Unknown,set when the screen's sound is closed
+Main Executable,8005E6CC,g_UnknownE6CC,global,Unknown,cleared by the screen initialisers
+Main Executable,8005E7B4,g_GlobalState,global,Confirmed,main state index
+Main Executable,8005E7B8,g_FlowPhase,global,Confirmed,state phase
+Main Executable,8005E7BC,g_FlowStep,global,Confirmed,state step
+Main Executable,8005E7C0,g_FlowSubStep,global,Confirmed,state sub-step
+Main Executable,8005FB90,g_PlayerCharacter,global,Confirmed,character id of each side
+Main Executable,8005FBA4,g_TotalScore,global,Confirmed,score of the finished campaign
+Main Executable,8005FBB8,g_ActiveSide,global,Confirmed,side that played
+Main Executable,8005FBBC,g_PlayerCommandMode,global,Confirmed,command mode of each side
+Main Executable,8005FD60,g_Pad,global,Confirmed,pad records of 8 bytes
+Main Executable,80060A40,g_NextScreen,global,Likely,set to 6 when name entry hands over to state 0x20
+Main Executable,8006EE74,g_OrderingTableTop,global,Confirmed,front ordering table
+Main Executable,8006EE88,g_OrderingTable,global,Confirmed,back ordering table
+Main Executable,8006EE8C,g_FrameStep,global,Confirmed,frames per update
+Main Executable,8001ED78,Display_SetSize,function,Likely,called with 512 x 240
+Main Executable,8001F6C0,Archive_LoadEntry,function,Confirmed,archive row to memory
+Main Executable,8001F86C,Archive_Valid,function,Confirmed,checksum of a loaded archive
+Main Executable,8001F8CC,Archive_GetChild,function,Confirmed,pointer to an archive's child
+Main Executable,8002C7F0,Frame_End,function,Likely,second call of every screen's frame routine
+Main Executable,8002C9CC,Sound_Reset,function,Likely,called when a screen closes its sound
+Main Executable,8002CA20,Display_Reset,function,Likely,called by the screen initialisers
+Main Executable,8002CDF4,Sound_OpenBank,function,Confirmed,returns the bank number
+Main Executable,8002CE88,Sound_CloseBank,function,Confirmed,takes the bank number
+Main Executable,8002CF88,Sfx_StopAll,function,Confirmed,main executable annotations
+Main Executable,8002CFCC,Frame_Begin,function,Likely,first call of every screen's frame routine
+Main Executable,8002D230,Sfx_Play,function,Confirmed,main executable annotations
+Main Executable,8002D494,Sound_SetMix,function,Likely,mode 3 with two volumes
+Main Executable,8002D574,Sound_SetReverbDepth,function,Likely,two depths
+Main Executable,800302CC,Tim_UploadTable,function,Confirmed,uploads an archive child's TIMs and fills the sprite records
+Main Executable,8004AD9C,SetSemiTrans,function,Confirmed,PsyQ libgpu
+Main Executable,8004AECC,SetSprt,function,Confirmed,PsyQ libgpu
+Main Executable,8004AF6C,SetDrawTPage,function,Confirmed,PsyQ libgpu
+Main Executable,8004B59C,strlen,function,Confirmed,PsyQ libc
+Title and Options,8009BD34,g_RankingSprites,data,Confirmed,six 48-byte TIM records then the terminator
+Title and Options,8009BE84,NameEntry_Symbols,data,Confirmed,five characters after Z
+Title and Options,8009BE8C,g_RankingFaces,data,Confirmed,18 x 6 bytes by character id
+Title BSS,8009D7B0,g_RankingArchive,global,Confirmed,load buffer behind the overlay
+Title BSS,801919F8,g_OptionsSave,global,Confirmed,working copy of the save block
+Title BSS,80191A7C,g_RankingBank,global,Confirmed,sound bank number
+Title BSS,80191A7D,g_RankingPhase,global,Confirmed,screen phase 0..4
+Title BSS,80191A7E,g_RankingStep,global,Confirmed,step inside a phase
+Title BSS,80191A80,g_EntryColumn,global,Confirmed,letter position 0..2
+Title BSS,80191A82,g_EntryLetter,global,Confirmed,letter index 0..30
+Title BSS,80191A84,g_RankingTimer,global,Confirmed,slide and glow timer
+Title BSS,80191A86,g_RankingSlide,global,Confirmed,heading X then rows Y offset
+Title BSS,80191A88,g_RankingBounce,global,Confirmed,background offset
+Title BSS,80191A8A,g_EntryRank,global,Confirmed,row being entered
+Title BSS,80191A8C,g_RankingHold,global,Confirmed,frames left on screen
+Title BSS,80191A8E,g_EntryBlink,global,Confirmed,cursor blink 0..60
+Title BSS,80191A90,g_EntryDone,global,Confirmed,1 = fade in; 2 = finished
+Title BSS,80191A92,g_EntryFade,global,Confirmed,sine angle of the fade
+Title BSS,80191A98,g_EntryRepeat,global,Confirmed,hold counters of Right and Left
+Title BSS,80191AA0,g_DigitU,global,Confirmed,written only
+Title BSS,80191AA1,g_DigitV,global,Confirmed,written only
