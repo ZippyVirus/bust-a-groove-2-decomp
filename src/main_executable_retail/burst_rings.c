@@ -62,9 +62,13 @@ static void update_rings(u8 *actor, int id)
     }
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): words matched per function, 15: 0 of 71, 16: 0 of 71, 17: 0 of 71, 18: 0 of 67, 19: 0 of 71. Retail repeats the loop in each. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
 /* 8001CAAC */ void Effect_UpdateBurst15(u8 *actor) { update_rings(actor, 15); }
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
 /* 8001CBC8 */ void Effect_UpdateBurst16(u8 *actor) { update_rings(actor, 16); }
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
 /* 8001CCE4 */ void Effect_UpdateBurst17(u8 *actor) { update_rings(actor, 17); }
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 67 words, 236 bytes shorter. */
 /* 8001CE00 */ void Effect_UpdateBurst18(u8 *actor) { update_rings(actor, 18); }
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
 /* 8001CF0C */ void Effect_UpdateBurst19(u8 *actor) { update_rings(actor, 19); }

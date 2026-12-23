@@ -227,6 +227,8 @@ class Machine:
             if g.trace:
                 self.calls.append(('GTE', tuple(g.log), g.state()))
             self.calls.append(('scratchpad', bytes(uc.mem_read(SCRATCHPAD, 0x400))))
+        if state.get('caller_args'):              # hand-written routines read these; they must be left intact
+            self.calls.append(('caller_args', bytes(uc.mem_read((SP + 0x10) & 0x1FFFFFFF, state['caller_args']))))
         ram = np.frombuffer(bytes(uc.mem_read(0, 0x200000)), dtype=np.uint8)
         return dict(ram=ram, calls=self.calls, v0=uc.reg_read(R.UC_MIPS_REG_V0),
                     saved=tuple(uc.reg_read(r) for r in SAVED), sp=uc.reg_read(R.UC_MIPS_REG_SP))

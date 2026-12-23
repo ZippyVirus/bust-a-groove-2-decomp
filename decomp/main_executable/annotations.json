@@ -399,6 +399,186 @@
       "evidence": "2026-12-08: (r, g, b, x, y, u, v, clut, w, h, tpage, semi, ot): one POLY_FT4 at (x, y)..(x+w-1, y+h-1), texture u from u+w-1 (left) to u (right): flipped left-right; semi != 0: SetSemiTrans, tpage |= (semi-1) << 5; AddPrim(ot). Callers Scene_LoadStep 80033A58, 80033ADC, 80033C44. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite_DrawMirrored."
     },
     {
+      "address": "80036230",
+      "name": "MeshPrim_Type0",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type0."
+    },
+    {
+      "address": "80036310",
+      "name": "MeshPrim_Type6",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type6."
+    },
+    {
+      "address": "80036424",
+      "name": "MeshPrim_Type2",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type2."
+    },
+    {
+      "address": "80036508",
+      "name": "MeshPrim_Type4",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type4."
+    },
+    {
+      "address": "80036618",
+      "name": "MeshPrim_Type8",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type8."
+    },
+    {
+      "address": "80036778",
+      "name": "MeshPrim_Type1",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type1."
+    },
+    {
+      "address": "80036874",
+      "name": "MeshPrim_Type7",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type7."
+    },
+    {
+      "address": "800369B0",
+      "name": "MeshPrim_Type3",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type3."
+    },
+    {
+      "address": "80036AAC",
+      "name": "MeshPrim_Type5",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type5."
+    },
+    {
+      "address": "80036BE8",
+      "name": "MeshPrim_Type9",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type9."
+    },
+    {
+      "address": "80036D90",
+      "name": "MeshPrim_Type10",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type10."
+    },
+    {
+      "address": "80036F20",
+      "name": "MeshPrim_Type12",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type12."
+    },
+    {
+      "address": "8003703C",
+      "name": "MeshPrim_Type13",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type13."
+    },
+    {
+      "address": "80037188",
+      "name": "MeshPrim_Type14",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type14."
+    },
+    {
+      "address": "8003728C",
+      "name": "MeshPrim_Type15",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type15."
+    },
+    {
+      "address": "800373B0",
+      "name": "MeshPrim_Type16",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type16."
+    },
+    {
+      "address": "80037464",
+      "name": "MeshPrim_Type17",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type17."
+    },
+    {
+      "address": "80037534",
+      "name": "MeshPrim_Type18",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type18."
+    },
+    {
+      "address": "80037614",
+      "name": "MeshPrim_Type19",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type19."
+    },
+    {
+      "address": "80037710",
+      "name": "MeshPrim_Type20",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type20."
+    },
+    {
+      "address": "80037824",
+      "name": "MeshPrim_Type21",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type21."
+    },
+    {
+      "address": "80037960",
+      "name": "MeshPrim_Type22",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type22."
+    },
+    {
+      "address": "80037A14",
+      "name": "MeshPrim_Type23",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type23."
+    },
+    {
+      "address": "80037AE4",
+      "name": "MeshPrim_Type24",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type24."
+    },
+    {
+      "address": "80037B98",
+      "name": "MeshPrim_Type25",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type25."
+    },
+    {
+      "address": "80037C68",
+      "name": "MeshPrim_Type26",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. RETAIL-2026-12-11-SKIP: re-read in Ghidra (task-owned ShortyWs30, untouched USA exe block): record 0x18 (word0 indices b, c, d in bits 8..31), NCLIP of xy[b], xy[c], xy[d]; only when MAC0 > 0 does it write xy[b], xy[c], xy[d] to packet words 2/5/8 and link the packet into the slot (z[b] + z[c]) >> 3; the cursor advances 0x28 per triangle either way; no stack writes; GTE SXY/MAC0/FLAG are left, which nothing reads before reloading. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type26."
+    },
+    {
+      "address": "80037DF8",
+      "name": "MeshPrim_Type28",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type28."
+    },
+    {
+      "address": "80037EB8",
+      "name": "MeshPrim_Type29",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type29."
+    },
+    {
+      "address": "80037F98",
+      "name": "MeshPrim_Type30",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type30."
+    },
+    {
+      "address": "8003804C",
+      "name": "MeshPrim_Type31",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type31."
+    },
+    {
       "address": "8004561C",
       "name": "MulMatrix0",
       "confidence": "Likely",
