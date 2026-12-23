@@ -64,6 +64,7 @@ static void child_scale(s32 *out, const s32 *parent, const Node *node)
 
 /* ------------------------------------------------------------------------ */
 /* 80013208  ModelTree_ComposeWorld                      Confirmed           */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 93 words, 64 bytes shorter. */
 void ModelTree_ComposeWorld(Node *node, MATRIX *parent_world, s32 *parent_scale)
 {
     MATRIX world;                       /* unscaled, handed to the children */
@@ -94,6 +95,7 @@ void ModelTree_ComposeWorld(Node *node, MATRIX *parent_world, s32 *parent_scale)
 void LoadAverage12(s32 *v0, s32 *v1, s32 p0, s32 p1, s32 *out);              /* 800479DC  out = (v0 p0 + v1 p1) >> 12 */
 void Pose_BlendMatrix(MATRIX *a, MATRIX *b, MATRIX *out, s32 t, s32 count);  /* 80012140 (pose_blend.c) */
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 161 words, 44 bytes shorter. */
 void ModelTree_ComposeRoot(Node *node, MATRIX *parent_world, s32 *parent_scale, MATRIX *root, s32 blend,
                            s32 *pos)
 {
@@ -133,6 +135,7 @@ void ModelTree_ComposeRoot(Node *node, MATRIX *parent_world, s32 *parent_scale, 
 /* 80012E7C  ModelTree_FinishWorld                       Confirmed           */
 /* As above for world matrices that are already in place. parent_world is
  * not read here; it is only passed on to the siblings.                     */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 66 words, 68 bytes shorter. */
 void ModelTree_FinishWorld(Node *node, MATRIX *parent_world, s32 *parent_scale)
 {
     MATRIX world;
@@ -169,6 +172,7 @@ void ModelTree_ScaleY(Node *node, s32 k)
 
 /* 80013430 Object_BuildMatrices: the stage path leaves the local matrix
  * untouched and scales its translation in the node's world copy. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 95 words, 52 bytes shorter. */
 void Object_BuildMatrices(Node *node, MATRIX *parent_world, s32 *parent_scale)
 {
     MATRIX world;

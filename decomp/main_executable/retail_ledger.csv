@@ -19,9 +19,9 @@ function,80019308,Effect_RingPhaseConstant,148,C,synthetic
 function,8001939C,Effect_RingPhaseScaled,212,C,synthetic
 function,800199B8,Effect_DrawRingSprite,296,C,synthetic
 function,8001C4F4,Effect_UpdateBurst10,116,C,synthetic
-function,8001C568,Effect_UpdateBurst11,12,C,synthetic
-function,8001C630,Effect_UpdateBurst12,12,C,synthetic
-function,8001C6EC,Effect_UpdateBurst13,12,C,synthetic
+function,8001C568,Effect_UpdateBurst11,200,C,synthetic
+function,8001C630,Effect_UpdateBurst12,188,C,synthetic
+function,8001C6EC,Effect_UpdateBurst13,308,C,synthetic
 function,8001C820,Effect_UpdateBurst14,652,C,synthetic
 function,8001CAAC,Effect_UpdateBurst15,284,C,synthetic
 function,8001CBC8,Effect_UpdateBurst16,284,C,synthetic
@@ -42,7 +42,7 @@ function,80022838,Pad_Init,264,C,synthetic
 function,80022AB4,Pad_SendActuator,304,C,synthetic
 function,80022BE4,Pad_SetVibration,240,C,synthetic
 function,80023720,MemCard_WaitHwEvent,156,C,synthetic
-function,800237BC,MemCard_ClearHwEvents,8,C,synthetic
+function,800237BC,MemCard_ClearHwEvents,88,C,synthetic
 function,800238EC,MemCard_Format,140,C,synthetic
 function,80026AC8,Dialog_OpenYesNo,96,C,synthetic
 function,80026B28,Dialog_UpdateYesNo,620,C,synthetic
@@ -67,5 +67,5 @@ function,8003227C,SharedArchive_LoadEntry8,224,C,synthetic
 function,80033188,Sprite_DrawMirrored,412,C,synthetic
 function,8004561C,MulMatrix0,268,C,synthetic
 function,8004572C,CompMatrix,352,C,synthetic
-function,8004BD90,PadIrq_ResetJoyCtrl,8,C,synthetic
+function,8004BD90,PadIrq_ResetJoyCtrl,104,C,synthetic
 function,8004BDF8,PadIrq_VblankPending,64,C,synthetic

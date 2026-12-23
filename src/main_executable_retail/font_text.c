@@ -54,6 +54,7 @@ int  strlen(const char *s);                    /* 8004B59C */
  * QUIRK: palette >= 16 takes the CLUT of g_FontSheets[1] (palette - 16), but the
  * texture page always comes from g_FontSheets[0] (lhu 0x16 of 80052048).
  * Returns the advance in pixels (font 0 adds one pixel between glyphs).        */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 185 words, 12 bytes longer. */
 int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font,
                   const char *text)
 {
@@ -116,6 +117,7 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
 /* 8001FD40  Font_TextWidth                              Confirmed           */
 /* The advance Font_DrawText would produce, except that the overlay accents
  * ^ ~ ` { | } (drawn over the previous glyph) add nothing. No 60-char limit.    */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 57 words, same size. */
 int Font_TextWidth(const char *text, unsigned font)
 {
     int width = 0;

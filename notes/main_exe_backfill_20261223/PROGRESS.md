@@ -18,8 +18,17 @@
 
 - `decomp/main_executable/retail_ledger.csv` (70 functions, 27,512 bytes: batch 1 plus pad judgement and the mesh
   packet builder), `coverage.md`, "Main program" row in `tools/progress.py` with tests, README text.
-- Sizes: the retail function inventory (BAG2CE `notes/vanilla_inventory_20261102/functions.csv`,
-  `instruction_bytes`); `PadIrq_VblankPending` is not in it (64 bytes, every address up to its `jr ra` executes).
+- Sizes: function ranges splat 0.50.1 finds in the retail bytes. The BAG2CE function inventory was not used:
+  five of its sizes are wrong (8 or 12 bytes for Effect_UpdateBurst11/12/13, MemCard_ClearHwEvents,
+  PadIrq_ResetJoyCtrl, where it splits a function in two).
 - Changed denominator: the main program counted as 0x4E800 bytes (the whole loaded image, data included) before;
   it now counts its text range 80011700..8004ED8C (251,532 bytes), as the title row does with its code range.
 - The `gemini-chat` MCP server is not available in this session, so no helper pieces or outside review were used.
+
+## Step 4: scores (done)
+
+- `tools/main_exe_score.py` writes `decomp/main_executable/byte_match.csv`: 7 of 70 byte-exact, 0 not scored (all
+  compile under CC1PSX). The other 63 carry `NONMATCHING` comments. No C was rewritten to match.
+- Burst effects 15-19 share a helper here while retail repeats the loop in each routine, so they cannot match as is.
+- Fixed on the way: `compile_psyq` now gives maspsx no stdin. maspsx reads stdin when it is not a terminal, so a
+  shell with an open pipe made every PsyQ build hang.

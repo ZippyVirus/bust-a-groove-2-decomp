@@ -104,6 +104,7 @@ static void link_prim(u32 *ot, void *p)
 
 /* ------------------------------------------------------------------------ */
 /* 80026AC8  Dialog_OpenYesNo                            Confirmed           */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 24 words, same size. */
 void Dialog_OpenYesNo(void)
 {
     g_DialogResult = -1;
@@ -124,6 +125,7 @@ void Dialog_OpenYesNo(void)
 /* Returns -1 while the question is open, else the cursor (0 YES, 1 NO) on
  * Cross from pad 1 or pad 2. alt_sound (low byte) picks sound 0x18 for the
  * cursor instead of 0x200. Up stops at YES, Down at NO, without a sound.  */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 155 words, 56 bytes shorter. */
 int Dialog_UpdateYesNo(int alt_sound)
 {
     YesNoBox *box = &g_DialogBox;
@@ -176,6 +178,7 @@ int Dialog_UpdateYesNo(int alt_sound)
 /* ------------------------------------------------------------------------ */
 /* 80026D94  Dialog_DrawYesNo                            Confirmed           */
 /* Once the box is open (state >= 2): the YES and NO labels, then the frame. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 179 words, 276 bytes shorter. */
 void Dialog_DrawYesNo(void)
 {
     YesNoBox *box = &g_DialogBox;
@@ -211,6 +214,7 @@ void Dialog_DrawYesNo(void)
 /* 80027060  Prim_FillRect                               Confirmed           */
 /* A flat opaque rectangle (POLY_F4) linked into bucket 0 of the main
  * ordering table, or of the top table when top != 0.                       */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 76 words, 52 bytes shorter. */
 void Prim_FillRect(u8 r, u8 g, u8 b, s16 x, s16 y, s16 w, s16 h, u8 top)
 {
     POLY_F4 *p = (POLY_F4 *)g_PrimNext;
@@ -255,6 +259,7 @@ static void frame_corner(int x, int y, int du, int dv, u8 r, u8 g, u8 b)
 void Prim_DrawTexturedQuad(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 tw, s16 th,
                            s16 w, s16 h, u16 tpage, int semi, int anchor, u32 *ot);
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 447 words, 928 bytes shorter. */
 void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused)
 {
     int right = x + w + 8, bottom = y + h + 8;
@@ -282,6 +287,7 @@ void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused)
  * a w x h screen rectangle at (x, y). semi != 0: semi-transparent with blend
  * mode semi - 1 (0 50/50, 1 add, 2 subtract, 3 +25%). anchor != 0: x is the
  * texel area's centre and y its bottom (x += tw/2 - w/2, y += th - h).      */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 37 of 125 words, 60 bytes shorter. */
 void Prim_DrawTexturedQuad(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 tw, s16 th,
                            s16 w, s16 h, u16 tpage, int semi, int anchor, u32 *ot)
 {

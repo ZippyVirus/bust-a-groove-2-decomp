@@ -248,7 +248,7 @@ def compile_psyq(source, obj, includes=(), defines=(), function_sections=False):
     maspsx = ROOT / 'tools/maspsx/maspsx.py'
     ms_res = subprocess.run(
         [sys.executable, str(maspsx), '--aspsx-version=2.86', '--expand-div', str(unit_s)],
-        cwd=ROOT, capture_output=True, text=True, check=True,
+        cwd=ROOT, capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL,
     )
     asm = split_text_sections(ms_res.stdout) if function_sections else ms_res.stdout
     unit_ms_s.write_text(asm, encoding='utf-8')

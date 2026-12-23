@@ -56,6 +56,7 @@ void    SetTransMatrix(MATRIX *m);                          /* 80045FDC */
 void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short clut, s32 w, /* 8002DDE4 */
                       s32 h, unsigned short tpage, s32 p11, s32 p12, u32 *ot);
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 74 words, 8 bytes shorter. */
 s32 Effect_DrawRingSprite(u8 *fx, s32 mode)
 {
     MATRIX m;
@@ -79,6 +80,7 @@ s32 Effect_DrawRingSprite(u8 *fx, s32 mode)
 
 /* ------------------------------------------------------------------------ */
 /* 80019308  Effect_RingPhaseConstant                    Confirmed           */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 37 words, same size. */
 s32 Effect_RingPhaseConstant(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -94,6 +96,7 @@ s32 Effect_RingPhaseConstant(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001939C  Effect_RingPhaseScaled                      Confirmed           */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 44 of 53 words, same size. */
 s32 Effect_RingPhaseScaled(u8 *actor)
 {
     u8 *fx = FX(actor);

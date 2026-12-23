@@ -6,8 +6,10 @@ build of the program: the C is compiled alone and checked against the retail rou
 `python tools/main_exe_diff.py` runs each routine of `tools/main_exe_units/` beside the untouched retail bytes on
 300 generated states and compares RAM outside the stack, the result, saved registers and the ordered calls to stubbed
 routines (GTE routines: also the GTE commands and the scratchpad). This is synthetic behaviour evidence, not captured
-game states and not a byte match. Byte-match scores are in `byte_match.csv`. Sizes are the instruction bytes of the
-retail function inventory.
+game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
+-O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
+by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
+finds in the retail bytes.
 
 ## Pad judgement
 
@@ -36,7 +38,7 @@ direction bits; the final mask `0x006A` selects the eligible final buttons.
 when the model is loaded. `python tools/test_mesh_packets_decomp.py` runs it
 against the retail routine on 1,000 random meshes and compares the returned
 cursor and all memory below the stack. Behavioral evidence only: it is
-NONMATCHING under CC1PSX 2.95.2 -O2 (140 of 1,831 words).
+NONMATCHING under CC1PSX 2.95.2 -O2 (`byte_match.csv`).
 
 | type | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

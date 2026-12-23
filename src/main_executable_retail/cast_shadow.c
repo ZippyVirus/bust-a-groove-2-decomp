@@ -105,6 +105,7 @@ u8 *FlatMesh_Draw(FlatMesh *mesh, u8 *p)
 /* root: the model's node tree; nodes: the posed node array whose world
  * matrices the shadow follows; map: one byte per node of the tree in walk
  * order, the index into nodes; m: the actor's draw matrix.                  */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 149 words, 136 bytes shorter. */
 void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
 {
     MATRIX shadow, work, both;

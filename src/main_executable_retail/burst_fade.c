@@ -57,6 +57,7 @@ void Effect_UpdateBurst10(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001C568  Effect_UpdateBurst11                        Confirmed (id Likely) */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 50 words, 92 bytes shorter. */
 void Effect_UpdateBurst11(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -71,6 +72,7 @@ void Effect_UpdateBurst11(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001C630  Effect_UpdateBurst12                        Confirmed (id Likely) */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 47 words, 76 bytes shorter. */
 void Effect_UpdateBurst12(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -90,6 +92,7 @@ void Effect_UpdateBurst12(u8 *actor)
  * parts A until +0xDC equals the stage (2), stage 3 ends the effect.        */
 void Effect_BurstPartsC(u8 *actor, s32 n);      /* 8001BF8C (not reconstructed) */
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 76 of 77 words, same size. */
 void Effect_UpdateBurst13(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -143,6 +146,7 @@ void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short
 
 #define STAGE(fx)       (*(s16 *)((fx) + 0x140))
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 169 words, 24 bytes longer. */
 void Effect_UpdateBurst14(u8 *actor)
 {
     u8 *fx = FX(actor);

@@ -65,6 +65,7 @@ static Node *node_at(Node *nodes, s32 index)
     return index < 0 ? 0 : &nodes[index];
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 72 words, 124 bytes shorter. */
 s32 *Model_LinkNodes(s32 *file, Node *nodes)
 {
     s32 count = *file++;
@@ -84,6 +85,7 @@ s32 *Model_LinkNodes(s32 *file, Node *nodes)
 /* 80022578  ModelNode_InitMatrices                      Confirmed           */
 /* Gives every node of the subtree the next MATRIX of the buffer m, sets its
  * rotation from the node and its translation; returns the next free MATRIX. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 35 words, 4 bytes longer. */
 MATRIX *ModelNode_InitMatrices(Node *node, MATRIX *m)
 {
     if (node == 0)
@@ -101,6 +103,7 @@ MATRIX *ModelNode_InitMatrices(Node *node, MATRIX *m)
 /* 80021D5C  FlatMesh_BuildPrims                         Confirmed           */
 /* Type-4 node meshes: per face one flat semi-transparent grey polygon
  * (count of triangles at +0x14, of quads at +0x16); returns the next byte.  */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 20 of 52 words, 8 bytes longer. */
 u8 *FlatMesh_BuildPrims(u8 *mesh, u8 *p)
 {
     s32 i;
@@ -124,6 +127,7 @@ u8 *FlatMesh_BuildPrims(u8 *mesh, u8 *p)
  * returns the next free byte. Per node type (jump table 80010398):
  *   0, 3  none (packet_bytes 0)      1  its own mesh      2  the mesh of the node it points at
  *   4     flat grey polygons         5+ SystemError('H', 0x3A2), then carries on with the children   */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 11 words, same size. */
 u8 *Model_BuildPackets(Node *root, void *texture, u8 *cursor, int buffer)
 {
     u8 *build(Node *node, void *texture, u8 *cursor)       /* 800223D8 */

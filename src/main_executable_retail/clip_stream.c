@@ -36,6 +36,7 @@ typedef struct ClipState {
 
 /* ------------------------------------------------------------------------ */
 /* 800124E4  Clip_Open                                   Confirmed           */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 103 words, 44 bytes longer. */
 void Clip_Open(u8 *clip, u32 param, ClipState *s)
 {
     const u8 *map = clip + 8;
@@ -80,6 +81,7 @@ void Clip_Open(u8 *clip, u32 param, ClipState *s)
 /* ------------------------------------------------------------------------ */
 /* 80012654  Clip_Rewind                                 Confirmed           */
 /* Back to frame 0: every decode position and value returns to its start.    */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 31 words, 24 bytes longer. */
 void Clip_Rewind(ClipState *s)
 {
     u32 k;

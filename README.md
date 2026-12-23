@@ -14,8 +14,8 @@ You need your own copy of the game; this repository contains no game data.
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | not scored |
 | Title and Options | 19 reconstructed | 49,740 | 19.3% | 0.0% | 19.3% | 14 of 19 functions, 10.9% of bytes |
-| Main program | 70 reconstructed | 251,532 | 10.9% | 0.0% | 10.9% | not scored |
-| Whole game | - | 369,888 | 26.2% (upper bound: character and stage overlays not counted yet) | 12.2% | 11.9% | 11.5% |
+| Main program | 70 reconstructed | 251,532 | 11.3% | 0.0% | 11.3% | 7 of 70 functions, 0.3% of bytes |
+| Whole game | - | 369,888 | 26.4% (upper bound: character and stage overlays not counted yet) | 12.2% | 12.2% | 11.7% |
 <!-- progress:end -->
 
 **Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ
@@ -109,6 +109,7 @@ checked.
 ```
 python tools/main_exe_diff.py                      # every unit, 300 states
 python tools/main_exe_diff.py --units Font_DrawText --states 2000
+python tools/main_exe_score.py                     # byte comparison with CC1PSX GCC 2.95.2
 ```
 
 It needs the retail `SLUS_011.59` and `BUST2.BIN` and the MIPS toolchain, and exits with code 1 on any difference.

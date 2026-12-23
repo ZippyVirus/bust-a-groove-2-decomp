@@ -43,6 +43,7 @@ typedef struct AnimCtrl {               /* Likely field meanings; offsets Confir
 /* From frame `from`, the first frame whose key word is non-zero: *key = that
  * word and returns its index + 1. None before the last frame: *key = the
  * clip's length - 1 and returns the frame count.                            */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 28 of 36 words, same size. */
 u32 Clip_NextKey(u8 *actor, u32 from, s32 *key)
 {
     u32 frames = CLIP_FRAMES(CLIP(actor));
@@ -67,6 +68,7 @@ u32 Clip_NextKey(u8 *actor, u32 from, s32 *key)
 /* Worked example: 20 frames, duration 600 ticks, frame 4, next key at index
  * 9 (returns 10): ticks = 600*10/20 - 600*4/20 = 300 - 120 = 180; with key
  * 0x5000 and the previous key 0x2000, step = (0x3000 << 12) / 180 << 16.     */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 74 of 84 words, 4 bytes longer. */
 s32 Anim_FitStep(AnimCtrl *c)
 {
     u8 *actor = c->actor;

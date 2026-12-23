@@ -21,6 +21,7 @@ typedef unsigned int u32;
 extern volatile u16 *g_LibPadPort;                   /* 8005E204: 1F801040 */
 extern volatile u32 *g_LibIrqRegs;                   /* 8005E208: 1F801070 (I_STAT), +1 word I_MASK */
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 26 words, 36 bytes shorter. */
 int PadIrq_ResetJoyCtrl(void)                        /* 8004BD90 */
 {
     volatile int wait;
@@ -32,6 +33,7 @@ int PadIrq_ResetJoyCtrl(void)                        /* 8004BD90 */
     return 0;
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 16 words, 12 bytes shorter. */
 int PadIrq_VblankPending(void)                       /* 8004BDF8 */
 {
     if (!(g_LibIrqRegs[1] & 1))                      /* I_MASK: VBLANK not enabled */

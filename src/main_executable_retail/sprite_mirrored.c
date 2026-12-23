@@ -33,6 +33,7 @@ void SetSemiTrans(void *p, int on);     /* 8004AD9C */
 
 /* ------------------------------------------------------------------------ */
 /* 80033188  Sprite_DrawMirrored                         Confirmed           */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 107 words, 16 bytes longer. */
 void Sprite_DrawMirrored(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage,
                          int semi, u32 *ot)
 {

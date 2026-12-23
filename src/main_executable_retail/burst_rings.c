@@ -62,6 +62,7 @@ static void update_rings(u8 *actor, int id)
     }
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): words matched per function, 15: 0 of 71, 16: 0 of 71, 17: 0 of 71, 18: 0 of 67, 19: 0 of 71. Retail repeats the loop in each. */
 /* 8001CAAC */ void Effect_UpdateBurst15(u8 *actor) { update_rings(actor, 15); }
 /* 8001CBC8 */ void Effect_UpdateBurst16(u8 *actor) { update_rings(actor, 16); }
 /* 8001CCE4 */ void Effect_UpdateBurst17(u8 *actor) { update_rings(actor, 17); }
