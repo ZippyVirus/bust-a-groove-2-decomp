@@ -1,4 +1,15 @@
-# Main executable: retail pad judgement
+# Main executable: retail functions in C
+
+`retail_ledger.csv` lists every function of `SLUS_011.59` written in C here, with its retail size. They are not a
+build of the program: the C is compiled alone and checked against the retail routine.
+
+`python tools/main_exe_diff.py` runs each routine of `tools/main_exe_units/` beside the untouched retail bytes on
+300 generated states and compares RAM outside the stack, the result, saved registers and the ordered calls to stubbed
+routines (GTE routines: also the GTE commands and the scratchpad). This is synthetic behaviour evidence, not captured
+game states and not a byte match. Byte-match scores are in `byte_match.csv`. Sizes are the instruction bytes of the
+retail function inventory.
+
+## Pad judgement
 
 This is the seven-routine pad-judgement cluster (`0x80011700` through
 `PadJudge_ResetSides` at `0x80012084`), not a full `SLUS_011.59` build.

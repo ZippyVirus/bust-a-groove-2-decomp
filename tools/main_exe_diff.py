@@ -22,6 +22,7 @@ byte_match.csv records that).
     python tools/main_exe_diff.py [--units Sfx_Play,...] [--states N]
 """
 import argparse
+import gc
 import importlib.util
 import random
 import struct
@@ -341,6 +342,7 @@ def main():
             except (RuntimeError, SystemExit, subprocess.CalledProcessError) as ex:
                 problem = f'error: {ex}'
             failed += problem is not None
+            gc.collect()    # a Machine is a reference cycle (its hooks) and each one holds unicorn's code cache
             print(f'{u["name"]:28} {u["entry"]:08X} {"pass" if problem is None else "FAIL " + problem[:300]}',
                   flush=True)
     print(f'{len(units) - failed} of {len(units)} units passed, {a.states} states each')
