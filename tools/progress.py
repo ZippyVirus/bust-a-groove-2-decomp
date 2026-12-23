@@ -13,9 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER_PATH = ROOT / 'decomp/game_flow/retail_ledger.csv'
 BYTE_MATCH_PATH = ROOT / 'decomp/game_flow/byte_match.csv'
 DANCE_VIEW_LEDGER_PATH = ROOT / 'decomp/dance_view/retail_ledger.csv'
+TITLE_LEDGER_PATH = ROOT / 'decomp/title/retail_ledger.csv'
+TITLE_BYTE_MATCH_PATH = ROOT / 'decomp/title/byte_match.csv'
 
 MAIN_EXE_TEXT_BYTES = 0x4E800
 DANCE_VIEW_TEXT_BYTES = 10212
+TITLE_TEXT_BYTES = 0xC4B8 - 0x26C
 # Other overlay code byte totals are not measured yet.
 OTHER_CODE_BYTES = {}
 
@@ -84,10 +87,12 @@ def format_component_row(name, functions_label, stats):
     )
 
 
-def build_table(stats, dance_view_stats=None):
+def build_table(stats, dance_view_stats=None, title_stats=None):
     components = [stats]
     if dance_view_stats is not None:
         components.append(dance_view_stats)
+    if title_stats is not None:
+        components.append(title_stats)
 
     whole_code_bytes = MAIN_EXE_TEXT_BYTES + sum(s['code_bytes'] for s in components) + sum(OTHER_CODE_BYTES.values())
     whole_c_bytes = sum(s['c_bytes'] for s in components)
@@ -108,6 +113,8 @@ def build_table(stats, dance_view_stats=None):
         lines.append(
             format_component_row('Dance View', f"{dance_view_stats['functions']} reconstructed", dance_view_stats)
         )
+    if title_stats is not None:
+        lines.append(format_component_row('Title and Options', f"{title_stats['functions']} reconstructed", title_stats))
     lines.append(
         (
             f'| Whole game | - | {whole_code_bytes:,} '
@@ -146,7 +153,11 @@ def main():
             total_code_bytes=DANCE_VIEW_TEXT_BYTES,
         )
 
-    table = build_table(game_flow_stats, dance_view_stats)
+    title_stats = None
+    if TITLE_LEDGER_PATH.exists():
+        title_stats = load_ledger_stats(TITLE_LEDGER_PATH, TITLE_TEXT_BYTES, TITLE_BYTE_MATCH_PATH)
+
+    table = build_table(game_flow_stats, dance_view_stats, title_stats)
     if args.write:
         target = args.write if args.write.is_absolute() else ROOT / args.write
         write_readme(target, table)

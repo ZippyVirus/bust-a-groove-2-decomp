@@ -91,6 +91,14 @@ PROGRAMS = {
         symbols=['decomp/dance_view/symbols.csv'],
         entries=[dict(name='dance_view', archive_entry=6, header=12, size=0x2EFC, vram=0x8008F6C0,
                       components=['Dance View'], text=[(0x2C8, 0x2AAC)])]),
+    # Retail USA Title and Options (BUST2.BIN row 2 at 8008F6C0): the ranking screen and name entry are C
+    # (2026-12-23), the rest is assembly and there is no overlay link; `report` scores the C.
+    'title_retail': dict(
+        archive='extracted/USA/BUST2.BIN', sha1='b0db1e6630a4f9ce70a3060a2947ae0a60c5e1b4',
+        symbols=['decomp/title/symbols.csv'], function_sections=True, cflags=(),
+        rodata_vram=0x8008F6DC,       # the ranking unit's four jump tables
+        entries=[dict(name='title', archive_entry=2, header=12, size=0xE0E9, vram=0x8008F6C0,
+                      components=['Title and Options'], text=[(0x26C, 0xC4B8)])]),
     # Retail USA Game Flow (mode 0, BUST2.BIN entry 4 at 8008F6C0), the retail-path decompilation (2026-11-25).
     # The body is 0xF73B bytes (not a word multiple): split with one zero pad byte, compared without it.
     # Layout (decomp/game_flow/coverage.md): jump tables and strings 0..0x1A4, code 0x1A4..0xF260, data tables to
@@ -834,7 +842,8 @@ def link_at_retail(program, retail):
     script = [f'{n} = {a};' for n, a in symbols.items() if n not in defined and n not in retail]
     # The overlay ID word (.overlay_id) starts the overlay; CC1PSX's jump tables and strings follow it.
     script += ['SECTIONS', '{', f'    .overlay_id_c 0x{entry["vram"]:X} : {{ {each(".overlay_id")} }}',
-               f'    .rodata_c 0x{entry["vram"] + 4:X} : {{ {each(".rodata .rodata.*")} }}']
+               f'    .rodata_c 0x{PROGRAMS[program].get("rodata_vram", entry["vram"] + 4):X} : '
+               f'{{ {each(".rodata .rodata.*")} }}']
     script += [f'    .match.{n} 0x{a:X} : {{ {each(f".text.{n}")} }}' for n, (a, _s) in retail.items()]
     # helpers retail does not have as functions of their own: out of the way, inside jal range
     script += [f'    .rest 0x80200000 : {{ {each(".text .text.* .data .data.* .bss .bss.* COMMON")} }}',

@@ -2,7 +2,7 @@
 
 This repository contains retail decompilations of Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. Its behavior was checked by a differential harness and a cold-booted disc that plays to the credits; the build does not yet match the retail bytes.
 
-The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3.
+The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3. The [high score screen and name entry](decomp/title/coverage.md) are in C too: 14 of 19 routines are byte-exact.
 
 You need your own copy of the game; this repository contains no game data.
 
@@ -13,7 +13,8 @@ You need your own copy of the game; this repository contains no game data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | not scored |
-| Whole game | - | 390,152 | 15.3% (upper bound: character and stage overlays not counted yet) | 11.6% | 1.8% | 9.5% |
+| Title and Options | 19 reconstructed | 49,740 | 19.3% | 0.0% | 19.3% | 14 of 19 functions, 10.9% of bytes |
+| Whole game | - | 439,892 | 15.8% (upper bound: character and stage overlays not counted yet) | 10.3% | 3.8% | 9.6% |
 <!-- progress:end -->
 
 ## Building

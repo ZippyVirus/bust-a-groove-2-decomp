@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "about": "Title and Options overlay, USA BUST2.BIN row 2, loaded at 8008F6C0: the ranking screen and name entry. Retail only.",
+  "sections": [
+    {
+      "component": "Title and Options",
+      "functions": [
+        {
+          "entry": "8008FF38",
+          "name": "Ranking_LoadAssets",
+          "confidence": "Confirmed",
+          "comment": "Loads archive entry 10 to 8009D7B0; opens its sound bank; uploads the TIMs of 8009BD34."
+        },
+        {
+          "entry": "8008FFBC",
+          "name": "Ranking_Close",
+          "confidence": "Confirmed",
+          "comment": "Stops the sound and closes the bank."
+        },
+        {
+          "entry": "80090008",
+          "name": "Ranking_Update",
+          "confidence": "Confirmed",
+          "comment": "State 0x1D frame routine."
+        },
+        {
+          "entry": "80090180",
+          "name": "Ranking_Init",
+          "confidence": "Confirmed",
+          "comment": "Sets state 0x1D; copies g_Save to the working copy."
+        },
+        {
+          "entry": "8009026C",
+          "name": "NameEntry_Update",
+          "confidence": "Confirmed",
+          "comment": "State 0x1F frame routine."
+        },
+        {
+          "entry": "8009042C",
+          "name": "NameEntry_Init",
+          "confidence": "Confirmed",
+          "comment": "Sets state 0x1F."
+        },
+        {
+          "entry": "80090528",
+          "name": "Ranking_SlideIn",
+          "confidence": "Confirmed",
+          "comment": "First half of the opening slide."
+        },
+        {
+          "entry": "80090570",
+          "name": "Ranking_SlideStep",
+          "confidence": "Confirmed",
+          "comment": "Five-phase slide state machine on g_RankingStep."
+        },
+        {
+          "entry": "800907D8",
+          "name": "Ranking_DrawHeading",
+          "confidence": "Confirmed",
+          "comment": "Heading (two sprites) and the background (two sprites)."
+        },
+        {
+          "entry": "80090BE4",
+          "name": "Ranking_SlideBounce",
+          "confidence": "Confirmed",
+          "comment": "Second half: rows slide while the background bounces."
+        },
+        {
+          "entry": "80090C40",
+          "name": "Ranking_DrawTable",
+          "confidence": "Confirmed",
+          "comment": "Six rows: place; face; letters; score."
+        },
+        {
+          "entry": "8009150C",
+          "name": "NameEntry_Step",
+          "confidence": "Confirmed",
+          "comment": "Letter / END / done phases."
+        },
+        {
+          "entry": "80091610",
+          "name": "NameEntry_InsertRecord",
+          "confidence": "Confirmed",
+          "comment": "Finds the rank and writes character; command mode and score."
+        },
+        {
+          "entry": "80091750",
+          "name": "NameEntry_PickLetter",
+          "confidence": "Confirmed",
+          "comment": "Left/right letters; Cross accepts; Triangle deletes."
+        },
+        {
+          "entry": "80091C78",
+          "name": "NameEntry_PickEnd",
+          "confidence": "Confirmed",
+          "comment": "END or delete after the third letter."
+        },
+        {
+          "entry": "80091ED4",
+          "name": "NameEntry_LetterAt",
+          "confidence": "Confirmed",
+          "comment": "Index 0..30 to character."
+        },
+        {
+          "entry": "80091F04",
+          "name": "NameEntry_IndexOf",
+          "confidence": "Confirmed",
+          "comment": "Character to index."
+        },
+        {
+          "entry": "80091F60",
+          "name": "Ranking_DrawText",
+          "confidence": "Confirmed",
+          "comment": "Letter glyph sprites."
+        },
+        {
+          "entry": "800921EC",
+          "name": "Ranking_DrawNumber",
+          "confidence": "Confirmed",
+          "comment": "Seven decimal digits; leading zeros skipped."
+        }
+      ],
+      "labels": [
+        {
+          "address": "8009BD34",
+          "name": "g_RankingSprites",
+          "confidence": "Confirmed",
+          "comment": "Six 48-byte TIM records then the terminator."
+        },
+        {
+          "address": "8009BE84",
+          "name": "NameEntry_Symbols",
+          "confidence": "Confirmed",
+          "comment": "Five characters after Z."
+        },
+        {
+          "address": "8009BE8C",
+          "name": "g_RankingFaces",
+          "confidence": "Confirmed",
+          "comment": "18 x 6 bytes by character id."
+        },
+        {
+          "address": "8009D7B0",
+          "name": "g_RankingArchive",
+          "confidence": "Confirmed",
+          "comment": "Load buffer behind the overlay."
+        },
+        {
+          "address": "801919F8",
+          "name": "g_OptionsSave",
+          "confidence": "Confirmed",
+          "comment": "Working copy of the save block."
+        },
+        {
+          "address": "80191A7C",
+          "name": "g_RankingBank",
+          "confidence": "Confirmed",
+          "comment": "Sound bank number."
+        },
+        {
+          "address": "80191A7D",
+          "name": "g_RankingPhase",
+          "confidence": "Confirmed",
+          "comment": "Screen phase 0..4."
+        },
+        {
+          "address": "80191A7E",
+          "name": "g_RankingStep",
+          "confidence": "Confirmed",
+          "comment": "Step inside a phase."
+        },
+        {
+          "address": "80191A80",
+          "name": "g_EntryColumn",
+          "confidence": "Confirmed",
+          "comment": "Letter position 0..2."
+        },
+        {
+          "address": "80191A82",
+          "name": "g_EntryLetter",
+          "confidence": "Confirmed",
+          "comment": "Letter index 0..30."
+        },
+        {
+          "address": "80191A84",
+          "name": "g_RankingTimer",
+          "confidence": "Confirmed",
+          "comment": "Slide and glow timer."
+        },
+        {
+          "address": "80191A86",
+          "name": "g_RankingSlide",
+          "confidence": "Confirmed",
+          "comment": "Heading X then rows Y offset."
+        },
+        {
+          "address": "80191A88",
+          "name": "g_RankingBounce",
+          "confidence": "Confirmed",
+          "comment": "Background offset."
+        },
+        {
+          "address": "80191A8A",
+          "name": "g_EntryRank",
+          "confidence": "Confirmed",
+          "comment": "Row being entered."
+        },
+        {
+          "address": "80191A8C",
+          "name": "g_RankingHold",
+          "confidence": "Confirmed",
+          "comment": "Frames left on screen."
+        },
+        {
+          "address": "80191A8E",
+          "name": "g_EntryBlink",
+          "confidence": "Confirmed",
+          "comment": "Cursor blink 0..60."
+        },
+        {
+          "address": "80191A90",
+          "name": "g_EntryDone",
+          "confidence": "Confirmed",
+          "comment": "1 = fade in; 2 = finished."
+        },
+        {
+          "address": "80191A92",
+          "name": "g_EntryFade",
+          "confidence": "Confirmed",
+          "comment": "Sine angle of the fade."
+        },
+        {
+          "address": "80191A98",
+          "name": "g_EntryRepeat",
+          "confidence": "Confirmed",
+          "comment": "Hold counters of Right and Left."
+        },
+        {
+          "address": "80191AA0",
+          "name": "g_DigitU",
+          "confidence": "Confirmed",
+          "comment": "Written only."
+        },
+        {
+          "address": "80191AA1",
+          "name": "g_DigitV",
+          "confidence": "Confirmed",
+          "comment": "Written only."
+        }
+      ]
+    }
+  ]
+}
