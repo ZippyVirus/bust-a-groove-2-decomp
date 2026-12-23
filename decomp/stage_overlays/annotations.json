@@ -86,6 +86,156 @@
       "program": "/stage11.bin (BUST2.BIN entry 241 item 0, sha1 9dbf7b82008579bfc033d4bb766d256279dfb9aa)",
       "functions": [
         {
+          "entry": "801DB290",
+          "name": "Stage11_Setup",
+          "confidence": "Confirmed",
+          "evidence": "Decides the giant's side, resets every effect, VS/1P rule. RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DB7CC",
+          "name": "Stage11_Place",
+          "confidence": "Confirmed",
+          "evidence": "The giant's and the rider's base matrices each frame. RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DBD18",
+          "name": "Stage11_PostDrawBody",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
+        },
+        {
+          "entry": "801DC0E4",
+          "name": "Heli_Reset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DC22C",
+          "name": "Stage11_HeliUpdate",
+          "confidence": "Confirmed",
+          "evidence": "Hover / fly-by / held state machine. RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DD430",
+          "name": "AttackSmoke_Spawn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DD534",
+          "name": "AttackSmoke_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DDA4C",
+          "name": "Heli_Approach",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DE26C",
+          "name": "Scenery_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-SCENERY: NONMATCHING, same behaviour. Draw only: 42 LINE_G2 (tumbling when 801EA054 is set), 53 LINE_F2, 9 billboards, 6 sprites, 44 POLY_FT4, then 801E229C. src/stage_overlays_retail/robo_z_gold/scenery.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801DF2E4",
+          "name": "GroundGrids_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-SCENERY: NONMATCHING, same behaviour. Six grids through 801DF9E4 and a 9 x 9 ripple with a new velocity every 4th frame. src/stage_overlays_retail/robo_z_gold/scenery.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801DF9E4",
+          "name": "ColourGrid_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Read, not compiled. Projects (2^a + 1) x (2^b + 1) points and links Gouraud quads from its own packet buffer (801E6818 + 8006EE90 * 0x1D40 + slot * 0x340)."
+        },
+        {
+          "entry": "801DFD84",
+          "name": "Heli_FaceCamera",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801DFE54",
+          "name": "Scenery_DrawSprite",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Called for the 6 records at 801E8B1C; body read, not compiled."
+        },
+        {
+          "entry": "801E0C24",
+          "name": "Scenery_DrawBoard",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Called for the 9 records at 801E85DC; body read, not compiled."
+        },
+        {
+          "entry": "801E1790",
+          "name": "Heli_ScrollTextures",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E1864",
+          "name": "Stage11_Unused1864",
+          "confidence": "Likely",
+          "evidence": "320 bytes, no jump, call, pointer or address load reaches it from the stage, SLUS_011.59 or any BUST2.BIN row loaded with it (scan of 1351 archive items, 2026-12-22; the same scan finds 801E3C1C in 207)."
+        },
+        {
+          "entry": "801E229C",
+          "name": "SceneryLights_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Last call of Scenery_Draw, 13 pulsing lights; body read, not compiled."
+        },
+        {
+          "entry": "801E3A5C",
+          "name": "Stage11_SetLightPreset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E3C1C",
+          "name": "Stage11_AttackStart",
+          "confidence": "Confirmed",
+          "evidence": "Called by the character overlays when an attack on a rider starts. RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
+        },
+        {
+          "entry": "801E3C78",
+          "name": "Stage11_AttackStep",
+          "confidence": "Confirmed",
+          "evidence": "One frame of the helicopter's reaction, 1 when over. RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E3F20",
+          "name": "EngineSmoke_Reset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E4008",
+          "name": "EngineSmoke_Spawn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E40D8",
+          "name": "EngineSmoke_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E428C",
+          "name": "Path_Follow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E4450",
+          "name": "Path_ReadKey",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
+        },
+        {
           "entry": "801E5570",
           "name": "GiantFootsteps_Update",
           "confidence": "Confirmed",
@@ -116,40 +266,34 @@
           "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Exact, 245 words. Projects 16 points and links up to 8 semi-transparent POLY_FT4. src/stage_overlays_retail/robo_z_gold/giant_footsteps.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
         },
         {
-          "entry": "801DE26C",
-          "name": "Scenery_Draw",
+          "entry": "801E6050",
+          "name": "Stage11_UpdateCallback",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-22-SCENERY: NONMATCHING, same behaviour. Draw only: 42 LINE_G2 (tumbling when 801EA054 is set), 53 LINE_F2, 9 billboards, 6 sprites, 44 POLY_FT4, then 801E229C. src/stage_overlays_retail/robo_z_gold/scenery.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
         },
         {
-          "entry": "801DF2E4",
-          "name": "GroundGrids_Update",
+          "entry": "801E6070",
+          "name": "Stage11_PreDrawCallback",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-22-SCENERY: NONMATCHING, same behaviour. Six grids through 801DF9E4 and a 9 x 9 ripple with a new velocity every 4th frame. src/stage_overlays_retail/robo_z_gold/scenery.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c: two calls (801DB990, then exe Light_Update 80022D48); read, not run as a unit."
         },
         {
-          "entry": "801DF9E4",
-          "name": "ColourGrid_Draw",
-          "confidence": "Likely",
-          "evidence": "RETAIL-2026-12-22-SCENERY: Read, not compiled. Projects (2^a + 1) x (2^b + 1) points and links Gouraud quads from its own packet buffer (801E6818 + 8006EE90 * 0x1D40 + slot * 0x340)."
+          "entry": "801E6098",
+          "name": "Stage11_PostDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
         },
         {
-          "entry": "801E0C24",
-          "name": "Scenery_DrawBoard",
+          "entry": "801E60B8",
+          "name": "Stage11_Unused60B8",
           "confidence": "Likely",
-          "evidence": "RETAIL-2026-12-22-SCENERY: Called for the 9 records at 801E85DC; body read, not compiled."
+          "evidence": "116 bytes, no jump, call, pointer or address load reaches it from the stage, SLUS_011.59 or any BUST2.BIN row loaded with it (scan of 1351 archive items, 2026-12-22; the same scan finds 801E3C1C in 207)."
         },
         {
-          "entry": "801DFE54",
-          "name": "Scenery_DrawSprite",
-          "confidence": "Likely",
-          "evidence": "RETAIL-2026-12-22-SCENERY: Called for the 6 records at 801E8B1C; body read, not compiled."
-        },
-        {
-          "entry": "801E229C",
-          "name": "SceneryLights_Draw",
-          "confidence": "Likely",
-          "evidence": "RETAIL-2026-12-22-SCENERY: Last call of Scenery_Draw, 13 pulsing lights; body read, not compiled."
+          "entry": "801E612C",
+          "name": "Stage11_InitCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
         }
       ]
     }
