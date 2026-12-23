@@ -20,7 +20,8 @@ int PadIrq_ResetJoyCtrl(void);                       /* 8004BD90 (pad_irq_handle
 int PadIrq_VblankPending(void);                      /* 8004BDF8 (pad_irq_handlers.c) */
 extern u32 g_LibHandlerBlock[4];                     /* 8008F408 */
 
-int PsyQ_InstallHandlerPair(void)
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 30 words, 12 bytes shorter. */
+int Exe_8004BD18(void)
 {
     EnterCriticalSection();
     g_LibHandlerBlock[1] = (u32)PadIrq_ResetJoyCtrl;
@@ -32,4 +33,3 @@ int PsyQ_InstallHandlerPair(void)
     ExitCriticalSection();
     return 1;
 }
-extern __typeof__(PsyQ_InstallHandlerPair) Exe_8004BD18 __attribute__((alias("PsyQ_InstallHandlerPair")));

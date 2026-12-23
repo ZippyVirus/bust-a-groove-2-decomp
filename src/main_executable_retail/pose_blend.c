@@ -85,6 +85,7 @@ static void Pose_NormalizeRow(s32 v[3])
 #define WAIT_BLEND 1
 
 /* 80012140 Pose_BlendMatrix (frame 0x40; count is the fifth argument). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 172 words, 272 bytes longer. */
 void Pose_BlendMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out, s32 t, s32 count)
 {
     s32 u = 0x1000 - t;
@@ -177,6 +178,7 @@ void Clip_SampleRoot(u8 *block, u32 frame, s32 arg, u32 length);   /* 800126B8 *
 
 
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 68 words, 24 bytes shorter. */
 void Clip_RootOffset(u8 *actor, u32 frame, s32 arg, s32 *out, u32 length)
 {
     u8 *clip = (*(u8 ***)(actor + 0x824))[*(s32 *)(actor + 0x154C)];

@@ -57,7 +57,8 @@ def score(source, ledger, work):
         if len(p) >= 7 and p[0].isdigit() and p[1].startswith('.match.'):
             built[p[1][len('.match.'):]] = (int(p[5], 16), int(p[2], 16))
     functions = [dict(name=n, retail_offset=a - EXE_BASE, retail_size=size, built_offset=built[n][0],
-                      built_size=built[n][1]) for n, (a, size) in here.items()]
+                      built_size=built[n][1]) for n, (a, size) in here.items()
+                 if n in built]   # a routine entered through an asm shim has no section of its own: not scored
     return match_report.compare(main_exe_diff.executable(), elf.read_bytes(), functions)
 
 

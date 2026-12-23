@@ -6,10 +6,14 @@ Anim_FitStep,332,336,74,84,no
 Archive_GetChild,36,36,8,9,no
 Archive_LoadEntry,96,96,24,24,yes
 Bpe_Decompress,412,488,0,122,no
+Camera_BuildView,920,1016,55,254,no
 Camera_InitMatch,372,372,89,93,no
+Camera_StartResultShot,1164,1196,25,299,no
+Camera_UpdateAttackTarget,784,804,30,201,no
 Clip_NextKey,144,144,28,36,no
 Clip_Open,368,412,0,103,no
 Clip_Rewind,100,124,1,31,no
+Clip_RootOffset,272,248,3,68,no
 Clip_SeekFrame,532,500,2,133,no
 CompMatrix,352,252,0,88,no
 Copy32Bytes,72,68,0,18,no
@@ -17,9 +21,14 @@ Dialog_DrawFrame,1788,860,2,447,no
 Dialog_DrawYesNo,716,440,0,179,no
 Dialog_OpenYesNo,96,96,7,24,no
 Dialog_UpdateYesNo,620,564,6,155,no
+Effect_DrawBurstFan,992,784,45,248,no
+Effect_DrawBurstRing,2980,1296,5,745,no
 Effect_DrawRingSprite,296,288,2,74,no
 Effect_RingPhaseConstant,148,148,31,37,no
 Effect_RingPhaseScaled,212,212,44,53,no
+Effect_StartBurst,1696,964,3,424,no
+Effect_StartHitA,620,348,0,155,no
+Effect_StartHitB,236,256,4,64,no
 Effect_UpdateBurst10,116,116,29,29,yes
 Effect_UpdateBurst11,200,108,0,50,no
 Effect_UpdateBurst12,188,112,0,47,no
@@ -30,6 +39,9 @@ Effect_UpdateBurst16,284,32,0,71,no
 Effect_UpdateBurst17,284,32,0,71,no
 Effect_UpdateBurst18,268,32,0,67,no
 Effect_UpdateBurst19,284,32,0,71,no
+Effect_UpdateHitA,2676,2356,2,669,no
+Effect_UpdateHitB,2100,2132,17,533,no
+Exe_8004BD18,120,108,8,30,no
 Exe_FrameUpdateA,2100,1888,51,525,no
 FlatMesh_BuildPrims,200,208,20,52,no
 FlatMesh_Draw,144,144,36,36,yes
@@ -40,6 +52,7 @@ Font_TextWidth,228,228,17,57,no
 Frame_Begin,476,488,62,122,no
 Frame_EndCleanup,84,84,19,21,no
 Frame_ResetGraphics,124,124,31,31,yes
+Game_Main,936,928,120,234,no
 IsBpeMagic,24,24,6,6,yes
 Match_LoadSharedArchive,60,60,15,15,yes
 Matrix_ScaleByVector,180,100,0,45,no
@@ -51,6 +64,7 @@ MemCard_WaitHwEvent,156,136,10,39,no
 MeshPrim_Type0,224,292,0,73,no
 MeshPrim_Type1,252,316,2,79,no
 MeshPrim_Type10,180,236,0,59,no
+MeshPrim_Type11,220,264,1,66,no
 MeshPrim_Type12,284,372,0,93,no
 MeshPrim_Type13,332,416,0,104,no
 MeshPrim_Type14,260,360,0,90,no
@@ -67,6 +81,7 @@ MeshPrim_Type23,208,264,0,66,no
 MeshPrim_Type24,180,236,0,59,no
 MeshPrim_Type25,208,256,1,64,no
 MeshPrim_Type26,180,236,0,59,no
+MeshPrim_Type27,220,264,1,66,no
 MeshPrim_Type28,192,268,0,67,no
 MeshPrim_Type29,224,288,1,72,no
 MeshPrim_Type3,252,316,1,79,no
@@ -79,6 +94,9 @@ MeshPrim_Type7,316,392,1,98,no
 MeshPrim_Type8,352,464,0,116,no
 MeshPrim_Type9,424,544,0,136,no
 Mesh_BuildPackets,7720,7324,137,1930,no
+Mesh_Draw,1068,612,0,267,no
+Mesh_LightNormals,516,644,4,161,no
+Mesh_TransformVertices,204,260,1,65,no
 ModelNode_DrawIfInFront,56,56,14,14,yes
 ModelNode_InitMatrices,136,140,1,35,no
 ModelTree_ComposeRoot,644,600,5,161,no
@@ -104,7 +122,9 @@ PadJudge_ResetSides,72,72,16,18,no
 Pad_Init,264,264,58,66,no
 Pad_SendActuator,304,296,2,76,no
 Pad_SetVibration,240,268,2,67,no
+PointList_Project,476,568,5,142,no
 PolyFT4_DrawScaledCentered_Exe,476,508,2,127,no
+Pose_BlendMatrix,416,688,3,172,no
 Pose_CopyValidMatrices,112,112,17,28,no
 Pose_SampleMatrices,260,260,13,65,no
 Prim_DrawTexturedQuad,500,440,37,125,no
@@ -125,7 +145,13 @@ Sound_SetMixLevel,160,124,0,40,no
 Sound_SetReverb,132,132,33,33,yes
 Sound_SetReverbDepth,92,92,23,23,yes
 Sound_UpdateVoiceSlots,132,136,7,34,no
+Sprite3D_DrawFT4,640,640,54,160,no
+Sprite3D_DrawFT4Base,668,668,63,167,no
+Sprite3D_DrawFT4Cam,668,668,66,167,no
+Sprite3D_DrawFT4Mirror,640,640,54,160,no
+Sprite3D_DrawFT4Rotated,1004,964,10,251,no
 Sprite_DrawMirrored,412,428,3,107,no
+Stage_DrawNodeList,132,148,4,37,no
 Tile_AddRect,284,288,25,72,no
 TimTable_DecompressUpload,68,68,15,17,no
 TimTable_LoadCore,844,684,2,211,no

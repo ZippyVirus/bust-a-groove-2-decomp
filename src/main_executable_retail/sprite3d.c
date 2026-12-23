@@ -124,6 +124,7 @@ void Sprite3D_Quad(int kind, u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u_, u3
 }
 
 /* 8002DDE4 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 54 of 160 words, same size. */
 void Sprite3D_DrawFT4(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage,
                       s32 scale, s32 semi, u32 *ot)
 {
@@ -131,6 +132,7 @@ void Sprite3D_DrawFT4(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32
 }
 
 /* 8002DB48 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 66 of 167 words, same size. */
 void Sprite3D_DrawFT4Cam(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage,
                          s32 scale, s32 semi, u32 *ot)
 {
@@ -138,6 +140,7 @@ void Sprite3D_DrawFT4Cam(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, 
 }
 
 /* 8002E064 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 54 of 160 words, same size. */
 void Sprite3D_DrawFT4Mirror(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h,
                             u32 tpage, s32 scale, s32 semi, u32 *ot)
 {
@@ -145,6 +148,7 @@ void Sprite3D_DrawFT4Mirror(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 
 }
 
 /* 8002E2E4 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 63 of 167 words, same size. */
 void Sprite3D_DrawFT4Base(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage,
                           s32 scale, s32 semi, u32 *ot)
 {
@@ -154,6 +158,7 @@ void Sprite3D_DrawFT4Base(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v,
 /* 8002E580: the half extents turned by the angle (an extra argument before semi). Corners: xy0 = s - a,
  * xy1 = s - c, xy2 = s + c, xy3 = s + a, with a = R(w, h), c = R(-w, h) (R = rotate by angle, then scaled like the
  * others: x through / 5 << 8 / d, y << 10 / d). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 251 words, 40 bytes shorter. */
 void Sprite3D_DrawFT4Rotated(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
                              u32 tpage_, s32 scale, u32 angle, s32 semi, u32 *ot)
 {

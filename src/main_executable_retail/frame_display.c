@@ -85,6 +85,7 @@ s32 FUN_80047F88(s32 mode);             /* 80047F88: > 0 while the GPU is still 
  *     VSync, frame bookkeeping, show buffer p (PutDispEnv) and draw p ^ 1's OT into it (DrawOTagEnv, or just
  *     PutDrawEnv when there is none), clear p's heads, pad, the state update (which builds buffer p's OT), the
  *     update and frame times, then rand() until the GPU is idle (the random stream advances with the wait). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 120 of 234 words, 8 bytes shorter. */
 void Game_Main(void)
 {
     FUN_80038268();

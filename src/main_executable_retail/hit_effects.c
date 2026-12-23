@@ -110,6 +110,7 @@ static void anchor(u8 *actor, s32 *c)
 
 /* 8001A640 Effect_StartHitA (Likely; Actor_StartEffect id 1): eight particles on a circle around the anchor,
  * radius 100 (kind 11: 300 for the giant, 64 for the rider; character 10 always 200). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 155 words, 272 bytes shorter. */
 void Effect_StartHitA(u8 *actor)
 {
     s32 c[3];
@@ -144,6 +145,7 @@ void Effect_StartHitA(u8 *actor)
  * fades them after 80 frames, then draws each as a billboard (even: big frame from HitA_Frames, mirrored when the
  * particle moves against the camera; odd: a 16x16 spark) plus an additive copy from age 25; starts sound 0x0E once
  * and forgets it when its voice slot is free again. Ends the effect unless fx+0x17F keeps it. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 669 words, 320 bytes shorter. */
 void Effect_UpdateHitA(u8 *actor)
 {
     s32 c[3], old[3], d[3], rot[3];
@@ -280,6 +282,7 @@ void Effect_UpdateHitA(u8 *actor)
  * victim effect of Pinky's attack. */
 int rand(void);                        /* 8004B5DC */
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 64 words, 20 bytes longer. */
 void Effect_StartHitB(u8 *actor)
 {
     u8 *fx = FX(actor), *p = fx;
@@ -313,6 +316,7 @@ void Effect_StartHitB(u8 *actor)
  * and draws it (variant 0: one 32x24 frame; other variants: HitB_Frames animated by age) with an additive copy from
  * age 25. Sound 0x11 starts once. Clip 0x5D (with fx particle 0's +0x2A == 1) cancels it; clip 0x5D before its frame
  * 15 skips the update. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 533 words, 32 bytes longer. */
 void Effect_UpdateHitB(u8 *actor)
 {
     u8 *fx = FX(actor), *p, *comp, *st, *fr;
@@ -444,6 +448,7 @@ void Effect_UpdateHitB(u8 *actor)
  * call their extra setup per record), ids 15..19 the record's radius / height from fixed sizes and Burst_LevelSize x
  * the stage scale (kind 11: the giant 800.., the rider 80.. and a twelfth of the height). Then each record's origin:
  * ids < 15 the actor's root (character 10 shifted -0x80, its side-1 twin +0x80) in record 0, else each body's x / z. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 424 words, 732 bytes shorter. */
 void Effect_StartBurst(u8 *actor)
 {
     u8 *fx = FX(actor), *comp, *rec, *st;
@@ -539,6 +544,7 @@ static void ot_link(u32 *slot, u8 *prim)
  * and 16 gouraud triangles (centre colour fx+8/+C/+10, rim black, semi-transparent) and one draw-mode packet,
  * all linked 4 slots behind the centre's depth (kind 11 with actor+7 == 0: 84 slots in front). Off screen (depth
  * outside 0x60..0x105F or flag < 0): nothing. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 45 of 248 words, 208 bytes shorter. */
 void Effect_DrawBurstFan(u8 *actor)
 {
     u8 *fx = FX(actor), *prim;
@@ -596,6 +602,7 @@ void Effect_DrawBurstFan(u8 *actor)
  * rg+8/+C/+10 on the inner edge, black outside. Effect id < 18: 16 points / 16 quads; id 18: 16 points / 8 quads
  * (every other one); id > 18: 32 points / 16 quads (every other one). Each quad with a draw-mode packet, linked 16
  * (giant: 260) slots in front of its depth minus 96. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 745 words, 1684 bytes shorter. */
 void Effect_DrawBurstRing(u8 *actor, s16 *rg)
 {
     /* retail frame layout from sp+0x28: quads, then the outer and inner point arrays {x, _, z, _} (s16) */

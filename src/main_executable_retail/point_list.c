@@ -28,6 +28,7 @@ s32 RotTransPers(const u32 *v, u32 *sxy, s32 *p, s32 *flag);        /* 800460AC 
 #define WAIT_ONE 5
 #define WAIT_TWO 9
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 142 words, 92 bytes longer. */
 void PointList_Project(const u32 *p, u32 *xy, u32 *z, u32 n)
 {
     if (n < 6) {
