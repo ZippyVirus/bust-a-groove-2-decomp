@@ -14,8 +14,14 @@ You need your own copy of the game; this repository contains no game data.
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | not scored |
 | Title and Options | 19 reconstructed | 49,740 | 19.3% | 0.0% | 19.3% | 14 of 19 functions, 10.9% of bytes |
-| Whole game | - | 439,892 | 15.8% (upper bound: character and stage overlays not counted yet) | 10.3% | 3.8% | 9.6% |
+| Main program | 198 reconstructed | 251,532 | 37.2% | 0.0% | 37.2% | 22 of 197 functions, 0.9% of bytes |
+| Whole game | - | 369,888 | 44.0% (upper bound: character and stage overlays not counted yet) | 12.2% | 29.8% | 12.1% |
 <!-- progress:end -->
+
+**Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ
+library code included. "In C" counts the retail functions written in C in `src/main_executable_retail/` whose
+behaviour was checked against the retail bytes on generated states (`tools/main_exe_diff.py`; pad judgement and the
+mesh packet builder have their own tests). It does not mean those bytes are rebuilt; only the last column says that.
 
 ## Building
 
@@ -97,6 +103,16 @@ python -B tools/game_flow_diff.py
 A routine with no capture is still run, but only from generated states, so its `pass` is weaker evidence. Calls out of
 the routine under test are stubbed and compared by target and arguments, so hardware, sound and drawing are not
 checked.
+
+### Main program
+
+```
+python tools/main_exe_diff.py                      # every unit, 300 states
+python tools/main_exe_diff.py --units Font_DrawText --states 2000
+python tools/main_exe_score.py                     # byte comparison with CC1PSX GCC 2.95.2
+```
+
+It needs the retail `SLUS_011.59` and `BUST2.BIN` and the MIPS toolchain, and exits with code 1 on any difference.
 
 ## Layout
 

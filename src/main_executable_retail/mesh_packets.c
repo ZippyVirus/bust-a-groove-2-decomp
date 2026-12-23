@@ -5,7 +5,7 @@
  * RETAIL RECONSTRUCTION (vanilla USA SLUS_011.59), read in Ghidra over MCP 2026-12-23 and proven against the
  * untouched retail bytes by tools/test_mesh_packets_decomp.py (random meshes).
  * Readable representation; not built into the disc.
- * NONMATCHING: the retail loops are kept, but this is not a byte match (CC1PSX 2.95.2 -O2: 140 of 1831 words).
+ * The retail loops are kept, but this is not a byte match (score in decomp/main_executable/byte_match.csv).
  *
  * WHY IT MATTERS: the loop for primitive type k advances the packet cursor by a fixed number of bytes per record,
  * so a mesh's packet memory is sum over k of count[k] * stride[k]. Each model node gets this twice (one copy per
@@ -60,6 +60,7 @@ void Memcpy_Fast(u8 *dst, u8 *src, u32 n);                    /* 8001F038 */
 /* palette: the slot's CLUT id plus one row (0x40) per step of the record's palette byte */
 #define CLUT(at, row) H16(p, at) = H16(slot, 0x14) + (row) * 0x40
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 137 of 1930 words, 396 bytes shorter. */
 u8 *Mesh_BuildPackets(u8 *mesh, u8 *tex, u8 *p)
 {
     int i, semi;

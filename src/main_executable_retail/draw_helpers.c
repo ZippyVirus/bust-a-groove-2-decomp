@@ -1,0 +1,139 @@
+/*
+ * draw_helpers.c -- three resident 2D drawing helpers: Font_DrawNumber 8001FC48, PolyFT4_DrawScaledCentered_Exe
+ * 8002D68C and Tile_AddRect 8002E96C (Main Executable).
+ *
+ * DECOMPILED 2026-11-27 from the USA bytes and proven equal to them by tools/main_exe_diff.py (units in
+ * tools/main_exe_units/draw_helpers.py, randomized states). That is behaviour only; the byte-match score is in
+ * decomp/main_executable/byte_match.csv.
+ *
+ * In the proof Font_DrawText (8001F970, font_text.c, proven on its own) is a stub whose model logs the text it is
+ * given; SetPolyFT4 and SetSemiTrans (PsyQ LIBGPU, memory only, same bytes in every image) run for real.
+ */
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
+
+extern u32 *g_PrimNext;                 /* 80052E10: packet allocator */
+
+int  Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font, const char *text);  /* 8001F970 */
+void SetPolyFT4(void *p);                     /* 8004AE6C */
+void SetSemiTrans(void *p, int on);           /* 8004AD9C */
+
+/* Arguments: both routines narrow their u8 / s16 / u16 arguments themselves (andi, sll / sra, lbu / lh / lhu of the
+ * stack slots), so the C takes int and casts; the prototypes are (u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette,
+ * int semi, s16 font, int value) and (u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+ * u16 tpage, int scale, int semi, u32 *ot).
+ *
+ * 8001FC48 Font_DrawNumber(r, g, b, x, y, palette, semi, font, value), Likely: the decimal digits of value (a '-'
+ * before a negative one) drawn with Font_DrawText; returns its width as s16. Quirks kept: at most 10 digits (an 11th
+ * would return 0 without drawing; no int has one), and -0x80000000 stays negative, so its single "digit" is
+ * (u8)(-8) + '0' = '(' after the '-'. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 65 words, 12 bytes longer. */
+int Font_DrawNumber(int r, int g, int b, int x, int y, int palette, int semi, int font, int value)
+{
+    char text[12];
+    int negative = 0, i = 10;
+
+    if (value < 0) {
+        negative = 1;
+        value = -value;
+    }
+    text[11] = 0;
+    do {
+        int q = value / 10;
+
+        text[i] = (u8)(value - q * 10) + '0';
+        value = q;
+        if (value <= 0) {
+            if (negative)
+                text[--i] = '-';
+            return (s16)Font_DrawText((u8)r, (u8)g, (u8)b, (s16)x, (s16)y, (u16)palette, semi, (s16)font, &text[i]);
+        }
+    } while (--i > 0);
+    return 0;
+}
+
+/* 8002D68C PolyFT4_DrawScaledCentered_Exe, Confirmed: a textured quad of w x h texels at scale / 4096 centred on
+ * (cx, cy) (each half rounded toward zero: (n + sign) >> 1), tinted r g b; semi != 0 makes it semi-transparent with
+ * blend mode semi - 1 in the tpage; linked at the head of *ot. 40-byte POLY_FT4 from g_PrimNext. The command word's
+ * and the OT entry's high bytes are kept. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 127 words, 32 bytes longer. */
+void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, int u_, int v_, int clut_, int w_,
+                                    int h_, int tpage_, int scale, int semi, u32 *ot)
+{
+    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_, u = (u8)u_, v = (u8)v_;
+    s16 cx = (s16)cx_, cy = (s16)cy_, w = (s16)w_, h = (s16)h_;
+    u16 clut = (u16)clut_, tpage = (u16)tpage_;
+    u8 *p = (u8 *)g_PrimNext;
+    int px = scale * w, py = scale * h;
+    int width = px >> 12, height = py >> 12;
+    s16 left = cx - ((width + (int)((u32)px >> 31)) >> 1);
+    s16 top = cy - ((height + (int)((u32)py >> 31)) >> 1);
+    s16 right = left + width, bottom = top + height;
+    u8 u1 = u + w, v1 = v + h;
+
+    g_PrimNext = (u32 *)(p + 0x28);
+    SetPolyFT4(p);
+    if (semi != 0) {
+        SetSemiTrans(p, 1);
+        tpage = (u16)(tpage | (semi - 1) << 5);
+    }
+    p[5] = g;
+    p[4] = r;
+    p[0x1C] = u;
+    p[0x0C] = u;
+    p[0x15] = v;
+    p[0x0D] = v;
+    p[6] = b;
+    p[0x24] = u1;
+    p[0x14] = u1;
+    *(u16 *)(p + 0x16) = tpage;
+    p[0x25] = v1;
+    p[0x1D] = v1;
+    *(s16 *)(p + 0x08) = left;
+    *(s16 *)(p + 0x0A) = top;
+    *(u16 *)(p + 0x0E) = clut;
+    *(s16 *)(p + 0x18) = left;
+    *(s16 *)(p + 0x12) = top;
+    *(s16 *)(p + 0x10) = right;
+    *(s16 *)(p + 0x20) = right;
+    *(s16 *)(p + 0x1A) = bottom;
+    *(s16 *)(p + 0x22) = bottom;
+    *(u32 *)p = (*(u32 *)p & 0xFF000000u) | (*ot & 0x00FFFFFFu);
+    *ot = (*ot & 0xFF000000u) | ((u32)p & 0x00FFFFFFu);
+}
+
+/* 8002E96C Tile_AddRect(rect, colour, ot), Likely: a TILE (x, y, w, h from rect; r g b from colour[0..2]) linked at
+ * the head of *ot; colour[3] != 0xFF also makes it semi-transparent and links a DR_TPAGE packet before it (in front:
+ * drawn first) selecting blend mode colour[3] (0xE1000600 | mode << 5, not masked: 0..0xFE). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 25 of 72 words, 4 bytes longer. */
+void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
+{
+    u8 *p = (u8 *)g_PrimNext;
+
+    *(u32 *)p = 0x03000000;
+    p[7] = 0x60;
+    *(s16 *)(p + 8) = rect[0];
+    *(s16 *)(p + 10) = rect[1];
+    *(s16 *)(p + 12) = rect[2];
+    *(s16 *)(p + 14) = rect[3];
+    p[4] = colour[0];
+    p[5] = colour[1];
+    p[6] = colour[2];
+    *(u32 *)p = (*ot & 0x00FFFFFFu) | 0x03000000;
+    *ot = (*ot & 0xFF000000u) | ((u32)p & 0x00FFFFFFu);
+    g_PrimNext = (u32 *)((u8 *)g_PrimNext + 0x10);
+    if (colour[3] != 0xFF) {
+        u32 *t;
+
+        p[7] |= 2;
+        t = g_PrimNext;
+        t[0] = 0x01000000;
+        t[1] = (u32)colour[3] << 5 | 0xE1000600u;
+        t[0] = (t[0] & 0xFF000000u) | (*ot & 0x00FFFFFFu);
+        *ot = (*ot & 0xFF000000u) | ((u32)t & 0x00FFFFFFu);
+        g_PrimNext = t + 2;
+    }
+}

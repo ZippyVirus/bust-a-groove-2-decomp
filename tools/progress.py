@@ -15,8 +15,11 @@ BYTE_MATCH_PATH = ROOT / 'decomp/game_flow/byte_match.csv'
 DANCE_VIEW_LEDGER_PATH = ROOT / 'decomp/dance_view/retail_ledger.csv'
 TITLE_LEDGER_PATH = ROOT / 'decomp/title/retail_ledger.csv'
 TITLE_BYTE_MATCH_PATH = ROOT / 'decomp/title/byte_match.csv'
+MAIN_LEDGER_PATH = ROOT / 'decomp/main_executable/retail_ledger.csv'
+MAIN_BYTE_MATCH_PATH = ROOT / 'decomp/main_executable/byte_match.csv'
 
-MAIN_EXE_TEXT_BYTES = 0x4E800
+# the resident text, 80011700..8004ED8C (PsyQ library code included)
+MAIN_EXE_TEXT_BYTES = 0x3ED8C - 0x1700
 DANCE_VIEW_TEXT_BYTES = 10212
 TITLE_TEXT_BYTES = 0xC4B8 - 0x26C
 # Other overlay code byte totals are not measured yet.
@@ -87,14 +90,18 @@ def format_component_row(name, functions_label, stats):
     )
 
 
-def build_table(stats, dance_view_stats=None, title_stats=None):
+def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None):
     components = [stats]
     if dance_view_stats is not None:
         components.append(dance_view_stats)
     if title_stats is not None:
         components.append(title_stats)
+    if main_stats is not None:
+        components.append(main_stats)
 
-    whole_code_bytes = MAIN_EXE_TEXT_BYTES + sum(s['code_bytes'] for s in components) + sum(OTHER_CODE_BYTES.values())
+    # without a ledger of its own the main program still counts towards the whole
+    unlisted_main = 0 if main_stats is not None else MAIN_EXE_TEXT_BYTES
+    whole_code_bytes = unlisted_main + sum(s['code_bytes'] for s in components) + sum(OTHER_CODE_BYTES.values())
     whole_c_bytes = sum(s['c_bytes'] for s in components)
     whole_captured_bytes = sum(s['captured_bytes'] for s in components)
     whole_synthetic_bytes = sum(s['synthetic_bytes'] for s in components)
@@ -115,6 +122,8 @@ def build_table(stats, dance_view_stats=None, title_stats=None):
         )
     if title_stats is not None:
         lines.append(format_component_row('Title and Options', f"{title_stats['functions']} reconstructed", title_stats))
+    if main_stats is not None:
+        lines.append(format_component_row('Main program', f"{main_stats['functions']} reconstructed", main_stats))
     lines.append(
         (
             f'| Whole game | - | {whole_code_bytes:,} '
@@ -157,7 +166,11 @@ def main():
     if TITLE_LEDGER_PATH.exists():
         title_stats = load_ledger_stats(TITLE_LEDGER_PATH, TITLE_TEXT_BYTES, TITLE_BYTE_MATCH_PATH)
 
-    table = build_table(game_flow_stats, dance_view_stats, title_stats)
+    main_stats = None
+    if MAIN_LEDGER_PATH.exists():
+        main_stats = load_ledger_stats(MAIN_LEDGER_PATH, MAIN_EXE_TEXT_BYTES, MAIN_BYTE_MATCH_PATH)
+
+    table = build_table(game_flow_stats, dance_view_stats, title_stats, main_stats)
     if args.write:
         target = args.write if args.write.is_absolute() else ROOT / args.write
         write_readme(target, table)

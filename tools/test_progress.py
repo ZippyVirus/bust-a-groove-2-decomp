@@ -1,5 +1,7 @@
 """Unit tests for tools/progress.py."""
+import csv
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -144,6 +146,26 @@ class ProgressTests(unittest.TestCase):
         whole_cells = [c.strip() for c in lines[3].strip('|').split('|')]
         self.assertEqual(gf_cells[6], 'not scored')
         self.assertEqual(whole_cells[6], '0.0%')
+
+    def test_main_program_row_is_not_counted_twice(self):
+        stats = {'functions': 1, 'code_bytes': 1000, 'c_bytes': 0, 'captured_bytes': 0, 'synthetic_bytes': 0,
+                 'exact_bytes': 0, 'exact_functions': 0, 'scored_functions': 0}
+        main_stats = dict(stats, functions=3, code_bytes=progress.MAIN_EXE_TEXT_BYTES, c_bytes=1000)
+        lines = progress.build_table(stats, main_stats=main_stats).splitlines()
+        main_cells = [c.strip() for c in lines[3].strip('|').split('|')]
+        whole_cells = [c.strip() for c in lines[4].strip('|').split('|')]
+        self.assertEqual(main_cells[:2], ['Main program', '3 reconstructed'])
+        self.assertEqual(whole_cells[2], f'{progress.MAIN_EXE_TEXT_BYTES + 1000:,}')
+
+    def test_main_ledger_lists_every_proven_function(self):
+        rows = csv.DictReader(progress.MAIN_LEDGER_PATH.read_text(encoding='utf-8').splitlines())
+        ledger = {int(r['address'], 16) for r in rows}
+        units = set()
+        for path in (TOOLS_DIR / 'main_exe_units').glob('[!_]*.py'):
+            units |= {int(a, 16) for a in re.findall(r'0x(800[0-9A-Fa-f]{5})\b', path.read_text(encoding='utf-8'))}
+        self.assertGreater(len(ledger), 60)
+        older = {0x80011700, 0x80011758, 0x800118F4, 0x80011A04, 0x80011C3C, 0x80011F00, 0x80012084, 0x8001FF34}
+        self.assertEqual(ledger - older - units, set())
 
     def test_write_readme_between_markers_with_lf(self):
         readme_path = self.tmp / 'README.md'
