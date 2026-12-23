@@ -1,28 +1,16 @@
 {
   "schema": 1,
-  "about": "Retail routines of the USA main executable, SLUS-01159: pad judgement and the mesh packet builder.",
+  "about": "Retail routines and globals of the USA main executable, SLUS-01159.",
   "externals": [
     {
-      "address": "80011C3C",
-      "name": "PadJudge_ReadBar",
-      "confidence": "Confirmed",
-      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
-    },
-    {
-      "address": "80011F00",
-      "name": "PadJudge_FinishBar",
+      "address": "80011700",
+      "name": "PadJudge_OpenWindow",
       "confidence": "Confirmed",
       "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
     },
     {
       "address": "80011758",
       "name": "PadJudge_CountCommandSteps",
-      "confidence": "Confirmed",
-      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
-    },
-    {
-      "address": "80011700",
-      "name": "PadJudge_OpenWindow",
       "confidence": "Confirmed",
       "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
     },
@@ -39,16 +27,573 @@
       "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
     },
     {
+      "address": "80011C3C",
+      "name": "PadJudge_ReadBar",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "80011F00",
+      "name": "PadJudge_FinishBar",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
       "address": "80012084",
       "name": "PadJudge_ResetSides",
       "confidence": "Confirmed",
       "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
     },
     {
+      "address": "800124E4",
+      "name": "Clip_Open",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (clip, param, state): state +0 clip, +4 param, +6 frames (clip +4), +8 = 0; joint slots 1..30 absent (+0x0C / +0x180 axis-0 pointers 0); from clip + *clip + 4, per axis stream {u16 length, s16 first}: root slot 0, then per channel c slot clip[8 + c] + 1: start (+0x0C) = cur (+0x180) = after the header, first (+0x2F4) = value (+0x3EC) = the first value. Called by Clip_SeekFrame. Behaviour equal to retail: tools/main_exe_diff.py unit Clip_Open."
+    },
+    {
+      "address": "80012654",
+      "name": "Clip_Rewind",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Clip_Rewind."
+    },
+    {
+      "address": "800129DC",
+      "name": "Pose_SampleMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (sample, out, map): out[0].t = root s16 x3 at sample +0x3EC >> 1; for 30 joints, channel = map[j] (0xFF none): present (word at sample +0x180 + (ch+1)*12 != 0) -> RotMatrixZYX(sample +0x3F4 + ch*8, out[j]) and t[0] = 0 except joint 0; absent -> t[0] = 0x80000000. Callers 8002B6A4. Behaviour equal to retail: tools/main_exe_diff.py unit Pose_SampleMatrices."
+    },
+    {
+      "address": "80012E7C",
+      "name": "ModelTree_FinishWorld",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (node, parent_world, parent_scale): per node of the subtree, scale = parent_scale x node scale (+0x08..+0x10, >> 12); light +0x4C = MulMatrix0(*g_LightSource, world copy); world +0x2C scaled (Matrix_ScaleByVector); screen +0x6C = CompMatrix(g_CameraView, world); siblings get the same parent arguments, children the unscaled world copy and the new scale. parent_world is only passed on. Called by Actor_PoseSelect 8002C0EC. Behaviour equal to retail: tools/main_exe_diff.py unit ModelTree_FinishWorld."
+    },
+    {
+      "address": "80012F84",
+      "name": "ModelTree_ComposeRoot",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (node, parent_world, parent_scale, root, blend, pos): the pose root. local t = local t x parent_scale >> 7; with blend < 0x1000 pos = LoadAverage12(parent t + local t, pos, blend, 4096 - blend) and root = Pose_BlendMatrix(world, root, blend) with its t averaged the same way, else pos = parent t + local t and root = world; then node world = root, light, scale, screen as ModelTree_ComposeWorld, which walks siblings (parent args) and children (root, new scale). Actor_PoseSelect passes root = actor +0x7AC, blend = actor +0x1546, pos = actor +0x810. Behaviour equal to retail: tools/main_exe_diff.py unit ModelTree_ComposeRoot."
+    },
+    {
+      "address": "80013208",
+      "name": "ModelTree_ComposeWorld",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: As ModelTree_FinishWorld, after first building the world matrix: local (+0x28) translation = node +0x18..+0x20 x parent_scale >> 12, world = CompMatrix(parent_world, local). Called by Actor_PoseSelect 8002C0EC. Behaviour equal to retail: tools/main_exe_diff.py unit ModelTree_ComposeWorld."
+    },
+    {
+      "address": "8001337C",
+      "name": "Matrix_ScaleByVector",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-11: 8001337C..8001342F. GPF per column k with IR0 = (s16)scale[k]; stores low 16 bits of MAC rather than saturated IR. Pad and translation are untouched. Behaviour equal to retail: tools/main_exe_diff.py unit Matrix_ScaleByVector."
+    },
+    {
+      "address": "80013430",
+      "name": "Object_BuildMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: per node world = parent * local (translation scaled in world, leaving local untouched), light = g_LightSource * world (MulMatrix0), world scaled (8001337C), screen = g_CameraView * world (CompMatrix 8004572C); recurses sibling (same parent) and child (unscaled world). Only called for objects that passed visibility (8002F480). RETAIL-2026-12-11-MODELMATRIX: 80013430..800135AB, confirmed in task Ghidra. Two Copy32Bytes calls at 800134B8 and 80013530; first copies local, second copies the composed unscaled matrix. Behaviour equal to retail: tools/main_exe_diff.py unit Object_BuildMatrices."
+    },
+    {
+      "address": "800135AC",
+      "name": "Pose_CopyValidMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (src, dst): 30 MATRIX entries; copies those whose t[0] != 0x80000000 (Copy32Bytes). Behaviour equal to retail: tools/main_exe_diff.py unit Pose_CopyValidMatrices."
+    },
+    {
+      "address": "80019308",
+      "name": "Effect_RingPhaseConstant",
+      "confidence": "Speculative",
+      "evidence": "Steps of the effect handler 80018DD8. fx = actor +0x15A0: scale fx +0xD2 = 0x1900; 800199B8(fx, 9 + bit 2 of [8006EE78]); stage fx +0xD4++ when r/4 + r/8 + r/2 < actor +0x1726 (r = s16 fx +0xD0); returns 1. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_RingPhaseConstant."
+    },
+    {
+      "address": "8001939C",
+      "name": "Effect_RingPhaseScaled",
+      "confidence": "Speculative",
+      "evidence": "Steps of the effect handler 80018DD8. scale fx +0xD2 = (0x1900 / (r/2)) x (actor +0x1726 - 7/8 r) x 4 + 0x2000; 800199B8(fx, 12); stage fx +0xD4++ when 15/16 r (shifts) < actor +0x1726; returns 1. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_RingPhaseScaled."
+    },
+    {
+      "address": "800199B8",
+      "name": "Effect_DrawRingSprite",
+      "confidence": "Likely",
+      "evidence": "(fx, mode) -> 1: size = (s16 fx +0xD2) >> 6, negated when bit 1 of [8006EE78] is set; fx +0xC0..C2 = 0x80; CompMatrix(g_CameraView, *8008A2C8 + 0x34) set as rot/trans; Sprite3D_DrawFT4(0x80 x3, fx +0xC8, u 0x58 or 0x88 by bit 2 of the counter, v 0xB0, clut sheet[3] + mode x 64, 0x30, 0x30, sheet[0] tpage, size, 2, g_OrderingTable); sheet = 80055FCC. Called by Effect_RingPhaseConstant / Effect_RingPhaseScaled. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_DrawRingSprite."
+    },
+    {
+      "address": "8001C4F4",
+      "name": "Effect_UpdateBurst10",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst10."
+    },
+    {
+      "address": "8001C568",
+      "name": "Effect_UpdateBurst11",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst11."
+    },
+    {
+      "address": "8001C630",
+      "name": "Effect_UpdateBurst12",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst12."
+    },
+    {
+      "address": "8001C6EC",
+      "name": "Effect_UpdateBurst13",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst13."
+    },
+    {
+      "address": "8001C820",
+      "name": "Effect_UpdateBurst14",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst14."
+    },
+    {
+      "address": "8001CAAC",
+      "name": "Effect_UpdateBurst15",
+      "confidence": "Likely",
+      "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +8 = s>>6, +0x10 = s>>10; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst15."
+    },
+    {
+      "address": "8001CBC8",
+      "name": "Effect_UpdateBurst16",
+      "confidence": "Likely",
+      "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +8 = s>>6, +0x10 = s>>6; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst16."
+    },
+    {
+      "address": "8001CCE4",
+      "name": "Effect_UpdateBurst17",
+      "confidence": "Likely",
+      "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +0xC = s>>8, +0x10 = s>>6; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst17."
+    },
+    {
+      "address": "8001CE00",
+      "name": "Effect_UpdateBurst18",
+      "confidence": "Likely",
+      "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +0xC = s>>6; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst18."
+    },
+    {
+      "address": "8001CF0C",
+      "name": "Effect_UpdateBurst19",
+      "confidence": "Likely",
+      "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +8 = s>>6, +0xC = s>>6; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst19."
+    },
+    {
+      "address": "8001F8F0",
+      "name": "Font_Init",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: g_FontGlyphTables = 800520D8, 800522BC, 800524A0; Archive_LoadEntry(0, 8009D7B0) until IsDfsMagic; TimTable_DecompressUpload(g_FontSheets, buffer, 0). Called by Game_Main. Behaviour equal to retail: tools/main_exe_diff.py unit Font_Init."
+    },
+    {
+      "address": "8001F970",
+      "name": "Font_DrawText",
+      "confidence": "Confirmed",
+      "evidence": "(r,g,b,x,y,palette,semi,font,text): palette < 16 uses font sheet 0x80052048, >= 16 sheet 0x80052078 with palette-16; CLUT row += palette*0x40; max 60 chars; glyph table 0x8005F7A8[font]; links into the top table 0x8006EE74. Behaviour equal to retail: tools/main_exe_diff.py unit Font_DrawText."
+    },
+    {
+      "address": "8001FD40",
+      "name": "Font_TextWidth",
+      "confidence": "Confirmed",
+      "evidence": "Sum of glyph widths (+1 per glyph for font 0); unknown glyphs count 9; the accent glyphs ^ ~ ` { | } add no width. Behaviour equal to retail: tools/main_exe_diff.py unit Font_TextWidth."
+    },
+    {
       "address": "8001FF34",
       "name": "Mesh_BuildPackets",
       "confidence": "Confirmed",
       "evidence": "Writes a mesh's GPU packets once per display buffer at model load; 32 primitive types. Direct retail MIPS versus reconstructed C; tools/test_mesh_packets_decomp.py."
+    },
+    {
+      "address": "80021D5C",
+      "name": "FlatMesh_BuildPrims",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (mesh, p) -> next byte: per triangle (count s16 +0x14) a POLY_F3, per quad (count +0x16) a POLY_F4, colour (48,48,48), SetSemiTrans on. Type-4 node meshes. Behaviour equal to retail: tools/main_exe_diff.py unit FlatMesh_BuildPrims."
+    },
+    {
+      "address": "80022170",
+      "name": "Model_LinkNodes",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (file, nodes) -> word after the table: count, then per node 4 indices (parent +0x90, sibling +0x94, child +0x98, next root +0x9C), negative = NULL, else nodes + index * 0xB0. Behaviour equal to retail: tools/main_exe_diff.py unit Model_LinkNodes."
+    },
+    {
+      "address": "8002254C",
+      "name": "Model_BuildPackets",
+      "confidence": "Likely",
+      "evidence": "2026-12-06 retail decompilation: (root, tex, cursor, buffer): calls Model_BuildPacketsTree with the static chain; callers 80030704 / 80030A4C / 80031740 (model loaders) twice each. Behaviour equal to retail: tools/main_exe_diff.py unit Model_BuildPackets."
+    },
+    {
+      "address": "80022578",
+      "name": "ModelNode_InitMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (node, m) -> next MATRIX: node +0x28 = m, RotMatrixZYX(node, m), m->t = node +0x18/+0x1C/+0x20; then the sibling subtree from m + 1, then the child subtree. Behaviour equal to retail: tools/main_exe_diff.py unit ModelNode_InitMatrices."
+    },
+    {
+      "address": "80022600",
+      "name": "Shadow_InitCircle",
+      "confidence": "Likely",
+      "evidence": "2026-12-06 retail decompilation: 8005FCA8 = centre (0,0,0) + 16 points (2cos, 0, 2sin) of i*0x100. Behaviour equal to retail: tools/main_exe_diff.py unit Shadow_InitCircle."
+    },
+    {
+      "address": "80022674",
+      "name": "Shadow_BuildPrims",
+      "confidence": "Likely",
+      "evidence": "(buf, void **out_end) -> buf + 200. Retail read 2026-12-05 in Ghidra: FUN_80022600, then a DR_TPAGE at buf with tpage 0x40 (blend mode 2: subtract) and 8 flat quads of 0x18 bytes from buf+8, each grey 0x303030 and semi-transparent (FUN_8004AE4C, SetSemiTrans), chained into one list (FUN_8004AD5C); *out_end = buf + 0xB0. Subtracting grey darkens what is under it: most likely the dancer's floor shadow (not yet seen at run time). Callers: FUN_80030704, FUN_80030A4C (model setup). Behaviour equal to retail: tools/main_exe_diff.py unit Shadow_BuildPrims."
+    },
+    {
+      "address": "80022838",
+      "name": "Pad_Init",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Called once by Game_Main 8001E8B8: g_PadRingIndex = 0, clears g_PadRing (2 x 148 x 8 bytes), the receive buffers 8005FD70 (2 x 0x22), the match records 80060700, bzero(g_PadActuators, 0x18); PadInitDirect(8005FD70, 8005FD92), Pad_SetVibration(-1, 0, 0), PadStartCom, VSync(0). Behaviour equal to retail: tools/main_exe_diff.py unit Pad_Init."
+    },
+    {
+      "address": "80022AB4",
+      "name": "Pad_SendActuator",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (port, small, large) -> 1 if the receive buffer status byte (port 0: 8005FD70, else 8005FD92) is non-zero, else 0. Writes the actuator bytes of g_PadActuators[port >> 4][port & 3]: {small, large} when PadInfoMode(port, 2, 0) != 0 (DualShock), else {0x40, small}. PadGetState 1 clears the registered byte; unless registered, PadSetAct(port, buffer, 2), and registered = 1 on state 2, or on state 6 when PadSetActAlign(port, 80052840) succeeds. Behaviour equal to retail: tools/main_exe_diff.py unit Pad_SendActuator."
+    },
+    {
+      "address": "80022BE4",
+      "name": "Pad_SetVibration",
+      "confidence": "Likely",
+      "evidence": "(mode, port, frames). Game Flow caller: Dancer_StartVibration. Not yet observed at run time. Behaviour equal to retail: tools/main_exe_diff.py unit Pad_SetVibration."
+    },
+    {
+      "address": "80023720",
+      "name": "MemCard_WaitHwEvent",
+      "confidence": "Likely",
+      "evidence": "2026-12-06 retail decompilation (Ghidra 54673): TestEvent over 800608F0..8FC (HwCARD set) until one fires: 0 done, 1 error, 2 time-out, 3 new card; used after _card_clear by MemCard_Probe. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_WaitHwEvent."
+    },
+    {
+      "address": "800237BC",
+      "name": "MemCard_ClearHwEvents",
+      "confidence": "Likely",
+      "evidence": "2026-12-06 retail decompilation: TestEvent on each of 800608F0..8FC (clears them); 800237C4 is its own continuation. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_ClearHwEvents."
+    },
+    {
+      "address": "800238EC",
+      "name": "MemCard_Format",
+      "confidence": "Likely",
+      "evidence": "2026-12-06 retail decompilation: MemCard_Ready(port); format(\"bu00:\" device part of 80052848) == 1; then _card_load + MemCard_WaitEvent == 0 -> 0, else -1. Called by MemCard_FormatRetry. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_Format."
+    },
+    {
+      "address": "80026AC8",
+      "name": "Dialog_OpenYesNo",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Initialises the YES/NO box record 80060A20 (state 1, x 0x164, y 0xA6, sizes) and sets result 80060A3D = -1, cursor 80060A3C = 1 (80026AC8..80026B24). Opened by state 32 before every question. Behaviour equal to retail: tools/main_exe_diff.py unit Dialog_OpenYesNo."
+    },
+    {
+      "address": "80026B28",
+      "name": "Dialog_UpdateYesNo",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: State 1 grows the box (80026B68..80026C50); state 2: Up/Down (0x1000/0x4000) toggle 80060A3C with Sfx 0x18 or 0x200 (by argument), Cross (0x40) on pad 1 or 2 returns the cursor (80026C54..80026C8C); -1 otherwise. Choice 0 = YES, 1 = NO by the state 32 uses. Behaviour equal to retail: tools/main_exe_diff.py unit Dialog_UpdateYesNo."
+    },
+    {
+      "address": "80026D94",
+      "name": "Dialog_DrawYesNo",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: State >= 2 only: two 43x8 label sprites from the font page (u+0x80, v+0x70 YES at y+3, v+0x78 NO at y+14, x+8), CLUT row 13 under the cursor, 12 otherwise, linked into main OT bucket 0; then Dialog_DrawFrame at the full size (added after the labels, so drawn under them). Earlier: RETAIL-2026-11-25-ENDING: Called by state 32 in every dialog phase (800254E8) after Dialog_UpdateYesNo; body not read. Behaviour equal to retail: tools/main_exe_diff.py unit Dialog_DrawYesNo."
+    },
+    {
+      "address": "80027060",
+      "name": "Prim_FillRect",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Flat opaque POLY_F4 (r, g, b, x, y, w, h, top): SetPolyF4, corners (x,y) (x+w,y) (x,y+h) (x+w,y+h), SetSemiTrans off, linked into bucket 0 of the main OT 8006EE88, or the top table 8006EE74 when top != 0. Only caller: Dialog_DrawFrame (the window fill). Behaviour equal to retail: tools/main_exe_diff.py unit Prim_FillRect."
+    },
+    {
+      "address": "80027190",
+      "name": "Dialog_DrawFrame",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: 9-slice window (x, y, w, h, r, g, b, unused): fill (216,216,216) at (x+8, y+8) w x h; four 8x8 corner sprites (font page u+0x60/0x78/0x40/0x58, v+0x70/0x78); four 8x8 edge tiles stretched by Prim_DrawTexturedQuad over w (top, bottom) or h (left, right); CLUT row 10 of g_FontSheets[1]; the 8th argument is never read. Callers: Dialog_UpdateYesNo (growing), Dialog_DrawYesNo. Behaviour equal to retail: tools/main_exe_diff.py unit Dialog_DrawFrame."
+    },
+    {
+      "address": "8002788C",
+      "name": "Prim_DrawTexturedQuad",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: POLY_FT4 stretching tw x th texels at (u, v) over w x h at (x, y) (r, g, b, x, y, u, v, clut, tw, th, w, h, tpage, semi, anchor, ot); semi != 0 sets semi-transparency with tpage |= (semi-1) << 5; anchor != 0 moves x by tw/2 - w/2 and y by th - h; linked into bucket 0 of *ot. Callers: the four edges of Dialog_DrawFrame. Behaviour equal to retail: tools/main_exe_diff.py unit Prim_DrawTexturedQuad."
+    },
+    {
+      "address": "80027AB0",
+      "name": "Model_ScreenMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (node): screen +0x6C = CompMatrix(g_CameraView, world +0x2C) for the subtree (sibling +0x94, then child +0x98). Retail: a nested function, its static chain v0 unused. Behaviour equal to retail: tools/main_exe_diff.py unit Model_ScreenMatrices."
+    },
+    {
+      "address": "80029FE4",
+      "name": "Model_CountNodes",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Model_CountNodes."
+    },
+    {
+      "address": "8002A2E4",
+      "name": "FlatMesh_Draw",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (mesh, p): PointList_Project(mesh +4, xy 1F800200, z 1F800000, mesh +0x10), then FlatMesh_LinkTris(mesh +0x14, p, mesh +8, xy, OT + 0xFE7) and FlatMesh_LinkQuads (mesh +0x16, ..., mesh +0xC, ...); returns the quad linker's result. Behaviour equal to retail: tools/main_exe_diff.py unit FlatMesh_Draw."
+    },
+    {
+      "address": "8002A46C",
+      "name": "Model_DrawReflection",
+      "confidence": "Confirmed",
+      "evidence": "Retail planar silhouette pass: camera times floor-flatten times actor draw matrix, then the type-4 walker 8002A374 and mesh renderer 8002A2E4. Prepend all faces and their mask/blend commands at OT+0x3F9C. ABI: third root, actor node array, actor+0x7EA pose map, actor+0x14C4 draw matrix; positive vertical normal read through 80060CB8. Behaviour equal to retail: tools/main_exe_diff.py unit Model_DrawReflection."
+    },
+    {
+      "address": "8002A9CC",
+      "name": "Clip_NextKey",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (actor, from, *key) -> index: from frame from, the first non-zero u16 key word of the current clip (clip table actor +0x82C[actor +0x154C], words from +6): *key = it, returns its index + 1; none before the last frame: *key = clip length (u16 table actor +0x828) - 1, returns the frame count (+2). Called by Anim_FitStep. Behaviour equal to retail: tools/main_exe_diff.py unit Clip_NextKey."
+    },
+    {
+      "address": "8002AA5C",
+      "name": "Anim_FitStep",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (ctrl): next = Clip_NextKey(ctrl actor, ctrl +0xA frame) (or the end when ctrl +0xB is set); ticks = dur*next/frames - dur*frame/frames (dur ctrl +0x1C, unsigned); ctrl +0x14 = ((key - ctrl +0x24) << 12) / ticks << 16; ctrl +0x18 = ticks, or -1 when next is the clip end; ctrl +0xA = next; ctrl +0x24 = key; returns key. Behaviour equal to retail: tools/main_exe_diff.py unit Anim_FitStep."
+    },
+    {
+      "address": "8002BB14",
+      "name": "ModelTree_ScaleY",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (node, k): per node of the subtree, world row 1 (+0x32..+0x36) and world t[1] (+0x44) = (u32)(value * k) >> 12 (logical shift); squashes the model toward y = 0. Called by Actor_PoseSelect 8002C0EC. Behaviour equal to retail: tools/main_exe_diff.py unit ModelTree_ScaleY."
+    },
+    {
+      "address": "8002BBB8",
+      "name": "Actor_DrawShadow",
+      "confidence": "Confirmed",
+      "evidence": "Retail ground oval: project 17 points and queue eight linked textured quads at the actor-centre depth. Main actor caller 8002C6DC selects it by stage kind; the companion caller is 80029050. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_DrawShadow."
+    },
+    {
+      "address": "8002CA9C",
+      "name": "Sound_Init",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: SsInit; SsSetTickMode(1); SsStart. Called by Game_Main. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_Init."
+    },
+    {
+      "address": "8002D518",
+      "name": "Sound_SetReverbDepth",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (left, right) s16: g_SoundMode 8005E6B8 == 1 -> both = max; SsUtSetReverbDepth(left, right). Called by Sound_SetReverb. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_SetReverbDepth."
+    },
+    {
+      "address": "8002D614",
+      "name": "Sound_SetCdReverb",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (on): SpuSetCommonAttr with mask 0x100 (CD reverb) and cd.reverb = (on == 1). Behaviour equal to retail: tools/main_exe_diff.py unit Sound_SetCdReverb."
+    },
+    {
+      "address": "8002FF80",
+      "name": "TimTable_LoadCore",
+      "confidence": "Confirmed",
+      "evidence": "Body of TimTable_DecompressUpload: GetChild, Bpe_Decompress, LoadImage, GetClut, 8004AB0C, 80047F88. Behaviour equal to retail: tools/main_exe_diff.py unit TimTable_LoadCore."
+    },
+    {
+      "address": "800302CC",
+      "name": "TimTable_DecompressUpload",
+      "confidence": "Confirmed",
+      "evidence": "Calls 8002FF80 with an 86 080-byte stack buffer: per record, Archive_GetChild, Bpe_Decompress into the buffer, LoadImage, GetClut, tpage. Used for UI and label sheets (resident in VRAM). Returns the next child. Behaviour equal to retail: tools/main_exe_diff.py unit TimTable_DecompressUpload."
+    },
+    {
+      "address": "8003227C",
+      "name": "SharedArchive_LoadEntry8",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used. Behaviour equal to retail: tools/main_exe_diff.py unit SharedArchive_LoadEntry8."
+    },
+    {
+      "address": "80033188",
+      "name": "Sprite_DrawMirrored",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: (r, g, b, x, y, u, v, clut, w, h, tpage, semi, ot): one POLY_FT4 at (x, y)..(x+w-1, y+h-1), texture u from u+w-1 (left) to u (right): flipped left-right; semi != 0: SetSemiTrans, tpage |= (semi-1) << 5; AddPrim(ot). Callers Scene_LoadStep 80033A58, 80033ADC, 80033C44. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite_DrawMirrored."
+    },
+    {
+      "address": "8004561C",
+      "name": "MulMatrix0",
+      "confidence": "Likely",
+      "evidence": "2026-12-11: 8004561C..80045727. PsyQ MulMatrix0-style; MVMVA per column, saturated IR results including sign-filled pad, no write of translation. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit MulMatrix0."
+    },
+    {
+      "address": "8004572C",
+      "name": "CompMatrix",
+      "confidence": "Likely",
+      "evidence": "2026-12-11: 8004572C..8004588B. PsyQ CompMatrix-style; MVMVA per column, saturated IR results including sign-filled pad, t = a.t + a.rot * (s16)b.t via MAC. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit CompMatrix."
+    },
+    {
+      "address": "8004BD90",
+      "name": "PadIrq_ResetJoyCtrl",
+      "confidence": "Likely",
+      "evidence": "Only reference: PsyQ_InstallHandlerPair (dead). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_ResetJoyCtrl."
+    },
+    {
+      "address": "8004BDF8",
+      "name": "PadIrq_VblankPending",
+      "confidence": "Likely",
+      "evidence": "Returns 1 when bit 0 (VBLANK) is set in both I_MASK (g_LibIrqRegs[1]) and I_STAT (g_LibIrqRegs[0]), else 0. Only reference: PsyQ_InstallHandlerPair (dead). No Ghidra function in Studio (created in the task-owned project). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_VblankPending."
+    }
+  ],
+  "globals": [
+    {
+      "address": "8004F666",
+      "name": "g_OptionVibration",
+      "type": "u8",
+      "confidence": "Likely",
+      "evidence": "2026-12-08: Save block g_Save (8004F650) + 0x16. Confirmed behaviour: 0 makes the per-frame Pad_SetVibration stop both motors. Likely the Options VIBRATION setting (not traced)."
+    },
+    {
+      "address": "8004F800",
+      "name": "g_SinTable",
+      "type": "short[]",
+      "confidence": "Likely",
+      "evidence": "Indexed by angle with +0x400 for the paired value; values used >>10/>>12."
+    },
+    {
+      "address": "80052000",
+      "name": "g_IdentityMatrix",
+      "type": "MATRIX",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Diagonal 4096 (1.0), zero translation (bytes); copied by Actor_DrawShadow as the start of its local matrix."
+    },
+    {
+      "address": "80052048",
+      "name": "g_FontSheets",
+      "type": "TimSprite[2]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/font_text.c."
+    },
+    {
+      "address": "80052840",
+      "name": "g_PadActAlign",
+      "type": "u8[6]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Actuator alignment for PadSetActAlign: {0, 1, FF, FF, FF, FF} (motor 0 from byte 0, motor 1 from byte 1). Used by Pad_SendActuator."
+    },
+    {
+      "address": "80052E10",
+      "name": "g_PrimNext",
+      "type": "pointer",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/cast_shadow.c."
+    },
+    {
+      "address": "8005E204",
+      "name": "g_LibPadPort",
+      "type": "volatile u16 *",
+      "confidence": "Likely",
+      "evidence": "Initialised 1F801040 (the pad / memory-card serial port); read by PadIrq_ResetJoyCtrl."
+    },
+    {
+      "address": "8005E208",
+      "name": "g_LibIrqRegs",
+      "type": "volatile u32 *",
+      "confidence": "Likely",
+      "evidence": "Initialised 1F801070 (I_STAT; I_MASK at +4); read by PadIrq_VblankPending."
+    },
+    {
+      "address": "8005E4D0",
+      "name": "g_CameraView",
+      "type": "MATRIX",
+      "confidence": "Confirmed",
+      "evidence": "Camera_BuildView output; SetRotMatrix source for the billboard routines."
+    },
+    {
+      "address": "8005E6B8",
+      "name": "g_SoundMono",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Xa_ApplyCdMixVolume 800359A8: 0 -> straight stereo CdlATV, else halved gain on all four paths."
+    },
+    {
+      "address": "8005F7A8",
+      "name": "g_FontGlyphTables",
+      "type": "pointer[3]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/font_text.c."
+    },
+    {
+      "address": "8005FCA8",
+      "name": "g_ShadowCircle",
+      "type": "SVECTOR[17]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Centre + 16 rim points of radius 8192 (2.0) in the XZ plane; written by Shadow_InitCircle, projected by Actor_DrawShadow."
+    },
+    {
+      "address": "8005FD38",
+      "name": "g_VibrationFrames",
+      "type": "int[2]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Vibration countdown in frames, port 1 and port 2; set by Pad_SetVibration(mode > 0), decremented by its per-frame update, cleared by a stop."
+    },
+    {
+      "address": "8005FD48",
+      "name": "g_PadActuators",
+      "type": "u8[2][4][3]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: Per libpad port (side, multitap slot): two motor bytes handed to PadSetAct, then a registered flag. Cleared by Pad_Init; written by Pad_SendActuator."
+    },
+    {
+      "address": "8005FD60",
+      "name": "g_Pad",
+      "type": "ushort[8]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/yesno_box.c."
+    },
+    {
+      "address": "8005FD70",
+      "name": "g_PadBuffers",
+      "type": "u8[2][0x22]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-11: libpad receive buffers handed to PadInitDirect (Pad_Init 80022838, call 80022908), one 0x22-byte buffer per port: +0 status (0 answered, 0xFF none), +1 pad ID (0x41 digital, 0x73 analog), +2/+3 buttons active low, +4 RX, +5 RY, +6 LX, +7 LY (centre 0x80). Pad_Read 80022940 builds g_Pad from +2/+3. Runtime (relinked 80061210, AnalogController): 00 73 ff ff 80 80 80 80; set_analog left x=-1,y=+1 gave +6=00, +7=ff."
+    },
+    {
+      "address": "8005FDB8",
+      "name": "g_PadHistory",
+      "type": "u8[2][0x4A0]",
+      "confidence": "Confirmed",
+      "evidence": "Per controller 148 samples of 8 bytes; +2 = newly pressed buttons."
+    },
+    {
+      "address": "800606F8",
+      "name": "g_PadHistoryIndex",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Index of the newest g_PadHistory sample (0..147). Read by PadJudge_ReadBar and PadJudge_FinishBar."
+    },
+    {
+      "address": "80060A20",
+      "name": "g_DialogBox",
+      "type": "YesNoBox (0x12)",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-08: +0 s8 state (1 opening, 2 open), +2/+4 s16 x/y, +6/+8 s16 growth (low byte read), +A s16 delay, +C s8 restart, +D/+E u8 current size, +F/+10 u8 target size."
+    },
+    {
+      "address": "80060A3C",
+      "name": "g_DialogCursor",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: YES/NO cursor: 0 YES, 1 NO; default 1 (80026AEC); returned by Dialog_UpdateYesNo."
+    },
+    {
+      "address": "80060A3D",
+      "name": "g_DialogResult",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Dialog_UpdateYesNo result stored by state 32 (80025350, 80025494, 80025638); -1 while open."
+    },
+    {
+      "address": "80060CB8",
+      "name": "g_LightSource",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/cast_shadow.c."
+    },
+    {
+      "address": "8006EE74",
+      "name": "g_OrderingTableTop",
+      "type": "pointer",
+      "confidence": "Confirmed",
+      "evidence": "Frame_Begin: 0x8006EE48 + buffer*0x10, ClearOTagR(...,4)."
+    },
+    {
+      "address": "8006EE88",
+      "name": "g_OrderingTable",
+      "type": "pointer",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/burst_fade.c."
+    },
+    {
+      "address": "8006EE8C",
+      "name": "g_FrameStep",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Frame_Begin: vsync delta 0x8005E6BC (0 on the first frames)."
     }
   ]
 }
