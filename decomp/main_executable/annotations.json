@@ -57,6 +57,12 @@
       "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Clip_Rewind."
     },
     {
+      "address": "800126B8",
+      "name": "Clip_SeekFrame",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Clip_SeekFrame."
+    },
+    {
       "address": "800129DC",
       "name": "Pose_SampleMatrices",
       "confidence": "Confirmed",
@@ -99,6 +105,18 @@
       "evidence": "2026-12-08: (src, dst): 30 MATRIX entries; copies those whose t[0] != 0x80000000 (Copy32Bytes). Behaviour equal to retail: tools/main_exe_diff.py unit Pose_CopyValidMatrices."
     },
     {
+      "address": "8001361C",
+      "name": "Exe_FrameUpdateA",
+      "confidence": "Confirmed",
+      "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-06: role Likely = per-frame match camera director. With game type not 3..5, section none/both and owner 0x8005E525 == 0: P1 attack_state 8005FC44 only -> owner 1, P2 8005FC76 only -> owner 2, both -> owner 3 (hold 0x8005E44E 30/30/0; stage kind 11: 25). Then solo-turn, result and Fever shots and Camera_BuildView. RETAIL-2026-11-25-CAMERA: Keep the name; it is the match camera director. Stage_RunUpdate 80013644; intro hand-over 80013654..8001371C; game types 3..5 skip the director 80013724; attack owner 80013740..8001383C; pre-solo cut arm/restore 80013880..80013B0C (not kinds 5/11); stage-event shot 80013BE4..80013C2C; section shot 80013C34..80013CAC; result shot edge 80013CB4..80013CD8; Fever 80013CE0..80013D34; mode dispatch 80013D6C..80013DD8; fade 80013DDC; shake 80013DF8; Camera_BuildView 80013E18. So no shot starts in a chart's last three beats or after the song (flow step 4: runtime, beat index total + 1, the last shot holds until the result poses). Executable readers (Ghidra xrefs) of 8005FBCC: 8001366C, 80013B28 (here), Camera_Track 80014CBC / 80014D18, Camera_FeverShots 800158C4 / 80015918, Camera_FeverMode2Shots 80015D38; of 8005FBDA: 80013670 only. Behaviour equal to retail: tools/main_exe_diff.py unit Exe_FrameUpdateA."
+    },
+    {
+      "address": "80013E50",
+      "name": "Camera_InitMatch",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). RETAIL-2026-11-25-CAMERA: Retail listing: home eye (0,0x1F5,0xA6A) / target (0,0x1F5,0); zeroes 8005E4C0, 8005E4C4, 8005E548; Camera_Reset; intro = stage slot 0 via 80014300 at speed -0x400 (80013EF4..80013F04), Dance View on stage kind 0 calls Camera_StartDance instead; resets director state; srand(rand*GetRCnt(2)); 80017F18, 80018560, 80018088. Callers Game Flow 800965AC, 80099CD4, 8009DA18. Behaviour equal to retail: tools/main_exe_diff.py unit Camera_InitMatch."
+    },
+    {
       "address": "80019308",
       "name": "Effect_RingPhaseConstant",
       "confidence": "Speculative",
@@ -115,6 +133,12 @@
       "name": "Effect_DrawRingSprite",
       "confidence": "Likely",
       "evidence": "(fx, mode) -> 1: size = (s16 fx +0xD2) >> 6, negated when bit 1 of [8006EE78] is set; fx +0xC0..C2 = 0x80; CompMatrix(g_CameraView, *8008A2C8 + 0x34) set as rot/trans; Sprite3D_DrawFT4(0x80 x3, fx +0xC8, u 0x58 or 0x88 by bit 2 of the counter, v 0xB0, clut sheet[3] + mode x 64, 0x30, 0x30, sheet[0] tpage, size, 2, g_OrderingTable); sheet = 80055FCC. Called by Effect_RingPhaseConstant / Effect_RingPhaseScaled. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_DrawRingSprite."
+    },
+    {
+      "address": "80019AE0",
+      "name": "Actor_StartEffect",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-06 instructions 80019AE0..80019BA0, jump table 0x80010198 over id-1 < 21. (actor, id): stores id at actor+0x1724; 1 -> 8001A640, 2/3 -> actor+0x1722 = 0/7 then 80019D20, 10..18 -> 8001B320, 19 -> 8001B320 and clears 0x8005E670[actor side], 21 -> 80018BE0; others store only. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_StartEffect."
     },
     {
       "address": "8001C4F4",
@@ -177,6 +201,42 @@
       "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +8 = s>>6, +0xC = s>>6; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst19."
     },
     {
+      "address": "8001DFAC",
+      "name": "Match_LoadSharedArchive",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Behaviour equal to retail: tools/main_exe_diff.py unit Match_LoadSharedArchive."
+    },
+    {
+      "address": "8001EEF8",
+      "name": "RotMatrixZYX",
+      "confidence": "Confirmed",
+      "evidence": "The executable's own RotMatrix: a node rotation matrix R = Rz * Ry * Rx. Behaviour equal to retail: tools/main_exe_diff.py unit RotMatrixZYX."
+    },
+    {
+      "address": "8001F0C8",
+      "name": "Copy32Bytes",
+      "confidence": "Confirmed",
+      "evidence": "Unrolled 8-word copy a1 -> a0 (0x20 bytes), no return value. 48 callers in model/actor transform code; size equals PsyQ MATRIX (rotation + translation), so probably a matrix copy (Likely). Qwen draft named it copy_struct_16; the code copies 32 bytes. Behaviour equal to retail: tools/main_exe_diff.py unit Copy32Bytes."
+    },
+    {
+      "address": "8001F6C0",
+      "name": "Archive_LoadEntry",
+      "confidence": "Confirmed",
+      "evidence": "Loops: start read 8001F5E8(entry,dest), poll 8001F69C until <= 0, retry until 0. Returns the size. Behaviour equal to retail: tools/main_exe_diff.py unit Archive_LoadEntry."
+    },
+    {
+      "address": "8001F89C",
+      "name": "IsBpeMagic",
+      "confidence": "Confirmed",
+      "evidence": "Compares word with 'BPE_'. Behaviour equal to retail: tools/main_exe_diff.py unit IsBpeMagic."
+    },
+    {
+      "address": "8001F8CC",
+      "name": "Archive_GetChild",
+      "confidence": "Confirmed",
+      "evidence": "sll idx,3; returns *(base+8+idx*8+4) (size) and stores base + *(base+8+idx*8) (offset) to *a2. Matches the DFS_/DF2_ layout (magic, count, then offset/size pairs). Behaviour equal to retail: tools/main_exe_diff.py unit Archive_GetChild."
+    },
+    {
       "address": "8001F8F0",
       "name": "Font_Init",
       "confidence": "Confirmed",
@@ -187,6 +247,12 @@
       "name": "Font_DrawText",
       "confidence": "Confirmed",
       "evidence": "(r,g,b,x,y,palette,semi,font,text): palette < 16 uses font sheet 0x80052048, >= 16 sheet 0x80052078 with palette-16; CLUT row += palette*0x40; max 60 chars; glyph table 0x8005F7A8[font]; links into the top table 0x8006EE74. Behaviour equal to retail: tools/main_exe_diff.py unit Font_DrawText."
+    },
+    {
+      "address": "8001FC48",
+      "name": "Font_DrawNumber",
+      "confidence": "Confirmed",
+      "evidence": "Same argument layout as Font_DrawText plus an int value; formats decimal with optional \"-\", calls Font_DrawText, returns the width (Game Flow slice B). Behaviour equal to retail: tools/main_exe_diff.py unit Font_DrawNumber."
     },
     {
       "address": "8001FD40",
@@ -273,6 +339,18 @@
       "evidence": "2026-12-06 retail decompilation: MemCard_Ready(port); format(\"bu00:\" device part of 80052848) == 1; then _card_load + MemCard_WaitEvent == 0 -> 0, else -1. Called by MemCard_FormatRetry. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_Format."
     },
     {
+      "address": "80023D90",
+      "name": "MemCard_ProbeRetry",
+      "confidence": "Confirmed",
+      "evidence": "Calls MemCard_Probe(chan) up to 6 times, returning the first result below 3 unsigned; i.e. retries only while it returns -1. 17 call sites in the 8002414C-80026038 memory-card screens. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_ProbeRetry."
+    },
+    {
+      "address": "80023E3C",
+      "name": "MemCard_SaveRetry",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Calls MemCard_Save 800239CC up to 6 times until 0 (80023E54..80023E74); returns 0 or the last result. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_SaveRetry."
+    },
+    {
       "address": "80026AC8",
       "name": "Dialog_OpenYesNo",
       "confidence": "Likely",
@@ -309,10 +387,22 @@
       "evidence": "2026-12-08: POLY_FT4 stretching tw x th texels at (u, v) over w x h at (x, y) (r, g, b, x, y, u, v, clut, tw, th, w, h, tpage, semi, anchor, ot); semi != 0 sets semi-transparency with tpage |= (semi-1) << 5; anchor != 0 moves x by tw/2 - w/2 and y by th - h; linked into bucket 0 of *ot. Callers: the four edges of Dialog_DrawFrame. Behaviour equal to retail: tools/main_exe_diff.py unit Prim_DrawTexturedQuad."
     },
     {
+      "address": "80027A80",
+      "name": "Actor_GetAnimStatus",
+      "confidence": "Confirmed",
+      "evidence": "Returns animation-controller status; bit 0 = clip finished (used by result poses and Ready/GO). Behaviour equal to retail: tools/main_exe_diff.py unit Actor_GetAnimStatus."
+    },
+    {
       "address": "80027AB0",
       "name": "Model_ScreenMatrices",
       "confidence": "Confirmed",
       "evidence": "2026-12-08: (node): screen +0x6C = CompMatrix(g_CameraView, world +0x2C) for the subtree (sibling +0x94, then child +0x98). Retail: a nested function, its static chain v0 unused. Behaviour equal to retail: tools/main_exe_diff.py unit Model_ScreenMatrices."
+    },
+    {
+      "address": "80029D84",
+      "name": "ModelNode_DrawIfInFront",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit ModelNode_DrawIfInFront."
     },
     {
       "address": "80029FE4",
@@ -345,6 +435,12 @@
       "evidence": "2026-12-08: (ctrl): next = Clip_NextKey(ctrl actor, ctrl +0xA frame) (or the end when ctrl +0xB is set); ticks = dur*next/frames - dur*frame/frames (dur ctrl +0x1C, unsigned); ctrl +0x14 = ((key - ctrl +0x24) << 12) / ticks << 16; ctrl +0x18 = ticks, or -1 when next is the clip end; ctrl +0xA = next; ctrl +0x24 = key; returns key. Behaviour equal to retail: tools/main_exe_diff.py unit Anim_FitStep."
     },
     {
+      "address": "8002B63C",
+      "name": "Side_SetBaseMatrix",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Side_SetBaseMatrix."
+    },
+    {
       "address": "8002BB14",
       "name": "ModelTree_ScaleY",
       "confidence": "Confirmed",
@@ -357,10 +453,70 @@
       "evidence": "Retail ground oval: project 17 points and queue eight linked textured quads at the actor-centre depth. Main actor caller 8002C6DC selects it by stage kind; the companion caller is 80029050. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_DrawShadow."
     },
     {
+      "address": "8002C7F0",
+      "name": "Frame_Begin",
+      "confidence": "Confirmed",
+      "evidence": "SetGeomScreen (8004609C), selects this buffer's ordering table into 0x8006EE88, ClearOTagR (80048474 prints \"ClearOTagR\") on it (0x1001 entries) and on the 4-entry top table 0x8006EE74, sets g_FrameStep (0x8006EE8C) from the vsync delta 0x8005E6BC. Not sound (earlier name Sound_UpdateA was wrong). Behaviour equal to retail: tools/main_exe_diff.py unit Frame_Begin."
+    },
+    {
+      "address": "8002C9CC",
+      "name": "Frame_EndCleanup",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Frame_EndCleanup."
+    },
+    {
+      "address": "8002CA20",
+      "name": "Frame_ResetGraphics",
+      "confidence": "Confirmed",
+      "evidence": "Clears frame counters, sets the two packet buffers 0x80062E48/0x80068E48, calls SetDispMask(0) (80047EF0 prints \"SetDispMask\") and sets the GTE offset (256,120) via 8004607C. Not sound (earlier name Sound_ResetState was wrong). Behaviour equal to retail: tools/main_exe_diff.py unit Frame_ResetGraphics."
+    },
+    {
       "address": "8002CA9C",
       "name": "Sound_Init",
       "confidence": "Confirmed",
       "evidence": "2026-12-08: SsInit; SsSetTickMode(1); SsStart. Called by Game_Main. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_Init."
+    },
+    {
+      "address": "8002CDF4",
+      "name": "Sound_OpenBankGroup",
+      "confidence": "Confirmed",
+      "evidence": "Archive of (count*3) children = header/body/sequence triplets; opens group n through 8002CBE0 and returns its handle (-1 if n out of range). libsnd internals not identified. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_OpenBankGroup."
+    },
+    {
+      "address": "8002CE88",
+      "name": "Sound_CloseBanksFrom",
+      "confidence": "Confirmed",
+      "evidence": "Closes every opened group with handle >= the argument (8003F27C per group) and trims the open count 0x8006EEE0. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_CloseBanksFrom."
+    },
+    {
+      "address": "8002CF88",
+      "name": "Sfx_StopAll",
+      "confidence": "Confirmed",
+      "evidence": "Calls 8003B09C(0) and marks all 24 sound slots at 0x8006EEE8 free (0xFFFF). Behaviour equal to retail: tools/main_exe_diff.py unit Sfx_StopAll."
+    },
+    {
+      "address": "8002CFCC",
+      "name": "Sound_UpdateVoiceSlots",
+      "confidence": "Confirmed",
+      "evidence": "Calls 80038400 (fills 24 per-voice status bytes at 0x8006EEC8; 24 = SPU voices) and frees SFX slots (0x8006EEE8, 8 bytes each) whose voice status is 0 or 3. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_UpdateVoiceSlots."
+    },
+    {
+      "address": "8002D2DC",
+      "name": "Sfx_StopVoice",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Sfx_StopVoice."
+    },
+    {
+      "address": "8002D3C0",
+      "name": "Sfx_SetSlotVolume",
+      "confidence": "Confirmed",
+      "evidence": "(slot, volL, volR) scaled by a master volume; Game Flow uses slots 15/16 for the looping pair. Behaviour equal to retail: tools/main_exe_diff.py unit Sfx_SetSlotVolume."
+    },
+    {
+      "address": "8002D494",
+      "name": "Sound_SetReverb",
+      "confidence": "Confirmed",
+      "evidence": "8003CB7C range-checks type < 10 and stores reverb mode (attr block 0x8008B3E0, mask 1); 8003CD0C -> 8003CC1C(1) sets SPU control bit 7 (reverb enable) and depth registers 0x184/0x186; 8002D518 -> 8003C13C sets depth L/R (mask 6, *0x7FFF/127). Called (3,0x7F,0x7F) by SelectAssets_Load, i.e. reverb type 3 at full depth. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_SetReverb."
     },
     {
       "address": "8002D518",
@@ -369,10 +525,28 @@
       "evidence": "2026-12-08: (left, right) s16: g_SoundMode 8005E6B8 == 1 -> both = max; SsUtSetReverbDepth(left, right). Called by Sound_SetReverb. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_SetReverbDepth."
     },
     {
+      "address": "8002D574",
+      "name": "Sound_SetMixLevel",
+      "confidence": "Confirmed",
+      "evidence": "Scales (L,R) by option level 0x8006EFA8 and 0x80080BA0 (>>19), max(L,R) when mono flag 0x8005E6B8 == 1, then 800398DC (same *0x7FFF/127 scaling and mask 6 as the reverb-depth setter, on a different attribute block). Which SPU level it controls is not established. Select calls (0x28,0x28) at cursor setup, (0,0) on exit. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_SetMixLevel."
+    },
+    {
       "address": "8002D614",
       "name": "Sound_SetCdReverb",
       "confidence": "Confirmed",
       "evidence": "2026-12-08: (on): SpuSetCommonAttr with mask 0x100 (CD reverb) and cd.reverb = (on == 1). Behaviour equal to retail: tools/main_exe_diff.py unit Sound_SetCdReverb."
+    },
+    {
+      "address": "8002D68C",
+      "name": "PolyFT4_DrawScaledCentered_Exe",
+      "confidence": "Confirmed",
+      "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow. Full signed32-bit scale multiplies width/height before >>12, then centers the scaled extents; unit scale preserves odd dimensions. Native execution tests verify hint glyph dimensions and fixed centers against the fourth-box curve. Behaviour equal to retail: tools/main_exe_diff.py unit PolyFT4_DrawScaledCentered_Exe."
+    },
+    {
+      "address": "8002E96C",
+      "name": "Tile_AddRect",
+      "confidence": "Confirmed",
+      "evidence": "(const s16 rect[4], const u8 rgb[3], u32 *ot): adds a TILE. Behaviour equal to retail: tools/main_exe_diff.py unit Tile_AddRect."
     },
     {
       "address": "8002FF80",
@@ -387,6 +561,12 @@
       "evidence": "Calls 8002FF80 with an 86 080-byte stack buffer: per record, Archive_GetChild, Bpe_Decompress into the buffer, LoadImage, GetClut, tpage. Used for UI and label sheets (resident in VRAM). Returns the next child. Behaviour equal to retail: tools/main_exe_diff.py unit TimTable_DecompressUpload."
     },
     {
+      "address": "80030310",
+      "name": "TimTable_Resolve",
+      "confidence": "Confirmed",
+      "evidence": "Per record until a record's name string is empty: parses the TIM child in place, applies the record's VRAM overrides (+6..+0xD, -1 = keep the TIM's), fills u,v,w,h,clut (GetClut 8004AD3C),tpage (GetTPage 8004ACFC), data pointers and rects. Does NOT upload. Used for portraits and stage previews (uploaded on demand). Behaviour equal to retail: tools/main_exe_diff.py unit TimTable_Resolve."
+    },
+    {
       "address": "8003227C",
       "name": "SharedArchive_LoadEntry8",
       "confidence": "Confirmed",
@@ -397,6 +577,36 @@
       "name": "Sprite_DrawMirrored",
       "confidence": "Confirmed",
       "evidence": "2026-12-08: (r, g, b, x, y, u, v, clut, w, h, tpage, semi, ot): one POLY_FT4 at (x, y)..(x+w-1, y+h-1), texture u from u+w-1 (left) to u (right): flipped left-right; semi != 0: SetSemiTrans, tpage |= (semi-1) << 5; AddPrim(ot). Callers Scene_LoadStep 80033A58, 80033ADC, 80033C44. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite_DrawMirrored."
+    },
+    {
+      "address": "800356F8",
+      "name": "Xa_Stop",
+      "confidence": "Confirmed",
+      "evidence": "Calls 800358C8 (XA stop, docs) and resets track state. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Xa_StopNow 80035700; 8008A350 = -1 80035714; 8008A348 = 0 8003571C; 8008A35D = 0 80035728; g_XaClock = 0 80035730; 8008A358 = -1 80035738; 8008A34C = -1 8003574C; CdControl(CdlMute) 80035748. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_Stop."
+    },
+    {
+      "address": "800359A0",
+      "name": "Xa_ApplyCdMixVolume",
+      "confidence": "Confirmed",
+      "evidence": "Studio decompilation 2026-10-26: applied gain byte becomes a diagonal CD mixer matrix when sound mode 8005E6B8 is0; otherwise gain is halved and crossfed. Calls SDK CdMix at8004431C. Xa_ApplyTrackVolume passes master * track-table byte /127. Cold-boot Heat/Hamm/Frida all used master127, applied170, mode0 and identical SPU main/CD volumes. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_ApplyCdMixVolume."
+    },
+    {
+      "address": "80035A80",
+      "name": "Xa_RequestFade",
+      "confidence": "Confirmed",
+      "evidence": "Stores the argument to 0x8008A330/31 and sets flag bit 1 in 0x8008A348; called with 15 when the screen starts to exit. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_RequestFade."
+    },
+    {
+      "address": "80035CFC",
+      "name": "Vec_ScaleToShort",
+      "confidence": "Likely",
+      "evidence": "Scales a vector to fit 16-bit components (GTE LZCS: count leading zeros). Behaviour equal to retail: tools/main_exe_diff.py unit Vec_ScaleToShort."
+    },
+    {
+      "address": "80035DC4",
+      "name": "Bpe_Decompress",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Bpe_Decompress."
     },
     {
       "address": "80036230",
@@ -605,6 +815,18 @@
   ],
   "globals": [
     {
+      "address": "8004F2E8",
+      "name": "g_CamWinnerSide",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Written by Camera_StartResultShot (0/1/-1), read by the Fever pickers."
+    },
+    {
+      "address": "8004F2EC",
+      "name": "g_PreSoloCutEnable",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: u8[13][3] by stage kind and 8005E426: 1 for kinds 0..11, 0 for kind 12 (80013A54..80013A80)."
+    },
+    {
       "address": "8004F666",
       "name": "g_OptionVibration",
       "type": "u8",
@@ -661,11 +883,140 @@
       "evidence": "Initialised 1F801070 (I_STAT; I_MASK at +4); read by PadIrq_VblankPending."
     },
     {
+      "address": "8005E338",
+      "name": "g_CamPreSoloEye",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Saved at arming (80013AB8..80013AE0), restored at 800138D8 (eye; target pair 8005E348)."
+    },
+    {
+      "address": "8005E3C0",
+      "name": "g_CamLean",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Rail lean, eased 1/8 toward quantised score difference (80016830). [R]."
+    },
+    {
+      "address": "8005E3E8",
+      "name": "g_StageEventCam",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: +0 active, +1 keep_view_at_end, +2 s16 no_rig, +4 end beat, +8 orbit distance, +0xC goal eye, +0x1C goal target (800180E4, 80018434, 80014C00, 80014E7C). Camera_BuildView reads +0/+2 for the stage-rig gate."
+    },
+    {
+      "address": "8005E418",
+      "name": "g_CamPrevFever",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Edge detector of 8005FC81 (80013D54); 8005E419 = previous 8005FBCA (80013D4C)."
+    },
+    {
+      "address": "8005E41C",
+      "name": "g_CamPrevTurn",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Previous g_SectionTurn (80013D58); 0xFF forces a section shot (8001852C); 8005E420 previous g_SectionBeatsLeft."
+    },
+    {
+      "address": "8005E424",
+      "name": "g_CamPreSoloBeat",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Beat when the pre-solo cut was armed (80013A94); orbit cut at +2 beats (80014CE0..80014CF8); cleared at the solo (800138D4)."
+    },
+    {
+      "address": "8005E426",
+      "name": "g_CamP1SoloCount",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Incremented on P1 solo shots, saturating at 2 (80016F74..80016F8C); column of 8004F2EC. [R] 1."
+    },
+    {
+      "address": "8005E44E",
+      "name": "g_CamAttackHold",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: 30 (25 on some stage-11 cases) at attack start; decremented per call in 800163DC."
+    },
+    {
+      "address": "8005E458",
+      "name": "g_ScreenFade",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: +2 flash beat (pre-solo, random), +4 mode, +6 level, +8 speed, +0xA blend (80018560..80018680)."
+    },
+    {
+      "address": "8005E49C",
+      "name": "g_CamPathScale",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Scale applied to every sampled key (800178CC); per-stage tables in Camera_PlaySlot. [R] 0x100 on Shorty."
+    },
+    {
+      "address": "8005E4C0",
+      "name": "g_CameraRollShake",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/actor_core.c."
+    },
+    {
+      "address": "8005E4C4",
+      "name": "g_CameraDistQuarter",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/actor_core.c."
+    },
+    {
+      "address": "8005E4C8",
+      "name": "g_CameraShake",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Frames of camera shake left: read at 80013DE8 (Camera_ApplyShake 8001510C while > 0), counted down by g_FrameStep there; written 0x18 by Robo-Z Gold hand code 0x834 (801D0ED0) and Robo-Z (1G) hand code 2100; also accessed by Camera_InitMatch at 80013F28 (not read here)."
+    },
+    {
+      "address": "8005E4CC",
+      "name": "g_CamIntroState",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: 0 intro path, 1 blend to the rail (80013698), 2 blended (800136C4), 3 director running (80016ECC/80016EE8). Gate in Camera_BuildView for kind 5. [R] 3."
+    },
+    {
       "address": "8005E4D0",
       "name": "g_CameraView",
       "type": "MATRIX",
       "confidence": "Confirmed",
       "evidence": "Camera_BuildView output; SetRotMatrix source for the billboard routines."
+    },
+    {
+      "address": "8005E4F0",
+      "name": "g_CamHomeEye",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: (0,0x1F5,0xA6A) at init; dance start view at 800136D0 / 80016EFC; used by Camera_Reset; 8005E550 = g_CamHomeTarget."
+    },
+    {
+      "address": "8005E520",
+      "name": "g_CamMode",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: 0 hold, 1 path, 2 track, 4 blend (dispatch 80013D6C..80013DD8); Game Flow waits for 0 at 80098F90. Replaces g_WaitCondE520 (Unknown). [R] 1/2."
+    },
+    {
+      "address": "8005E525",
+      "name": "g_CamAttackOwner",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: 0, 1 P1, 2 P2, 3 both, from MatchSide attack_state 8005FC44/8005FC76 (80013778..8001383C); cleared when both attack timers are 0 (80016428)."
+    },
+    {
+      "address": "8005E538",
+      "name": "g_CameraPos",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/frame_core.c."
+    },
+    {
+      "address": "8005E548",
+      "name": "g_CameraDistance",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Only retail exe write is sh zero at 80013EA4 (Camera_InitMatch); no overlay write in Game Flow, Heat, Comet or Shorty; [R] 0 in every captured Shorty tunnel frame -> the 8005E4C4 quartering has no visible effect in retail."
+    },
+    {
+      "address": "8005E698",
+      "name": "g_DrawTopHead",
+      "type": "u32*[2]",
+      "confidence": "Confirmed",
+      "evidence": "Frame_Begin stores top+0xC; Game_Main links OT[-1] to it."
+    },
+    {
+      "address": "8005E6A4",
+      "name": "g_GameType",
+      "type": "short",
+      "confidence": "Likely",
+      "evidence": "Used by src/main_executable_retail/frame_core.c."
     },
     {
       "address": "8005E6B8",
@@ -674,11 +1025,38 @@
       "evidence": "2026-11-25: Xa_ApplyCdMixVolume 800359A8: 0 -> straight stereo CdlATV, else halved gain on all four paths."
     },
     {
+      "address": "8005E7B4",
+      "name": "g_GlobalState",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/frame_core.c."
+    },
+    {
+      "address": "8005E7C8",
+      "name": "g_FrameParity",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Game_Main toggles it each frame; indexes OT, packet and env buffers."
+    },
+    {
+      "address": "8005E7D0",
+      "name": "g_DrawOTHead",
+      "type": "u32*[2]",
+      "confidence": "Confirmed",
+      "evidence": "Frame_Begin stores OT+0x3FFC; Game_Main draws and clears it."
+    },
+    {
       "address": "8005F7A8",
       "name": "g_FontGlyphTables",
       "type": "pointer[3]",
       "confidence": "Confirmed",
       "evidence": "Used by src/main_executable_retail/font_text.c."
+    },
+    {
+      "address": "8005FB64",
+      "name": "g_StageEventCueChanged",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Cleared at 8002FCC8 and set at 8002FE6C by Stage_UpdateTimeline when 8005FB46 changes; read by stage pre-draw callbacks (Heat 801DC908, Shorty 801E2578) and the director (80013BE4)."
     },
     {
       "address": "8005FCA8",
@@ -755,11 +1133,25 @@
       "evidence": "Used by src/main_executable_retail/cast_shadow.c."
     },
     {
+      "address": "80060E30",
+      "name": "g_DancerObjects",
+      "type": "Actor *[2][2]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/actor_core.c."
+    },
+    {
       "address": "8006EE74",
       "name": "g_OrderingTableTop",
       "type": "pointer",
       "confidence": "Confirmed",
       "evidence": "Frame_Begin: 0x8006EE48 + buffer*0x10, ClearOTagR(...,4)."
+    },
+    {
+      "address": "8006EE84",
+      "name": "g_GeomScreenH",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Frame_Begin SetGeomScreen argument; 0x180 at Frame_ResetGraphics."
     },
     {
       "address": "8006EE88",
@@ -774,6 +1166,61 @@
       "type": "int",
       "confidence": "Confirmed",
       "evidence": "Frame_Begin: vsync delta 0x8005E6BC (0 on the first frames)."
+    },
+    {
+      "address": "8006EEE8",
+      "name": "g_SfxSlots",
+      "type": "s16[14][4]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/sound_core.c."
+    },
+    {
+      "address": "8008A330",
+      "name": "g_XaFadeLength",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Xa_RequestFade 80035A8C; divisor in Xa_Update 80035BA8..80035BB0; zeroed 80035B74."
+    },
+    {
+      "address": "8008A331",
+      "name": "g_XaFadeLeft",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Xa_RequestFade 80035A98; decremented in Xa_Update 80035B88; zeroed 80035B7C."
+    },
+    {
+      "address": "8008A348",
+      "name": "g_XaFlags",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: bit0 loop at length end (Xa_Play 80035854, tested 80035B24), bit1 fade active (Xa_RequestFade 80035A9C, tested 80035B54); zeroed by Xa_Stop 8003571C and Xa_StopNow 8003591C."
+    },
+    {
+      "address": "8008A34C",
+      "name": "g_XaCurPos",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Upgrade from Unknown (game_flow annotation). Last CD position packed BCD mm<<16|ss<<8|ff: Xa_Play 8003589C (= start), Xa_PollPosition 80035A68 (CdlGetlocL), -1 at 8003574C/80035A20. Compared unsigned with g_XaStartSnapshot to detect the stream start (800987E8, 80099128, 8009DD74)."
+    },
+    {
+      "address": "8008A350",
+      "name": "g_XaTrackPlaying",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Upgrade from Likely. Track 0..31 streaming or -1: writers 80035714, 80035850, 8003590C, 80035B30."
+    },
+    {
+      "address": "8008A354",
+      "name": "g_XaClock",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Upgrade from Likely. NOT a CD-derived counter: +1 in the VSync interrupt callback 8001ED48 (60/s); zeroed by Xa_Stop 80035730, Xa_Play 80035888, Xa_StopNow 80035914, Match_StartMusic 800987A0 (every frame of step 0), FeverTime_Begin 80099130, PracticeResult_StartReplayMusic 8009DD18, ending e3 80092B60. Beat engine, pad judge and song length all compare against it."
+    },
+    {
+      "address": "8008A358",
+      "name": "g_XaStartPos",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Upgrade from Unknown. Packed CdlLOC of the track file start: Xa_Play 80035874/80035898; -1 by Xa_Stop 80035738."
+    },
+    {
+      "address": "8008A35D",
+      "name": "g_XaChannel",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: track & 7 at Xa_Play 800357E4; 0 at Xa_Stop 80035728."
     }
   ]
 }

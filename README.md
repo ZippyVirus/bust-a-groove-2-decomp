@@ -14,8 +14,8 @@ You need your own copy of the game; this repository contains no game data.
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | not scored |
 | Title and Options | 19 reconstructed | 49,740 | 19.3% | 0.0% | 19.3% | 14 of 19 functions, 10.9% of bytes |
-| Main program | 100 reconstructed | 251,532 | 14.2% | 0.0% | 14.2% | 7 of 100 functions, 0.3% of bytes |
-| Whole game | - | 369,888 | 28.4% (upper bound: character and stage overlays not counted yet) | 12.2% | 14.2% | 11.7% |
+| Main program | 135 reconstructed | 251,532 | 17.7% | 0.0% | 17.7% | 17 of 135 functions, 0.6% of bytes |
+| Whole game | - | 369,888 | 30.7% (upper bound: character and stage overlays not counted yet) | 12.2% | 16.5% | 11.9% |
 <!-- progress:end -->
 
 **Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ
