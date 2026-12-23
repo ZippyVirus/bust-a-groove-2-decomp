@@ -1,7 +1,7 @@
 /*
  * pad_irq_handlers.c -- 8004BD90 and 8004BDF8 (Main Executable): the interrupt handler pair that PsyQ_InstallHandlerPair
  * (8004BD18, hamm_stage_cull.c) puts into its four-word block 8008F408 and registers with SysEnqIntRP. Retail
- * decompilation, NEW 2026-12-10 (notes/counterpart_weights_20261209), read in a task-owned Ghidra (retail USA SLUS text
+ * decompilation, NEW 2026-12-10, read in a task-owned Ghidra (retail USA SLUS text
  * at 80010000) and proven equal to the untouched retail bytes
  * by tools/main_exe_diff.py (units in tools/main_exe_units/pad_irq_handlers.py, randomized states). That is behaviour only;
  * the byte-match score is in decomp/main_executable/byte_match.csv.

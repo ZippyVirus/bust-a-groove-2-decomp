@@ -265,7 +265,7 @@ u8 *MeshPrim_Type27(int count, u8 *pkt, const u8 *prim, const u8 *xy, const u8 *
  * loops and 30 of the 32 renderers read without waiting. */
 
 /* ------------------------------------------------------------------------------------------------------------
- * Type-1 mesh after Mesh_Fixup 80021E24 (file layout: docs/MODEL_FORMAT.md). */
+ * Type-1 mesh after Mesh_Fixup 80021E24. */
 typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;      /* 0x20 bytes */
 typedef struct Mesh {
