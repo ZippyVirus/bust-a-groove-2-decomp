@@ -45,6 +45,12 @@
       "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
     },
     {
+      "address": "80012140",
+      "name": "Pose_BlendMatrix",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Pose_BlendMatrix."
+    },
+    {
       "address": "800124E4",
       "name": "Clip_Open",
       "confidence": "Confirmed",
@@ -61,6 +67,12 @@
       "name": "Clip_SeekFrame",
       "confidence": "Likely",
       "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Clip_SeekFrame."
+    },
+    {
+      "address": "800128CC",
+      "name": "Clip_RootOffset",
+      "confidence": "Likely",
+      "evidence": "Root offset of a clip frame (retail hand-written GTE assembly; decompiled for the widescreen work). Behaviour equal to retail: tools/main_exe_diff.py unit Clip_RootOffset."
     },
     {
       "address": "800129DC",
@@ -117,6 +129,24 @@
       "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). RETAIL-2026-11-25-CAMERA: Retail listing: home eye (0,0x1F5,0xA6A) / target (0,0x1F5,0); zeroes 8005E4C0, 8005E4C4, 8005E548; Camera_Reset; intro = stage slot 0 via 80014300 at speed -0x400 (80013EF4..80013F04), Dance View on stage kind 0 calls Camera_StartDance instead; resets director state; srand(rand*GetRCnt(2)); 80017F18, 80018560, 80018088. Callers Game Flow 800965AC, 80099CD4, 8009DA18. Behaviour equal to retail: tools/main_exe_diff.py unit Camera_InitMatch."
     },
     {
+      "address": "8001525C",
+      "name": "Camera_StartResultShot",
+      "confidence": "Confirmed",
+      "evidence": "Sending a VS giant winner to 80015360 (rider-loser paths) draws those rider-local paths in the world frame, at the giant's feet (RAM-word test, evidence/04_b2_fix_refuted.jpg). The reported feet close-up is flow step 4, before this routine runs (see Camera_BuildView). Behaviour equal to retail: tools/main_exe_diff.py unit Camera_StartResultShot."
+    },
+    {
+      "address": "800163DC",
+      "name": "Camera_UpdateAttackTarget",
+      "confidence": "Confirmed",
+      "evidence": "Studio decompilation 2026-10-26: owner byte 8005E525 selects P1/P2/both; mode2/submode1 calls this target update before easing and final stage callback. Targets actor center/height via80014068, eye target plus rotated1800, hold8005E44E. RETAIL-2026-11-25-CAMERA: Retail re-read agrees: both MatchSide attack_timer (8005FC36/8005FC68) 0 -> owner 0, hold -1, roll 0; owner 1/2 with hold > 0: goal = attacker camera target, eye = target + (0,0,0x708) (RotMatrix of zero angles), y >= 0x1F4, hold--; else wide default goal. Behaviour equal to retail: tools/main_exe_diff.py unit Camera_UpdateAttackTarget."
+    },
+    {
+      "address": "80017A50",
+      "name": "Camera_BuildView",
+      "confidence": "Confirmed",
+      "evidence": "RotMatrix from 8005E530, translation from 8005E538, Copy32Bytes into 8005E4D0, then GTE GPF with IR0 = 0x199A on row 0 and 0x1000 on rows 1/2 and t.x *= 0x199A >> 12: the 512-dot pixel aspect (1.6). The frame follows the turn, not the shot: when the turn changes without a new section shot (the director's last three beats, and flow step 4 where Match_UpdateFrame forces turn 0) the playing shot's coordinates are drawn in the other frame. Behaviour equal to retail: tools/main_exe_diff.py unit Camera_BuildView."
+    },
+    {
       "address": "80019308",
       "name": "Effect_RingPhaseConstant",
       "confidence": "Speculative",
@@ -139,6 +169,36 @@
       "name": "Actor_StartEffect",
       "confidence": "Confirmed",
       "evidence": "2026-11-06 instructions 80019AE0..80019BA0, jump table 0x80010198 over id-1 < 21. (actor, id): stores id at actor+0x1724; 1 -> 8001A640, 2/3 -> actor+0x1722 = 0/7 then 80019D20, 10..18 -> 8001B320, 19 -> 8001B320 and clears 0x8005E670[actor side], 21 -> 80018BE0; others store only. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_StartEffect."
+    },
+    {
+      "address": "80019D20",
+      "name": "Effect_StartHitB",
+      "confidence": "Confirmed",
+      "evidence": "Eight 0x30-byte particles at fx = actor+0x15A0: +0/+8 x/z = actor+0x810/+0x818, +4 y = actor+0x14BC - actor+0x14DC, +0x24 radius 0, +0x20 brightness 0x80, +0x28 size 4, +0x2D blend 0, +0x26 delay 0, 6 .. 42 (one every 6 frames), +0x2C first frame (rand() >> 12, low byte), +0x22 angle 0, +0x2F alive, +0x2E phase 0, +0x2A 1; variant 0 clears fx+0x183; fx+0x2A = 0 when the clip actor+0x154C is 0x5D, else 1. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_StartHitB."
+    },
+    {
+      "address": "80019E0C",
+      "name": "Effect_UpdateHitB",
+      "confidence": "Likely",
+      "evidence": "2026-12-02: Actor_UpdateEffect dispatches ids 2/3 here (800101F4/F8). Confirmed: phase 0 becomes phase 1 and stores actor current Y minus permanent anchor Y at 80019FA4..80019FB8. The 8001A1DC branch selects rise/radius increments; the separate scale test is at 8001A2BC. 8001A2A0 loads stage+4 before that test; normal, giant and rider use product>>8, product>>9 and (product>>8)/14 respectively. No matrix setup in this routine. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateHitB."
+    },
+    {
+      "address": "8001A640",
+      "name": "Effect_StartHitA",
+      "confidence": "Confirmed",
+      "evidence": "Actor_StartEffect id 1 (HitReaction value 1 for most attackers). Body not decompiled (2026-11-06). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_StartHitA."
+    },
+    {
+      "address": "8001A8AC",
+      "name": "Effect_UpdateHitA",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Steps/draws the 8 particles at actor+0x15A0 (stride 0x30); plays sfx 0x0E once (8001B164..8001B180, handle +0x1720, flag +0x1723); clears actor+0x1724 when byte actor+0x171F is 0 (8001B2DC..8001B2EC). Effect id 1 = hit reaction of most attackers (800527D1). Confirmed sizing: 8001AD90..8001ADAC multiplies signed particle size by stage+4 and shifts right 8 before the kind test; 8001ADB8..8001ADEC divides that result by 10 only for a kind-11 rider, then truncates to 16 bits. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateHitA."
+    },
+    {
+      "address": "8001B320",
+      "name": "Effect_StartBurst",
+      "confidence": "Confirmed",
+      "evidence": "Actor_StartEffect ids 10..19 (streak reactions 0x0F..0x13): ids 10..14 radius 300/400/500/600 x actor scale +0x1518, ids 15..19 sizes from 0x8004F748.. x stage scale; particle state at actor+0x15A0; stage kind 11 shrinks the non-stage-side dancer. Studio pseudocode 2026-11-06. Behaviour equal to retail: tools/main_exe_diff.py unit Effect_StartBurst."
     },
     {
       "address": "8001C4F4",
@@ -201,10 +261,28 @@
       "evidence": "For each of fx[0x142] ring records (0x20 bytes from fx = actor +0x15A0): phase +0x1C += g_FrameStep << 6, cap 0x800 (clears fx +0x184); phase <= 0x400: size +0x18 = sin x target +0x1E >> 12; s = sin(phase): +8 = s>>6, +0xC = s>>6; Effect_DrawBurstRing(actor, ring). Behaviour equal to retail: tools/main_exe_diff.py unit Effect_UpdateBurst19."
     },
     {
+      "address": "8001D028",
+      "name": "Effect_DrawBurstFan",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_DrawBurstFan."
+    },
+    {
+      "address": "8001D408",
+      "name": "Effect_DrawBurstRing",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_DrawBurstRing."
+    },
+    {
       "address": "8001DFAC",
       "name": "Match_LoadSharedArchive",
       "confidence": "Confirmed",
       "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Behaviour equal to retail: tools/main_exe_diff.py unit Match_LoadSharedArchive."
+    },
+    {
+      "address": "8001E840",
+      "name": "Game_Main",
+      "confidence": "Confirmed",
+      "evidence": "Frame 0x38. LIVE-2026-11-25-LIFECYCLE: live: entered with sp 80200000 (not SYSTEM.CNF 801FFF00). Behaviour equal to retail: tools/main_exe_diff.py unit Game_Main."
     },
     {
       "address": "8001EEF8",
@@ -217,6 +295,12 @@
       "name": "Copy32Bytes",
       "confidence": "Confirmed",
       "evidence": "Unrolled 8-word copy a1 -> a0 (0x20 bytes), no return value. 48 callers in model/actor transform code; size equals PsyQ MATRIX (rotation + translation), so probably a matrix copy (Likely). Qwen draft named it copy_struct_16; the code copies 32 bytes. Behaviour equal to retail: tools/main_exe_diff.py unit Copy32Bytes."
+    },
+    {
+      "address": "8001F278",
+      "name": "PointList_Project",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit PointList_Project."
     },
     {
       "address": "8001F6C0",
@@ -399,10 +483,28 @@
       "evidence": "2026-12-08: (node): screen +0x6C = CompMatrix(g_CameraView, world +0x2C) for the subtree (sibling +0x94, then child +0x98). Retail: a nested function, its static chain v0 unused. Behaviour equal to retail: tools/main_exe_diff.py unit Model_ScreenMatrices."
     },
     {
+      "address": "80029588",
+      "name": "Mesh_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Trace of a Comet stage frame: 236,452 of 454,305 instructions inside it (77 calls). RETAIL-2026-12-11-SEAMS: re-read in Ghidra (task-owned ShortyWs30, untouched USA exe block, 80029600..8002973C): the per-vertex arrays the renderers read (xy at 1F800000, z at 1F800200 or the frame) are written only by Mesh_TransformVertices for indices 0..nverts-1 and by the copy-in loop (count +0xA8, table +0x10: xy[e >> 16] = shared_xy[e & 0xFFFF], z[e >> 16] = (s16) shared_z[e & 0xFFFF]). So a primitive corner can show another mesh's vertex only through a copy-in entry; a mesh with ncopy_in = 0 draws only its own vertices (any index >= nverts would read stale scratchpad: undefined data). Behaviour equal to retail: tools/main_exe_diff.py unit Mesh_Draw."
+    },
+    {
       "address": "80029D84",
       "name": "ModelNode_DrawIfInFront",
       "confidence": "Likely",
       "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit ModelNode_DrawIfInFront."
+    },
+    {
+      "address": "80029DBC",
+      "name": "Stage_DrawNode",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Stage_DrawNode."
+    },
+    {
+      "address": "80029F04",
+      "name": "Stage_DrawNodeList",
+      "confidence": "Confirmed",
+      "evidence": "Enters Stage_DrawNode. Behaviour equal to retail: tools/main_exe_diff.py unit Stage_DrawNodeList."
     },
     {
       "address": "80029FE4",
@@ -543,6 +645,36 @@
       "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow. Full signed32-bit scale multiplies width/height before >>12, then centers the scaled extents; unit scale preserves odd dimensions. Native execution tests verify hint glyph dimensions and fixed centers against the fourth-box curve. Behaviour equal to retail: tools/main_exe_diff.py unit PolyFT4_DrawScaledCentered_Exe."
     },
     {
+      "address": "8002DB48",
+      "name": "Sprite3D_DrawFT4Cam",
+      "confidence": "Confirmed",
+      "evidence": "Same body as Sprite3D_DrawFT4 after SetRotMatrix/SetTransMatrix(8005E4D0). Width uses *32/5 via 0x66666667 at 8002DC28/30. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite3D_DrawFT4Cam."
+    },
+    {
+      "address": "8002DDE4",
+      "name": "Sprite3D_DrawFT4",
+      "confidence": "Confirmed",
+      "evidence": "Billboard sprite: RotTransPers(pos); skips if otz-0x60 >= 0x1000 or flag < 0. Scale = (otz*3<<15)/[0x8006EE84]; half-sizes from w*scale and h*scale (stack args); allocates a POLY_FT4 (0x28 bytes) from g_PrimNext, SetPolyFT4, optional SetSemiTrans with blend mode in tpage bits 5-6, sets rgb (a0-a2), uv/clut/tpage, corners around the projected point, AddPrim into ot[otz-0x60]. 12 call sites. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite3D_DrawFT4."
+    },
+    {
+      "address": "8002E064",
+      "name": "Sprite3D_DrawFT4Mirror",
+      "confidence": "Confirmed",
+      "evidence": "Sprite3D_DrawFT4 with u0 and u1 exchanged (mirrored texture). Width magic at 8002E128/30. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite3D_DrawFT4Mirror."
+    },
+    {
+      "address": "8002E2E4",
+      "name": "Sprite3D_DrawFT4Base",
+      "confidence": "Confirmed",
+      "evidence": "Loads 8005E4D0 like Sprite3D_DrawFT4Cam; the quad is anchored at its bottom edge (top = y - 2*hh). Width magic at 8002E3C4/CC. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite3D_DrawFT4Base."
+    },
+    {
+      "address": "8002E580",
+      "name": "Sprite3D_DrawFT4Rotated",
+      "confidence": "Confirmed",
+      "evidence": "Loads 8005E4D0; corners rotated by g_SinTable[angle] / [angle+0x400]. Width magic at 8002E6AC/B0 (register a0). Behaviour equal to retail: tools/main_exe_diff.py unit Sprite3D_DrawFT4Rotated."
+    },
+    {
       "address": "8002E96C",
       "name": "Tile_AddRect",
       "confidence": "Confirmed",
@@ -609,6 +741,18 @@
       "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Bpe_Decompress."
     },
     {
+      "address": "80035F60",
+      "name": "Mesh_TransformVertices",
+      "confidence": "Confirmed",
+      "evidence": "Listing read in full. Behaviour equal to retail: tools/main_exe_diff.py unit Mesh_TransformVertices."
+    },
+    {
+      "address": "8003602C",
+      "name": "Mesh_LightNormals",
+      "confidence": "Confirmed",
+      "evidence": "Listing read in full. Behaviour equal to retail: tools/main_exe_diff.py unit Mesh_LightNormals."
+    },
+    {
       "address": "80036230",
       "name": "MeshPrim_Type0",
       "confidence": "Confirmed",
@@ -673,6 +817,12 @@
       "name": "MeshPrim_Type10",
       "confidence": "Confirmed",
       "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type10."
+    },
+    {
+      "address": "80036E44",
+      "name": "MeshPrim_Type11",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type11."
     },
     {
       "address": "80036F20",
@@ -765,6 +915,12 @@
       "evidence": "Ghidra renamed 2026-11-26. RETAIL-2026-12-11-SKIP: re-read in Ghidra (task-owned ShortyWs30, untouched USA exe block): record 0x18 (word0 indices b, c, d in bits 8..31), NCLIP of xy[b], xy[c], xy[d]; only when MAC0 > 0 does it write xy[b], xy[c], xy[d] to packet words 2/5/8 and link the packet into the slot (z[b] + z[c]) >> 3; the cursor advances 0x28 per triangle either way; no stack writes; GTE SXY/MAC0/FLAG are left, which nothing reads before reloading. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type26."
     },
     {
+      "address": "80037D1C",
+      "name": "MeshPrim_Type27",
+      "confidence": "Confirmed",
+      "evidence": "Ghidra renamed 2026-11-26. RETAIL-2026-12-11-SKIP: re-read in Ghidra (task-owned ShortyWs30, program stage233.body, untouched USA exe block): per quad, NCLIP of xy[b], xy[c], xy[d]; only when MAC0 > 0 does it write packet words 2/5/8/11 and link the packet into the slot (z[b] + z[d]) >> 3; the cursor advances 0x34 per quad either way. Its only other writes are s0 to the caller's 0(sp) (restored) and GTE SXY/MAC0/FLAG, which nothing downstream reads before reloading (Mesh_Draw's next RTPT, the next renderer's NCLIP). Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type27."
+    },
+    {
       "address": "80037DF8",
       "name": "MeshPrim_Type28",
       "confidence": "Confirmed",
@@ -801,6 +957,12 @@
       "evidence": "2026-12-11: 8004572C..8004588B. PsyQ CompMatrix-style; MVMVA per column, saturated IR results including sign-filled pad, t = a.t + a.rot * (s16)b.t via MAC. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit CompMatrix."
     },
     {
+      "address": "8004BD18",
+      "name": "Exe_8004BD18",
+      "confidence": "Likely",
+      "evidence": "In a critical section writes PadIrq_ResetJoyCtrl / PadIrq_VblankPending into the block 8008F408 (+4 / +8; +0 and +0xC cleared) and registers it with SysEnqIntRP-family stubs 8004BE7C / 8004BE6C; returns 1. Behaviour equal to retail: tools/main_exe_diff.py unit Exe_8004BD18."
+    },
+    {
       "address": "8004BD90",
       "name": "PadIrq_ResetJoyCtrl",
       "confidence": "Likely",
@@ -832,6 +994,13 @@
       "type": "u8",
       "confidence": "Likely",
       "evidence": "2026-12-08: Save block g_Save (8004F650) + 0x16. Confirmed behaviour: 0 makes the per-frame Pad_SetVibration stop both motors. Likely the Options VIBRATION setting (not traced)."
+    },
+    {
+      "address": "8004F778",
+      "name": "g_StateTable",
+      "type": "void (*)(void)[34]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/frame_display.c."
     },
     {
       "address": "8004F800",
@@ -893,6 +1062,12 @@
       "name": "g_CamLean",
       "confidence": "Confirmed",
       "evidence": "2026-11-25: Rail lean, eased 1/8 toward quantised score difference (80016830). [R]."
+    },
+    {
+      "address": "8005E3C8",
+      "name": "g_CamGoalEye",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Goal of the 1/8 easing (80016328); 8005E3D8 = g_CamGoalTarget."
     },
     {
       "address": "8005E3E8",
@@ -981,6 +1156,13 @@
       "evidence": "2026-11-25: (0,0x1F5,0xA6A) at init; dance start view at 800136D0 / 80016EFC; used by Camera_Reset; 8005E550 = g_CamHomeTarget."
     },
     {
+      "address": "8005E500",
+      "name": "g_CameraRot",
+      "type": "MATRIX",
+      "confidence": "Confirmed",
+      "evidence": "RotMatrix(8005E530, here) in Camera_BuildView."
+    },
+    {
       "address": "8005E520",
       "name": "g_CamMode",
       "confidence": "Confirmed",
@@ -993,6 +1175,18 @@
       "evidence": "2026-11-25: 0, 1 P1, 2 P2, 3 both, from MatchSide attack_state 8005FC44/8005FC76 (80013778..8001383C); cleared when both attack timers are 0 (80016428)."
     },
     {
+      "address": "8005E528",
+      "name": "g_CamTargetLift",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Added to target.y by offset flag 0x80 (800149F0); set by the result shot from a pose node (800155D8)."
+    },
+    {
+      "address": "8005E530",
+      "name": "g_CameraAngles",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/camera_view.c."
+    },
+    {
       "address": "8005E538",
       "name": "g_CameraPos",
       "confidence": "Confirmed",
@@ -1003,6 +1197,12 @@
       "name": "g_CameraDistance",
       "confidence": "Confirmed",
       "evidence": "2026-11-25: Only retail exe write is sh zero at 80013EA4 (Camera_InitMatch); no overlay write in Game Flow, Heat, Comet or Shorty; [R] 0 in every captured Shorty tunnel frame -> the 8005E4C4 quartering has no visible effect in retail."
+    },
+    {
+      "address": "8005E560",
+      "name": "g_CameraRoll",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/camera_view.c."
     },
     {
       "address": "8005E698",
@@ -1023,6 +1223,32 @@
       "name": "g_SoundMono",
       "confidence": "Likely",
       "evidence": "2026-11-25: Xa_ApplyCdMixVolume 800359A8: 0 -> straight stereo CdlATV, else halved gain on all four paths."
+    },
+    {
+      "address": "8005E6CC",
+      "name": "g_VSyncInterval",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Game_Main 8001EA30 passes it to VSync 8004010C. Game Flow sets 2 when the song starts (80098790, 80098820) and 0 at match setup (800965B0, 80099CD8, 8009D9F0), GameFlow_Init 800972E8 and Match_ReplayReset 8003226C. Replaces game_flow g_UnknownE6CC."
+    },
+    {
+      "address": "8005E6D0",
+      "name": "g_DrawEnv",
+      "type": "DRAWENV[2]",
+      "confidence": "Confirmed",
+      "evidence": "Game_Main DrawOTagEnv/PutDrawEnv(&8005E6D0 + parity*0x5C)."
+    },
+    {
+      "address": "8005E788",
+      "name": "g_DispEnv",
+      "type": "DISPENV[2]",
+      "confidence": "Confirmed",
+      "evidence": "Game_Main 8001EAC8 PutDispEnv(&8005E788 + parity*0x14)."
+    },
+    {
+      "address": "8005E7B0",
+      "name": "g_VblankCount",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: +1 in the VSync callback 8001ED38; zeroed by Game_Main 8001EC00; Game_Main stores its per-frame delta to 8005E6BC (8001EA48..8001EA64)."
     },
     {
       "address": "8005E7B4",

@@ -302,9 +302,9 @@ def run_unit(unit, states, work, image=None):
         compare_gte = cfg.get('compare_gte', True)
         ga = dict(ranges=list(cfg['ref']) + native, compare_gte=compare_gte)
         gb = dict(ranges=[(BLOB, BLOB_END)] + native, compare_gte=compare_gte)
-        for a, n in cfg.get('same_bytes', ()):   # a reference stub the C does not call (it has its own copy)
-            candidate[a & 0x1FFFFF:(a & 0x1FFFFF) + n] = reference[a & 0x1FFFFF:(a & 0x1FFFFF) + n]
     a = Machine(reference, unit['entry'], sa, ga)
+    for addr, n in unit.get('gte', {}).get('same_bytes', ()):   # a reference stub the C does not call (it has its own)
+        candidate[addr & 0x1FFFFF:(addr & 0x1FFFFF) + n] = a.image[addr & 0x1FFFFF:(addr & 0x1FFFFF) + n]
     b = Machine(bytes(candidate), syms[unit.get('symbol', unit['name'])], sb, gb)
     return compare(a, b, unit, states, 20261126 ^ unit['entry'])
 
