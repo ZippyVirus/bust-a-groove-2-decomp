@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "about": "Stage overlays, retail USA. Robo-Z Gold's stage (kind 11), seven routines so far.",
+  "globals": [
+    {
+      "address": "801E972C",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_DustRings",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-FOOTSTEPS: 15 records of 0x9C bytes; active byte at +0x97."
+    },
+    {
+      "address": "801EA08C",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_Stage11Side",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Selects which of g_Actors[0/1] (80060E30) is the giant: 1 = second, other = first (game type 3: 0 = first)."
+    },
+    {
+      "address": "801E6812",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_StompFramesA",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Frames foot A sent its stomp event; retail also tests it for foot B."
+    },
+    {
+      "address": "801E6814",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_StompFramesB",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Counted and cleared for foot B, never tested by GiantFootsteps_Update."
+    },
+    {
+      "address": "801E6816",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_DustTick",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-FOOTSTEPS: 0..3; rings start only on 0."
+    },
+    {
+      "address": "801E660C",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_Ripple",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-SCENERY: s16 [3][9][9]: height, velocity, previous height."
+    },
+    {
+      "address": "801E6BEC",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_PoolPoints",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-SCENERY: SVECTOR [9][9]; y is the ripple height."
+    },
+    {
+      "address": "801E6E74",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_PoolShade",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-SCENERY: s16 [9][9], ripple height / 16."
+    },
+    {
+      "address": "801EA051",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_RippleOn",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-SCENERY: 1 starts the ripple once, 0 arms it again."
+    },
+    {
+      "address": "801EA054",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_LinesTumble",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-SCENERY: Not 0: each line turns about its middle."
+    },
+    {
+      "address": "801E809C",
+      "component": "Stages/Robo-Z Gold",
+      "name": "g_SceneryLines",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-22-SCENERY: 42 records of 0x20 bytes."
+    }
+  ],
+  "sections": [
+    {
+      "component": "Robo-Z Gold",
+      "program": "/stage11.bin (BUST2.BIN entry 241 item 0, sha1 9dbf7b82008579bfc033d4bb766d256279dfb9aa)",
+      "functions": [
+        {
+          "entry": "801E5570",
+          "name": "GiantFootsteps_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Exact, 151 words. Stomp events 0x85D/0x85E and one dust ring per planted foot every 4th frame. src/stage_overlays_retail/robo_z_gold/giant_footsteps.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801E57CC",
+          "name": "DustRings_Reset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Exact, 9 words. Clears the active byte of all 15 rings; called by INIT 801DB290. src/stage_overlays_retail/robo_z_gold/giant_footsteps.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801E57F0",
+          "name": "DustRing_Spawn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Exact, 190 words. Takes the first inactive ring and builds its two 8-point rims. src/stage_overlays_retail/robo_z_gold/giant_footsteps.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801E5AE8",
+          "name": "DustRings_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-FOOTSTEPS: NONMATCHING 99/101 words (801E5B18 and 801E5B20 differ in order). Ages, fades, widens and draws the active rings. src/stage_overlays_retail/robo_z_gold/giant_footsteps.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801E5C7C",
+          "name": "DustRing_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-FOOTSTEPS: Exact, 245 words. Projects 16 points and links up to 8 semi-transparent POLY_FT4. src/stage_overlays_retail/robo_z_gold/giant_footsteps.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801DE26C",
+          "name": "Scenery_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-SCENERY: NONMATCHING, same behaviour. Draw only: 42 LINE_G2 (tumbling when 801EA054 is set), 53 LINE_F2, 9 billboards, 6 sprites, 44 POLY_FT4, then 801E229C. src/stage_overlays_retail/robo_z_gold/scenery.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801DF2E4",
+          "name": "GroundGrids_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-22-SCENERY: NONMATCHING, same behaviour. Six grids through 801DF9E4 and a 9 x 9 ripple with a new velocity every 4th frame. src/stage_overlays_retail/robo_z_gold/scenery.c, BAG2CE tools/test_giant_footsteps_decomp.py (200 states)."
+        },
+        {
+          "entry": "801DF9E4",
+          "name": "ColourGrid_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Read, not compiled. Projects (2^a + 1) x (2^b + 1) points and links Gouraud quads from its own packet buffer (801E6818 + 8006EE90 * 0x1D40 + slot * 0x340)."
+        },
+        {
+          "entry": "801E0C24",
+          "name": "Scenery_DrawBoard",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Called for the 9 records at 801E85DC; body read, not compiled."
+        },
+        {
+          "entry": "801DFE54",
+          "name": "Scenery_DrawSprite",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Called for the 6 records at 801E8B1C; body read, not compiled."
+        },
+        {
+          "entry": "801E229C",
+          "name": "SceneryLights_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-22-SCENERY: Last call of Scenery_Draw, 13 pulsing lights; body read, not compiled."
+        }
+      ]
+    }
+  ]
+}
