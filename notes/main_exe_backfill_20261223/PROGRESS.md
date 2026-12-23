@@ -1,3 +1,5 @@
+STATUS: DONE
+
 # Main program backfill: progress
 
 ## Step 1: proof tool (done)
@@ -70,7 +72,7 @@ calls are stubs. A pass means the C and the retail routine agree on those states
    CPU emulator (Unicorn). Afterwards RAM, the return value, saved registers and the list of calls must be equal.
 2. **Stubs.** A routine's calls to the CD, sound chip or GPU are replaced by a few instructions that record the
    arguments and return a scripted value, so no hardware is needed and the calls themselves are compared.
-3. **GTE.** The PS1's geometry coprocessor is not in Unicorn, so `tools/gte_model.py` models each of its commands
+3. **GTE.** The PS1's geometry coprocessor is not in Unicorn, so `tools/gte_model.py` models its commands
    and both sides run on the same model.
 4. **Why behaviour and bytes differ.** A compiler can turn equivalent C into many instruction sequences. Matching
    needs the original statement order, types and compiler (CC1PSX 2.95.2), which is why only 22 are exact so far.
