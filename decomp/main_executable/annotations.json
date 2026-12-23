@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Retail pad judgement in the USA main executable, SLUS-01159.",
+  "about": "Retail routines of the USA main executable, SLUS-01159: pad judgement and the mesh packet builder.",
   "externals": [
     {
       "address": "80011C3C",
@@ -43,6 +43,12 @@
       "name": "PadJudge_ResetSides",
       "confidence": "Confirmed",
       "evidence": "Direct retail MIPS versus reconstructed C; tools/test_pad_judge_decomp.py."
+    },
+    {
+      "address": "8001FF34",
+      "name": "Mesh_BuildPackets",
+      "confidence": "Confirmed",
+      "evidence": "Writes a mesh's GPU packets once per display buffer at model load; 32 primitive types. Direct retail MIPS versus reconstructed C; tools/test_mesh_packets_decomp.py."
     }
   ]
 }
