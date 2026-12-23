@@ -303,6 +303,18 @@
       "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit PointList_Project."
     },
     {
+      "address": "8001F454",
+      "name": "Archive_OpenToc",
+      "confidence": "Confirmed",
+      "evidence": "Called once from Game_Main 8001E8F4. Builds \"\\NAME;1\" (800102B4/800102B8, upper-cased), CdSearchFile 80040FCC, CdRead 2 sectors (4096 B, room for 511 entries) into a stack buffer until the read succeeds and IsDf2Magic holds, stores the CdlFILE at 8005E7D8, Memcpy_Fast 0xFB0 bytes (501 entries) to 8005E7F8 and points g_ArchiveToc there; returns the count. Behaviour equal to retail: tools/main_exe_diff.py unit Archive_OpenToc."
+    },
+    {
+      "address": "8001F5E8",
+      "name": "Archive_StartRead",
+      "confidence": "Confirmed",
+      "evidence": "LIVE-2026-11-25-LIFECYCLE: live: full read list of the 1P and VS flows (entries 0,1,2,9,14,5,13,4,8,93,106,242,129,142; VS adds 61,80); none between RETRY and play. Behaviour equal to retail: tools/main_exe_diff.py unit Archive_StartRead."
+    },
+    {
       "address": "8001F6C0",
       "name": "Archive_LoadEntry",
       "confidence": "Confirmed",
@@ -343,6 +355,12 @@
       "name": "Font_TextWidth",
       "confidence": "Confirmed",
       "evidence": "Sum of glyph widths (+1 per glyph for font 0); unknown glyphs count 9; the accent glyphs ^ ~ ` { | } add no width. Behaviour equal to retail: tools/main_exe_diff.py unit Font_TextWidth."
+    },
+    {
+      "address": "8001FE24",
+      "name": "Campaign_InitNewRun",
+      "confidence": "Confirmed",
+      "evidence": "Live Studio static trace 2026-10-25: title single-player launch calls at 80099A80. Clears total score/stages, chooses route rand()%4, clears CPU skill 8005FB51 at 8001FE80, initializes route node/state. Nonfinal wins add10 in GameFlow_FinishMatch. CPU skill is separate from each side's score-derived command tier. RETAIL-2026-11-25-ENDING: Existing name; evidence added: only writer of route 8005FB50 (rand % 4, 8001FE74), resets node 8005FC7C (8001FEAC), node states 8005FB78[17] = {1, 0..}, score 8005FBA4, challenger 8005FB71, branch flags 8005FBBE/8005FBD8, g_SelChar {0, 2}. Caller Title e2 80099A80. Behaviour equal to retail: tools/main_exe_diff.py unit Campaign_InitNewRun."
     },
     {
       "address": "8001FF34",
@@ -393,6 +411,18 @@
       "evidence": "2026-12-08: Called once by Game_Main 8001E8B8: g_PadRingIndex = 0, clears g_PadRing (2 x 148 x 8 bytes), the receive buffers 8005FD70 (2 x 0x22), the match records 80060700, bzero(g_PadActuators, 0x18); PadInitDirect(8005FD70, 8005FD92), Pad_SetVibration(-1, 0, 0), PadStartCom, VSync(0). Behaviour equal to retail: tools/main_exe_diff.py unit Pad_Init."
     },
     {
+      "address": "80022940",
+      "name": "Pad_Read",
+      "confidence": "Confirmed",
+      "evidence": "Fills the 8-byte held/pressed/released/previous records (g_Pad 8005FD60, or the match copy 80060700 from the VSync sampler 8001ED0C) from the controller buffers 8005FD70 (status 0xFF or a type other than 4/7 = no buttons) and g_PadStatus 800606FC. Behaviour equal to retail: tools/main_exe_diff.py unit Pad_Read."
+    },
+    {
+      "address": "800229FC",
+      "name": "Pad_RecordSample",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: g_PadHistoryIndex 800606F8 = (idx+1) % 0x94 (80022A00..80022A24), copies 80060700.. into ring 8005FDB8 + idx*8 and +0x4A0 (80022A2C..80022AB0). Called only from the VSync callback 8001ED20. Behaviour equal to retail: tools/main_exe_diff.py unit Pad_RecordSample."
+    },
+    {
       "address": "80022AB4",
       "name": "Pad_SendActuator",
       "confidence": "Confirmed",
@@ -423,6 +453,18 @@
       "evidence": "2026-12-06 retail decompilation: MemCard_Ready(port); format(\"bu00:\" device part of 80052848) == 1; then _card_load + MemCard_WaitEvent == 0 -> 0, else -1. Called by MemCard_FormatRetry. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_Format."
     },
     {
+      "address": "800239CC",
+      "name": "MemCard_Save",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_Save."
+    },
+    {
+      "address": "80023C90",
+      "name": "MemCard_Load",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_Load."
+    },
+    {
       "address": "80023D90",
       "name": "MemCard_ProbeRetry",
       "confidence": "Confirmed",
@@ -433,6 +475,18 @@
       "name": "MemCard_SaveRetry",
       "confidence": "Confirmed",
       "evidence": "2026-11-25: Calls MemCard_Save 800239CC up to 6 times until 0 (80023E54..80023E74); returns 0 or the last result. Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_SaveRetry."
+    },
+    {
+      "address": "8002414C",
+      "name": "AutoSave_Enable",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit AutoSave_Enable."
+    },
+    {
+      "address": "80024EA0",
+      "name": "AutoSave_Run",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: g_StateTable[32] (8004F778+0x80). Phase in g_FlowPhase, jump table 8001056C (0x65 words). Phase 1 tests g_Save+0x80 (80024F5C): 1 -> card save (probe 80023D90, backup B copy 80024FE4.., load+OR-merge 80025040..800250F8, settings/ranking 80025180..800251B4, MemCard_SaveRetry 800251C0), else phase 100. Phase 100 (800256F0..80025730) copies 80060A40/48/44 into g_GlobalState/g_NextOverlayMode/g_NextState. Behaviour equal to retail: tools/main_exe_diff.py unit AutoSave_Run."
     },
     {
       "address": "80026AC8",
@@ -483,6 +537,18 @@
       "evidence": "2026-12-08: (node): screen +0x6C = CompMatrix(g_CameraView, world +0x2C) for the subtree (sibling +0x94, then child +0x98). Retail: a nested function, its static chain v0 unused. Behaviour equal to retail: tools/main_exe_diff.py unit Model_ScreenMatrices."
     },
     {
+      "address": "80027B10",
+      "name": "Actor_RequestClip",
+      "confidence": "Confirmed",
+      "evidence": "Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_RequestClip."
+    },
+    {
+      "address": "80029088",
+      "name": "Actor_BindData",
+      "confidence": "Confirmed",
+      "evidence": "(obj, data): binds a dancer object to its data at scene setup. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_BindData."
+    },
+    {
       "address": "80029588",
       "name": "Mesh_Draw",
       "confidence": "Confirmed",
@@ -525,6 +591,18 @@
       "evidence": "Retail planar silhouette pass: camera times floor-flatten times actor draw matrix, then the type-4 walker 8002A374 and mesh renderer 8002A2E4. Prepend all faces and their mask/blend commands at OT+0x3F9C. ABI: third root, actor node array, actor+0x7EA pose map, actor+0x14C4 draw matrix; positive vertical normal read through 80060CB8. Behaviour equal to retail: tools/main_exe_diff.py unit Model_DrawReflection."
     },
     {
+      "address": "8002A6C0",
+      "name": "ModeOverlay_Load",
+      "confidence": "Confirmed",
+      "evidence": "Then Overlay_Install(sp+0x10, *(80010E50) = 8008F6C0). Behaviour equal to retail: tools/main_exe_diff.py unit ModeOverlay_Load."
+    },
+    {
+      "address": "8002A858",
+      "name": "Actor_ClampRootTravel",
+      "confidence": "Confirmed",
+      "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_ClampRootTravel."
+    },
+    {
       "address": "8002A9CC",
       "name": "Clip_NextKey",
       "confidence": "Confirmed",
@@ -553,6 +631,12 @@
       "name": "Actor_DrawShadow",
       "confidence": "Confirmed",
       "evidence": "Retail ground oval: project 17 points and queue eight linked textured quads at the actor-centre depth. Main actor caller 8002C6DC selects it by stage kind; the companion caller is 80029050. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_DrawShadow."
+    },
+    {
+      "address": "8002BEB4",
+      "name": "Actor_PoseAndDraw",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Unless paused (8005E7C4): pre-pose table 80052CE0[side*19+char] (8002C07C..8002C0A8), pose/draw, post-pose table 80052D78[side*19+char] (8002C738..8002C768), then Actor_UpdateEffect 80019BA4 (8002C7B8). Called at the end of Anim_StepClip (8002B3D4). Draw part not decompiled. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_PoseAndDraw."
     },
     {
       "address": "8002C7F0",
@@ -601,6 +685,18 @@
       "name": "Sound_UpdateVoiceSlots",
       "confidence": "Confirmed",
       "evidence": "Calls 80038400 (fills 24 per-voice status bytes at 0x8006EEC8; 24 = SPU voices) and frees SFX slots (0x8006EEE8, 8 bytes each) whose voice status is 0 or 3. Behaviour equal to retail: tools/main_exe_diff.py unit Sound_UpdateVoiceSlots."
+    },
+    {
+      "address": "8002D050",
+      "name": "Sfx_PlayInSlot",
+      "confidence": "Confirmed",
+      "evidence": "(slot, id, volL, volR, pitch); plays the FIRST g_SfxTable (80080678) entry whose id matches (SsUtKeyOnV 8003BD5C) and records it in g_SfxSlots[slot] (0x8006EEE8, +6 id); returns -1 when no loaded bank has the id. No per-side bank choice. Behaviour equal to retail: tools/main_exe_diff.py unit Sfx_PlayInSlot."
+    },
+    {
+      "address": "8002D230",
+      "name": "Sfx_Play",
+      "confidence": "Confirmed",
+      "evidence": "Takes the first free of 14 SFX slots (0x8006EEE8, -1 = free) and starts id there via 8002D050. Select ids: 0x200 move, 0x201 decide, 0x202 challenger/VS. Behaviour equal to retail: tools/main_exe_diff.py unit Sfx_Play."
     },
     {
       "address": "8002D2DC",
@@ -681,6 +777,18 @@
       "evidence": "(const s16 rect[4], const u8 rgb[3], u32 *ot): adds a TILE. Behaviour equal to retail: tools/main_exe_diff.py unit Tile_AddRect."
     },
     {
+      "address": "8002EFFC",
+      "name": "Effect_DancerPoint",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Effect_DancerPoint."
+    },
+    {
+      "address": "8002F1EC",
+      "name": "Exe_FrameUpdateB",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity. Behaviour equal to retail: tools/main_exe_diff.py unit Exe_FrameUpdateB."
+    },
+    {
       "address": "8002FF80",
       "name": "TimTable_LoadCore",
       "confidence": "Confirmed",
@@ -699,10 +807,58 @@
       "evidence": "Per record until a record's name string is empty: parses the TIM child in place, applies the record's VRAM overrides (+6..+0xD, -1 = keep the TIM's), fills u,v,w,h,clut (GetClut 8004AD3C),tpage (GetTPage 8004ACFC), data pointers and rects. Does NOT upload. Used for portraits and stage previews (uploaded on demand). Behaviour equal to retail: tools/main_exe_diff.py unit TimTable_Resolve."
     },
     {
+      "address": "80030600",
+      "name": "Actor_SendEvent",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Actor_SendEvent."
+    },
+    {
+      "address": "800306B4",
+      "name": "Actor_SendClipEvent",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Calls 80056674[actor[5]*18 + actor[4]](actor, a1, a2) (800306B8..800306EC). Only caller Anim_StepClip 8002AF60 for clip event type 0x10, a2 = anim ctrl +0x20 (clip ticks left); skipped in game types 3/4 (8002AF40..8002AF50). Behaviour equal to retail: tools/main_exe_diff.py unit Actor_SendClipEvent."
+    },
+    {
+      "address": "80030704",
+      "name": "Actor_LoadCompanion",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-09 Studio pseudocode and bytes: reads the next model-package child (Archive_GetChild), shares the main actor's clip data (+0x10), writes id/side+2/costume, node list, clip tables +0x820..+0x82C, node maps 0xFF, then the companion's node map: id 6 -> 801CF6B0/801D6D04, id 12 -> 801CED3C/801D6390 (overlay +0x282C), else CharOverlay_Init[side][id]; inactive (+0 = 0); stores it in slots[1]. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_LoadCompanion."
+    },
+    {
+      "address": "80030A4C",
+      "name": "Actor_LoadModelPackage",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Actor_LoadModelPackage."
+    },
+    {
+      "address": "800313EC",
+      "name": "Fever_LoadStep",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Rename of Fever_LoadStep: loads entry 80056704[character*2 + g_FeverMode-1] (BUST2.BIN 0x13..0x32) into *8008A30C+0x5BC; child 0 clips appended to dancer 8008A31C (800314F0..800315FC); child 1 camera paths appended to the shared list 8005E668 (80031674..800316C8). Callers Game Flow 800990C8 (a0 0), 800990D8 (a0 1); exe 8003507C/80035090. (this pass names it FeverPackage_Load; existing name kept) Behaviour equal to retail: tools/main_exe_diff.py unit Fever_LoadStep."
+    },
+    {
+      "address": "80031740",
+      "name": "Stage_BuildModel",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Copies stage items s2 (model), s2+1 (camera paths) and for kinds 1/2 s2+2 into the record; builds +0xA4 path index and +0xA0 count (80031AC4..80031AD0). [R] Shorty count 18. Behaviour equal to retail: tools/main_exe_diff.py unit Stage_BuildModel."
+    },
+    {
+      "address": "80031E70",
+      "name": "Match_ReplayReset",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. No archive read follows (Match_Prepare step 0 jumps to step 3 on 8005FC92). LIVE-2026-11-25-LIFECYCLE: live: RETRY re-runs the stage init (80032234, v0 801E2E14, a0 800DDF88) with no archive read or install. Behaviour equal to retail: tools/main_exe_diff.py unit Match_ReplayReset."
+    },
+    {
       "address": "8003227C",
       "name": "SharedArchive_LoadEntry8",
       "confidence": "Confirmed",
       "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used. Behaviour equal to retail: tools/main_exe_diff.py unit SharedArchive_LoadEntry8."
+    },
+    {
+      "address": "8003235C",
+      "name": "CampaignMap_Load",
+      "confidence": "Likely",
+      "evidence": "Called by Scene_LoadStep sub-step 1 (80034014). Behaviour equal to retail: tools/main_exe_diff.py unit CampaignMap_Load."
     },
     {
       "address": "80033188",
@@ -711,10 +867,40 @@
       "evidence": "2026-12-08: (r, g, b, x, y, u, v, clut, w, h, tpage, semi, ot): one POLY_FT4 at (x, y)..(x+w-1, y+h-1), texture u from u+w-1 (left) to u (right): flipped left-right; semi != 0: SetSemiTrans, tpage |= (semi-1) << 5; AddPrim(ot). Callers Scene_LoadStep 80033A58, 80033ADC, 80033C44. Behaviour equal to retail: tools/main_exe_diff.py unit Sprite_DrawMirrored."
     },
     {
+      "address": "80033324",
+      "name": "Scene_LoadStep",
+      "confidence": "Confirmed",
+      "evidence": "Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. LIVE-2026-11-25-LIFECYCLE: live: drives the P1/P2/stage package reads and installs in order 93,106,242 (Heat P1, Shorty P2, stage 5), then model packages 129/142. Behaviour equal to retail: tools/main_exe_diff.py unit Scene_LoadStep."
+    },
+    {
+      "address": "80035554",
+      "name": "Pad_ReadPressedCheckConnected",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Pad_ReadPressedCheckConnected."
+    },
+    {
+      "address": "8003564C",
+      "name": "Xa_Init",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Xa_Init."
+    },
+    {
       "address": "800356F8",
       "name": "Xa_Stop",
       "confidence": "Confirmed",
       "evidence": "Calls 800358C8 (XA stop, docs) and resets track state. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Xa_StopNow 80035700; 8008A350 = -1 80035714; 8008A348 = 0 8003571C; 8008A35D = 0 80035728; g_XaClock = 0 80035730; 8008A358 = -1 80035738; 8008A34C = -1 8003574C; CdControl(CdlMute) 80035748. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_Stop."
+    },
+    {
+      "address": "80035760",
+      "name": "Xa_Play",
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit Xa_Play."
+    },
+    {
+      "address": "80035930",
+      "name": "Xa_SeekFile",
+      "confidence": "Confirmed",
+      "evidence": "If no track plays (0x8008A350 == -1), retries CD command 0x15 (CdlSeekL) via 800441CC to the position of XA file track/8. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_SeekFile."
     },
     {
       "address": "800359A0",
@@ -727,6 +913,24 @@
       "name": "Xa_RequestFade",
       "confidence": "Confirmed",
       "evidence": "Stores the argument to 0x8008A330/31 and sets flag bit 1 in 0x8008A348; called with 15 when the screen starts to exit. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_RequestFade."
+    },
+    {
+      "address": "80035AA8",
+      "name": "Xa_Update",
+      "confidence": "Confirmed",
+      "evidence": "Called once per game frame with g_XaWaitStart 8005F7C4 (Game Flow 80096E2C, 8009D670, 8009E5E8; exe 8001E71C). poll==1 -> Xa_PollPosition. Length: g_XaClock/60 >= 80056B88[track] (retail track-seconds table) -> loop flag ? Xa_Play(track,1) : Xa_StopNow 80035B44. Fade: flags bit 1, 8008A331 counts down, volume (left<<12)*8008A35C/8008A330>>12, at 0 Xa_StopNow 80035B78. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_Update."
+    },
+    {
+      "address": "80035BE0",
+      "name": "Xa_ApplyTrackVolume",
+      "confidence": "Confirmed",
+      "evidence": "volume = master 0x8008A332 * per-track byte table 0x80048E70[track] / 127, stored to 0x8008A35C and applied by 800359A0. Behaviour equal to retail: tools/main_exe_diff.py unit Xa_ApplyTrackVolume."
+    },
+    {
+      "address": "80035C48",
+      "name": "Gte_Dot",
+      "confidence": "Speculative",
+      "evidence": "GTE dot product helper (21 instructions); callers 800188D8, 8001895C, 8001AD00. Behaviour equal to retail: tools/main_exe_diff.py unit Gte_Dot."
     },
     {
       "address": "80035CFC",
@@ -973,9 +1177,28 @@
       "name": "PadIrq_VblankPending",
       "confidence": "Likely",
       "evidence": "Returns 1 when bit 0 (VBLANK) is set in both I_MASK (g_LibIrqRegs[1]) and I_STAT (g_LibIrqRegs[0]), else 0. Only reference: PsyQ_InstallHandlerPair (dead). No Ghidra function in Studio (created in the task-owned project). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_VblankPending."
+    },
+    {
+      "address": "8004BEB4",
+      "name": "_patch_pad",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _patch_pad."
+    },
+    {
+      "address": "8004BF2C",
+      "name": "_remove_ChgclrPAD",
+      "confidence": "Likely",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _remove_ChgclrPAD."
     }
   ],
   "globals": [
+    {
+      "address": "80010E50",
+      "name": "g_OverlayBase",
+      "type": "u8 *[4]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/overlay_loader.c."
+    },
     {
       "address": "8004F2E8",
       "name": "g_CamWinnerSide",
@@ -1024,6 +1247,13 @@
       "evidence": "Used by src/main_executable_retail/font_text.c."
     },
     {
+      "address": "800526AC",
+      "name": "g_RouteTable",
+      "type": "char[68]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
       "address": "80052840",
       "name": "g_PadActAlign",
       "type": "u8[6]",
@@ -1031,11 +1261,190 @@
       "evidence": "2026-12-08: Actuator alignment for PadSetActAlign: {0, 1, FF, FF, FF, FF} (motor 0 from byte 0, motor 1 from byte 1). Used by Pad_SendActuator."
     },
     {
+      "address": "80052B44",
+      "name": "g_CardMessages",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Pointer to 80052AAC, 35 memory-card message strings (19 SAVING DATA TO MEMORY CARD, 20 SAVE OK !, 23..31 error/continue lines, 32..34 insert-card prompt)."
+    },
+    {
+      "address": "80052BF8",
+      "name": "g_StateClipMap",
+      "type": "u8[100]",
+      "confidence": "Confirmed",
+      "evidence": "Retail USA Actor_RequestClip 8002808C..8002809C reads table[logical - 100]. Entries 1 and 2 are 0x43/0x44 (physical 67/68, in-song end-of-section poses); entries 40..42 are 0x5E..0x60 (physical 94..96, victory poses). Verified in RetailTesterBugs via Ghidra MCP, 2026-12-10."
+    },
+    {
+      "address": "80052C5C",
+      "name": "g_ReactHeadClip",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: [logical-200] physical head of a hit reaction (80028168/80028190): 0xC8 85, 0xC9 87, 0xCA 89, 0xCB 91, 0xCC 71."
+    },
+    {
+      "address": "80052C64",
+      "name": "g_ReactTailClip",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: [logical-200] physical tail clip started when ctrl+0x44 runs out (80028174, 80028820..80028834): 0xCA -> 90, 0xCB -> 93."
+    },
+    {
+      "address": "80052C9C",
+      "name": "g_SecretFloorOffset",
+      "type": "short[6]",
+      "confidence": "Confirmed",
+      "evidence": "Actor_BindData 80029390..800293CC: vertical bind offset of ids 12..17 (-88, -80, -88, -40, -236 McLoad, -144 H-Kong); negative lowers the dancer (runtime 2026-11-07)."
+    },
+    {
+      "address": "80052CBC",
+      "name": "g_ModeArchiveEntry",
+      "type": "u16[6]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/overlay_loader.c."
+    },
+    {
+      "address": "80052CE0",
+      "name": "g_CharPrePoseTable",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: [side][19] per-character pre-pose callbacks, called from 8002C07C..8002C0A8. Heat P1 801D0090 (jr ra), Kitty-N P1 801CFD9C."
+    },
+    {
+      "address": "80052D78",
+      "name": "g_CharPostPoseTable",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: [side][19] per-character per-frame callbacks after the pose, called from 8002C738..8002C768. Heat 801D0098 / 801D76EC (-> Heat_UpdateAttacks), Kitty-N 801CFDA4 / 801D6BC0 (-> Kitty_ClawTick)."
+    },
+    {
       "address": "80052E10",
       "name": "g_PrimNext",
       "type": "pointer",
       "confidence": "Confirmed",
       "evidence": "Used by src/main_executable_retail/cast_shadow.c."
+    },
+    {
+      "address": "80052E1C",
+      "name": "g_StageCullScale",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/stage_visibility.c."
+    },
+    {
+      "address": "80052F44",
+      "name": "g_StagePreDraw",
+      "type": "void (*)(void)[13]",
+      "confidence": "Confirmed",
+      "evidence": "Stage 5: 801E2DCC."
+    },
+    {
+      "address": "80052F78",
+      "name": "g_StagePostDraw",
+      "type": "void (*)(void)[13]",
+      "confidence": "Confirmed",
+      "evidence": "Stage 5: 801E2DF4."
+    },
+    {
+      "address": "80054964",
+      "name": "g_CharSetup",
+      "type": "void (*)(void *)[38]",
+      "confidence": "Likely",
+      "evidence": "Used by src/main_executable_retail/actor_package.c."
+    },
+    {
+      "address": "800549FC",
+      "name": "g_CharInit",
+      "type": "void (*)(void *)[38]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/actor_package.c."
+    },
+    {
+      "address": "80055F98",
+      "name": "g_StageInit",
+      "type": "u8 *(*)(u8 *)[13]",
+      "confidence": "Confirmed",
+      "evidence": "Stage 5: 801E2E14."
+    },
+    {
+      "address": "800562CC",
+      "name": "TimTable_PortraitP1",
+      "type": "TimSprite[6]",
+      "confidence": "Confirmed",
+      "evidence": "USA Scene_LoadStep 800333C4 uploads the two flame halves, VS mark, P1 portrait and P1 name (plus a terminator)."
+    },
+    {
+      "address": "800563EC",
+      "name": "TimTable_PortraitP1Extra",
+      "type": "TimSprite[2]",
+      "confidence": "Confirmed",
+      "evidence": "USA Scene_LoadStep 800333F4 uploads an additional child (5) for dancer 11 or 13; draw positions (98,44) and (6,0), respectively."
+    },
+    {
+      "address": "8005644C",
+      "name": "TimTable_PortraitP2",
+      "type": "TimSprite[3]",
+      "confidence": "Confirmed",
+      "evidence": "USA Scene_LoadStep 80033430 uploads P2 portrait/name (plus a terminator). Draw uses left-facing art directly on IDs 9..11 and mirrors the other IDs."
+    },
+    {
+      "address": "800564DC",
+      "name": "TimTable_PortraitP2Extra",
+      "type": "TimSprite[2]",
+      "confidence": "Confirmed",
+      "evidence": "USA Scene_LoadStep 80033460 uploads an additional child (2) for dancer 11 or 13; draw mirrors it with additive blending at (300,44) and (304,0), respectively."
+    },
+    {
+      "address": "800565DC",
+      "name": "g_ActorEventHandlers",
+      "type": "void *[2][19]",
+      "confidence": "Confirmed",
+      "evidence": "[side & 1][character] event handler used by Actor_SendEvent (80030600)."
+    },
+    {
+      "address": "80056674",
+      "name": "g_CharAttackEventTable",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: [side 2][char 18] words (stride 0x48), read only by Actor_SendAttackEvent 800306BC. Heat P1 801CFDE4 / P2 801D7438, Kitty-N P1 801CFAF0 / P2 801D690C (static/char_tables.log)."
+    },
+    {
+      "address": "80056808",
+      "name": "g_EndingHostRow",
+      "type": "u16[2][18]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-17: Scene_LoadStep state 2 (game type 5, P2 id 0x12): host overlay row [P1 costume][P1 id]. Both costume halves hold the same rows in retail."
+    },
+    {
+      "address": "800568E0",
+      "name": "g_EndingModelP2",
+      "type": "u16[2][12]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-17: Scene_LoadStep state 8 80034370..800343B4 (Ghidra 61782): host model row [P1 packed >> 5][P1 id, 0 when >= 12]."
+    },
+    {
+      "address": "80056910",
+      "name": "g_EndingModelRow",
+      "type": "u16[2][18]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-17: Scene_LoadStep state 6 8003425C..800342AC (Ghidra 61782): the winner model row [packed >> 5][id] when g_GameType is 5; other game types read CharModelRows 80056850 [costume][side][id]. The model is the only ending row the costume changes besides the P1 texture row CharOverlayRows[costume][0][id] (state 0). Comet: 312 / 313; 313 is the second costume mesh with ending-only clips."
+    },
+    {
+      "address": "80056990",
+      "name": "g_LoadPortraits",
+      "type": "u16[2][18]",
+      "confidence": "Confirmed",
+      "evidence": "USA Scene_LoadStep (80033324): step 0 loads one BUST2.BIN row per side, indexed by the packed dancer ID's low five bits. Robo-Z Gold (11) uses rows 77/78; Sushi Boy (13) uses 83/84. Each extra is an independent additive 8-bit TIM, not a pre-composed matchup. Verified on untouched USA in Ghidra and by reading the four retail archive rows."
+    },
+    {
+      "address": "80056B78",
+      "name": "g_XaFileNames",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Four pointers to \"\\XA\\BUST2_01.XA;1\"..\"\\XA\\BUST2_04.XA;1\" (80010E3C..80010E00), searched by Xa_Init 80035678..80035684."
+    },
+    {
+      "address": "80056B88",
+      "name": "XaMap_Lookup",
+      "confidence": "Confirmed",
+      "evidence": "Values: 152 136 164 152 154 170 160 174 146 145 141 156 260 260 260 260 1 1 164 1 154 170 1 174 1 1 1 1 43 1 5 172."
+    },
+    {
+      "address": "80056BC8",
+      "name": "XaMap_StubFile",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/xa_volume_native.c."
     },
     {
       "address": "8005E204",
@@ -1272,6 +1681,20 @@
       "evidence": "Frame_Begin stores OT+0x3FFC; Game_Main draws and clears it."
     },
     {
+      "address": "8005E7D8",
+      "name": "g_Bust2Loc",
+      "type": "CdlLOC",
+      "confidence": "Confirmed",
+      "evidence": "Archive_StartRead copies it and adds the entry sector via CdPosToInt/CdIntToPos."
+    },
+    {
+      "address": "8005E7F0",
+      "name": "g_ArchiveToc",
+      "type": "pointer",
+      "confidence": "Confirmed",
+      "evidence": "Archive_StartRead: entry n offset/size at +8+n*8 (DF2_ header copy)."
+    },
+    {
       "address": "8005F7A8",
       "name": "g_FontGlyphTables",
       "type": "pointer[3]",
@@ -1279,10 +1702,66 @@
       "evidence": "Used by src/main_executable_retail/font_text.c."
     },
     {
+      "address": "8005FB4C",
+      "name": "g_StageRandom",
+      "type": "char",
+      "confidence": "Likely",
+      "evidence": "Set when the stage cursor was on RANDOM; restores RANDOM on the next stage select."
+    },
+    {
+      "address": "8005FB50",
+      "name": "g_RouteIndex",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
+      "address": "8005FB56",
+      "name": "g_StageId",
+      "type": "short",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
       "address": "8005FB64",
       "name": "g_StageEventCueChanged",
       "confidence": "Likely",
       "evidence": "2026-11-25: Cleared at 8002FCC8 and set at 8002FE6C by Stage_UpdateTimeline when 8005FB46 changes; read by stage pre-draw callbacks (Heat 801DC908, Shorty 801E2578) and the director (80013BE4)."
+    },
+    {
+      "address": "8005FB71",
+      "name": "g_ChallengerFlag",
+      "type": "char",
+      "confidence": "Likely",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
+      "address": "8005FB90",
+      "name": "g_PlayerCharacter",
+      "type": "int[2]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
+      "address": "8005FBB8",
+      "name": "g_ActiveSide",
+      "type": "char",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/pad_read.c."
+    },
+    {
+      "address": "8005FBBC",
+      "name": "g_PlayerCommandMode",
+      "type": "char[2]",
+      "confidence": "Confirmed",
+      "evidence": "CommandMode_Input store."
+    },
+    {
+      "address": "8005FC7C",
+      "name": "g_RouteNode",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
     },
     {
       "address": "8005FCA8",
@@ -1334,11 +1813,47 @@
       "evidence": "Index of the newest g_PadHistory sample (0..147). Read by PadJudge_ReadBar and PadJudge_FinishBar."
     },
     {
+      "address": "80060A14",
+      "name": "g_AutoSaveError",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: State 32 error kind selecting the message lines in phase 10 (8002528C..80025340): 1 probe -1, 2 probe 2, 3 no room (save returned 1), 4 save failed, 5 format declined."
+    },
+    {
       "address": "80060A20",
       "name": "g_DialogBox",
       "type": "YesNoBox (0x12)",
       "confidence": "Confirmed",
       "evidence": "2026-12-08: +0 s8 state (1 opening, 2 open), +2/+4 s16 x/y, +6/+8 s16 growth (low byte read), +A s16 delay, +C s8 restart, +D/+E u8 current size, +F/+10 u8 target size."
+    },
+    {
+      "address": "80060A32",
+      "name": "g_AutoSaveProbe",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: State 32 stores MemCard_ProbeRetry results (80024F80, 80025228, 800255CC)."
+    },
+    {
+      "address": "80060A34",
+      "name": "g_AutoSaveMsgFirst",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: First message index into *80052B44 drawn by the state 32 tail (800257E4..80025800); -1 none (80024F18)."
+    },
+    {
+      "address": "80060A36",
+      "name": "g_AutoSaveMsgCount",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Lines drawn by the state 32 tail (80025738, 80025810)."
+    },
+    {
+      "address": "80060A38",
+      "name": "g_AutoSaveMsgY",
+      "confidence": "Likely",
+      "evidence": "2026-11-25: Passed with each line to Font_DrawText (800257A8, stack +0x14); values 0x15/0x16/0x17."
+    },
+    {
+      "address": "80060A3A",
+      "name": "g_AutoSaveTimer",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: State 32 frame countdown (80025110.., 80025390.., 80025448..)."
     },
     {
       "address": "80060A3C",
@@ -1353,10 +1868,55 @@
       "evidence": "2026-11-25: Dialog_UpdateYesNo result stored by state 32 (80025350, 80025494, 80025638); -1 while open."
     },
     {
+      "address": "80060A40",
+      "name": "g_QueuedState",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Read only by state 32 phase 100 (8002570C) into g_GlobalState. Written by GameFlow_FinishMatch 80096BD0 (33) and the Title overlay 800903E8/8009300C (6)."
+    },
+    {
+      "address": "80060A44",
+      "name": "g_QueuedNextState",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Read by state 32 phase 100 (80025728) into g_NextState 80060CC0; written only by GameFlow_FinishMatch 80096BEC (26)."
+    },
+    {
+      "address": "80060A48",
+      "name": "g_QueuedOverlayMode",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Read by state 32 phase 100 (8002571C) into g_NextOverlayMode 80060CC4; written only by GameFlow_FinishMatch 80096BDC (3)."
+    },
+    {
       "address": "80060CB8",
       "name": "g_LightSource",
       "confidence": "Confirmed",
       "evidence": "Used by src/main_executable_retail/cast_shadow.c."
+    },
+    {
+      "address": "80060CC0",
+      "name": "g_NextState",
+      "type": "int",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/memcard_menu.c."
+    },
+    {
+      "address": "80060CC4",
+      "name": "g_NextOverlayMode",
+      "type": "char",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/memcard_menu.c."
+    },
+    {
+      "address": "80060CC8",
+      "name": "g_SideAnimCtrl",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Anim controllers 80060CC8 + side*0x98 (Match_UpdateFrame 8009D3AC, +0x98 at 8009D4F8), companion at +0x4C (Actor_RequestClip 80027B84: 80060D14 + side*0x98). +0 actor, +0x10 fraction, +0x14 step, +0x18 frames left, +0x1C/+0x20 clip_param and ticks left, +0x40/+0x44 reaction follow-up."
+    },
+    {
+      "address": "80060E1C",
+      "name": "g_PoseActor_Kelly",
+      "type": "Actor *",
+      "confidence": "Confirmed",
+      "evidence": "The id-7 branch 8002C20C stores its dancer in 80060E24."
     },
     {
       "address": "80060E30",
@@ -1401,6 +1961,62 @@
       "evidence": "Used by src/main_executable_retail/sound_core.c."
     },
     {
+      "address": "8008A2DD",
+      "name": "g_SceneStep",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/scene_load_step.c."
+    },
+    {
+      "address": "8008A2E0",
+      "name": "g_SceneLoadDest",
+      "type": "u8 *",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/scene_load_step.c."
+    },
+    {
+      "address": "8008A300",
+      "name": "g_StageInitHeap",
+      "type": "u8 *",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/overlay_loader.c."
+    },
+    {
+      "address": "8008A304",
+      "name": "g_StageHeapBase",
+      "type": "u8 *",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
+      "address": "8008A308",
+      "name": "g_SceneStageId",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/scene_load_step.c."
+    },
+    {
+      "address": "8008A310",
+      "name": "g_SceneBufP1",
+      "type": "u8 *",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/scene_load_step.c."
+    },
+    {
+      "address": "8008A314",
+      "name": "g_SceneBufP2",
+      "type": "u8 *",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/scene_load_step.c."
+    },
+    {
+      "address": "8008A318",
+      "name": "g_SceneChars",
+      "type": "u8[2]",
+      "confidence": "Confirmed",
+      "evidence": "Used by src/main_executable_retail/campaign_new_run.c."
+    },
+    {
       "address": "8008A330",
       "name": "g_XaFadeLength",
       "confidence": "Confirmed",
@@ -1411,6 +2027,18 @@
       "name": "g_XaFadeLeft",
       "confidence": "Confirmed",
       "evidence": "2026-11-25: Xa_RequestFade 80035A98; decremented in Xa_Update 80035B88; zeroed 80035B7C."
+    },
+    {
+      "address": "8008A332",
+      "name": "g_XaMasterVolume",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: Xa_Init stores 0x7F 800356D8; Xa_ApplyTrackVolume multiplies it 80035BF4; Options writers exe 80024D0C/80025BEC, e2 800970BC.. (Likely the music-volume option)."
+    },
+    {
+      "address": "8008A338",
+      "name": "g_XaFilePosRetail",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: RETAIL: 4 CdlLOC entries (BUST2_01..04.XA) filled by Xa_Init 8003569C..800356AC from CdSearchFile; read by Xa_Play 8003580C..8003582C and Xa_SeekFile 80035958."
     },
     {
       "address": "8008A348",
@@ -1441,6 +2069,12 @@
       "name": "g_XaStartPos",
       "confidence": "Confirmed",
       "evidence": "2026-11-25: Upgrade from Unknown. Packed CdlLOC of the track file start: Xa_Play 80035874/80035898; -1 by Xa_Stop 80035738."
+    },
+    {
+      "address": "8008A35C",
+      "name": "g_XaTrackVolume",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-25: master * 80056BC8[track] / 127 (Xa_ApplyTrackVolume 80035C2C); re-applied by Xa_StopNow 80035900 after a fade; fade numerator 80035B94."
     },
     {
       "address": "8008A35D",
