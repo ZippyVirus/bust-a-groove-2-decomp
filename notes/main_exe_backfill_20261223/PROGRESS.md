@@ -32,3 +32,10 @@
 - Burst effects 15-19 share a helper here while retail repeats the loop in each routine, so they cannot match as is.
 - Fixed on the way: `compile_psyq` now gives maspsx no stdin. maspsx reads stdin when it is not a terminal, so a
   shell with an open pipe made every PsyQ build hang.
+
+## Step 5: batch 2, files with a CE part (in progress)
+
+- `mesh_prims.c` (30 functions), then `sound_core`, `actor_core`, `archive_core`, `memcard_retry`, `frame_core`,
+  `draw_helpers` and `xa_control` (35 functions): ledger now 135 functions, proof 127 of 127 units, 17 byte-exact.
+- `actor_core.c`'s ModelNode_ComposeTree (80013430) was not copied: `pose_tree.c` already has that routine as
+  `Object_BuildMatrices`. The ledger script now rejects two names for one address.
