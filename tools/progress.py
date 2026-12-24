@@ -27,8 +27,10 @@ OVERLAYS = (
     ('Character Select', 'character_select', 0x69FC - 0xAC), ('Endings', 'endings', 0x800956AC - 0x8008F858),
     # one copy per distinct module: 18 character builds at P1, costume 1, and the shared ending host
     ('Character overlays', 'character_overlays', 271136),
+    # one copy of each of the 13 stage modules
+    ('Stage overlays', 'stage_overlays', 443012),
 )
-# Other overlay code byte totals are not measured yet.
+# Code of a component with no ledger of its own (none now).
 OTHER_CODE_BYTES = {}
 
 START_MARKER = '<!-- progress:start -->'
@@ -122,8 +124,6 @@ def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None,
     whole_exact_bytes = sum(s['exact_bytes'] for s in components)
 
     whole_c = pct(whole_c_bytes, whole_code_bytes)
-    if not OTHER_CODE_BYTES:                       # the stage overlays are not measured
-        whole_c = f'{whole_c} (upper bound: stage overlays not counted yet)'
 
     lines = [
         '| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |',

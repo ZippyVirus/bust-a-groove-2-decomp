@@ -18,11 +18,16 @@ You need your own copy of the game; this repository contains no game data.
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 5 of 58 functions, 0.9% of bytes |
 | Endings | 3 reconstructed | 24,148 | 4.3% | 0.0% | 4.3% | 0 of 3 functions, 0.0% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 7 of 50 functions, 0.5% of bytes |
-| Whole game | - | 692,132 | 35.8% (upper bound: stage overlays not counted yet) | 6.5% | 28.2% | 6.7% |
+| Stage overlays | 77 reconstructed | 443,012 | 7.7% | 0.0% | 7.7% | 8 of 77 functions, 0.1% of bytes |
+| Whole game | - | 1,135,144 | 24.8% | 4.0% | 20.2% | 4.1% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the
 same kind of test (`python tools/overlay_diff.py character_select`).
+
+The [character overlays](decomp/character_overlays/coverage.md), [Shorty's stage](decomp/stage_overlays/coverage.md),
+[options menu](decomp/title/coverage.md) and parts of the [endings](decomp/endings/coverage.md) are in C too, each with a
+differential proof named in its coverage note.
 
 **Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ
 library code included. "In C" counts the retail functions written in C in `src/main_executable_retail/` whose

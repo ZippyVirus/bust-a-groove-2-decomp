@@ -294,6 +294,468 @@
           "name": "Stage11_InitCallback",
           "confidence": "Confirmed",
           "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
+        },
+        {
+          "entry": "801DB234",
+          "name": "ShortyStage_Setup",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DB388",
+          "name": "ShortyStage_Update",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DB430",
+          "name": "ShortyStage_StepDispatcher",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DB8EC",
+          "name": "ShortyStage_PostDrawBody",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DB8F4",
+          "name": "ShortyStage_SetupNodes",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBB84",
+          "name": "ShortyFx_InitCurtain",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBCC8",
+          "name": "ShortyFx_Curtain",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBE84",
+          "name": "ShortyFx_InitRibbons",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC034",
+          "name": "ShortyFx_Ribbons",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC31C",
+          "name": "ShortyFx_InitBalloon",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC3AC",
+          "name": "ShortyFx_Balloon",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC638",
+          "name": "ShortyFx_InitBeacons",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC704",
+          "name": "ShortyFx_Beacons",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC90C",
+          "name": "ShortyFx_Flock",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCB28",
+          "name": "ShortyFx_Fans",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCC10",
+          "name": "ShortyFx_ResetFlock",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCD40",
+          "name": "ShortyFx_FlockMove",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCE78",
+          "name": "ShortyFx_InitGateSwing",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCEA8",
+          "name": "ShortyFx_GateSwing",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD094",
+          "name": "ShortyFx_Signs",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD110",
+          "name": "ShortyFx_Lanterns",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD400",
+          "name": "ShortyFx_InitDoors",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD41C",
+          "name": "ShortyFx_Doors",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD5F0",
+          "name": "ShortyMover_Heading",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD65C",
+          "name": "ShortyTex_Scroll2",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD7AC",
+          "name": "ShortyTex_Scroll4",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD9EC",
+          "name": "ShortyFx_InitSigns",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDB44",
+          "name": "ShortyFx_SignQuads",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDD4C",
+          "name": "ShortyMover_StepPlatform",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDDE4",
+          "name": "ShortyMover_InitPlatform",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDF24",
+          "name": "ShortyFx_InitFireflies",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDF5C",
+          "name": "ShortyLift_Update",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE3D0",
+          "name": "ShortyFx_ResetFireflies",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE41C",
+          "name": "ShortyFx_SpawnFirefly",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE514",
+          "name": "ShortyFx_DrawFireflies",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE65C",
+          "name": "ShortyFx_LiftBob",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE71C",
+          "name": "ShortyMover_InitLift",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE8A8",
+          "name": "ShortyMover_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEB10",
+          "name": "Stepper",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEC68",
+          "name": "ShortyFx_InitPanels",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DF464",
+          "name": "ShortyFx_Panels",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DF8D4",
+          "name": "ShortyPanel_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFC7C",
+          "name": "ShortyFx_InitTrails",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFF4C",
+          "name": "ShortyFx_Trails",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0094",
+          "name": "ShortyBillboard_Base",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E02E8",
+          "name": "ShortyStrip_DrawRigged",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0718",
+          "name": "ShortyStrip_DrawWorld",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0A7C",
+          "name": "ShortyStage_SetNodeFlags",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0C50",
+          "name": "ShortyChain_Link",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0CD8",
+          "name": "ShortyChain_Follow",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0D70",
+          "name": "ShortyStage_ScrollTextures",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0F74",
+          "name": "ShortyStage_SetLightPreset",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1134",
+          "name": "ShortyBillboard_BaseXY",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1394",
+          "name": "ShortySky_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E17D8",
+          "name": "ShortySky_AddSprite",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1964",
+          "name": "ShortyFx_InitFeverFx",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1998",
+          "name": "ShortyFx_FeverFx",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1CF8",
+          "name": "ShortyFx_InitConfetti",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1E40",
+          "name": "ShortyFx_SpawnConfetti",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1EFC",
+          "name": "ShortyFx_DrawConfetti",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2050",
+          "name": "ShortyFx_InitSparks",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E21C8",
+          "name": "ShortyFx_SpawnSpark",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2334",
+          "name": "ShortyFx_DrawSparks",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E24C4",
+          "name": "Shorty_StageEventCamera",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E26F4",
+          "name": "Shorty_RigInverse",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2770",
+          "name": "Shorty_ToRigSpace",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E27D0",
+          "name": "ShortyFloor_LightRow",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2838",
+          "name": "ShortyFloor_ProjectRow",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2930",
+          "name": "ShortyFloor_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2C44",
+          "name": "ShortyFloor_Init",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2DAC",
+          "name": "ShortyStage_UpdateCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2DCC",
+          "name": "ShortyStage_PreDrawCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2DF4",
+          "name": "ShortyStage_PostDrawCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2E14",
+          "name": "ShortyStage_InitCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2E64",
+          "name": "ShortySprite_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E33F8",
+          "name": "ShortyStrip_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E3AFC",
+          "name": "ShortyBillboard_Rolled",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
         }
       ]
     }

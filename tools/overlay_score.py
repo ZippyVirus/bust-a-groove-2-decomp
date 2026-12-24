@@ -5,6 +5,7 @@ Writes decomp/<component>/byte_match.csv; a source CC1PSX does not compile is re
     python tools/overlay_score.py character_select
     python tools/overlay_score.py title --sources options.c     (keeps the other sources' rows)
     python tools/overlay_score.py character_overlays            (each function at the copy its ledger row names)
+    python tools/overlay_score.py stage_overlays                (Shorty's stage, the only one with a proof here)
 """
 import argparse
 import csv
@@ -43,9 +44,17 @@ def copy_jobs(ledger):
     return jobs
 
 
+def shorty_jobs(ledger):
+    """The same for Shorty's stage overlay (BUST2.BIN 242 item 0, at 801DB1B8)."""
+    import stage_decomp_harness as h
+    image, code = h.ram_image(), h.dbi_code(h.resolve(h.bust(), [242, 0]))
+    image[h.STAGE_BASE & 0x1FFFFF:(h.STAGE_BASE & 0x1FFFFF) + len(code)] = code
+    return [(source, ledger, image, None) for source in sorted((s.ROOT / 'src/stage_overlays_retail/shorty').glob('*.c'))]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('component', choices=sorted([*overlay_diff.COMPONENTS, 'character_overlays']))
+    ap.add_argument('component', choices=sorted([*overlay_diff.COMPONENTS, 'character_overlays', 'stage_overlays']))
     ap.add_argument('--sources', nargs='+', help='score only these files and keep the other rows')
     args = ap.parse_args()
     component = args.component
@@ -54,7 +63,12 @@ def main():
     with (folder / 'retail_ledger.csv').open(encoding='utf-8', newline='') as f:
         ledger = {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
     rows, failed = [], []
-    jobs = copy_jobs(ledger) if component == 'character_overlays' else component_jobs(component, args.sources, ledger)
+    if component == 'character_overlays':
+        jobs = copy_jobs(ledger)
+    elif component == 'stage_overlays':
+        jobs = shorty_jobs(ledger)
+    else:
+        jobs = component_jobs(component, args.sources, ledger)
     with tempfile.TemporaryDirectory(prefix='overlay_score_') as work:
         for source, names, image, ovl_base in jobs:
             s.main_exe_diff.executable = lambda: bytes(image[s.EXE_BASE & 0x1FFFFF:])
