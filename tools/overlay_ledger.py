@@ -33,8 +33,8 @@ def mark(text, scores):
 
 def add_names(doc, rows, proof):
     """Add the ledger rows an annotations file does not name yet, in the file's own layout."""
-    known = set(re.findall(r'"(?:entry|address)": "(80[0-9A-F]{6})"', json.dumps(doc)))
-    new = [r for r in rows if r['address'] not in known]
+    known = set(re.findall(r'"name": "(\w+)"', json.dumps(doc)))
+    new = [r for r in rows if r['name'] not in known]
     if 'sections' in doc:
         doc['sections'][0]['functions'] += [dict(entry=r['address'], name=r['name'], confidence='Confirmed',
                                                  comment=proof) for r in new]

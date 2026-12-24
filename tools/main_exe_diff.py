@@ -66,10 +66,18 @@ SCRATCH = [R.UC_MIPS_REG_V1, R.UC_MIPS_REG_T0, R.UC_MIPS_REG_T1, R.UC_MIPS_REG_T
 
 
 # ---- compile ---------------------------------------------------------------------------------------------------
-def addresses(src_text):
-    """{name: address} from declarations with an address comment in the source."""
+def addresses(src_text, ovl_base=None):
+    """{name: address} from declarations with an address comment in the source; `/* ovl+0x11F0 */` is relative to
+    the overlay copy's base (character overlays: one C for the P1 and P2 copies)."""
     out = {}
     for line in src_text.splitlines():
+        mo = re.search(r'/\*[^*]*?\bovl\+0x([0-9A-Fa-f]+)', line)
+        if mo and ovl_base is not None:
+            names = [n for n in re.findall(r'\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:\(|;|,|\[)', line.split('/*')[0])
+                     if n not in ('extern', 'const', 'void', 'int', 'static', 'struct')]
+            if names:
+                out.setdefault(names[0], ovl_base + int(mo[1], 16))
+            continue
         m = re.search(r'/\*[^*]*?\b(?:0x)?(80[0-9A-Fa-f]{6})\b', line)
         if not m or '(' not in line.split('/*')[0] and 'extern' not in line:
             continue
@@ -94,18 +102,19 @@ def source_text(src):
     return text
 
 
-def compile_unit(src, work, cflags=()):
+def compile_unit(src, work, cflags=(), ovl_base=None):
     """(blob bytes, {symbol: address}) for `src` linked at BLOB."""
     work.mkdir(parents=True, exist_ok=True)
     obj, elf, ld = work / 'u.o', work / 'u.elf', work / 'u.ld'
     tools = toolchain()
     subprocess.run([str(tools['gcc']), '-O2', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
-                    '-mno-abicalls', '-fno-pic', '-ffreestanding', '-fno-builtin', '-nostdlib', '-std=gnu99', '-w',
+                    '-mno-abicalls', '-fno-pic', '-ffreestanding',
+                    *([] if ovl_base is None else [f'-DOVL_BASE=0x{ovl_base:08X}u']), '-fno-builtin', '-nostdlib', '-std=gnu99', '-w',
                     '-fno-zero-initialized-in-bss', '-mno-check-zero-division', '-I', str(ROOT / 'include'), *cflags,
                     '-c', str(src), '-o', str(obj)], check=True)
     undef = [l.split()[-1] for l in subprocess.run([str(tools['nm']), '-u', str(obj)], capture_output=True, text=True,
                                                     check=True).stdout.splitlines() if l.strip()]
-    table_ = addresses(source_text(src))
+    table_ = addresses(source_text(src), ovl_base)
     missing = [u for u in undef if u not in table_]
     if missing:
         raise SystemExit(f'{src}: no address for {missing} (add an address comment to the declaration)')
@@ -293,7 +302,7 @@ def base_image():
 
 
 def run_unit(unit, states, work, image=None):
-    blob, syms = compile_unit(unit['source'], work / unit['name'], unit.get('cflags', ()))
+    blob, syms = compile_unit(unit['source'], work / unit['name'], unit.get('cflags', ()), unit.get('ovl_base'))
     ram = bytearray(image or base_image())
     reference = bytes(ram)
     ram[BLOB & 0x1FFFFF:(BLOB & 0x1FFFFF) + len(blob)] = blob

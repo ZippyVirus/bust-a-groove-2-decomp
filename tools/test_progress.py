@@ -173,6 +173,10 @@ class ProgressTests(unittest.TestCase):
             self.assertEqual(stats[name]['c_bytes'], stats[name]['synthetic_bytes'])
             self.assertLessEqual(stats[name]['c_bytes'], code_bytes)
         self.assertEqual(stats['Character Select']['functions'], 58)
+        import overlay_copies_diff
+        units = {u.get('symbol', u['name']) for u in overlay_copies_diff.load_units()}
+        with (Path(__file__).resolve().parents[1] / 'decomp/character_overlays/retail_ledger.csv').open(encoding='utf-8', newline='') as f:
+            self.assertEqual({r['name'] for r in csv.DictReader(f)}, units)
 
     def test_write_readme_between_markers_with_lf(self):
         readme_path = self.tmp / 'README.md'

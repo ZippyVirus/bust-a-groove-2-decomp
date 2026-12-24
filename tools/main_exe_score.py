@@ -30,14 +30,15 @@ def run(tool, *args):
     return subprocess.run([str(toolchain()[tool]), *args], capture_output=True, text=True, check=True).stdout
 
 
-def score(source, ledger, work):
+def score(source, ledger, work, ovl_base=None):
     """Rows for the ledger functions that `source` defines."""
     obj, elf, ld = work / f'{source.stem}.o', work / f'{source.stem}.elf', work / f'{source.stem}.ld'
-    compile_psyq(source, obj, includes=[ROOT / 'include', source.parent], function_sections=True)
+    compile_psyq(source, obj, includes=[ROOT / 'include', source.parent], function_sections=True,
+                 defines=[] if ovl_base is None else [f'OVL_BASE=0x{ovl_base:08X}u'])
     symbols = [line.split() for line in run('nm', str(obj)).splitlines()]
     defined = {p[-1] for p in symbols if len(p) == 3 and p[1] in 'Tt'}
     here = {name: ledger[name] for name in defined if name in ledger}
-    addresses = main_exe_diff.addresses(main_exe_diff.source_text(source))
+    addresses = main_exe_diff.addresses(main_exe_diff.source_text(source), ovl_base)
     undefined = [p[-1] for p in symbols if len(p) == 2 and p[0] == 'U']
     missing = [u for u in undefined if u not in addresses]
     if missing:
