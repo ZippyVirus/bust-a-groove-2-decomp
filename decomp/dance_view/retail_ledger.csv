@@ -1,3 +1,5 @@
 kind,address,name,bytes,build,verification
+function,8008F988,DanceView_ClipAvailable,128,C,synthetic
+function,8008FA08,DanceView_AimCamera,188,C,synthetic
 function,80091C30,DanceView_Init,300,C,synthetic
 function,80091D5C,DanceView_Start,1040,C,synthetic

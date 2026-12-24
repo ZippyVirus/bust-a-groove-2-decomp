@@ -12,10 +12,10 @@ You need your own copy of the game; this repository contains no game data.
 | Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
-| Dance View | 2 reconstructed | 10,212 | 13.1% | 0.0% | 13.1% | not scored |
+| Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
 | Title and Options | 19 reconstructed | 49,740 | 19.3% | 0.0% | 19.3% | 14 of 19 functions, 10.9% of bytes |
 | Main program | 198 reconstructed | 251,532 | 37.2% | 0.0% | 37.2% | 22 of 197 functions, 0.9% of bytes |
-| Whole game | - | 369,888 | 44.0% (upper bound: character and stage overlays not counted yet) | 12.2% | 29.8% | 12.1% |
+| Whole game | - | 369,888 | 44.1% (upper bound: character and stage overlays not counted yet) | 12.2% | 29.9% | 12.1% |
 <!-- progress:end -->
 
 **Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ

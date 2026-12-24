@@ -7,8 +7,8 @@
  * The overlay (12,028 bytes of body, 8008F6C0..800925BC):
  *   8008F6C0..8008F987  motion names FINISH1..FEVER5 and the viewer menu labels (NEUTRAL ROUTE RANDOM SPEED CAMERA MOVE
  *                       DISPLAY ZOOM OUT ZOOM IN BACK)
- *   8008F988, 8008FA08  helpers
- *   8008FAC4            DanceView_UpdateScene (menu, clip requests, camera, zoom, draw; not reconstructed here)
+ *   8008F988, 8008FA08  DanceView_ClipAvailable, DanceView_AimCamera (below)
+ *   8008FAC4            DanceView_UpdateScene (menu, clip requests, camera, zoom, draw; only its free camera is below)
  *   80091C30            DanceView_Init   (below; state 24's init 800354EC calls it)
  *   80091D5C            DanceView_Start  (below; state 25's update 80034FC8 calls it once the scene has loaded)
  *   8009216C..          data: motion-name pointers, menu clip numbers 800922C8 and lengths in beats 80092320, zoom limits
@@ -126,4 +126,181 @@ void DanceView_Start(void)
     Xa_Prepare(track & 0xFF);
     Xa_Play(track, 1);
     Unknown_80035AA8(1);
+}
+
+/* ---- Dance View's free camera (USA row 6), 2026-12-24, notes/dance_view_camera_20261224 (BAG2CE repository) ------
+ *
+ * MOVE CAMERA orbits the dancer. The state is three s16: yaw (800927C6), pitch (800927C8) and distance (800927CA),
+ * 4096 units a turn. Every frame DanceView_UpdateScene (8008FAC4) does this, in this order:
+ *   1. Exe_FrameUpdateA / Exe_FrameUpdateB draw the frame with the camera pose left by the frame before.
+ *   2. DanceView_FreeCameraPad turns the pad into new yaw, pitch and distance.
+ *   3. DanceView_FreeCameraPlace writes the look-at point (8005E4A8) and the eye (8005E538) for the next frame, and
+ *      DanceView_AimCamera turns the line between them into the view angles (8005E530).
+ * So nothing may write that pose between step 3 and the next frame's drawing.
+ *
+ * DanceView_ClipAvailable and DanceView_AimCamera are whole retail functions. The other two are blocks inside
+ * DanceView_UpdateScene, given here as functions; the rest of that function (menu, clips, text) is not here.
+ */
+typedef struct { s32 vx, vy, vz, pad; } DvVector;
+typedef struct { s16 vx, vy, vz, pad; } DvSVector;
+typedef struct { s16 m[3][3]; s32 t[3]; } DvMatrix;
+typedef struct { u16 held, pressed, unknown4, unknown6; } DvPad;      /* 8005FD60, one per side */
+
+extern s32  SquareRoot0(s32 value);                                    /* 800452DC */
+extern s32  ratan2(s32 y, s32 x);                                      /* 8004765C */
+extern void Camera_Reset(void);                                        /* 80014584 */
+extern void Matrix_FromAngles(DvSVector *angles, DvMatrix *out);       /* 8001EEF8 */
+extern void ApplyMatrixSV(DvMatrix *m, DvSVector *in, DvSVector *out); /* 80045D7C */
+
+extern u8 g_EndPoseCount[];                                            /* 80052B48, by character */
+extern u8 g_SoloClipCount[];                                           /* 80052B5C, Likely */
+extern u8 g_FeverClipCount[];                                          /* 80052B70 */
+extern DvVector g_CameraTarget;                                        /* 8005E4A8 */
+extern DvSVector g_CameraAngles;                                       /* 8005E530 */
+extern DvVector g_CameraPos;                                           /* 8005E538 */
+
+#define g_Pad               ((volatile DvPad *)0x8005FD60)
+#define g_FrameStep         RAM(s32, 0x8006EE8C)       /* 60 Hz ticks since the last frame */
+#define g_PauseMenuOpen     RAM(u8, 0x8008A322)
+#define g_DancerObjects     ((u8 *volatile *)0x80060E30)   /* [side * 2], [side * 2 + 1] a two-body dancer's second */
+#define DV_CameraMode       RAM(u8, 0x800927C5)        /* 0 menu, 1 free camera */
+#define DV_Yaw              RAM(s16, 0x800927C6)
+#define DV_Pitch            RAM(s16, 0x800927C8)
+#define DV_Distance         RAM(s16, 0x800927CA)
+#define DV_Display          RAM(u8, 0x800927F8)
+#define DV_CameraNo         RAM(s32, 0x80092800)       /* 0 the stage's own shot, n a ROUTE camera path, above RANDOM */
+#define DV_ZoomMax          ((const s16 *)0x80092458)  /* by stage kind */
+#define DV_ZoomMin          ((const s16 *)0x80092470)
+
+/* 8008F988: does this character have the motion clip? Ending poses, solo and Fever clips vary in number.
+ * NONMATCHING: 27 of 32 words with CC1PSX 2.95.2 -O2 -G0, same length; n and the clip index swap v0 and v1. */
+int DanceView_ClipAvailable(int character, int clip)
+{
+    int available = 1;
+    int n;
+
+    if (clip == 0x39) {
+        n = g_EndPoseCount[character];
+        available = available < n;
+    } else if (clip >= 0x4C && clip <= 0x4E) {
+        if ((int)g_SoloClipCount[character] <= clip - 0x4B)
+            available = 0;
+    } else if (clip >= 0x53 && clip <= 0x56) {
+        if ((int)g_FeverClipCount[character] <= clip - 0x52)
+            available = 0;
+    }
+    return available;
+}
+
+/* 8008FA08: view angles from the eye to a point. Pitch from the height over the flat distance, yaw from the flat
+ * direction, roll half a turn (the picture's y axis points down).
+ * NONMATCHING: retail also stores a register nobody has set (v0) at sp+0x10, a local that is never read (8008FA50).
+ * With that store imitated (volatile local = the length variable before it is set) 36 of 47 words match, same length;
+ * the rest is register choice. It is left out here: it has no effect. */
+void DanceView_AimCamera(DvVector *target)
+{
+    s32 dx = target->vx - g_CameraPos.vx;
+    s32 dz = target->vz - g_CameraPos.vz;
+    s32 dy = target->vy - g_CameraPos.vy;
+
+    g_CameraAngles.vx = -ratan2(dy, SquareRoot0(dx * dx + dz * dz));
+    g_CameraAngles.vy = -ratan2(dz, dx) + 0x400;
+    g_CameraAngles.vz = 0x800;
+}
+
+/* 8009067C..80090947, a block of DanceView_UpdateScene: the pad in MOVE CAMERA. Opposite directions held together
+ * cancel out. Speeds are per 60 Hz tick: 12 of 4096 yaw, 8 of 4096 pitch, 64 units of distance. */
+void DanceView_FreeCameraPad(void)
+{
+    volatile DvPad *pad;
+    int held, pressed, limit, kind;
+
+    if (g_PauseMenuOpen)
+        return;
+    pad = &g_Pad[g_ActiveSide];
+    held = pad->held;
+    if ((held & 0xA000) == 0xA000)
+        held &= ~0xA000;
+    if ((held & 0x5000) == 0x5000)
+        held &= ~0x5000;
+    if ((held & 0xA) == 0xA)
+        held &= ~0xA;
+    pressed = pad->pressed;
+    if (pressed & 0x20)                                 /* Circle: DISPLAY */
+        DV_Display ^= 1;
+    if (DV_Display && (pressed & 0x40)) {               /* Cross: BACK */
+        if (DV_CameraNo == 0)
+            Camera_Reset();
+        DV_CameraMode = 0;
+    }
+    if (held & 0x8000)                                  /* Left, Right */
+        DV_Yaw -= g_FrameStep * 12;
+    if (held & 0x2000)
+        DV_Yaw += g_FrameStep * 12;
+    if (held & 0x4000) {                                /* Down: lower, to the stage kind's own floor limit */
+        DV_Pitch += g_FrameStep * 8;
+        kind = g_StageObject[0];
+        limit = 0x380;
+        if (kind == 0 || kind == 5 || kind == 9 || kind == 11)
+            limit = 0;
+        else if (kind == 3)
+            limit = -0x100;
+        if (DV_Pitch > limit)
+            DV_Pitch = limit;
+    }
+    if (held & 0x1000) {                                /* Up */
+        DV_Pitch -= g_FrameStep * 8;
+        if (DV_Pitch < -0x380)
+            DV_Pitch = -0x380;
+    }
+    if (held & 8) {                                     /* R1: ZOOM OUT */
+        DV_Distance += g_FrameStep * 64;
+        if (DV_Distance > DV_ZoomMax[g_StageObject[0]])
+            DV_Distance = DV_ZoomMax[g_StageObject[0]];
+    }
+    if (held & 2) {                                     /* R2: ZOOM IN */
+        DV_Distance -= g_FrameStep * 64;
+        if (DV_Distance < DV_ZoomMin[g_StageObject[0]])
+            DV_Distance = DV_ZoomMin[g_StageObject[0]];
+    }
+}
+
+/* 80091A5C..80091BFF, the last block of DanceView_UpdateScene: the pose for the next frame. The look-at point is the
+ * dancer's body (+1524 x, +1538 y, +152C z); characters 10 and 14 are two bodies, seen from the middle of the two;
+ * 12, 14 and 16 are aimed off their own height. The eye is that point plus the distance turned by pitch and yaw. */
+void DanceView_FreeCameraPlace(u8 *dancer)
+{
+    DvSVector v;
+    DvMatrix m;
+    int side;
+
+    if (DV_CameraMode != 1)
+        return;
+    v.vx = DV_Pitch;
+    v.vy = DV_Yaw;
+    v.vz = 0;
+    Matrix_FromAngles(&v, &m);
+    v.vx = 0;
+    v.vy = 0;
+    v.vz = DV_Distance;
+    ApplyMatrixSV(&m, &v, &v);
+
+    g_CameraTarget.vx = *(s32 *)(dancer + 0x1524);
+    if (dancer[4] == 10 || dancer[4] == 14) {
+        side = g_ActiveSide;
+        g_CameraTarget.vx = (*(s32 *)(g_DancerObjects[side * 2] + 0x1524)
+                             + *(s32 *)(g_DancerObjects[side * 2 + 1] + 0x1524)) >> 1;
+    }
+    g_CameraTarget.vy = *(s32 *)(dancer + 0x1538);
+    if (dancer[4] == 14)
+        g_CameraTarget.vy = *(s32 *)(dancer + 0x1538) + 0x80;
+    if (dancer[4] == 12)
+        g_CameraTarget.vy = *(s32 *)(dancer + 0x1538) + 0x100;
+    if (dancer[4] == 16)
+        g_CameraTarget.vy = *(s32 *)(dancer + 0x1538) + 0x80;
+    g_CameraTarget.vz = *(s32 *)(dancer + 0x152C);
+    g_CameraPos.vx = g_CameraTarget.vx + v.vx;
+    g_CameraPos.vy = g_CameraTarget.vy + v.vy;
+    g_CameraPos.vz = g_CameraTarget.vz + v.vz;
+    DanceView_AimCamera(&g_CameraTarget);
 }
