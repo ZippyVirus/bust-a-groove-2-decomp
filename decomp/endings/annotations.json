@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "about": "Retail routines of the USA endings overlay.",
+  "externals": [
+    {
+      "address": "80091980",
+      "name": "Ending_RunOutro",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py endings."
+    },
+    {
+      "address": "80092450",
+      "name": "Ending_Init",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py endings."
+    },
+    {
+      "address": "80095258",
+      "name": "Ending_ExitToTitle",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py endings."
+    }
+  ]
+}

@@ -24,7 +24,7 @@ DANCE_VIEW_TEXT_BYTES = 10212
 TITLE_TEXT_BYTES = 0xC4B8 - 0x26C
 # Overlays proven by tools/overlay_diff.py: (table name, decomp folder, code bytes of the retail overlay).
 OVERLAYS = (
-    ('Character Select', 'character_select', 0x69FC - 0xAC),
+    ('Character Select', 'character_select', 0x69FC - 0xAC), ('Endings', 'endings', 0x800956AC - 0x8008F858),
 )
 # Other overlay code byte totals are not measured yet.
 OTHER_CODE_BYTES = {}

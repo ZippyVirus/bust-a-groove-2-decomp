@@ -1,0 +1,4 @@
+kind,address,name,bytes,build,verification
+function,80091980,Ending_RunOutro,80,C,synthetic
+function,80092450,Ending_Init,828,C,synthetic
+function,80095258,Ending_ExitToTitle,140,C,synthetic
