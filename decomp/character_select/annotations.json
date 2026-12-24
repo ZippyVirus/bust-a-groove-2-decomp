@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "about": "Retail routines of the USA character select overlay.",
+  "externals": [
+    {
+      "address": "8008F76C",
+      "name": "CharacterSelect_Init",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8008F9B0",
+      "name": "CharacterSelect_Update",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8008FBA8",
+      "name": "ScreenFade_UpdateExit",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8008FCE4",
+      "name": "SelectState_Setup",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8008FD04",
+      "name": "SelectCursors_Setup",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800900D4",
+      "name": "SelectState_Choosing",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090358",
+      "name": "StageSelect_Open",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090500",
+      "name": "SelectState_IconsFlyOut",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090670",
+      "name": "SelectState_EnterStageSelect",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800906A0",
+      "name": "SelectState_StageSelect",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090874",
+      "name": "StageSelect_Cancel",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800908D0",
+      "name": "SelectState_IconsReturn",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090B34",
+      "name": "SelectState_BeginExit",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090B50",
+      "name": "SelectState_ExitFade",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090D1C",
+      "name": "Challenger_Begin",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80090E6C",
+      "name": "SelectState_Challenger",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8009105C",
+      "name": "StageCursor_Input",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80091700",
+      "name": "StageSelect_TryCommit",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800917EC",
+      "name": "CharacterSelect_TryCommit",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80091998",
+      "name": "Selection_ApplyMirrorCostume",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80091A2C",
+      "name": "CommandMode_Input",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80091C4C",
+      "name": "CharacterCursor_Input",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092084",
+      "name": "Cursor_MarkIcon",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800920E0",
+      "name": "IconGrid_ClearCursorBits",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092100",
+      "name": "Portrait_Upload",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800921B8",
+      "name": "StagePreview_Upload",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092218",
+      "name": "IconGroup_SetPosition",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092228",
+      "name": "CharacterCursor_Init",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092274",
+      "name": "IconGrid_Initialize",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800926B4",
+      "name": "CharacterSelect_LoadUnlocks",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8009281C",
+      "name": "SelectAssets_Load",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092928",
+      "name": "SelectMusic_Start",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092988",
+      "name": "IconGrid_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092A94",
+      "name": "IconGrid_DrawCursor",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80092EB0",
+      "name": "PlayerPanel_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800932B0",
+      "name": "NameLabel_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80093610",
+      "name": "StagePanel_DrawPreview",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80093AD0",
+      "name": "StagePanel_DrawName",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80093D04",
+      "name": "CenterEmblem_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80093D90",
+      "name": "Profile_FormatText",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80093FB0",
+      "name": "Profile_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80094774",
+      "name": "FormatDecimal",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800948B8",
+      "name": "Heading_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80094A28",
+      "name": "PlayerTag_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80094B20",
+      "name": "PanelBackground_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80094BEC",
+      "name": "CommandModeLabel_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80094E78",
+      "name": "PlayerPanel_DrawChoosing",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095070",
+      "name": "PlayerPanel_DrawCommandMode",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8009527C",
+      "name": "PlayerPanel_DrawDecided",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095434",
+      "name": "Sprite_DrawWaveStrips",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095654",
+      "name": "PolyFT4_DrawScaledCentered",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095830",
+      "name": "PolyFT4_DrawRect",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "800959B8",
+      "name": "Tile_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095B24",
+      "name": "PolyFT4_DrawRotScaled",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095E24",
+      "name": "LineG2_Draw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "80095FC0",
+      "name": "Motion_AccelToward",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8009602C",
+      "name": "Motion_EaseToward",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    },
+    {
+      "address": "8009606C",
+      "name": "Motion_DecayVelocity",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_select."
+    }
+  ]
+}

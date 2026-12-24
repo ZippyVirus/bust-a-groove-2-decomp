@@ -1,0 +1,54 @@
+"""Bring an overlay component's records up to date from its ledger and scores: the ledger columns, the names in
+annotations.json and the NONMATCHING comment above every inexact function.
+
+    python tools/overlay_ledger.py character_select      (after tools/overlay_score.py)
+"""
+import csv
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTE = re.compile(r'/\* NONMATCHING \(CC1PSX[^\n]*\*/\n')
+
+
+def note(row):
+    delta = row['built_size'] - row['retail_size']
+    size = 'same size' if not delta else f'{abs(delta)} bytes {"longer" if delta > 0 else "shorter"}'
+    return (f'/* NONMATCHING (CC1PSX 2.95.2 -O2): {row["matching_words"]} of {row["total_words"]} words, '
+            f'{size}. */\n')
+
+
+def mark(text, scores):
+    """`text` with the right comment above each function `scores` (name -> row) says is inexact."""
+    text = NOTE.sub('', text)
+    for name, row in scores.items():
+        if not row['exact']:
+            text = re.sub(rf'^([A-Za-z_][^\n;=]*\b{name}\([^;{{]*\)\s*\{{)', lambda m: note(row) + m[1], text,
+                          count=1, flags=re.M)
+    return text
+
+
+def main(component):
+    folder = ROOT / 'decomp' / component
+    with (folder / 'byte_match.csv').open(encoding='utf-8', newline='') as f:
+        scores = {r['name']: {k: v if k == 'name' else v == 'yes' if k == 'exact' else int(v) for k, v in r.items()}
+                  for r in csv.DictReader(f)}
+    with (folder / 'retail_ledger.csv').open(encoding='utf-8', newline='') as f:
+        rows = list(csv.DictReader(f))
+    with (folder / 'retail_ledger.csv').open('w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, lineterminator='\n')
+        w.writerow(['kind', 'address', 'name', 'bytes', 'build', 'verification'])
+        w.writerows(['function', r['address'], r['name'], r['bytes'], 'C', 'synthetic'] for r in rows)
+    proof = f'Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py {component}.'
+    (folder / 'annotations.json').write_bytes((json.dumps(dict(
+        schema=1, about=f'Retail routines of the USA {component.replace("_", " ")} overlay.',
+        externals=[dict(address=r['address'], name=r['name'], confidence='Confirmed', evidence=proof)
+                   for r in rows]), indent=2) + '\n').encode('utf-8'))
+    for source in (ROOT / 'src' / f'{component}_retail').glob('*.c'):
+        source.write_bytes(mark(source.read_text(encoding='utf-8'), scores).encode('utf-8'))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

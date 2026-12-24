@@ -94,14 +94,14 @@ def source_text(src):
     return text
 
 
-def compile_unit(src, work):
+def compile_unit(src, work, cflags=()):
     """(blob bytes, {symbol: address}) for `src` linked at BLOB."""
     work.mkdir(parents=True, exist_ok=True)
     obj, elf, ld = work / 'u.o', work / 'u.elf', work / 'u.ld'
     tools = toolchain()
     subprocess.run([str(tools['gcc']), '-O2', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
                     '-mno-abicalls', '-fno-pic', '-ffreestanding', '-fno-builtin', '-nostdlib', '-std=gnu99', '-w',
-                    '-fno-zero-initialized-in-bss', '-mno-check-zero-division', '-I', str(ROOT / 'include'),
+                    '-fno-zero-initialized-in-bss', '-mno-check-zero-division', '-I', str(ROOT / 'include'), *cflags,
                     '-c', str(src), '-o', str(obj)], check=True)
     undef = [l.split()[-1] for l in subprocess.run([str(tools['nm']), '-u', str(obj)], capture_output=True, text=True,
                                                     check=True).stdout.splitlines() if l.strip()]
@@ -167,6 +167,8 @@ class Machine:
             v = regs[i] if i < 4 else int.from_bytes(uc.mem_read((sp + 4 * i) & 0x1FFFFFFF, 4), 'little')
             if isinstance(w, tuple):              # ('mem', n): the n bytes the pointer argument points at
                 args.append(bytes(uc.mem_read(v & 0x1FFFFFFF, w[1])))
+            elif w == 'str':                      # the NUL-terminated string it points at (up to 64 bytes)
+                args.append(bytes(uc.mem_read(v & 0x1FFFFFFF, 64)).split(b'\0')[0])
             elif w == 32 and STACK[0] <= v < STACK[1]:
                 args.append('stack')              # frame layouts differ between implementations
             else:
@@ -239,6 +241,8 @@ def compare(a, b, unit, states, seed):
     mask = np.ones(0x200000, dtype=bool)
     for lo, hi in (STACK, (SLOTS, SLOTS + 0x400), (BLOB, BLOB_END)):
         mask[lo & 0x1FFFFF:hi & 0x1FFFFF] = False
+    for addr in {*a.stubs, *b.stubs}:     # the stub code itself (its slot numbering differs between the sides)
+        mask[addr & 0x1FFFFF:(addr & 0x1FFFFF) + 12] = False
     rng = random.Random(seed)
     rmask = (1 << unit.get('ret', 32)) - 1
     for i in range(states):
@@ -252,7 +256,9 @@ def compare(a, b, unit, states, seed):
         except RuntimeError as exc:
             return f'state {i}: C: {exc}'
         if x['calls'] != y['calls']:
-            return f'state {i}: calls differ\n reference {x["calls"][:12]}\n C         {y["calls"][:12]}'[:2000]
+            k = next((k for k, (p, q) in enumerate(zip(x['calls'], y['calls'])) if p != q),
+                     min(len(x['calls']), len(y['calls'])))
+            return f'state {i}: calls differ at {k}\n reference {x["calls"][k:k + 3]}\n C         {y["calls"][k:k + 3]}'[:2000]
         if (x['v0'] & rmask) != (y['v0'] & rmask):
             return f'state {i}: v0 {x["v0"] & rmask:X} / {y["v0"] & rmask:X}'
         if x['saved'] != y['saved'] or x['sp'] != y['sp']:
@@ -287,7 +293,7 @@ def base_image():
 
 
 def run_unit(unit, states, work, image=None):
-    blob, syms = compile_unit(unit['source'], work / unit['name'])
+    blob, syms = compile_unit(unit['source'], work / unit['name'], unit.get('cflags', ()))
     ram = bytearray(image or base_image())
     reference = bytes(ram)
     ram[BLOB & 0x1FFFFF:(BLOB & 0x1FFFFF) + len(blob)] = blob

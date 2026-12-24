@@ -22,6 +22,10 @@ MAIN_BYTE_MATCH_PATH = ROOT / 'decomp/main_executable/byte_match.csv'
 MAIN_EXE_TEXT_BYTES = 0x3ED8C - 0x1700
 DANCE_VIEW_TEXT_BYTES = 10212
 TITLE_TEXT_BYTES = 0xC4B8 - 0x26C
+# Overlays proven by tools/overlay_diff.py: (table name, decomp folder, code bytes of the retail overlay).
+OVERLAYS = (
+    ('Character Select', 'character_select', 0x69FC - 0xAC),
+)
 # Other overlay code byte totals are not measured yet.
 OTHER_CODE_BYTES = {}
 
@@ -90,7 +94,14 @@ def format_component_row(name, functions_label, stats):
     )
 
 
-def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None):
+def load_overlay_stats(root=ROOT):
+    """[(table name, stats)] for every overlay of OVERLAYS that has a ledger."""
+    return [(name, load_ledger_stats(root / 'decomp' / folder / 'retail_ledger.csv', code_bytes,
+                                     root / 'decomp' / folder / 'byte_match.csv'))
+            for name, folder, code_bytes in OVERLAYS if (root / 'decomp' / folder / 'retail_ledger.csv').exists()]
+
+
+def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None, overlay_stats=()):
     components = [stats]
     if dance_view_stats is not None:
         components.append(dance_view_stats)
@@ -98,6 +109,7 @@ def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None)
         components.append(title_stats)
     if main_stats is not None:
         components.append(main_stats)
+    components += [s for _name, s in overlay_stats]
 
     # without a ledger of its own the main program still counts towards the whole
     unlisted_main = 0 if main_stats is not None else MAIN_EXE_TEXT_BYTES
@@ -124,6 +136,7 @@ def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None)
         lines.append(format_component_row('Title and Options', f"{title_stats['functions']} reconstructed", title_stats))
     if main_stats is not None:
         lines.append(format_component_row('Main program', f"{main_stats['functions']} reconstructed", main_stats))
+    lines += [format_component_row(name, f"{s['functions']} reconstructed", s) for name, s in overlay_stats]
     lines.append(
         (
             f'| Whole game | - | {whole_code_bytes:,} '
@@ -170,7 +183,7 @@ def main():
     if MAIN_LEDGER_PATH.exists():
         main_stats = load_ledger_stats(MAIN_LEDGER_PATH, MAIN_EXE_TEXT_BYTES, MAIN_BYTE_MATCH_PATH)
 
-    table = build_table(game_flow_stats, dance_view_stats, title_stats, main_stats)
+    table = build_table(game_flow_stats, dance_view_stats, title_stats, main_stats, load_overlay_stats())
     if args.write:
         target = args.write if args.write.is_absolute() else ROOT / args.write
         write_readme(target, table)

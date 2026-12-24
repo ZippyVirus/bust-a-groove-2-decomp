@@ -167,6 +167,13 @@ class ProgressTests(unittest.TestCase):
         older = {0x80011700, 0x80011758, 0x800118F4, 0x80011A04, 0x80011C3C, 0x80011F00, 0x80012084, 0x8001FF34}
         self.assertEqual(ledger - older - units, set())
 
+    def test_overlay_ledgers_match_their_units(self):
+        stats = dict(progress.load_overlay_stats())
+        for name, _folder, code_bytes in progress.OVERLAYS:
+            self.assertEqual(stats[name]['c_bytes'], stats[name]['synthetic_bytes'])
+            self.assertLessEqual(stats[name]['c_bytes'], code_bytes)
+        self.assertEqual(stats['Character Select']['functions'], 58)
+
     def test_write_readme_between_markers_with_lf(self):
         readme_path = self.tmp / 'README.md'
         original = (

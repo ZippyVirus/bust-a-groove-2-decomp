@@ -1,0 +1,44 @@
+# splat config for the retail Character Select overlay (BUST2.BIN entry 5, DBI header skipped).
+# Paths are relative to the repository root. Everything it writes goes under BAG2_build/decomp,
+# which git ignores: the assembly and the extracted bytes are game code and are never committed.
+# Run through tools/bag2_decomp.py (it extracts the bytes and the symbol list first).
+name: Character Select (USA retail reference)
+sha1: be2da351b8ec1098ff25f66da022da91063eb9a3
+options:
+  basename: character_select_retail
+  base_path: ../..
+  target_path: BAG2_build/decomp/character_select_retail/baserom.bin
+  platform: psx
+  compiler: GCC
+  asm_path: BAG2_build/decomp/character_select_retail/asm
+  src_path: src/character_select_retail
+  build_path: BAG2_build/decomp/character_select_retail/build
+  ld_script_path: BAG2_build/decomp/character_select_retail/character_select_retail.ld
+  symbol_addrs_path: BAG2_build/decomp/character_select_retail/symbol_addrs.txt
+  undefined_funcs_auto_path: BAG2_build/decomp/character_select_retail/undefined_funcs_auto.txt
+  undefined_syms_auto_path: BAG2_build/decomp/character_select_retail/undefined_syms_auto.txt
+  create_undefined_funcs_auto: True
+  create_undefined_syms_auto: True
+  use_legacy_include_asm: True
+  emit_subalign: False
+  generate_asm_macros_files: False
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
+  migrate_rodata_to_functions: True
+  find_file_boundaries: False
+  ld_bss_is_noload: True
+  ld_dependencies: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # No $gp-relative accesses in this overlay (checked 2026-11-07).
+segments:
+  - name: character_select
+    type: code
+    start: 0x0
+    vram: 0x8008F6C0
+    bss_size: 0x28
+    subsegments:
+      - [0x0000, rodata, character_select]
+      - [0x00AC, asm, character_select]
+      - [0x69FC, data, character_select]
+      - { start: 0x75FC, type: bss, vram: 0x80096CBC, name: character_select }
+  - [0x75FC]

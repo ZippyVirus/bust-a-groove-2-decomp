@@ -838,6 +838,12 @@ def pinned_starts(program):
     return out
 
 
+def archive_rows(archive):
+    """[(offset, size)] of BUST2.BIN's entries."""
+    count = struct.unpack_from('<I', archive, 4)[0]
+    return [struct.unpack_from('<II', archive, 8 + 8 * i) for i in range(count)]
+
+
 C_FUNCTION = re.compile(r'^(?:static\s+)?[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{', re.M)
 
 

@@ -3,6 +3,7 @@ BAG2CE header at import time, so `build title_retail` stopped)."""
 import ast
 import importlib
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -23,6 +24,14 @@ class BuildSources(unittest.TestCase):
         names |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         for name in sorted(names - set(THIRD_PARTY)):
             importlib.import_module(name)
+
+    def test_the_other_tools_find_what_they_use(self):
+        for path in TOOLS.glob('*.py'):
+            text = path.read_text(encoding='utf-8')
+            aliases = ['bag2_decomp'] + re.findall(r'^import bag2_decomp as (\w+)', text, re.M)
+            for name in re.findall(rf'\b(?:{"|".join(aliases)})\.([A-Za-z_]\w*)', text):
+                if name != 'py':
+                    self.assertTrue(hasattr(bag2_decomp, name), f'{path.name} uses bag2_decomp.{name}')
 
     def test_check_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
