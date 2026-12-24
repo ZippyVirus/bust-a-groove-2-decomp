@@ -1,30 +1,76 @@
-# Retail backfill: progress
+STATUS: DONE
 
-## Step 1: title build (done, abf21a5)
+# Retail backfill: result
 
-- `tools/bag2_decomp.py` lost its CE-only `select` program (ce_c units, relink and disc install);
-  `tools/ce_c_functions.py` and `tools/bag2_decomp_status.py` are deleted. `tests/test_build_sources.py` catches the
-  missing-header failure and a tool that uses a removed function.
-- `build title_retail` now runs, then reports 1 raw address (a jump table in the split's rodata keeps a case label's
-  number). Unchanged by this task; `report title_retail` scores 14 of 19 as before.
+Branch `gpan/retail-backfill-20261224`, pushed to `origin`. Not merged into `main`. Source read: BAG2CE `3f2081b2`.
 
-## Step 2: Character Select (done, 0e207e5)
+## Functions moved
 
-- 58 of 58 retail functions in `src/character_select_retail/`; `python tools/overlay_diff.py character_select`
-  passes 58/58 (2,000 generated states each). Mutation check: `Heading_Draw` y offset 16 to 17 failed, exit 1.
-- CC1PSX: 5 byte-exact, 53 `NONMATCHING`, 0 not scored.
+| Component | Functions | Behaviour proof (retail vs C) | Byte-exact | Scored, not exact | Not scored |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Character Select | 58 | 58/58, 2,000 states | 5 | 53 | 0 |
+| Options (in Title and Options) | 11 | 11/11, 2,000 states | 0 | 11 | 0 |
+| Endings | 3 | 3/3, 3,000 states | 0 | 3 | 0 |
+| Character overlays | 50 | 199/199 per-copy units, 1,000 states | 7 | 43 | 0 |
+| Stage overlays: Shorty | 77 | 77/77, 60 states | 8 | 69 | 0 |
+| Stage overlays: Comet billboards | 4 | 4/4, 300 states | 0 | 4 | 0 |
+| **Total** | **203** | all pass | **20** | **183** | **0** |
 
-## Step 3: options and title menus (done as far as BAG2CE has retail C)
+Whole game in C: 25.1% of 1,135,144 bytes (`python tools/progress.py`). All states are generated, not captured play.
 
-- 11 options routines in `src/title_retail/options.c` (popup, cursor, panel flash, input, sound page):
-  `python tools/overlay_diff.py title` passes 11/11 (2,000 states each). CC1PSX: 0 exact, 11 `NONMATCHING`.
-- Not moved: `Title_MenuUpdate` (`8009996C`): BAG2CE's `title_menu.c` mixes the CE mode box into the retail body
-  with no `BAG2CE` guard; `ce_pages.c` is CE; `Options_Init`, `Options_Update` and the other pages exist only as
-  CE rewrites or raw decompiler output.
+Step 1 (title build) is fixed in `abf21a5`: `tools/bag2_decomp.py` lost the CE-only `select` program that needed the
+missing Game Flow header, and `tests/test_build_sources.py` catches that kind of failure.
 
-## Step 4: endings (done as far as BAG2CE has compilable retail C)
+## Commands
 
-- `Ending_Init`, `Ending_RunOutro`, `Ending_ExitToTitle`: `python tools/overlay_diff.py endings` passes 3/3
-  (3,000 states each). CC1PSX: 0 exact, 3 `NONMATCHING`.
-- Not moved: `Ending_Update`, `Ending_DirectorCommand`, `EndingBank_Load`, the outro steps, subtitle and picture
-  passes (summaries or fragments in BAG2CE, `NOT recompilable source`); `ending_identity.c` is CE.
+```sh
+python tools/overlay_diff.py character_select      # also: title, endings
+python tools/overlay_copies_diff.py                # character overlays
+python tools/shorty_stage_diff.py                  # Shorty's stage
+python tools/comet_billboard_diff.py               # Comet's billboards
+python tools/overlay_score.py <component>          # CC1PSX scores; then tools/overlay_ledger.py
+python -m unittest shorty_stage_diff               # from tools/: the units plus 4 mutants that must fail
+```
+
+Each proof tool was shown to fail on one changed constant: `overlay_diff` (heading offset), `overlay_copies_diff`
+(an event number), `comet_billboard_diff` (the width divisor), `shorty_stage_diff` (its 4 mutants).
+
+## Not moved (no retail proof, or not retail code)
+
+- **Title menu:** `Title_MenuUpdate` mixes the CE mode box into the retail body with no `BAG2CE` guard.
+- **Options:** `ce_pages.c` is CE. `Options_Init`, `Options_Update` and the other pages are only CE rewrites or raw
+  decompiler output.
+- **Endings:** `Ending_Update`, `Ending_DirectorCommand`, `EndingBank_Load`, the outro steps and the subtitle and
+  picture passes are summaries or fragments, not whole functions. `ending_identity.c` is CE.
+- **Character overlays:** `heat_jammer_retail.c` and `kittyn_jammer_retail.c` have no proof unit.
+- **Stage overlays:** `comet_sky.c` and `comet_floor_grid.c` (BAG2CE only tests their CE speed replacements against
+  retail, not this C), `heat_camera_retail.c`, `heat_post_draw.c`, `shorty_camera_retail.c`.
+
+## For the reviewer
+
+- `tools/ce_c_functions.py`, `tools/bag2_decomp_status.py` and the `status` command are deleted (CE only).
+- `build title_retail` runs, then exits 1 on one raw address (a jump-table word the split leaves as a number).
+  `report title_retail` works (14 of 19). Not fixed here.
+- BAG2CE's `tools/test_shorty_stage_decomp.py` has a stale mutant (the math moved into `BILLBOARD_X`). Fixed in the
+  copy here; the BAG2CE file is unchanged.
+- The `gemini-chat` MCP server was not available in this session, so no step used it.
+
+## Questions for the user
+
+None blocking. One choice to check: the overlay rows count each distinct C function once, not once per disc copy.
+The denominators are one copy of each module: 271,136 bytes for character overlays (18 builds at P1, costume 1, plus
+the shared ending host) and 443,012 bytes for the 13 stage overlays. Sizes come from BAG2CE's vanilla inventory.
+
+## How it works
+
+- **Differential test:** run the untouched retail machine code and the compiled C in an emulator (Unicorn) from the
+  same memory. Compare every byte of RAM, the return value, the saved registers and the calls made, in order. Calls
+  to other routines are usually replaced by stubs, so one function is judged at a time.
+- **What it proves:** equal behaviour on the states tried. It can miss a path that no state reaches, which is why
+  each tool was also given a deliberately wrong constant.
+- **Byte match** is a separate claim: compile with the game's own compiler (CC1PSX 2.95.2) and compare instruction
+  words. Two programs can behave the same and still differ in bytes.
+- **Overlays:** code the game loads over a fixed RAM address when needed. Several overlays share an address, so an
+  address alone does not identify a function.
+- **Per-copy compilation:** a MIPS `jal` holds an absolute target, so the P1 and P2 copies of a character overlay are
+  different bytes. One C file is compiled once per load address (`-DOVL_BASE`).
