@@ -12,8 +12,10 @@ compared with retail around it.
 
     python tools/shorty_stage_diff.py            (BAG2_STAGE_STATES=n states per unit, default 60)
 """
+import atexit
 import os
 import random
+import shutil
 import struct
 import sys
 import tempfile
@@ -26,6 +28,7 @@ import stage_decomp_harness as H  # noqa: E402
 SRC = H.ROOT / 'src/stage_overlays_retail/shorty'
 STATES = int(os.environ.get('BAG2_STAGE_STATES', '60'))
 WORK = Path(tempfile.mkdtemp(prefix='shorty_stage_'))
+atexit.register(shutil.rmtree, WORK, True)
 
 # overlay state (src/stage_overlays_retail/shorty/shorty_stage_core.c)
 FLAGS = range(0x801E663C, 0x801E6646)
