@@ -40,3 +40,16 @@ Child 0 is a sound bank. Children 1 to 6 are 4-bit TIMs, in the order of `g_Rank
 
 A face is drawn as 34 x 19 texels: a 26 x 17 picture inside a frame in palette colour 3. Neighbouring faces share a
 frame edge, so they are 30 texels apart. Only the frame colour differs between the three command modes.
+
+## Options menu and sound page
+
+`src/title_retail/options.c` holds 11 routines: the popup, cursor, panel flash and input helpers
+(`800951E8..80097938`) and the sound page `Sound_OptionsPage` (`8009387C`).
+
+```sh
+python tools/overlay_diff.py title                     # 2,000 generated states per routine: tools/title_units/
+python tools/overlay_score.py title --sources options.c
+```
+
+None of the 11 is byte-exact yet. The states are synthetic. Not in C: `Options_Init`, `Options_Update` and the other
+pages, which BAG2CE only has as CE rewrites or raw decompiler output.

@@ -118,6 +118,72 @@
           "name": "Ranking_DrawNumber",
           "confidence": "Confirmed",
           "comment": "Seven decimal digits; leading zeros skipped."
+        },
+        {
+          "entry": "800951E8",
+          "name": "Options_PopupAnimateOpen",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80096254",
+          "name": "Options_TransitionUpdate",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "8009636C",
+          "name": "Options_TransitionStart",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "8009638C",
+          "name": "Options_TransitionAtPeak",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80097538",
+          "name": "Options_InputUp",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "800976E0",
+          "name": "Options_InputDown",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80097888",
+          "name": "Options_PopupInputUp",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80097920",
+          "name": "Options_PopupInputDown",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80095E90",
+          "name": "Options_DrawCursor",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80096990",
+          "name": "Options_DrawPopupFrame",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "8009387C",
+          "name": "Sound_OptionsPage",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
         }
       ],
       "labels": [

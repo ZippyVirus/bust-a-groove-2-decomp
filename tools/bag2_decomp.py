@@ -778,7 +778,8 @@ def match_functions(program, compiler=None):
     # tracked: tools/progress.py counts the exact functions from it
     component = ROOT / 'decomp' / program.removesuffix('_retail')
     if component.is_dir():
-        (component / 'byte_match.csv').write_bytes(match_report.format_csv(rows).encode('utf-8'))
+        path = component / 'byte_match.csv'      # rows of routines scored elsewhere (overlay_score) stay
+        path.write_bytes(match_report.format_csv(match_report.merge_csv(path, rows)).encode('utf-8'))
 
 
 def elf_sections(elf):

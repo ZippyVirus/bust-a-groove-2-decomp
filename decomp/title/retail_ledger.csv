@@ -18,3 +18,14 @@ function,80091ED4,NameEntry_LetterAt,48,C,synthetic
 function,80091F04,NameEntry_IndexOf,92,C,synthetic
 function,80091F60,Ranking_DrawText,652,C,synthetic
 function,800921EC,Ranking_DrawNumber,700,C,synthetic
+function,800951E8,Options_PopupAnimateOpen,244,C,synthetic
+function,80096254,Options_TransitionUpdate,280,C,synthetic
+function,8009636C,Options_TransitionStart,32,C,synthetic
+function,8009638C,Options_TransitionAtPeak,68,C,synthetic
+function,80097538,Options_InputUp,424,C,synthetic
+function,800976E0,Options_InputDown,424,C,synthetic
+function,80097888,Options_PopupInputUp,152,C,synthetic
+function,80097920,Options_PopupInputDown,168,C,synthetic
+function,80095E90,Options_DrawCursor,964,C,synthetic
+function,80096990,Options_DrawPopupFrame,1732,C,synthetic
+function,8009387C,Sound_OptionsPage,4600,C,synthetic

@@ -76,3 +76,14 @@ Title BSS,80191A92,g_EntryFade,global,Confirmed,sine angle of the fade
 Title BSS,80191A98,g_EntryRepeat,global,Confirmed,hold counters of Right and Left
 Title BSS,80191AA0,g_DigitU,global,Confirmed,written only
 Title BSS,80191AA1,g_DigitV,global,Confirmed,written only
+Title and Options,800951E8,Options_PopupAnimateOpen,function,Confirmed,options menu routine
+Title and Options,80095E90,Options_DrawCursor,function,Confirmed,options menu routine
+Title and Options,80096254,Options_TransitionUpdate,function,Confirmed,options menu routine
+Title and Options,8009636C,Options_TransitionStart,function,Confirmed,options menu routine
+Title and Options,8009638C,Options_TransitionAtPeak,function,Confirmed,options menu routine
+Title and Options,80096990,Options_DrawPopupFrame,function,Confirmed,options menu routine
+Title and Options,80097538,Options_InputUp,function,Confirmed,options menu routine
+Title and Options,800976E0,Options_InputDown,function,Confirmed,options menu routine
+Title and Options,80097888,Options_PopupInputUp,function,Confirmed,options menu routine
+Title and Options,80097920,Options_PopupInputDown,function,Confirmed,options menu routine
+Title and Options,8009387C,Sound_OptionsPage,function,Confirmed,options menu routine

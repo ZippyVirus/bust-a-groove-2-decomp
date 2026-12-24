@@ -5,59 +5,24 @@ The stubs of a routine are the targets of every `jal` in its retail bytes (plus 
 routine that calls through it), with argument widths read from the C prototypes. A state is one random but
 self-consistent select screen: indices stay inside their tables, everything else is arbitrary.
 """
-import csv
-import re
 import struct
 from pathlib import Path
 import main_exe_diff as m
 import overlay_diff
+import overlay_units
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src/character_select_retail'
 HEADERS = [ROOT / 'include/bag2_select_externals.h', ROOT / 'include/bag2_select_functions.h']
 
-LEDGER = {}
-with (ROOT / 'decomp/character_select/retail_ledger.csv').open(encoding='utf-8', newline='') as f:
-    for r in csv.DictReader(f):
-        LEDGER[r['name']] = (int(r['address'], 16), int(r['bytes']))
-
-WIDTHS = {'u8': 8, 's8': 8, 'char': 8, 'u16': 16, 's16': 16, 'short': 16}
-PROTOTYPE = re.compile(r'^([\w ]+?[\s\*]+)(\w+)\s*\(([^;{]*)\)\s*;\s*/\*\s*(80[0-9A-F]{6})\s*\*/', re.M | re.S)
-
-
-def width(param):
-    if '*' in param:
-        return 32
-    return WIDTHS.get((param.split() or ['int'])[0].replace('const', '').strip() or 'int', 32)
-
-
-PROTOS = {}                                   # name -> (address, argument widths, return width)
-for header in HEADERS:
-    for result, name, params, address in PROTOTYPE.findall(header.read_text(encoding='utf-8')):
-        params = [p.strip() for p in params.split(',') if p.strip() not in ('', 'void')]
-        ret = 0 if result.strip() == 'void' else width(result.strip())
-        PROTOS[name] = (int(address, 16), tuple(width(p) for p in params), ret)
-BY_ADDRESS = {v[0]: k for k, v in PROTOS.items()}
+LEDGER = overlay_units.ledger(ROOT / 'decomp/character_select/retail_ledger.csv')
+PROTOS = overlay_units.prototypes(HEADERS)
 
 IMAGE = overlay_diff.overlay_image(overlay_diff.COMPONENTS['character_select'])
 
 
 def word(a):
     return struct.unpack_from('<I', IMAGE, a & 0x1FFFFF)[0]
-
-
-def callees(name):
-    start, size = LEDGER[name]
-    out = {}
-    for a in range(start, start + size, 4):
-        w = word(a)
-        if w >> 26 == 3:                      # jal
-            t = 0x80000000 | (w & 0x3FFFFFF) << 2
-            n = BY_ADDRESS.get(t)
-            if n is None:
-                raise SystemExit(f'{name}: retail calls {t:08X}, which has no prototype')
-            out[n] = (t, PROTOS[n][1])
-    return out
 
 
 # ---- states --------------------------------------------------------------------------------------------------
@@ -256,24 +221,11 @@ def state_for(name):
     return make
 
 
-def defined():
-    """routine name -> source file that defines it."""
-    out = {}
-    for source in sorted(SRC.glob('*.c')):
-        for name in re.findall(r'^[A-Za-z][\w \*]*?\b(\w+)\([^;{]*\)\s*\{', source.read_text(encoding='utf-8'), re.M):
-            if name in LEDGER:
-                out[name] = source
-    return out
-
-
 UNITS = []
-for _name, _source in defined().items():
-    _stubs = callees(_name)
+for _name, _source in overlay_units.defined(SRC.glob('*.c'), LEDGER).items():
+    _stubs = overlay_units.callees(IMAGE, LEDGER, PROTOS, _name)
     if _name == 'CharacterSelect_Update':      # calls SelectStateHandlers[state] through the table
         for _i in range(7):
-            _a = word(0x80096A78 + 4 * _i)
-            _stubs[f'handler_{_i}'] = (_a, ())
+            _stubs[f'handler_{_i}'] = (word(0x80096A78 + 4 * _i), ())
     UNITS.append(dict(name=_name, entry=LEDGER[_name][0], source=_source, state=state_for(_name), stubs=_stubs,
-                      ret=PROTOS[_name][2],
-                      cflags=['-fno-inline', '-fno-inline-small-functions', '-fno-inline-functions-called-once',
-                              '-fno-ipa-sra', '-fno-ipa-cp', '-fno-ipa-ra', '-fno-ipa-icf', '-fno-ipa-pure-const']))
+                      ret=PROTOS[_name][2], cflags=overlay_units.CFLAGS))

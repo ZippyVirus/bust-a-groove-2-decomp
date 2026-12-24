@@ -17,7 +17,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
 import main_exe_diff as m  # noqa: E402
 
-COMPONENTS = {'character_select': 5}          # BUST2.BIN entry
+COMPONENTS = {'character_select': 5, 'title': 2}          # BUST2.BIN entry
 
 
 def overlay_image(entry):

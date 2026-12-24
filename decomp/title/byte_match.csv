@@ -7,6 +7,16 @@ NameEntry_PickEnd,604,604,151,151,yes
 NameEntry_PickLetter,1320,1320,330,330,yes
 NameEntry_Step,260,260,65,65,yes
 NameEntry_Update,448,448,108,112,no
+Options_DrawCursor,964,464,1,241,no
+Options_DrawPopupFrame,1732,992,2,433,no
+Options_InputDown,424,448,1,112,no
+Options_InputUp,424,432,4,108,no
+Options_PopupAnimateOpen,244,300,1,75,no
+Options_PopupInputDown,168,156,4,42,no
+Options_PopupInputUp,152,132,4,38,no
+Options_TransitionAtPeak,68,68,3,17,no
+Options_TransitionStart,32,36,0,9,no
+Options_TransitionUpdate,280,312,17,78,no
 Ranking_Close,76,76,19,19,yes
 Ranking_DrawHeading,1036,1036,259,259,yes
 Ranking_DrawNumber,700,700,171,175,no
@@ -18,3 +28,4 @@ Ranking_SlideBounce,92,92,23,23,yes
 Ranking_SlideIn,72,72,18,18,yes
 Ranking_SlideStep,616,616,154,154,yes
 Ranking_Update,376,376,94,94,yes
+Sound_OptionsPage,4600,1796,18,1150,no

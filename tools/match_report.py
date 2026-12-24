@@ -317,3 +317,10 @@ def main(argv=None):
 
 if __name__ == '__main__':
     sys.exit(main())
+
+
+def merge_csv(path, rows):
+    """`rows` plus the rows of the score file at `path` for other functions, by name."""
+    names = {r['name'] for r in rows}
+    old = [r for r in read_csv(path) if r['name'] not in names] if path.is_file() else []
+    return sorted(old + list(rows), key=lambda r: r['name'])
