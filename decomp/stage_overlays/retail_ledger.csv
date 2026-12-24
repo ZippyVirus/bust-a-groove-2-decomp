@@ -76,3 +76,7 @@ function,801E2E14,ShortyStage_InitCallback,80,C,synthetic
 function,801E2E64,ShortySprite_Draw,1428,C,synthetic
 function,801E33F8,ShortyStrip_Draw,1796,C,synthetic
 function,801E3AFC,ShortyBillboard_Rolled,1012,C,synthetic
+function,801DFD2C,CometBillboard_Base,608,C,synthetic
+function,801E0744,CometBillboard_Turned,928,C,synthetic
+function,801E28A0,CometBillboard_TurnedCam,956,C,synthetic
+function,801E2D68,CometBillboard_BaseH,640,C,synthetic

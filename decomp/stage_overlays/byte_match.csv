@@ -1,4 +1,8 @@
 name,retail_size,built_size,matching_words,total_words,exact
+CometBillboard_Base,608,588,3,152,no
+CometBillboard_BaseH,640,656,0,164,no
+CometBillboard_Turned,928,836,4,232,no
+CometBillboard_TurnedCam,956,872,8,239,no
 ShortyBillboard_Base,596,588,2,149,no
 ShortyBillboard_BaseXY,608,588,3,152,no
 ShortyBillboard_Rolled,1012,1032,5,258,no

@@ -5,7 +5,7 @@ Writes decomp/<component>/byte_match.csv; a source CC1PSX does not compile is re
     python tools/overlay_score.py character_select
     python tools/overlay_score.py title --sources options.c     (keeps the other sources' rows)
     python tools/overlay_score.py character_overlays            (each function at the copy its ledger row names)
-    python tools/overlay_score.py stage_overlays                (Shorty's stage, the only one with a proof here)
+    python tools/overlay_score.py stage_overlays                (Shorty's stage and Comet's billboards)
 """
 import argparse
 import csv
@@ -44,12 +44,16 @@ def copy_jobs(ledger):
     return jobs
 
 
-def shorty_jobs(ledger):
-    """The same for Shorty's stage overlay (BUST2.BIN 242 item 0, at 801DB1B8)."""
+def stage_jobs(ledger):
+    """The same for the stage overlays with C here (BUST2.BIN entry, item 0, at 801DB1B8)."""
     import stage_decomp_harness as h
-    image, code = h.ram_image(), h.dbi_code(h.resolve(h.bust(), [242, 0]))
-    image[h.STAGE_BASE & 0x1FFFFF:(h.STAGE_BASE & 0x1FFFFF) + len(code)] = code
-    return [(source, ledger, image, None) for source in sorted((s.ROOT / 'src/stage_overlays_retail/shorty').glob('*.c'))]
+    jobs = []
+    for folder, entry in (('shorty', 242), ('comet', 233)):
+        image, code = h.ram_image(), h.dbi_code(h.resolve(h.bust(), [entry, 0]))
+        image[h.STAGE_BASE & 0x1FFFFF:(h.STAGE_BASE & 0x1FFFFF) + len(code)] = code
+        jobs += [(source, ledger, image, None)
+                 for source in sorted((s.ROOT / 'src/stage_overlays_retail' / folder).glob('*.c'))]
+    return jobs
 
 
 def main():
@@ -66,7 +70,7 @@ def main():
     if component == 'character_overlays':
         jobs = copy_jobs(ledger)
     elif component == 'stage_overlays':
-        jobs = shorty_jobs(ledger)
+        jobs = stage_jobs(ledger)
     else:
         jobs = component_jobs(component, args.sources, ledger)
     with tempfile.TemporaryDirectory(prefix='overlay_score_') as work:

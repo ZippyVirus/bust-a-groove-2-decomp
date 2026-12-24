@@ -756,6 +756,30 @@
           "name": "ShortyBillboard_Rolled",
           "confidence": "Confirmed",
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFD2C",
+          "name": "CometBillboard_Base",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E0744",
+          "name": "CometBillboard_Turned",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E28A0",
+          "name": "CometBillboard_TurnedCam",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2D68",
+          "name": "CometBillboard_BaseH",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
         }
       ]
     }

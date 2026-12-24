@@ -7,6 +7,7 @@
 #define SHORTY_BILLBOARD_BODY_H
 
 /* 801E0094: a billboard standing on its point (see shorty_stage_panels.c for the size formula), OT entry otz - 0x60 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 149 words, 8 bytes shorter. */
 void ShortyBillboard_Base(u32 r, u32 g, u32 b, SVECTOR *pos, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage,
                           s32 scale, s32 semi, u32 *ot)
 {
@@ -49,6 +50,7 @@ void ShortyBillboard_Base(u32 r, u32 g, u32 b, SVECTOR *pos, u8 u, u8 v, u16 clu
 }
 
 /* 801E3AFC: a billboard spanned between two points (top and base), its width turned by the camera roll */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 258 words, 20 bytes longer. */
 void ShortyBillboard_Rolled(u32 r, u32 g, u32 b, SVECTOR *top, SVECTOR *base, u8 u, u8 v, u16 clut, s16 w, s16 h,
                             u16 tpage, s32 scale, s32 semi, u32 *ot, u8 flip)
 {
