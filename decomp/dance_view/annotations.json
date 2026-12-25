@@ -21,19 +21,109 @@
           "entry": "8008FAC4",
           "name": "DanceView_UpdateScene",
           "confidence": "Likely",
-          "comment": "Per-frame viewer menu, move requests, camera, zoom and drawing. Unreconstructed.",
-          "evidence": "Retail menu strings at 8008F928 and Actor_RequestClip calls at 80090B68..80090BAC."
+          "comment": "Per-frame viewer: draws the frame (Exe_FrameUpdateA/B), then menu, clip requests, camera and text. MOVE CAMERA (800927C5 == 1) sets the pose for the NEXT frame at its end. C exists for the free camera blocks 8009067C..80090947 (pad) and 80091A5C..80091BFF (pose); the rest is not reconstructed.",
+          "evidence": "Menu strings 8008F928, Actor_RequestClip calls 80090B68..80090BAC. USA row 6 bytes run against the C by tools/dance_view_diff.py in the vanilla repository, 2026-12-24: pad block 2,000 of 2,000, pose block 1,000 of 1,000."
+        },
+        {
+          "entry": "8008F988",
+          "name": "DanceView_ClipAvailable",
+          "confidence": "Confirmed",
+          "comment": "(character, clip): clip 39 needs more than one ending pose, 4C..4E a solo clip count and 53..56 a Fever clip count above clip - 4B / clip - 52; any other clip is available.",
+          "evidence": "USA row 6 bytes run against the C by tools/dance_view_diff.py in the vanilla repository, 2026-12-24: 2,560 of 2,560 inputs. Byte match: NONMATCHING 27/32 (CC1PSX 2.95.2)."
+        },
+        {
+          "entry": "8008FA08",
+          "name": "DanceView_AimCamera",
+          "confidence": "Confirmed",
+          "comment": "(point): view angles 8005E530 from the eye 8005E538 to the point: pitch -ratan2(dy, flat distance), yaw 400 - ratan2(dz, dx), roll 800.",
+          "evidence": "USA row 6 bytes run against the C by tools/dance_view_diff.py in the vanilla repository, 2026-12-24: 500 of 500. Byte match: NONMATCHING, 36/47 (CC1PSX 2.95.2) only with retail's unused stack store imitated, which the C leaves out."
         }
       ],
       "labels": [
-        {"address": "800927EE", "name": "DanceView_Speed", "confidence": "Confirmed", "comment": "u16 ticks per beat, initially 30."},
-        {"address": "800927C0", "name": "DanceView_RouteCount", "confidence": "Confirmed", "comment": "Entries in the ROUTE list."},
-        {"address": "800925C0", "name": "DanceView_RouteList", "confidence": "Confirmed", "comment": "8 bytes per entry: clip data word, zero halfword, clip number and padding."},
-        {"address": "8009258C", "name": "DanceView_RouteLists", "confidence": "Confirmed", "comment": "Pointers to the ROUTE clip lists, positive bytes followed by a terminator."},
-        {"address": "800922C8", "name": "DanceView_MenuClips", "confidence": "Likely", "comment": "Clip number per motion-menu entry."},
-        {"address": "80092320", "name": "DanceView_MenuBeats", "confidence": "Likely", "comment": "Length in beats per motion-menu entry."},
-        {"address": "80092458", "name": "DanceView_ZoomMax", "confidence": "Likely", "comment": "s16 per stage kind."},
-        {"address": "80092470", "name": "DanceView_ZoomMin", "confidence": "Likely", "comment": "s16 per stage kind."}
+        {
+          "address": "800927EE",
+          "name": "DanceView_Speed",
+          "confidence": "Confirmed",
+          "comment": "u16 ticks per beat, initially 30."
+        },
+        {
+          "address": "800927C0",
+          "name": "DanceView_RouteCount",
+          "confidence": "Confirmed",
+          "comment": "Entries in the ROUTE list."
+        },
+        {
+          "address": "800925C0",
+          "name": "DanceView_RouteList",
+          "confidence": "Confirmed",
+          "comment": "8 bytes per entry: clip data word, zero halfword, clip number and padding."
+        },
+        {
+          "address": "8009258C",
+          "name": "DanceView_RouteLists",
+          "confidence": "Confirmed",
+          "comment": "Pointers to the ROUTE clip lists, positive bytes followed by a terminator."
+        },
+        {
+          "address": "800922C8",
+          "name": "DanceView_MenuClips",
+          "confidence": "Likely",
+          "comment": "Clip number per motion-menu entry."
+        },
+        {
+          "address": "80092320",
+          "name": "DanceView_MenuBeats",
+          "confidence": "Likely",
+          "comment": "Length in beats per motion-menu entry."
+        },
+        {
+          "address": "80092458",
+          "name": "DanceView_ZoomMax",
+          "confidence": "Likely",
+          "comment": "s16 per stage kind."
+        },
+        {
+          "address": "80092470",
+          "name": "DanceView_ZoomMin",
+          "confidence": "Likely",
+          "comment": "s16 per stage kind."
+        },
+        {
+          "address": "800927C5",
+          "name": "DanceView_CameraMode",
+          "confidence": "Confirmed",
+          "comment": "u8: 0 menu, 1 MOVE CAMERA."
+        },
+        {
+          "address": "800927C6",
+          "name": "DanceView_Yaw",
+          "confidence": "Confirmed",
+          "comment": "s16, 4096 a turn; Left/Right 12 a tick."
+        },
+        {
+          "address": "800927C8",
+          "name": "DanceView_Pitch",
+          "confidence": "Confirmed",
+          "comment": "s16; Up/Down 8 a tick, -380 to a floor limit by stage kind."
+        },
+        {
+          "address": "800927CA",
+          "name": "DanceView_Distance",
+          "confidence": "Confirmed",
+          "comment": "s16; R1/R2 40 (hex) a tick, between DanceView_ZoomMin and ZoomMax."
+        },
+        {
+          "address": "800927F8",
+          "name": "DanceView_Display",
+          "confidence": "Confirmed",
+          "comment": "u8: menu text shown, toggled by Circle."
+        },
+        {
+          "address": "80092800",
+          "name": "DanceView_CameraNo",
+          "confidence": "Confirmed",
+          "comment": "s32: 0 the stage's own shot, 1..RouteCount a camera path of the ROUTE list (Camera_PlaySlot), above that RANDOM."
+        }
       ]
     }
   ]

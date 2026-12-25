@@ -2,7 +2,7 @@ STATUS: DONE
 
 # Retail backfill: result
 
-Branch `gpan/retail-backfill-20261224`, pushed to `origin`. Not merged into `main`. Source read: BAG2CE `3f2081b2`.
+Branch `gpan/retail-backfill-20261224`, pushed to `origin`. Reviewed and merged into `main` on 2026-12-25. Source read: BAG2CE `3f2081b2`.
 
 ## Functions moved
 
@@ -74,3 +74,14 @@ the shared ending host) and 443,012 bytes for the 13 stage overlays. Sizes come 
   address alone does not identify a function.
 - **Per-copy compilation:** a MIPS `jal` holds an absolute target, so the P1 and P2 copies of a character overlay are
   different bytes. One C file is compiled once per load address (`-DOVL_BASE`).
+
+## Review before the merge (2026-12-25)
+
+- All six proof commands were rerun from this worktree with `BAG2_PROJECT` set to the BAG2CE folder: all exit 0, with the
+  default state counts (lower than some counts in the table above).
+- What a pass means: the main memory outside masked areas, the saved registers, the masked return value and the
+  sequence of stubbed calls agree on the generated states. It is not a proof for every possible input.
+- Not compared: register v1, the contents of buffers passed on the stack to stubs, and v0 of routines declared void.
+  `main_exe_diff.py` compares scratchpad and GTE state only for units that ask for it.
+- `ShortyFloor_Draw` 801E2930 drew nothing in any state (`draws=False`), so its drawing path is not shown to be tested.
+  It is dead code in Shorty's overlay. The other routines marked `draws=True` each drew in at least one state.

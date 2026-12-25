@@ -3,8 +3,11 @@
 Source: BAG2CE `0f3aa0a16`, `decomp/dance_view/readable/dance_view_retail.c`.
 The split config pins USA BUST2.BIN row 6; the overlay body starts at
 `0x8008F6C0` and the text spans `0x8008F988..0x8009216C` (end exclusive,
-10,212 bytes). The two functions in the ledger account for 1,340 bytes of
-retail text. The frame update and other helpers remain outside this import.
+10,212 bytes). The four functions in the ledger account for 1,656 bytes of
+retail text. The C also has the two free-camera blocks of the frame update
+`DanceView_UpdateScene` (`8009067C..80090948` and `80091A5C..80091C00`, 1,136
+bytes, not in the ledger because the function is not whole). Its menu, clip
+requests and text remain outside this import.
 
 ```sh
 python tools/bag2_decomp.py split dance_view_retail
@@ -25,3 +28,12 @@ The Init routine packs the selected character and costume into one byte
 8-byte clip records, sets the speed to 30 ticks per beat and starts the song.
 The CE replacement, song-selection marker and patched tempo behavior are
 excluded.
+
+The free camera (2026-12-24) is tested in the same run: `DanceView_ClipAvailable`
+2,560 inputs, `DanceView_AimCamera` 500, the pad block 2,000 and the pose block
+1,000 random states, all equal in memory, calls and results. The blocks run from
+the middle of the original function with its registers set by hand. Four wrong
+versions of the C were each caught. Byte match with CC1PSX 2.95.2 -O2 -G0:
+none exact; `DanceView_ClipAvailable` 27 of 32 words, `DanceView_AimCamera` 36
+of 47 once retail's unused stack store is imitated (the committed C leaves it
+out). Both then have the right length with other register choices.

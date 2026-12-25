@@ -1,4 +1,6 @@
 component,address,name,kind,confidence,evidence
+Dance View,8008F988,DanceView_ClipAvailable,function,Confirmed,Differential test of the whole function
+Dance View,8008FA08,DanceView_AimCamera,function,Confirmed,Differential test of the whole function
 Dance View,8008FAC4,DanceView_UpdateScene,function,Likely,Retail menu and clip-request references
 Dance View,80091C30,DanceView_Init,function,Confirmed,Retail state 24 initializer call
 Dance View,80091D5C,DanceView_Start,function,Confirmed,Retail state 25 update call
@@ -10,3 +12,9 @@ Dance View,8009258C,DanceView_RouteLists,data,Confirmed,Retail route setup reads
 Dance View,800925C0,DanceView_RouteList,global,Confirmed,Retail route setup writes these records
 Dance View,800927C0,DanceView_RouteCount,global,Confirmed,Retail route setup stores the count
 Dance View,800927EE,DanceView_Speed,global,Confirmed,Retail start initializes this to 30
+Dance View,800927C5,DanceView_CameraMode,global,Confirmed,Differential test of the free camera blocks
+Dance View,800927C6,DanceView_Yaw,global,Confirmed,Differential test of the free camera blocks
+Dance View,800927C8,DanceView_Pitch,global,Confirmed,Differential test of the free camera blocks
+Dance View,800927CA,DanceView_Distance,global,Confirmed,Differential test of the free camera blocks
+Dance View,800927F8,DanceView_Display,global,Confirmed,Differential test of the free camera blocks
+Dance View,80092800,DanceView_CameraNo,global,Confirmed,Differential test of the free camera blocks
