@@ -1,3 +1,5 @@
+STATUS: DONE
+
 # Byte-exact Title and Options, then Endings (PROGRESS)
 
 Byte match: Title 30/30, Endings 3/3 (baseline 14/30 and 0/3, 2026-12-26, `main` 63b6f80)
