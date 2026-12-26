@@ -1,23 +1,16 @@
 # Byte-exact Title and Options, then Endings (PROGRESS)
 
-Byte match: Title 25/30, Endings 0/3 (baseline 14/30 and 0/3, 2026-12-26, `main` 63b6f80)
+Byte match: Title 30/30, Endings 0/3 (baseline 14/30 and 0/3, 2026-12-26, `main` 63b6f80)
 
-- Behaviour at 25/30: `overlay_diff.py title` 11 of 11 pass (2,000 states each), `ranking_diff.py` 19 of 19 pass.
+- Behaviour at 30/30: `overlay_diff.py title` 11 of 11 pass (2,000 states each), `ranking_diff.py` 19 of 19 pass.
 - Retail listing: read through the Ghidra MCP server from a task-owned project (`TitleExact`, port 49633, PID 40700)
   that holds the untouched overlay bytes of BUST2.BIN entries 2, 3 and 5. It is open while this task runs.
 
 ## Functions left
 
-| Function | Matching words |
-| --- | ---: |
-| `Ranking_LoadAssets` | 28/33 |
-| `NameEntry_Update` | 108/112 |
-| `Ranking_DrawText` | 152/163 |
-| `Ranking_DrawNumber` | 171/175 |
-| `Ranking_DrawTable` | 266/573 |
-| `Ending_RunOutro`, `Ending_ExitToTitle`, `Ending_Init` | baseline |
+`Ending_RunOutro`, `Ending_ExitToTitle`, `Ending_Init`: at the baseline scores below.
 
-Next step: the five ranking functions, then Endings.
+Next step: Endings, then the pattern notes in `decomp/title/PROGRESS.md` and `decomp/endings/PROGRESS.md`.
 
 ## Baseline scores, smallest first
 

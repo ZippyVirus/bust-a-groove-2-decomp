@@ -6,7 +6,7 @@ NameEntry_LetterAt,48,48,12,12,yes
 NameEntry_PickEnd,604,604,151,151,yes
 NameEntry_PickLetter,1320,1320,330,330,yes
 NameEntry_Step,260,260,65,65,yes
-NameEntry_Update,448,448,108,112,no
+NameEntry_Update,448,448,112,112,yes
 Options_DrawCursor,964,964,241,241,yes
 Options_DrawPopupFrame,1732,1732,433,433,yes
 Options_InputDown,424,424,106,106,yes
@@ -19,11 +19,11 @@ Options_TransitionStart,32,32,8,8,yes
 Options_TransitionUpdate,280,280,70,70,yes
 Ranking_Close,76,76,19,19,yes
 Ranking_DrawHeading,1036,1036,259,259,yes
-Ranking_DrawNumber,700,700,171,175,no
-Ranking_DrawTable,2252,2292,266,573,no
-Ranking_DrawText,652,652,152,163,no
+Ranking_DrawNumber,700,700,175,175,yes
+Ranking_DrawTable,2252,2252,563,563,yes
+Ranking_DrawText,652,652,163,163,yes
 Ranking_Init,236,236,59,59,yes
-Ranking_LoadAssets,132,132,28,33,no
+Ranking_LoadAssets,132,132,33,33,yes
 Ranking_SlideBounce,92,92,23,23,yes
 Ranking_SlideIn,72,72,18,18,yes
 Ranking_SlideStep,616,616,154,154,yes

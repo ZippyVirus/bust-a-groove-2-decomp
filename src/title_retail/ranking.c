@@ -5,18 +5,18 @@
 #include "common.h"
 #include "title.h"
 
-/* 8008FF38
- * NONMATCHING: 28 of 33 words, same size. Retail sets up the arguments of Archive_GetChild in another order. */
+/* 8008FF38 */
 void Ranking_LoadAssets(void)
 {
+    u8 *archive = g_RankingArchive;
     void *bank;
-    void **out = &bank;
+
     do {
-        Archive_LoadEntry(10, g_RankingArchive);
-    } while (!Archive_Valid(g_RankingArchive));
-    Archive_GetChild(g_RankingArchive, 0, out);
+        Archive_LoadEntry(10, archive);
+    } while (!Archive_Valid(archive));
+    Archive_GetChild(archive, 0, &bank);
     g_RankingBank = Sound_OpenBank(bank, 0);
-    Tim_UploadTable(g_RankingSprites, g_RankingArchive, 1);
+    Tim_UploadTable(g_RankingSprites, archive, 1);
 }
 
 /* 8008FFBC */
@@ -63,7 +63,7 @@ void Ranking_Update(void)
         g_FlowPhase = 0;
         g_FlowStep = 0;
         g_FlowSubStep = 0;
-        g_GlobalState = 4;
+        g_GameState = 4;
         break;
     }
 }
@@ -85,12 +85,10 @@ void Ranking_Init(void)
     g_OptionsSave = g_Save;
     g_FlowPhase = 0;
     g_FlowStep = 0;
-    g_GlobalState = 0x1D;
+    g_GameState = 0x1D;
 }
 
-/* 8009026C
- * NONMATCHING: 108 of 112 words, same size. The two saved registers that hold the upper halves of g_FlowPhase and
- * g_GlobalState are swapped. */
+/* 8009026C */
 void NameEntry_Update(void)
 {
     Frame_Begin();
@@ -120,8 +118,8 @@ void NameEntry_Update(void)
             if (g_EntryDone == 2)
                 g_Save = g_OptionsSave;
             Ranking_Close();
+            g_GameState = 0x20;
             g_FlowPhase = 0;
-            g_GlobalState = 0x20;
             g_NextScreen = 6;
         } else {
             g_RankingSlide = 0;
@@ -151,7 +149,7 @@ void NameEntry_Init(void)
     g_OptionsSave = g_Save;
     g_FlowPhase = 0;
     g_FlowStep = 0;
-    g_GlobalState = 0x1F;
+    g_GameState = 0x1F;
 }
 
 /* 80090528 */
@@ -274,18 +272,18 @@ void Ranking_SlideBounce(s8 sound)
     Ranking_DrawHeading(0x6B, 0x17, 0, g_RankingBounce);
 }
 
-/* 80090C40
- * NONMATCHING: 40 bytes too long. Retail keeps the row's brightness in s4 and y on the stack; this build does the reverse. */
+/* 80090C40 */
 void Ranking_DrawTable(s32 selected, s8 cursor, s8 working)
 {
     s32 i;
     u8 name[5];
 
     for (i = 0; i < 6; i++) {
-        s32 y;
-        s16 w;
         u8 u, v;
-        u8 light = 0x80;
+        s32 top, y;
+        s16 w;
+        u8 light;
+        s32 score;
 
         if (selected == i) {
             s32 glow;
@@ -296,18 +294,22 @@ void Ranking_DrawTable(s32 selected, s8 cursor, s8 working)
                     g_EntryFade = 0x800;
                 }
                 glow = g_SinTable[g_EntryFade & 0xFFF] * 0xAF >> 12;
+                light = glow;
+                light += 0x50;
             } else {
                 glow = g_SinTable[g_RankingTimer * 20 & 0xFFF] * 0x50 / 0x1000;
                 if (glow < 0)
                     glow = -glow;
+                light = glow;
+                light += 0x50;
             }
-            light = glow + 0x50;
             name[3] = cursor;
         } else {
+            light = 0x80;
             name[3] = 0;
         }
-        y = g_RankingSlide + 0x42;
-        y += i * 0x14;
+        top = g_RankingSlide + 0x42;
+        y = i * 0x14 + top;
         if (i >= 4) {
             w = 0x1A;
             SPRITE_ADD(g_OrderingTableTop, g_RankingSprites[3], light, 0x41, y, 0x1A, 0x30, g_RankingSprites[3].clut, 0x2A, 0xF);
@@ -372,8 +374,11 @@ void Ranking_DrawTable(s32 selected, s8 cursor, s8 working)
             Ranking_DrawText(light, light, light, 0xAC, y + 2, 0, 1, 0, name);
         else
             Ranking_DrawText(0x80, 0x80, 0x80, 0xAC, y + 2, 0, 1, 0, name);
-        Ranking_DrawNumber(light, light, light, 0x122, y + 2, 0, 1, 0,
-                           working ? g_OptionsSave.ranking[i].score : g_Save.ranking[i].score);
+        if (working)
+            score = g_OptionsSave.ranking[i].score;
+        else
+            score = g_Save.ranking[i].score;
+        Ranking_DrawNumber(light, light, light, 0x122, y + 2, 0, 1, 0, score);
     }
     SPRITE_ADD(g_OrderingTableTop, g_RankingSprites[3], 0x80, 0x142, g_RankingSlide + 0xBE, 0x48, 0, g_RankingSprites[3].clut + 0x40,
                0xA8, 0x24);
@@ -569,10 +574,10 @@ u8 NameEntry_IndexOf(u8 letter)
     return 0;
 }
 
-/* 80091F60
- * NONMATCHING: 152 of 163 words, same size. s4 and s5 are swapped, with a small difference in instruction order. */
+/* 80091F60 */
 s32 Ranking_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 unused2, const u8 *text)
 {
+    s32 w = 0x1A, h = 0xC;
     s32 pen = 0;
     s32 length = strlen(text);
     s32 i;
@@ -609,11 +614,11 @@ s32 Ranking_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 
             s->b0 = b;
             s->x0 = x + pen;
             s->y0 = y;
-            s->v0 = v;
             s->u0 = u;
+            s->v0 = v;
             s->clut = g_RankingSprites[3].clut + 0x80;
-            s->w = 0x1A;
-            s->h = 0xC;
+            s->w = w;
+            s->h = h;
             SetDrawTPage(mode, 1, 1, tpage);
             ADD_PRIM(g_OrderingTableTop, s);
             ADD_PRIM(g_OrderingTableTop, mode);
@@ -623,16 +628,16 @@ s32 Ranking_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 
     return pen;
 }
 
-/* 800921EC
- * NONMATCHING: 171 of 175 words, same size. One argument load is scheduled elsewhere. */
+/* 800921EC */
 void Ranking_DrawNumber(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 unused2, s32 value)
 {
     s32 started = 0;
     s32 pen = 0;
+    s32 rest = value;
     s32 unit;
     for (unit = 1000000; unit > 0; unit /= 10) {
-        s32 digit = value / unit;
-        value %= unit;
+        s32 digit = rest / unit;
+        rest %= unit;
         if (digit != 0 || started || unit == 1) {
             u8 u, v;
             DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
