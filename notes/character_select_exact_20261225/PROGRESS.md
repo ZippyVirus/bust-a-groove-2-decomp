@@ -9,7 +9,8 @@ Byte match: 57/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
 
 - Behaviour at 57/58: `overlay_diff.py character_select` 58 of 58 pass.
 - Sharing `include/bag2_select_externals.h`: Title 11 of 11 and Endings 3 of 3 pass, their byte-match scores are unchanged.
-  Not re-run: the high score screen (`ranking.c`) and the main executable, which do not include the changed headers.
+  The main executable's score is unchanged (22 of 197) and `Font_DrawText` and `Font_TextWidth` pass; its other
+  behaviour units and the high score screen (`ranking.c`) were not re-run, they do not include the changed headers.
 - What was learned is in `decomp/character_select/PROGRESS.md`.
 
 ## Functions left

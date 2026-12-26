@@ -38,7 +38,7 @@ per function in `byte_match.csv`. The general method is in `decomp/game_flow/PRO
   it uses the unaligned load and store pair. `*(SelectIconUV *)&ic->u = uv[n];` is one such copy; four byte assignments
   are four `lbu`/`sb` pairs. A local array with values computed at run time is built in a temporary and copied the same way.
 - **A repeated read of a table is repeated in the source.** `Profile_Draw` computes
-  `g_ActiveSide * (0xBD - SelectUiSprites[7].w)` again for each of its 21 texts, because a call may change both globals.
+  `g_ActiveSide * (0xBD - SelectUiSprites[7].w)` again for each of its 18 texts, because a call may change both globals.
   A local for the sum removes the loads. A helper function retail did not have changes the order: write its body at each use.
 
 ### Registers and instruction order
@@ -90,7 +90,7 @@ number of uses divided by the length of its life; the losers go to the stack ("s
 - **Statement order among independent sums.** In `PolyFT4_DrawRotScaled` the four rotated half-sizes do not depend on each
   other, but only one group of orders matches: `ax` finished first, then the texture width and `ay`, then `bx`, the packet
   pointer, `by`. The hill climb of `tools/match_search.py` found it in 689 variants after the variables were right (95
-  differing rows to 0); with the wrong variables, order alone did not help.
+  differing rows to 0).
 
 ## Not matched yet
 
