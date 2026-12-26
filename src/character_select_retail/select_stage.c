@@ -14,7 +14,7 @@ extern int IconGroup_OriginX_VS;
 int StageSelect_Open(void)
 {
     int i, r;
-    SelectCursor *st = &g_SelectCursor[2];
+    SelectCursor *st = &g_StageCursor;
 
     g_SelectIconGroup.origin.home_x = g_SelectIconGroup.origin.x;
     g_SelectIconGroup.origin.home_y = g_SelectIconGroup.origin.y;
@@ -49,18 +49,18 @@ int StageSelect_Open(void)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 23 words, same size. */
 int StageSelect_Cancel(void)
 {
     int i;
-    for (i = 0; i < 18; i++) {
-        g_SelectIconGroup.icon[i].pos.x = g_SelectIconGroup.icon[i].pos.home_x;
-        g_SelectIconGroup.icon[i].pos.y = g_SelectIconGroup.icon[i].pos.home_y;
+    SelectIcon *p = g_SelectIconGroup.icon;
+    for (i = 0; i < 18; i++, p++) {
+        p->pos.x = p->pos.home_x;
+        p->pos.y = p->pos.home_y;
     }
+    g_PanelSlot[2].home_x = g_PanelSlot[2].x;
     g_PanelSlot[2].home_y = -101;
     g_SelectScreen.state = SELECT_STATE_BACK_TO_CHARACTERS;
     g_SelectScreen.timer = 0;
-    g_PanelSlot[2].home_x = g_PanelSlot[2].x;
     return 1;
 }
 
@@ -123,20 +123,19 @@ int StageCursor_Input(SelectCursor *st)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 30 words, 24 bytes longer. */
 int StagePreview_Upload(SelectCursor *st)
 {
-    TimSprite *dst = &StagePreviewSprites[0];
+    int i = st->stage_id;
 
-    LoadImage(dst->pixel_rect, StagePreviewSprites[st->stage_id].pixel_data);
-    LoadImage2(dst->clut_rect, StagePreviewSprites[st->stage_id].clut_data);
+    LoadImage(StagePreviewSprites[0].pixel_rect, StagePreviewSprites[i].pixel_data);
+    LoadImage2(StagePreviewSprites[0].clut_rect, StagePreviewSprites[i].clut_data);
     return 1;
 }
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 340 words, 144 bytes longer. */
 int StagePanel_DrawPreview(SelectMotion *panel)
 {
-    SelectCursor *st = &g_SelectCursor[2];
+    SelectCursor *st = &g_StageCursor;
     TimSprite *img = &StagePreviewSprites[0];
     DR_TPAGE *mode;
     SPRT *s;
@@ -189,7 +188,7 @@ int StagePanel_DrawName(int stage_id)
     int width, pulse;
     TimSprite *arrow = &SelectUiSprites[4];
 
-    if (g_SelectCursor[2].index == RING_RANDOM)
+    if (g_StageCursor.index == RING_RANDOM)
         stage_id = 12;
     name = Retail_StageNamePtrs[stage_id];
     width = Font_TextWidth(name, 1);

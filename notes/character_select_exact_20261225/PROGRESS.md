@@ -1,6 +1,6 @@
 # Byte-exact Character Select, first batch (PROGRESS)
 
-Byte match: 5/58 (baseline, 2026-12-25, `main` 69669ce)
+Byte match: 25/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
 
 - Behaviour at the baseline: `python tools/overlay_diff.py character_select`: 58 of 58 pass.
 - Retail listing: read through the Ghidra MCP server from a task-owned project (`CharSelectExact`, port 56205, PID 50608)

@@ -5,9 +5,8 @@ extern int MirrorGroupByObject[18];           /* 80096AA8 */
 extern u16 CursorDirectionMasks[8];           /* 80096AF0 */
 extern s8  Retail_StageIdentity[14];          /* 80096A94 */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 19 words, same size. */
 int CharacterCursor_Init(SelectCursor *c, s8 index, SelectIconGroup *group, s8 side,
-                         s8 state, s8 anim_timer, SelectMotion *panel)
+                         int state, int anim_timer, SelectMotion *panel)
 {
     int k;
 
@@ -144,21 +143,15 @@ int CommandMode_Input(SelectCursor *c)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 37 words, 8 bytes shorter. */
 int Selection_ApplyMirrorCostume(void)
 {
-
-    int later   = (g_SelectScreen.decide_time[0] < g_SelectScreen.decide_time[1]) ? 1 : 0;
+    int later = g_SelectScreen.decide_time[0] < g_SelectScreen.decide_time[1];
     int earlier = later ^ 1;
-    SelectCursor *e = &g_SelectCursor[earlier], *l = &g_SelectCursor[later];
-    int ei=e->index, li=l->index;
 
-    int eg = MirrorGroupByObject[ei];
-    int lg = MirrorGroupByObject[li];
-
-    if (e->costume == l->costume && e->state == CURSOR_DECIDED &&
-        eg == lg)
-        l->costume ^= 1;
+    if (g_SelectCursor[earlier].costume == g_SelectCursor[later].costume &&
+        g_SelectCursor[earlier].state == CURSOR_DECIDED &&
+        MirrorGroupByObject[g_SelectCursor[earlier].index] == MirrorGroupByObject[g_SelectCursor[later].index])
+        g_SelectCursor[later].costume ^= 1;
     return 1;
 }
 
@@ -201,12 +194,9 @@ int CharacterSelect_TryCommit(void)
     return 0;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 59 words, same size. */
 int StageSelect_TryCommit(void)
 {
-    SelectCursor *st = &g_SelectCursor[2];
-
-    if (st->state != CURSOR_DECIDED || st->anim_timer <= 7)
+    if (g_StageCursor.state != CURSOR_DECIDED || g_StageCursor.anim_timer < 8)
         return 0;
     Selection_ApplyMirrorCostume();
     g_PlayerCharacter[0] = g_SelectCursor[0].index;
@@ -216,8 +206,10 @@ int StageSelect_TryCommit(void)
     if (g_ChallengerFlag)
         g_GameType = 2;
 
-    g_StageId = Retail_StageIdentity[st->stage_id];
-    g_StageRandom = (st->index == 12);
+    g_StageId = Retail_StageIdentity[g_StageCursor.stage_id];
+    g_StageRandom = 0;
+    if (g_StageCursor.index == 12)
+        g_StageRandom = 1;
 
     SelectState_BeginExit();
     return 1;

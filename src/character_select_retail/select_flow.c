@@ -39,7 +39,7 @@ void CharacterSelect_Init(void)
 
     memset(&g_SelectCursor[0], 0, sizeof(SelectCursor));
     memset(&g_SelectCursor[1], 0, sizeof(SelectCursor));
-    memset(&g_SelectCursor[2], 0, sizeof(SelectCursor));
+    memset(&g_StageCursor, 0, sizeof(SelectCursor));
 
     if (g_GameType == 2) {
         g_PanelSlot[0].y = 0;
@@ -104,26 +104,23 @@ int CharacterSelect_Update(void)
     return SelectStateHandlers[g_SelectScreen.state]();
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 81 words, 8 bytes longer. */
 int ScreenFade_UpdateExit(int next_global_state, int exit_mode, int exit_state)
 {
-    int v;
-
     if (g_SelectScreen.exiting) {
         g_SelectScreen.fade_timer++;
-        if (g_SelectScreen.fade_timer < 16) {
-            v = (u8)(g_SelectScreen.fade_timer << 4);
-            Tile_Draw(v, v, v, 0, 0, 512, 240, 3, g_OrderingTableTop);
-        } else {
+        if (g_SelectScreen.fade_timer >= 16) {
             Tile_Draw(255, 255, 255, 0, 0, 512, 240, 3, g_OrderingTableTop);
-            if (g_SelectScreen.fade_timer > 0x12) {
+            if (g_SelectScreen.fade_timer > 18) {
                 g_GlobalState = next_global_state;
-                g_NextState = exit_state;
                 g_NextOverlayMode = exit_mode;
+                g_NextState = exit_state;
                 Sound_SetMixLevel(0, 0);
                 Sound_CloseBanksFrom(g_SelectScreen.sound_handle);
                 Frame_ResetGraphics();
             }
+        } else {
+            Tile_Draw(g_SelectScreen.fade_timer << 4, g_SelectScreen.fade_timer << 4, g_SelectScreen.fade_timer << 4,
+                      0, 0, 512, 240, 3, g_OrderingTableTop);
         }
     }
     return 1;
@@ -148,7 +145,7 @@ int SelectCursors_Setup(void)
 
             CharacterCursor_Init(&g_SelectCursor[0], g_PlayerCharacter[0], group, 0, CURSOR_CHOOSING, 99, &g_PanelSlot[0]);
             CharacterCursor_Init(&g_SelectCursor[1], g_PlayerCharacter[1], group, 1, CURSOR_CHOOSING, 99, &g_PanelSlot[1]);
-            CharacterCursor_Init(&g_SelectCursor[2], Stage_RingSlotById[g_StageId], group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
+            CharacterCursor_Init(&g_StageCursor, Stage_RingSlotById[g_StageId], group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         } else {
 
             CharacterCursor_Init(&g_SelectCursor[active], g_PlayerCharacter[active], group, active, CURSOR_DECIDED, 0, &g_PanelSlot[active]);
@@ -158,18 +155,18 @@ int SelectCursors_Setup(void)
 
             CharacterCursor_Init(&g_SelectCursor[other], other * 2, group, other, CURSOR_CHOOSING, 99, &g_PanelSlot[other]);
 
-            CharacterCursor_Init(&g_SelectCursor[2], (s8)9999, group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
+            CharacterCursor_Init(&g_StageCursor, (s8)9999, group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         }
         if (g_StageRandom)
-            g_SelectCursor[2].index = STAGE_RING_RANDOM_SLOT;
+            g_StageCursor.index = STAGE_RING_RANDOM_SLOT;
         Portrait_Upload(&g_SelectCursor[0]);
         Portrait_Upload(&g_SelectCursor[1]);
     } else {
         CharacterCursor_Init(&g_SelectCursor[active], g_PlayerCharacter[active], group, active, CURSOR_CHOOSING, 99, &g_PanelSlot[active]);
         CharacterCursor_Init(&g_SelectCursor[other], g_PlayerCharacter[other], group, other, CURSOR_INACTIVE, 99, &g_PanelSlot[other]);
-        CharacterCursor_Init(&g_SelectCursor[2], Stage_RingSlotById[g_StageId], group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
+        CharacterCursor_Init(&g_StageCursor, Stage_RingSlotById[g_StageId], group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         if (g_StageRandom)
-            g_SelectCursor[2].index = STAGE_RING_RANDOM_SLOT;
+            g_StageCursor.index = STAGE_RING_RANDOM_SLOT;
         Portrait_Upload(&g_SelectCursor[0]);
         Portrait_Upload(&g_SelectCursor[1]);
         Profile_FormatText(g_SelectCursor[active].index);
@@ -264,7 +261,7 @@ int SelectState_IconsFlyOut(void)
 int SelectState_EnterStageSelect(void)
 {
     g_SelectScreen.state = SELECT_STATE_STAGE_SELECT;
-    StagePreview_Upload(&g_SelectCursor[2]);
+    StagePreview_Upload(&g_StageCursor);
     return 1;
 }
 
@@ -281,8 +278,8 @@ int SelectState_StageSelect(void)
         m->x += m->vx;
         m->y += m->vy;
     }
-    if (g_SelectCursor[2].state == CURSOR_CHOOSING) {
-        StageCursor_Input(&g_SelectCursor[2]);
+    if (g_StageCursor.state == CURSOR_CHOOSING) {
+        StageCursor_Input(&g_StageCursor);
         if (PAD_PRESSED(g_ActiveSide) & PAD_TRIANGLE) {
             g_SelectScreen.stage_owner = g_ActiveSide;
             StageSelect_Cancel();
@@ -294,7 +291,7 @@ int SelectState_StageSelect(void)
     }
     IconGrid_Draw(&g_SelectIconGroup);
     StagePanel_DrawPreview(&g_PanelSlot[2]);
-    StagePanel_DrawName(g_SelectCursor[2].stage_id);
+    StagePanel_DrawName(g_StageCursor.stage_id);
     Heading_Draw(0, 0, 0);
     PanelBackground_Draw();
     if (g_GameType == 2) {
@@ -384,7 +381,7 @@ int SelectState_ExitFade(void)
         PlayerPanel_Draw(&g_SelectCursor[0]);
         PlayerPanel_Draw(&g_SelectCursor[1]);
         StagePanel_DrawPreview(&g_PanelSlot[2]);
-        StagePanel_DrawName(g_SelectCursor[2].stage_id);
+        StagePanel_DrawName(g_StageCursor.stage_id);
         CenterEmblem_Draw(0x1000, 0x1000);
         Heading_Draw(0, 0, 0);
         PanelBackground_Draw();

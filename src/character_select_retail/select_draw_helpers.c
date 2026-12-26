@@ -11,6 +11,17 @@ extern s8 PortraitWaveOffsets[32];            /* 80096C9C */
         }                                                 \
     } while (0)
 
+/* Queue the draw-mode packet that selects a primitive's blend mode, at the current packet pointer. */
+#define ADD_BLEND_MODE(ot, semi)                          \
+    {                                                     \
+        u32 mode = 0xE1000600;                            \
+        g_PrimNext[0] = 0x01000000;                       \
+        mode |= ((semi) - 1) * 0x20;                      \
+        g_PrimNext[1] = mode;                             \
+        OT_LINK(ot, g_PrimNext);                          \
+        g_PrimNext += 2;                                  \
+    }
+
 static void link_blend_mode(u32 *ot, int semi)
 {
     u32 *p = g_PrimNext;
@@ -26,9 +37,8 @@ __attribute__((noinline)) static void ot_link_pair(u32 *ot, void *prim, void *mo
     OT_LINK(ot, mode);
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 100 words, 8 bytes longer. */
 int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1,
-                     u8 u, u8 v, u16 clut, u8 tw, u8 th, u16 tpage, int semi, u32 *ot)
+                     u8 u, u8 v, u16 clut, s16 tw, s16 th, u16 tpage, int semi, u32 *ot)
 {
     POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
     g_PrimNext += 10;
@@ -39,7 +49,10 @@ int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1,
     p->u2 = u;      p->v2 = v + th;
     p->u3 = u + tw; p->v3 = v + th;
     p->clut = clut;
-    APPLY_SEMI(p, tpage, semi);
+    if (semi != 0) {
+        SetSemiTrans(p, 1);
+        tpage |= (semi - 1) * 0x20;
+    }
     p->tpage = tpage;
     p->x0 = x0; p->y0 = y0;  p->x1 = x1; p->y1 = y0;
     p->x2 = x0; p->y2 = y1;  p->x3 = x1; p->y3 = y1;
@@ -47,28 +60,34 @@ int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1,
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 9 of 91 words, 76 bytes shorter. */
-int Tile_Draw(u8 r, u8 g, u8 b, s16 x, s16 y, s16 w, s16 h, int semi, u32 *ot)
+int Tile_Draw(u8 r, u8 g, u8 b, int x, int y, int w, int h, int semi, u32 *ot)
 {
-    TILE *t = (TILE *)g_PrimNext;
-    g_PrimNext += 4;
+    TILE *t;
+    u32 *p = g_PrimNext;
+
+    t = (TILE *)p;
+    p += 4;
+    g_PrimNext = p;
     SetTile(t);
     t->r0 = r; t->g0 = g; t->b0 = b;
     t->x0 = x; t->y0 = y; t->w = w; t->h = h;
     OT_LINK(ot, t);
     if (semi != 0) {
         t->code |= 2;
-        link_blend_mode(ot, semi);
+        ADD_BLEND_MODE(ot, semi);
     }
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 103 words, 72 bytes shorter. */
 int LineG2_Draw(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1,
                 s16 x0, s16 y0, s16 x1, s16 y1, int semi, u32 *ot)
 {
-    LINE_G2 *l = (LINE_G2 *)g_PrimNext;
-    g_PrimNext += 5;
+    LINE_G2 *l;
+    u32 *p = g_PrimNext;
+
+    l = (LINE_G2 *)p;
+    p += 5;
+    g_PrimNext = p;
     SetLineG2(l);
     l->r0 = r0; l->g0 = g0; l->b0 = b0;
     l->r1 = r1; l->g1 = g1; l->b1 = b1;
@@ -76,7 +95,7 @@ int LineG2_Draw(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1,
     OT_LINK(ot, l);
     if (semi != 0) {
         l->code |= 2;
-        link_blend_mode(ot, semi);
+        ADD_BLEND_MODE(ot, semi);
     }
     return 1;
 }
@@ -182,11 +201,9 @@ int Motion_EaseToward(s16 *pos, s16 *target)
     return dx + dy;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 20 words, same size. */
 int Motion_DecayVelocity(s16 *vel)
 {
-
-    if (vel[0] != 0) vel[0] = vel[0] - 1 + ((vel[0] >> 14) & 2);
-    if (vel[1] != 0) vel[1] = vel[1] - 1 + ((vel[1] >> 14) & 2);
+    if (vel[0] != 0) vel[0] = vel[0] - (1 - ((vel[0] >> 14) & 2));
+    if (vel[1] != 0) vel[1] = vel[1] - (1 - ((vel[1] >> 14) & 2));
     return 1;
 }

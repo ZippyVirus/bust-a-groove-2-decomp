@@ -122,29 +122,26 @@ int IconGrid_ClearCursorBits(SelectIconGroup *group)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 23 words, same size. */
 int Cursor_MarkIcon(SelectCursor *c)
 {
-    if (c->group != 0 && c->state == CURSOR_CHOOSING) {
-        c->group->icon[c->index].cursor_bits |= (u8)(c->side + 1);
-        return 1;
-    }
-    return 0;
+    if (c->group == 0 || c->state != CURSOR_CHOOSING)
+        return 0;
+    c->group->icon[c->index].cursor_bits |= c->side + 1;
+    return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 69 words, 8 bytes longer. */
 int IconGrid_Draw(SelectIconGroup *group)
 {
     int n;
-    for (n = 0; n < ICON_COUNT; n++) {
-        SelectIcon *ic = &group->icon[n];
-        int x = group->origin.x + ic->pos.x;
-        int y = group->origin.y + ic->pos.y;
-        PolyFT4_DrawRect(ic->shade, ic->shade, ic->shade, x, y, x + 44, y + 28,
-                         ic->u, ic->v, ic->clut, ic->w, ic->h, ic->tpage, 0,
-                         OT_SLOT(0xA0));
+    SelectIcon *ic = group->icon;
+    for (n = 0; n < ICON_COUNT; n++, ic++) {
+        PolyFT4_DrawRect(ic->shade, ic->shade, ic->shade,
+                         group->origin.x + ic->pos.x, group->origin.y + ic->pos.y,
+                         group->origin.x + ic->pos.x + 44, group->origin.y + ic->pos.y + 28,
+                         ic->u, ic->v, ic->clut, ic->w, ic->h, ic->tpage, 0, OT_SLOT(0xA0));
         if (ic->cursor_bits & 3)
-            IconGrid_DrawCursor(x, y, ic->cursor_bits & 1, (ic->cursor_bits & 2) != 0);
+            IconGrid_DrawCursor(group->origin.x + ic->pos.x, group->origin.y + ic->pos.y,
+                                ic->cursor_bits & 1, (ic->cursor_bits & 2) >> 1);
     }
     return 1;
 }
@@ -159,7 +156,7 @@ static __attribute__((noinline)) SPRT *alloc_sprt(DR_TPAGE **mode_out)
 }
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 263 words, 172 bytes shorter. */
-int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
+int IconGrid_DrawCursor(int x, int y, int p1, int p2)
 {
     TimSprite *f = &SelectUiSprites[6];
     DR_TPAGE *mode;

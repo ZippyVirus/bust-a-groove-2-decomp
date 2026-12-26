@@ -3,16 +3,15 @@
 
 #include "bag2_select_types.h"
 
-#define RAM(type, addr) (*(type *)(addr))
+extern SelectIconGroup g_SelectIconGroup; /* 80096CEC */
+extern SelectCursor g_SelectCursor[2]; /* 80096EFC */
+extern SelectCursor g_StageCursor; /* 80096F3C */
+extern SelectMotion g_PanelSlot[3]; /* 80096F5C */
+extern s32 g_SelectFrameCounter; /* 80096F80 */
+extern char g_ProfileText[64]; /* 80096F8C */
+extern u8 g_Entry13Buffer[]; /* 80096FCC */
 
-#define g_SelectIconGroup     RAM(SelectIconGroup, 0x80096CEC)
-#define g_SelectCursor        ((SelectCursor *)0x80096EFC)
-#define g_PanelSlot           ((SelectMotion *)0x80096F5C)
-#define g_SelectFrameCounter  RAM(s32, 0x80096F80)
-#define g_ProfileText         ((char *)0x80096F8C)
-#define g_Entry13Buffer       ((u8 *)0x80096FCC)
-
-#define g_SelectScreen        RAM(SelectScreenState, 0x80096CBC)
+extern SelectScreenState g_SelectScreen; /* 80096CBC */
 
 extern s16 g_GameType; /* 8005E6A4 */
 extern s32 g_GlobalState; /* 8005E7B4 */
@@ -24,29 +23,33 @@ extern u8 g_PlayerCommandMode[2]; /* 8005FBBC */
 extern s8 g_ActiveSide; /* 8005FBB8 */
 extern s16 g_StageId; /* 8005FB56 */
 extern u8 g_StageRandom; /* 8005FB4C */
-extern u8 g_ChallengerFlag; /* 8005FB71 */
+extern s8 g_ChallengerFlag; /* 8005FB71 */
 extern u8 g_RouteIndex; /* 8005FB50 */
 extern u8 g_RouteNode; /* 8005FC7C */
-#define g_RouteTable          ((u8 *)0x800526AC)
+extern u8 g_RouteTable[]; /* 800526AC */
 extern u8 g_SaveUnlockFlags[8]; /* 8004F667 */
 extern u8 g_SaveDanceViewFlags[18]; /* 8004F66F */
 extern s16 g_XaTrackPlaying; /* 8008A350 */
 extern s32 g_FrameStep; /* 8006EE8C */
-#define g_PrimNext            RAM(u32 *, 0x80052E10)
+extern u32 *g_PrimNext; /* 80052E10 */
 extern u32 *g_OrderingTable; /* 8006EE88 */
 extern u32 *g_OrderingTableTop; /* 8006EE74 */
-#define g_SinTable            ((s16 *)0x8004F800)
+extern s16 g_SinTable[]; /* 8004F800 */
 extern s32 g_UnknownE6CC; /* 8005E6CC */
 
 extern u16 g_PadWords[8]; /* 8005FD60 */
 #define PAD_HELD(side)        (g_PadWords[(side) * 4])
 #define PAD_PRESSED(side)     (g_PadWords[(side) * 4 + 1])
 
-#define OT_LINK(slot_ptr, prim)                                                   \
-    do {                                                                          \
-        ((u32 *)(prim))[0] = (((u32 *)(prim))[0] & 0xFF000000u) | (*(slot_ptr) & 0xFFFFFFu); \
-        *(slot_ptr) = (*(slot_ptr) & 0xFF000000u) | ((u32)(prim) & 0xFFFFFFu);    \
-    } while (0)
+/* PsyQ addPrim (LIBGPU.H): the 24-bit link must stay a bitfield assignment in one comma expression; masks spelt out by
+ * hand compile to another instruction order. Both arguments are evaluated more than once. */
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+} PrimTag;
+#define OT_LINK(slot_ptr, prim)                                                          \
+    (((PrimTag *)(prim))->addr = (u32)((PrimTag *)(slot_ptr))->addr,                     \
+     ((PrimTag *)(slot_ptr))->addr = (u32)(prim))
 #define OT_SLOT(byte_offset)  ((u32 *)((u8 *)g_OrderingTable + (byte_offset)))
 
 typedef struct { u32 tag; u32 code; } DR_TPAGE;

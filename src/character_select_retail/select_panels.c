@@ -17,15 +17,15 @@ extern const char s_B[];     /* 8008F760 */
 extern const char s_W[];     /* 8008F764 */
 extern const char s_H[];     /* 8008F768 */
 
-#define TXT_SEX    ((char *)0x80096F8C)
-#define TXT_AGE    ((char *)0x80096F94)
-#define TXT_HGT    ((char *)0x80096F9C)
-#define TXT_WGT    ((char *)0x80096FA4)
-#define TXT_B      ((char *)0x80096FAC)
-#define TXT_W      ((char *)0x80096FB4)
-#define TXT_H      ((char *)0x80096FBC)
-#define TXT_UNIT_H ((char *)0x80096FC4)
-#define TXT_UNIT_W ((char *)0x80096FC6)
+#define TXT_SEX    ((s8 *)0x80096F8C)
+#define TXT_AGE    ((s8 *)0x80096F94)
+#define TXT_HGT    ((s8 *)0x80096F9C)
+#define TXT_WGT    ((s8 *)0x80096FA4)
+#define TXT_B      ((s8 *)0x80096FAC)
+#define TXT_W      ((s8 *)0x80096FB4)
+#define TXT_H      ((s8 *)0x80096FBC)
+#define TXT_UNIT_H ((s8 *)0x80096FC4)
+#define TXT_UNIT_W ((s8 *)0x80096FC6)
 
 #define NAME_OT 0x50
 
@@ -38,18 +38,15 @@ static SPRT *alloc_sprt(DR_TPAGE **mode_out)
     return (SPRT *)(p + 2);
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 46 words, 44 bytes shorter. */
 int Portrait_Upload(SelectCursor *c)
 {
-    TimSprite *slot = &Retail_PortraitSprites[c->side];
-    TimSprite *img  = &Retail_PortraitSprites[c->index];
-
-    slot->w = 152;
-    slot->h = 240;
-    slot->pixel_rect[2] = 76;
-    slot->pixel_rect[3] = 240;
-    LoadImage(slot->pixel_rect, img->pixel_data);
-    LoadImage2(slot->clut_rect, img->clut_data);
+    int side = c->side;
+    Retail_PortraitSprites[side].w = 152;
+    Retail_PortraitSprites[side].h = 240;
+    Retail_PortraitSprites[side].pixel_rect[2] = 76;
+    Retail_PortraitSprites[side].pixel_rect[3] = 240;
+    LoadImage(Retail_PortraitSprites[side].pixel_rect, Retail_PortraitSprites[c->index].pixel_data);
+    LoadImage2(Retail_PortraitSprites[side].clut_rect, Retail_PortraitSprites[c->index].clut_data);
     return 1;
 }
 
@@ -246,30 +243,29 @@ int Profile_FormatText(s8 object)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 86 words, 20 bytes longer. */
-int FormatDecimal(s16 value, char *buf, s8 size)
+int FormatDecimal(s16 value, s8 *buf, s8 size)
 {
-    int i, j, pos;
+    int i, j;
 
     if (value < 0) {
-        if (value == -2) { buf[0] = buf[1] = buf[2] = 'd'; buf[3] = 0; return 0; }
-        if (value == -1) { buf[0] = buf[1] = buf[2] = '?'; buf[3] = 0; return 0; }
-
-    }
-
-    buf[size - 1] = 0;
-    pos = size - 2;
-    if (pos > 0) {
-        buf[pos] = '0' + value % 10;
-        value /= 10;
-        while (value > 0 && --pos > 0) {
-            buf[pos] = '0' + value % 10;
-            value /= 10;
+        switch (value) {
+        case -1:
+            buf[0] = '?'; buf[1] = '?'; buf[2] = '?'; buf[3] = 0;
+            return 0;
+        case -2:
+            buf[0] = 'd'; buf[1] = 'd'; buf[2] = 'd'; buf[3] = 0;
+            return 0;
         }
     }
-    for (i = 0, j = pos; buf[j] != 0; i++, j++)
-        buf[i] = buf[j];
-    buf[i] = buf[j];
+    buf[size - 1] = 0;
+    for (i = size - 2; i > 0; i--) {
+        u8 d = value % 10;
+        buf[i] = d + '0';
+        value /= 10;
+        if (value <= 0) break;
+    }
+    for (j = 0; buf[i] != 0; j++, i++) buf[j] = buf[i];
+    buf[j] = buf[i];
     return 1;
 }
 
@@ -342,24 +338,22 @@ int Heading_Draw(s16 dx, s16 dy, s8 variant)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 62 words, 8 bytes shorter. */
 int PlayerTag_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scale_y)
 {
-    TimSprite *t = &SelectUiSprites[1];
-    int x = dx + c->side * 184 + 116;
-    PolyFT4_DrawRect(0x80, 0x80, 0x80, x, dy + 42,
-                     x + ((scale_x * 0x60) >> 12), dy + ((scale_y * 0x1C) >> 12) + 42,
-                     t->u, t->v + c->side * 28, t->clut, 0x60, 0x1C, t->tpage, 1, OT_SLOT(0x28));
+    int x0 = c->side * 184 + 0x74;
+    int x1 = ((scale_x * 96) >> 12) + 0x74;
+    int y1 = ((scale_y * 28) >> 12) + 0x2A;
+    PolyFT4_DrawRect(0x80, 0x80, 0x80, dx + x0, dy + 0x2A,
+                     dx + x1 + c->side * 184, dy + y1,
+                     SelectUiSprites[1].u, SelectUiSprites[1].v + c->side * 28, SelectUiSprites[1].clut, 96, 28,
+                     SelectUiSprites[1].tpage, 1, OT_SLOT(0x28));
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 52 words, 4 bytes longer. */
 int PanelBackground_Draw(void)
 {
-    s16 x = g_PanelSlot[0].x + 152;
-    s16 w = g_PanelSlot[1].x - g_PanelSlot[0].x - 151;
-    Tile_Draw(0x60, 0xB8, 0xE8, x, 34, w, 240, 0, OT_SLOT(0x140));
-    Tile_Draw(0xBC, 0xDB, 0xF2, x, 0, w, 34, 0, OT_SLOT(0x140));
+    Tile_Draw(0x60, 0xB8, 0xE8, g_PanelSlot[0].x + 152, 34, g_PanelSlot[1].x - g_PanelSlot[0].x - 151, 240, 0, OT_SLOT(0x140));
+    Tile_Draw(0xBC, 0xDB, 0xF2, g_PanelSlot[0].x + 152, 0, g_PanelSlot[1].x - g_PanelSlot[0].x - 151, 34, 0, OT_SLOT(0x140));
     return 1;
 }
 
@@ -389,11 +383,10 @@ int CommandModeLabel_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scal
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 30 of 35 words, same size. */
 int CenterEmblem_Draw(int scale, int angle)
 {
-    TimSprite *e = &SelectUiSprites[2];
-    PolyFT4_DrawRotScaled(0x80, 0x80, 0x80, 256, 209, e->u, e->v, e->clut, 83, 63,
-                          e->tpage, scale, (u16)angle, 0, OT_SLOT(0xC8));
+    PolyFT4_DrawRotScaled(0x80, 0x80, 0x80, 256, 209, SelectUiSprites[2].u, SelectUiSprites[2].v,
+                          SelectUiSprites[2].clut, 83, 63, SelectUiSprites[2].tpage, scale, (u16)angle, 0,
+                          OT_SLOT(0xC8));
     return 1;
 }
