@@ -1,0 +1,60 @@
+# Byte-exact match of Title and Options (PROGRESS)
+
+Result: 30 of 30 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
+assembled through maspsx), give the retail bytes. Per function: `byte_match.csv`. The general method is in
+`decomp/game_flow/PROGRESS.md`, "How it works"; the first list of patterns is in `decomp/character_select/PROGRESS.md`.
+
+Terms: a *register* is one of the CPU's 32 fast storage cells; `s0`-`s8` keep their value across a call, so the compiler
+gives them to variables that live long. When they run out, a variable is *spilled*: it lives on the stack. `lui` + `addiu`
+build a 32-bit address in two halves. The instruction after a jump, its *delay slot*, runs before the jump takes effect.
+
+## Patterns that turned near misses into exact matches
+
+### Who gets which register
+
+- **The name of a global can decide the registers.** `NameEntry_Update` differed in 4 rows: two address halves sat in each
+  other's register. Renaming the variable at `8005E7B4` made it exact, with no other change. The compiler's search for
+  repeated expressions keeps them in a hash table keyed by the symbol's name, so the name sets the order in which they are
+  numbered, and the numbering breaks ties when registers are handed out. The variable is `g_GameState` here and
+  `g_GlobalState` in the other components. This shows that the lost name was another one, not that it was `g_GameState`.
+- **One assignment per branch raises a variable's weight.** In `Ranking_DrawTable` retail keeps `light` in `s4` and spills
+  `y`. The compiler ranks variables by how often they are used against how long they live. With `light = glow; light +=
+  0x50;` written in each branch, `light` counts more uses, wins `s4`, and the compiler merges the equal code afterwards.
+  Written once after the branches, the same work left it in `s5`.
+- **`light = glow; light += 0x50;` is not `light = glow + 0x50;`** Two statements make `light` its own variable from the
+  start; one statement first computes the sum in a temporary.
+- **A copy of a parameter is a second variable.** `Ranking_DrawNumber` needed `s32 rest = value;`, with the loop dividing
+  `rest`. That moved one load in the prologue (2 rows to 0).
+- **A constant in a variable is loaded where retail loads it.** `Ranking_DrawText` was exact once the sprite size was
+  `s32 w = 0x1A, h = 0xC;` with `u0` stored before `v0` (11 rows to 0). More than 1,200 orders of the stores with literal
+  constants had not helped.
+- **A function-scope variable set twice** (`int mode;`, `int palette;` in `options.c`) keeps its own register. In a block of
+  its own the compiler sees one value and puts the constant in its place.
+
+### Addresses and data
+
+- **`extern` symbols, never casts of constant addresses.** Changing `include/bag2_options.h` from macros over numbers to
+  `extern` variables was the largest step for the 11 options routines (0 exact before).
+- **One struct where retail works from one base.** `g_Options` (`80191AB8`) is a struct because retail reaches its fields
+  from one address; variables that get their own `lui` each are separate symbols.
+- **Parameter types come from the callee's prologue.** Colours are `u8`, sizes `int` or `s16`; a wrong width adds or removes
+  a sign extension at every call.
+- **A named partial sum keeps the grouping.** `top = g_RankingSlide + 0x42; y = i * 0x14 + top;` keeps retail's extra
+  `addiu`; in one expression the compiler folds the constant into the loop counter's own walking value.
+- **`y - (16 - x)` is not `y - 16 + x`:** the subtraction order survives into the instructions.
+- **`&bank` of a local pointer** in `Ranking_LoadAssets`: a real local passed by address, not a slot of an array.
+
+### Repeated code
+
+- **Repeated code was a macro.** Sprite, menu-move and input blocks occur in full at each use, so they are macros
+  (`SPRITE_ADD`, `MENU_MOVE`, `MENU_INPUT`); a helper function would leave a call that retail does not have.
+- **Retail quirks stay.** Holding Left in the BGM test checks track 11 before track 6, the reverse of the pressed case.
+
+## How a function was matched
+
+1. Compile it and list the retail and built instructions side by side.
+2. Compare the operations without the registers first. If they agree, only the register choice is wrong: change variables,
+   not logic. If they differ, look for a temporary, a type or a statement order that explains the first difference.
+3. Write each idea as a variant and score all of them at once; keep one only if fewer rows differ.
+4. Run the behaviour test again (`ranking_diff.py`, `overlay_diff.py title`), since equal bytes and equal behaviour are
+   separate claims in this repository.

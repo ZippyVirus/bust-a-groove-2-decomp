@@ -25,7 +25,7 @@ extern SaveBlock g_OptionsSave; /* 801919F8: working copy of the title overlay *
 /* ---- resident globals ---- */
 typedef struct PadState { u16 held, pressed, unk_04, unk_06; } PadState;
 extern PadState g_Pad[2];       /* 8005FD60 */
-extern s32 g_GlobalState;       /* 8005E7B4 */
+extern s32 g_GameState;         /* 8005E7B4; g_GlobalState elsewhere: that name gives NameEntry_Update other registers */
 extern s32 g_FlowPhase;         /* 8005E7B8 */
 extern s32 g_FlowStep;          /* 8005E7BC */
 extern s32 g_FlowSubStep;       /* 8005E7C0 */

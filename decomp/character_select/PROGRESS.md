@@ -97,5 +97,7 @@ number of uses divided by the length of its life; the losers go to the stack ("s
 `SelectCursors_Setup` (28 differing rows of 244 words, 8 bytes shorter). Retail loads the high half of `&g_ActiveSide`
 into `s7`, copies it to `s8` and uses `s8` in most places; it also builds `&g_SelectScreen` again for `decide_time`. Our C
 gets one register for the first and shares the second. About 400 spellings (order at entry, `switch`, side and index in
-locals, pointers) did not change this. A separate symbol for the `state` word at `80096CBC` does give the second
-part, but nothing else supports two variables at one address, so it is not used.
+locals, pointers) did not change this; neither did 46 other names for the three globals (names decided the registers in
+`NameEntry_Update`, see `decomp/title/PROGRESS.md`) nor about 200 mixes of inlined helpers and `volatile` or unsigned
+reads (27 rows at best). A separate symbol for the `state` word at `80096CBC` does give the second part, but nothing else
+supports two variables at one address, so it is not used.

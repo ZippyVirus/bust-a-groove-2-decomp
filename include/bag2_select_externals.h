@@ -3,9 +3,6 @@
 
 #include "bag2_select_types.h"
 
-/* A fixed retail address, for the sources that have no symbol for it (Title, Endings). */
-#define RAM(type, addr) (*(type *)(addr))
-
 extern SelectIconGroup g_SelectIconGroup; /* 80096CEC */
 extern SelectCursor g_SelectCursor[2]; /* 80096EFC */
 extern SelectCursor g_StageCursor; /* 80096F3C */

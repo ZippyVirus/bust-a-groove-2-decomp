@@ -10,97 +10,173 @@ void Ending_ExitToTitle(void);                          /* 80095258 */
 void Frame_EndCleanup(void);                            /* 8002C9CC */
 void Xa_StopNow(void);                                  /* 800358C8 */
 
-#define g_GlobalState        RAM(s32, 0x8005E7B4)
-#define g_FlowPhase_         RAM(s32, 0x8005E7B8)
-#define g_FlowStep_          RAM(s32, 0x8005E7BC)
-#define g_FlowSubStep_       RAM(s32, 0x8005E7C0)
-#define g_GameType_          RAM(s16, 0x8005E6A4)
-#define g_EndingOutroState   RAM(s32, 0x801C9E8C)
-#define g_EndingOutroCounter RAM(s32, 0x801C9E9C)
-#define g_DisplaySlots       ((s32 *)0x801C9DA8)         /* 16 x {end, x/y, type}; -1 = free */
-typedef s32 (*OutroStep)(void);
-#define g_OutroStep          ((OutroStep *)0x80099AA8)
-/* winner 6 takes its scripts from the stage-12 overlay, everyone else from the host overlay */
-#define SCRIPT(global, pander, other) RAM(u32, global) = winner == 6 ? (pander) : (other)
+/* Main executable */
+extern s32 g_FlowPhase;                 /* 8005E7B8 */
+extern s32 g_FlowStep;                  /* 8005E7BC */
+extern s32 g_FlowSubStep;               /* 8005E7C0 */
+extern s32 g_UnknownE6B4;               /* 8005E6B4 */
+extern u32 g_SaveScoreThreshold;        /* 8004F6CC */
+extern u32 g_TotalScore;                /* 8005FBA4 */
+extern u8 *g_StageHeapBase;             /* 8008A304 */
+extern u8 g_SceneStage;                 /* 8008A308 */
+extern u8 *g_SceneBufP1;                /* 8008A310 */
+extern u8 *g_SceneBufP2;                /* 8008A314 */
+extern u8 g_PackedPlayerP1;             /* 8008A318: costume << 5 | character */
+extern u8 g_PackedPlayerP2;             /* 8008A319 */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 214 words, 28 bytes longer. */
+/* The overlay's own data and the buffers behind it */
+typedef s32 (*OutroStep)(void);
+extern OutroStep g_OutroStep[];         /* 80099AA8 */
+extern u8 g_EndingCast[];               /* 800996DC */
+extern u8 g_SharedArchiveIndex[];       /* 8009C798 */
+extern u8 g_LoadBuffer[];               /* 8009C7A8 */
+extern u8 g_StageDataBuffer[];          /* 80113A44 */
+extern u8 g_SceneArenaBuffer[];         /* 8018ACE0 */
+
+typedef struct { s32 end, position, type; } DisplaySlot;
+extern s32 g_EffectRead[3];             /* 801C9D68 */
+extern s32 g_EffectWrite[3];            /* 801C9D78 */
+extern u8 g_EndingFlag0;                /* 801C9D84 */
+extern u8 g_EndingFlag1;                /* 801C9D85 */
+extern u8 *g_MusicScript;               /* 801C9D88 */
+extern s32 g_MusicTime;                 /* 801C9D8C */
+extern u8 *g_VibrationScript;           /* 801C9D90 */
+extern u8 *g_CameraScript;              /* 801C9D94 */
+extern u8 *g_DisplayScript;             /* 801C9D98 */
+extern DisplaySlot g_DisplaySlots[16];  /* 801C9DA8: end -1 = free */
+extern u8 *g_EffectScript;              /* 801C9E6C */
+extern u8 *g_DirectorScript;            /* 801C9E70 */
+extern u8 *g_SoundScript;               /* 801C9E74 */
+extern u8 *g_EndingScript78;            /* 801C9E78 */
+extern u8 *g_EndingScript7C;            /* 801C9E7C */
+extern u8 *g_EndingScript80;            /* 801C9E80 */
+extern u8 *g_EndingScript84;            /* 801C9E84 */
+extern s32 g_EndingOutroState;          /* 801C9E8C */
+extern u8 g_EndingFlag90;               /* 801C9E90 */
+extern u8 g_EndingFlag91;               /* 801C9E91 */
+extern u8 g_EndingFlag92;               /* 801C9E92 */
+extern s8 g_EndingXaTrack;              /* 801C9E93: the last one played */
+extern s32 g_EndingFade;                /* 801C9E94 */
+extern s32 g_EndingFadeStep;            /* 801C9E98 */
+extern s32 g_EndingOutroCounter;        /* 801C9E9C */
+extern s32 g_ScriptClock;               /* 801C9EA0 */
+
+/* Each script exists twice: in the stage-12 overlay for winner 6 (Pander) and in the host overlay for the others. */
+extern u8 g_PanderMusic[];              /* 801E5A78 */
+extern u8 g_HostMusic[];                /* 801D915C */
+extern u8 g_PanderVibration[];          /* 801E5A88 */
+extern u8 g_HostVibration[];            /* 801D916C */
+extern u8 g_PanderCamera[];             /* 801E5A90 */
+extern u8 g_HostCamera[];               /* 801D9174 */
+extern u8 g_PanderDisplay[];            /* 801E5ACC */
+extern u8 g_HostDisplay[];              /* 801D918C */
+extern u8 g_PanderEffects[];            /* 801E5ADC */
+extern u8 g_HostEffects[];              /* 801D919C */
+extern u8 g_PanderDirector[];           /* 801E5B24 */
+extern u8 g_HostDirector[];             /* 801D9214 */
+extern u8 g_PanderSound[];              /* 801E5B94 */
+extern u8 g_HostSound[];                /* 801D929C */
+extern u8 g_PanderScript78[];           /* 801E5B9C */
+extern u8 g_HostScript78[];             /* 801D92A4 */
+extern u8 g_PanderScript7C[];           /* 801E5BA4 */
+extern u8 g_HostScript7C[];             /* 801D92AC */
+extern u8 g_PanderScript80[];           /* 801E5BAC */
+extern u8 g_HostScript80[];             /* 801D92B4 */
+
+#define SCRIPT(global, pander, host)                                                     \
+    if (winner == 6)                                                                     \
+        global = pander;                                                                 \
+    else                                                                                 \
+        global = host
+
 void Ending_Init(void)
 {
     s32 winner;
-    u8 costume;
+    s32 player;
     int i;
 
-    g_GameType_ = 5;
+    g_GameType = 5;
+    g_UnknownE6CC = 2;
     Frame_ResetGraphics();
-    RAM(s32, 0x8005E6CC) = 2;
     Display_SetSize(0x200, 0xF0);
     Xa_Stop();
-    Match_LoadSharedArchive((u8 *)0x8009C798, (u8 *)0x8009C7A8);
-    if (RAM(s8, 0x8005FBB8) == 0) {
-        winner = RAM(s32, 0x8005FB90);
-        costume = RAM(u8, 0x8005FB58);
+    Match_LoadSharedArchive(g_SharedArchiveIndex, g_LoadBuffer);
+    if (g_ActiveSide == 0) {
+        winner = g_PlayerCharacter[0];
+        player = winner + (g_PlayerCostume[0] == 1 ? 0x20 : 0);
     } else {
-        winner = RAM(s32, 0x8005FB94);
-        costume = RAM(u8, 0x8005FB59);
+        winner = g_PlayerCharacter[1];
+        player = winner + (g_PlayerCostume[1] == 1 ? 0x20 : 0);
     }
-    RAM(u8, 0x8008A318) = winner + (costume == 1 ? 0x20 : 0);
-    RAM(u8, 0x8008A319) = 0x12;                          /* the TV-studio host */
-    RAM(u8, 0x8008A308) = 12;                            /* stage 12, the TV studio */
-    RAM(u32, 0x8008A310) = 0x8009C7A8;
-    RAM(u32, 0x8008A314) = 0x80113A44;
-    RAM(u32, 0x8008A304) = 0x8018ACE0;
+    g_PackedPlayerP1 = player;
+    g_PackedPlayerP2 = 0x12;                              /* the TV-studio host */
+    g_SceneStage = 12;                                   /* the TV studio */
+    g_SceneBufP1 = g_LoadBuffer;
+    g_SceneBufP2 = g_StageDataBuffer;
+    g_StageHeapBase = g_SceneArenaBuffer;
     Scene_LoadStep(0);
 
-    RAM(s32, 0x801C9EA0) = 0;                            /* script clock */
-    RAM(u8, 0x801C9D84) = 0;
-    RAM(u8, 0x801C9D85) = 0;
-    SCRIPT(0x801C9D88, 0x801E5A78, 0x801D915C);          /* music */
-    RAM(s32, 0x801C9D8C) = 0;
-    SCRIPT(0x801C9D90, 0x801E5A88, 0x801D916C);          /* vibration */
-    SCRIPT(0x801C9D94, 0x801E5A90, 0x801D9174);          /* camera */
-    SCRIPT(0x801C9D98, 0x801E5ACC, 0x801D918C);          /* display */
-    for (i = 15; i >= 0; i--)
-        g_DisplaySlots[i * 3] = -1;
-    SCRIPT(0x801C9E6C, 0x801E5ADC, 0x801D919C);          /* effects */
-    for (i = 0; i < 3; i++) {
-        ((s32 *)0x801C9D68)[i] = 0;                      /* effect ring read and write cursors */
-        ((s32 *)0x801C9D78)[i] = 0;
+    g_ScriptClock = 0;
+    g_EndingFlag0 = 0;
+    g_EndingFlag1 = 0;
+    SCRIPT(g_MusicScript, g_PanderMusic, g_HostMusic);
+    g_MusicTime = 0;
+    SCRIPT(g_VibrationScript, g_PanderVibration, g_HostVibration);
+    SCRIPT(g_CameraScript, g_PanderCamera, g_HostCamera);
+    SCRIPT(g_DisplayScript, g_PanderDisplay, g_HostDisplay);
+    for (i = 0; i < 16; i++)
+        g_DisplaySlots[i].end = -1;
+    SCRIPT(g_EffectScript, g_PanderEffects, g_HostEffects);
+    g_EffectRead[0] = 0;
+    g_EffectWrite[0] = 0;
+    g_EffectWrite[1] = 0;
+    g_EffectRead[1] = 0;
+    g_EffectWrite[2] = 0;
+    g_EffectRead[2] = 0;
+    SCRIPT(g_DirectorScript, g_PanderDirector, g_HostDirector);
+    if (winner == 6) {
+        g_EndingScript78 = g_PanderScript78;
+        g_EndingScript7C = g_PanderScript7C;
+        g_EndingScript80 = g_PanderScript80;
+    } else {
+        g_EndingScript78 = g_HostScript78;
+        g_EndingScript7C = g_HostScript7C;
+        g_EndingScript80 = g_HostScript80;
     }
-    SCRIPT(0x801C9E70, 0x801E5B24, 0x801D9214);          /* director */
-    SCRIPT(0x801C9E78, 0x801E5B9C, 0x801D92A4);
-    SCRIPT(0x801C9E7C, 0x801E5BA4, 0x801D92AC);
-    SCRIPT(0x801C9E80, 0x801E5BAC, 0x801D92B4);
-    SCRIPT(0x801C9E74, 0x801E5B94, 0x801D929C);          /* sound */
-    RAM(u32, 0x801C9E84) = 0x800996DC;
-    RAM(u8, 0x801C9E90) = 0;
+    SCRIPT(g_SoundScript, g_PanderSound, g_HostSound);
+    g_EndingScript84 = g_EndingCast;
+    g_EndingFlag90 = 0;
     g_EndingOutroState = 0;
-    RAM(u8, 0x801C9E92) = 1;
-    RAM(u8, 0x801C9E91) = 0;
-    RAM(s8, 0x801C9E93) = -1;                            /* last XA track */
-    RAM(s32, 0x801C9E94) = 0;                            /* fade level and step */
-    RAM(s32, 0x801C9E98) = 0;
-    g_FlowPhase_ = 0;
-    g_FlowStep_ = 0;
-    g_FlowSubStep_ = 0;
+    g_EndingFlag91 = 0;
+    g_EndingFlag92 = 1;
+    g_EndingXaTrack = -1;
+    g_EndingFade = 0;
+    g_EndingFadeStep = 0;
+    g_FlowPhase = 0;
+    g_FlowStep = 0;
+    g_FlowSubStep = 0;
     g_GlobalState = 27;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 23 words, 12 bytes longer. */
 void Ending_RunOutro(s32 *state)
 {
+    s32 step = *state;
+
     g_EndingOutroCounter++;
-    *state = g_OutroStep[*state]();
+    *state = g_OutroStep[step]();
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 35 words, 8 bytes shorter. */
 void Ending_ExitToTitle(void)
 {
     Frame_EndCleanup();
+    g_UnknownE6B4 = 1;
     Xa_StopNow();
-    RAM(s32, 0x8005E6B4) = 1;
     Sound_SetMixLevel(0, 0);
     Sound_CloseBanksFrom(2);
     g_GlobalState = 33;
-    RAM(u8, 0x80060CC4) = 4;                             /* next overlay: Title and Options */
-    RAM(s32, 0x80060CC0) = RAM(u32, 0x8004F6CC) < RAM(u32, 0x8005FBA4) ? 30 : 6;   /* name entry or title */
+    g_NextOverlayMode = 4;                               /* Title and Options */
+    if (g_SaveScoreThreshold < g_TotalScore)
+        g_NextState = 30;                                /* name entry */
+    else
+        g_NextState = 6;                                 /* title */
 }

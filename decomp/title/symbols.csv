@@ -23,7 +23,7 @@ Main Executable,8004F800,g_SinTable,data,Confirmed,4096 s16 entries
 Main Executable,80052E10,g_PrimNext,global,Confirmed,next GPU packet
 Main Executable,8005E6B4,g_UnknownE6B4,global,Unknown,set when the screen's sound is closed
 Main Executable,8005E6CC,g_UnknownE6CC,global,Unknown,cleared by the screen initialisers
-Main Executable,8005E7B4,g_GlobalState,global,Confirmed,main state index
+Main Executable,8005E7B4,g_GameState,global,Confirmed,main state index; g_GlobalState in the other components (PROGRESS.md: names and registers)
 Main Executable,8005E7B8,g_FlowPhase,global,Confirmed,state phase
 Main Executable,8005E7BC,g_FlowStep,global,Confirmed,state step
 Main Executable,8005E7C0,g_FlowSubStep,global,Confirmed,state sub-step
