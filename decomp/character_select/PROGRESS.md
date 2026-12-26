@@ -28,3 +28,50 @@ per function in `byte_match.csv`. The general method is in `decomp/game_flow/PRO
 - **`x - (1 - s)` is not `x - 1 + s`** here: only the first computes `x - 1` early, in the branch delay slot.
 - **`(bits & 2) >> 1` became `andi` + `sltu`,** and `(bits & 2) != 0` became `srl` + `andi`: the compiler swaps the two.
 - **Early `return 0` first** (`if (bad) return 0; work; return 1;`) puts the short exit in the middle of the function.
+
+### Data layout
+
+- **A struct array instead of index arithmetic.** `g_PadWords[side].pressed` scales the index once and puts the field
+  offset in the load; `g_PadWords[side * 4 + 1]` on a flat array does the sum in registers. The same holds for the save
+  flags (two tables that are fields of one struct at `8004F650`) and the route table (a 2-D `s8` array).
+- **Copying a struct whose fields are bytes gives `lwl`/`lwr`/`swl`/`swr`.** The compiler only knows byte alignment, so
+  it uses the unaligned load and store pair. `*(SelectIconUV *)&ic->u = uv[n];` is one such copy; four byte assignments
+  are four `lbu`/`sb` pairs. A local array with values computed at run time is built in a temporary and copied the same way.
+- **A repeated read of a table is repeated in the source.** `Profile_Draw` computes
+  `g_ActiveSide * (0xBD - SelectUiSprites[7].w)` again for each of its 21 texts, because a call may change both globals.
+  A local for the sum removes the loads. A helper function retail did not have changes the order: write its body at each use.
+
+### Registers and instruction order
+
+- **The return type of a called function matters even when the result is dropped.** `int Sfx_Play()` reserves `v0` at the
+  call, so the next value goes to `v1`; `void` leaves `v0` free. Fixing the types of `Sfx_Play` and `Font_DrawText` made
+  `CharacterSelect_Update` exact and removed 53 of 60 differing rows in `Profile_Draw`.
+- **Where a loop pointer is set decides where its address is loaded.** In the `for` header it is loaded right before the
+  loop, at its declaration in the prologue. A second loop over the same table had its own pointer.
+- **The order inside the `for` header is the order of the instructions.** `for (ic = icons, n = 0; n < 18; ic++, n++)` was
+  the only one of the orders tried that made `IconGrid_Initialize` exact; `uv[n]` left the compiler to make its own
+  walking pointer for the second table.
+- **A block-scoped set of variables per sprite.** `IconGrid_DrawCursor` and `StagePanel_DrawPreview` draw several sprites;
+  with `s`, `mode` and `tpage` declared once per function each variable lives across all of them and gets another register.
+- **A local set exactly once is scheduled late, a changed parameter early** (`x = dx + origin.x` against `dx += origin.x`,
+  `Heading_Draw`).
+- **`wave++; wave &= 31;` and `wave = (wave + 1) & 31;`** compute the same value but rank the variable differently when
+  registers are handed out.
+- **The order of a comparison is kept:** `old == st->stage_id` gives `beq s2,a0`, the reverse gives `beq a0,s2`.
+
+### Expressions
+
+- **Stopping the constant folder.** The compiler gathers constants of a signed sum (`a + 0xA2 + b - c`). Retail sometimes
+  kept them apart; an unsigned step (`(int)((u32)a + 0xA2) + b - c`), `- -(...)`, or an `(s16)` cast around a part keeps
+  the grouping. The cast probably stands for a type in the lost source, so these spellings are a means, not evidence.
+- **`-w * 5` is not `w * -5`:** the first negates once (`subu t1,zero,t1`) and reuses the negative value for all three
+  colour channels.
+- **`home_x = x = value;`** stores one register twice; two statements compute it twice.
+
+### Control flow
+
+- **`switch` against an `if` chain:** `switch` compares against constants in a decision tree and puts the bodies after all
+  the tests; an `if` chain puts each body right after its test.
+- **Repeated code was repeated in the source.** `StageCursor_Input` contains the "next slot, skip locked stages" loop four
+  times. One helper for all four was 165 words, retail is 425; writing it out four times was one word off at the first try.
+- **`return 1;` in both arms** keeps `li v0,1` in each arm; one shared `return` merges them.

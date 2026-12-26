@@ -3,12 +3,20 @@
 
 #include "bag2_select_types.h"
 
+/* A fixed retail address, for the sources that have no symbol for it (Title, Endings). */
+#define RAM(type, addr) (*(type *)(addr))
+
 extern SelectIconGroup g_SelectIconGroup; /* 80096CEC */
 extern SelectCursor g_SelectCursor[2]; /* 80096EFC */
 extern SelectCursor g_StageCursor; /* 80096F3C */
 extern SelectMotion g_PanelSlot[3]; /* 80096F5C */
 extern s32 g_SelectFrameCounter; /* 80096F80 */
-extern char g_ProfileText[64]; /* 80096F8C */
+typedef struct {
+    s8 sex[8], age[8], height[8], weight[8], bust[8], waist[8], hip[8];
+    s8 height_unit[2], weight_unit[2];
+    s8 pad[4];
+} SelectProfileText;
+extern SelectProfileText g_ProfileText; /* 80096F8C */
 extern u8 g_Entry13Buffer[]; /* 80096FCC */
 
 extern SelectScreenState g_SelectScreen; /* 80096CBC */
@@ -24,11 +32,15 @@ extern s8 g_ActiveSide; /* 8005FBB8 */
 extern s16 g_StageId; /* 8005FB56 */
 extern u8 g_StageRandom; /* 8005FB4C */
 extern s8 g_ChallengerFlag; /* 8005FB71 */
-extern u8 g_RouteIndex; /* 8005FB50 */
+extern s8 g_RouteIndex; /* 8005FB50 */
 extern u8 g_RouteNode; /* 8005FC7C */
-extern u8 g_RouteTable[]; /* 800526AC */
-extern u8 g_SaveUnlockFlags[8]; /* 8004F667 */
-extern u8 g_SaveDanceViewFlags[18]; /* 8004F66F */
+extern s8 g_RouteTable[][17]; /* 800526AC */
+typedef struct {
+    u8 unk_00[0x17];
+    u8 unlocked[8];
+    u8 dance_view[18];
+} SelectSaveFlags;
+extern SelectSaveFlags g_SaveFlags; /* 8004F650 */
 extern s16 g_XaTrackPlaying; /* 8008A350 */
 extern s32 g_FrameStep; /* 8006EE8C */
 extern u32 *g_PrimNext; /* 80052E10 */
@@ -37,9 +49,9 @@ extern u32 *g_OrderingTableTop; /* 8006EE74 */
 extern s16 g_SinTable[]; /* 8004F800 */
 extern s32 g_UnknownE6CC; /* 8005E6CC */
 
-extern u16 g_PadWords[8]; /* 8005FD60 */
-#define PAD_HELD(side)        (g_PadWords[(side) * 4])
-#define PAD_PRESSED(side)     (g_PadWords[(side) * 4 + 1])
+extern SelectPad g_PadWords[2]; /* 8005FD60 */
+#define PAD_HELD(side)        (g_PadWords[side].held)
+#define PAD_PRESSED(side)     (g_PadWords[side].pressed)
 
 /* PsyQ addPrim (LIBGPU.H): the 24-bit link must stay a bitfield assignment in one comma expression; masks spelt out by
  * hand compile to another instruction order. Both arguments are evaluated more than once. */
@@ -83,9 +95,9 @@ int  Archive_GetChild(void *archive, int index, void **out);/* 8001F8CC */
 void Bpe_Decompress(const void *src, void *dst, void *info);/* 80035DC4 */
 int  TimTable_DecompressUpload(TimSprite *table, void *archive, int child); /* 800302CC */
 int  TimTable_Resolve(TimSprite *table, void *archive, int child);          /* 80030310 */
-void Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font, const char *text);                       /* 8001F970 */
+int  Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font, const char *text);                       /* 8001F970 */
 int  Font_TextWidth(const char *text, int font);            /* 8001FD40 */
-void Sfx_Play(int id, int a, int b, int c);                 /* 8002D230 */
+int  Sfx_Play(int id, int a, int b, int c);                 /* 8002D230 */
 int  Sound_OpenBankGroup(void *archive, int group);         /* 8002CDF4 */
 void Sound_CloseBanksFrom(int handle);                      /* 8002CE88 */
 int  Sound_SetReverb(int type, int depth_l, int depth_r);   /* 8002D494 */

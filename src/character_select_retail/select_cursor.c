@@ -5,7 +5,7 @@ extern int MirrorGroupByObject[18];           /* 80096AA8 */
 extern u16 CursorDirectionMasks[8];           /* 80096AF0 */
 extern s8  Retail_StageIdentity[14];          /* 80096A94 */
 
-int CharacterCursor_Init(SelectCursor *c, s8 index, SelectIconGroup *group, s8 side,
+int CharacterCursor_Init(SelectCursor *c, int index, SelectIconGroup *group, int side,
                          int state, int anim_timer, SelectMotion *panel)
 {
     int k;
@@ -24,116 +24,125 @@ int CharacterCursor_Init(SelectCursor *c, s8 index, SelectIconGroup *group, s8 s
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 270 words, 220 bytes shorter. */
 int CharacterCursor_Input(SelectCursor *c)
 {
-    int side = c->side, k, target = 0, confirm = 0, choice = 0;
-    u16 pressed = PAD_PRESSED(side), held = PAD_HELD(side);
-    SelectIcon *icon, *up, *down;
-    s8 cand[8];
+    int target = 0, confirm = 0, choice = 0;
+    int side = c->side, k;
+    SelectIconGroup *group = c->group;
 
-    if (pressed & PAD_CROSS) {
+    if (PAD_PRESSED(side) & PAD_CROSS) {
         confirm = 1;
         choice = 1;
-        if ((held & PAD_SELECT) || (held & PAD_START))
+        if ((PAD_HELD(side) & PAD_SELECT) || (PAD_HELD(side) & PAD_START))
             choice = 2;
     }
-    if (pressed & PAD_CIRCLE) {
+    if (PAD_PRESSED(side) & PAD_CIRCLE) {
         confirm = 1;
         choice = 2;
     }
 
     if (confirm) {
-        if (g_SelectScreen.selectable_mask & (1u << c->index)) {
+        if (g_SelectScreen.selectable_mask & (1 << c->index)) {
             Sfx_Play(0x201, -1, -1, -1);
             if (g_GameType == 4)
                 c->command_mode = 0;
             c->costume = choice - 1;
             c->anim_timer = 0;
             g_SelectScreen.decide_time[side] = g_SelectFrameCounter;
-
-            c->state = g_GameType == 4 ? CURSOR_DECIDED : CURSOR_COMMAND_MODE;
+            if (g_GameType == 4)
+                c->state = CURSOR_DECIDED;
+            else
+                c->state = CURSOR_COMMAND_MODE;
         }
         return 1;
-    }
+    } else {
+        s8 cand[8] = {
+            group->icon[c->index].link_up, group->icon[c->index].link_down,
+            group->icon[c->index].link_left, group->icon[c->index].link_right,
+            group->icon[group->icon[c->index].link_up - 1].link_right,
+            group->icon[group->icon[c->index].link_up - 1].link_left,
+            group->icon[group->icon[c->index].link_down - 1].link_right,
+            group->icon[group->icon[c->index].link_down - 1].link_left
+        };
 
-    icon = &c->group->icon[c->index];
-    up   = &c->group->icon[icon->link_up - 1];
-    down = &c->group->icon[icon->link_down - 1];
-    cand[0] = icon->link_up;   cand[1] = icon->link_down;
-    cand[2] = icon->link_left; cand[3] = icon->link_right;
-    cand[4] = up->link_right;  cand[5] = up->link_left;
-    cand[6] = down->link_right; cand[7] = down->link_left;
-
-    for (k = 0; k < 8; k++)
-        if ((pressed & CursorDirectionMasks[k]) == CursorDirectionMasks[k])
-            target = cand[k];
-    if ((pressed & PAD_UP) && (pressed & PAD_DOWN))
-        target = 0;
-    if ((pressed & PAD_LEFT) && (pressed & PAD_RIGHT))
-        target = 0;
-
-    for (k = 0; k < 8; k++) {
-        if ((held & CursorDirectionMasks[k]) == CursorDirectionMasks[k]) {
-            c->repeat_timer[k] += c->repeat_step[k];
-            if ((s8)c->repeat_timer[k] > 12) {
-                c->repeat_timer[k] = 0;
-                if (++c->repeat_step[k] > 3)
-                    c->repeat_step[k] = 3;
-                if (held & CursorDirectionMasks[k])
-                    target = cand[k];
-            }
-        } else {
-            c->repeat_timer[k] = 0;
-            c->repeat_step[k] = 1;
-        }
-    }
-
-    if (target != 0 && (g_SelectScreen.unlocked_mask & (1u << (target - 1)))) {
-        s8 prev = c->index;
-        c->anim_timer = 0;
-        c->index = target - 1;
-        c->prev_index = prev;
-        Portrait_Upload(c);
-        Profile_FormatText(g_SelectCursor[g_ActiveSide].index);
-        Sfx_Play(0x200, -1, -1, -1);
         for (k = 0; k < 8; k++)
-            c->repeat_timer[k] = 0;
+            if ((PAD_PRESSED(side) & CursorDirectionMasks[k]) == CursorDirectionMasks[k])
+                target = cand[k];
+        if ((PAD_PRESSED(side) & PAD_UP) && (PAD_PRESSED(side) & PAD_DOWN))
+            target = 0;
+        if ((PAD_PRESSED(side) & PAD_LEFT) && (PAD_PRESSED(side) & PAD_RIGHT))
+            target = 0;
+
+        for (k = 0; k < 8; k++) {
+            if ((PAD_HELD(side) & CursorDirectionMasks[k]) == CursorDirectionMasks[k]) {
+                c->repeat_timer[k] += c->repeat_step[k];
+                if ((s8)c->repeat_timer[k] > 12) {
+                    c->repeat_timer[k] = 0;
+                    c->repeat_step[k]++;
+                    if ((s8)c->repeat_step[k] > 3)
+                        c->repeat_step[k] = 3;
+                    if (PAD_HELD(side) & CursorDirectionMasks[k])
+                        target = cand[k];
+                }
+            } else {
+                c->repeat_timer[k] = 0;
+                c->repeat_step[k] = 1;
+            }
+        }
+
+        if (target != 0 && (g_SelectScreen.unlocked_mask & (1 << (target - 1)))) {
+            c->anim_timer = 0;
+            c->prev_index = c->index;
+            c->index = target - 1;
+            Portrait_Upload(c);
+            Profile_FormatText(g_SelectCursor[g_ActiveSide].index);
+            Sfx_Play(0x200, -1, -1, -1);
+            for (k = 0; k < 8; k++)
+                c->repeat_timer[k] = 0;
+        }
     }
     return 1;
 }
 
-__attribute__((noinline)) static int command_mode_step(SelectCursor *c, u16 buttons)
-{
-    if (buttons & PAD_UP)
-        c->command_mode = (c->command_mode == 0) ? 2 : c->command_mode - 1;
-    if (buttons & PAD_DOWN)
-        c->command_mode = (c->command_mode < 2) ? c->command_mode + 1 : 0;
-    return buttons & (PAD_UP | PAD_DOWN);
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 136 words, 212 bytes shorter. */
 int CommandMode_Input(SelectCursor *c)
 {
-    int side = c->side, changed;
-    u16 pressed = PAD_PRESSED(side), held = PAD_HELD(side);
+    int side = c->side;
+    int changed = 0;
 
-    changed = command_mode_step(c, pressed);
-    if ((held & (PAD_UP | PAD_DOWN)) == 0) {
-        c->repeat_timer[0] = 0;
-        c->repeat_step[0] = 1;
-    } else {
+    if (PAD_PRESSED(side) & PAD_UP) {
+        if (c->command_mode == 0) c->command_mode = 2;
+        else c->command_mode--;
+        changed = 1;
+    }
+    if (PAD_PRESSED(side) & PAD_DOWN) {
+        if (c->command_mode < 2) c->command_mode++;
+        else c->command_mode = 0;
+        changed = 1;
+    }
+    if (PAD_HELD(side) & (PAD_UP | PAD_DOWN)) {
         c->repeat_timer[0] += c->repeat_step[0];
         if ((s8)c->repeat_timer[0] > 14) {
             c->repeat_timer[0] = 0;
-            changed |= command_mode_step(c, held);
+            if (PAD_HELD(side) & PAD_UP) {
+                if (c->command_mode == 0) c->command_mode = 2;
+                else c->command_mode--;
+                changed = 1;
+            }
+            if (PAD_HELD(side) & PAD_DOWN) {
+                if (c->command_mode < 2) c->command_mode++;
+                else c->command_mode = 0;
+                changed = 1;
+            }
         }
+    } else {
+        c->repeat_timer[0] = 0;
+        c->repeat_step[0] = 1;
     }
     if (changed)
         Sfx_Play(0x200, -1, -1, -1);
-    g_PlayerCommandMode[side] = c->command_mode;
+    g_PlayerCommandMode[c->side] = c->command_mode;
 
-    if ((pressed & PAD_CROSS) || (pressed & PAD_CIRCLE)) {
+    if ((PAD_PRESSED(side) & PAD_CROSS) || (PAD_PRESSED(side) & PAD_CIRCLE)) {
         Sfx_Play(0x201, -1, -1, -1);
         c->anim_timer = 0;
         c->state = CURSOR_DECIDED;
@@ -155,43 +164,34 @@ int Selection_ApplyMirrorCostume(void)
     return 1;
 }
 
-__attribute__((noinline)) static void select_store_choices(void)
+int CharacterSelect_TryCommit(void)
 {
+    if (g_SelectCursor[0].state == CURSOR_CHOOSING || g_SelectCursor[1].state == CURSOR_CHOOSING ||
+        g_SelectCursor[0].state == CURSOR_COMMAND_MODE || g_SelectCursor[1].state == CURSOR_COMMAND_MODE)
+        return 0;
+    if (g_SelectCursor[0].anim_timer < 8 || g_SelectCursor[1].anim_timer < 8)
+        return 0;
+
+    if ((g_GameType == 2 && !g_ChallengerFlag) || g_GameType == 3) {
+        g_PlayerCharacter[0] = g_SelectCursor[0].index;
+        g_PlayerCostume[0]   = g_SelectCursor[0].costume;
+        g_PlayerCharacter[1] = g_SelectCursor[1].index;
+        g_PlayerCostume[1]   = g_SelectCursor[1].costume;
+        Sfx_Play(0x202, -1, -1, -1);
+        StageSelect_Open();
+        return 0;
+    }
+    Selection_ApplyMirrorCostume();
     g_PlayerCharacter[0] = g_SelectCursor[0].index;
     g_PlayerCostume[0]   = g_SelectCursor[0].costume;
     g_PlayerCharacter[1] = g_SelectCursor[1].index;
     g_PlayerCostume[1]   = g_SelectCursor[1].costume;
-}
+    g_StageId = g_RouteTable[g_RouteIndex][g_RouteNode];
+    if (g_ChallengerFlag)
+        g_GameType = 2;
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 107 words, 100 bytes shorter. */
-int CharacterSelect_TryCommit(void)
-{
-    SelectCursor *p1 = &g_SelectCursor[0], *p2 = &g_SelectCursor[1];
-
-    if (p1->state == CURSOR_CHOOSING || p2->state == CURSOR_CHOOSING || p1->state == CURSOR_COMMAND_MODE)
-        return 0;
-    if (p2->state == CURSOR_COMMAND_MODE)
-        return 0;
-    if (p1->anim_timer < 8 || p2->anim_timer < 8)
-        return 0;
-
-    if ((g_GameType != 2 || g_ChallengerFlag) && g_GameType != 3) {
-
-        Selection_ApplyMirrorCostume();
-        select_store_choices();
-
-        g_StageId = g_RouteTable[(s8)g_RouteIndex * 17 + g_RouteNode];
-        if (g_ChallengerFlag)
-            g_GameType = 2;
-
-        SelectState_BeginExit();
-        return 1;
-    }
-
-    select_store_choices();
-    Sfx_Play(0x202, -1, -1, -1);
-    StageSelect_Open();
-    return 0;
+    SelectState_BeginExit();
+    return 1;
 }
 
 int StageSelect_TryCommit(void)

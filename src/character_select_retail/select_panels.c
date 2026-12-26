@@ -17,26 +17,17 @@ extern const char s_B[];     /* 8008F760 */
 extern const char s_W[];     /* 8008F764 */
 extern const char s_H[];     /* 8008F768 */
 
-#define TXT_SEX    ((s8 *)0x80096F8C)
-#define TXT_AGE    ((s8 *)0x80096F94)
-#define TXT_HGT    ((s8 *)0x80096F9C)
-#define TXT_WGT    ((s8 *)0x80096FA4)
-#define TXT_B      ((s8 *)0x80096FAC)
-#define TXT_W      ((s8 *)0x80096FB4)
-#define TXT_H      ((s8 *)0x80096FBC)
-#define TXT_UNIT_H ((s8 *)0x80096FC4)
-#define TXT_UNIT_W ((s8 *)0x80096FC6)
+#define TXT_SEX    g_ProfileText.sex
+#define TXT_AGE    g_ProfileText.age
+#define TXT_HGT    g_ProfileText.height
+#define TXT_WGT    g_ProfileText.weight
+#define TXT_B      g_ProfileText.bust
+#define TXT_W      g_ProfileText.waist
+#define TXT_H      g_ProfileText.hip
+#define TXT_UNIT_H g_ProfileText.height_unit
+#define TXT_UNIT_W g_ProfileText.weight_unit
 
 #define NAME_OT 0x50
-
-static SPRT *alloc_sprt(DR_TPAGE **mode_out)
-{
-    u32 *p = g_PrimNext;
-    g_PrimNext = p + 7;
-    *mode_out = (DR_TPAGE *)p;
-    SetSprt(p + 2);
-    return (SPRT *)(p + 2);
-}
 
 int Portrait_Upload(SelectCursor *c)
 {
@@ -50,101 +41,108 @@ int Portrait_Upload(SelectCursor *c)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 256 words, 24 bytes shorter. */
 int PlayerPanel_Draw(SelectCursor *c)
 {
-    int side = c->side, wob, a;
-
+    int side = c->side;
     u8 shade = 0x20;
     SelectColor rgb;
-    TimSprite *slot = &Retail_PortraitSprites[side];
 
-    slot->w = 152;
-    slot->h = 240;
-    slot->pixel_rect[2] = 128;
-    slot->pixel_rect[3] = 256;
-    if (g_SelectScreen.selectable_mask & (1u << c->index))
+    Retail_PortraitSprites[side].w = 152;
+    Retail_PortraitSprites[side].h = 240;
+    Retail_PortraitSprites[side].pixel_rect[2] = 128;
+    Retail_PortraitSprites[side].pixel_rect[3] = 256;
+    if (g_SelectScreen.selectable_mask & (1 << c->index))
         shade = 0x80;
-
-    rgb.r = Retail_PanelColors[c->index].r;
-    rgb.g = Retail_PanelColors[c->index].g;
-    rgb.b = Retail_PanelColors[c->index].b;
+    rgb = Retail_PanelColors[c->index];
 
     if (c->anim_timer < 9) {
-        if (c->state == CURSOR_COMMAND_MODE) {
+        switch (c->state) {
+        case CURSOR_CHOOSING:
+            PlayerPanel_DrawChoosing(c, &rgb.r, shade);
+            PlayerTag_Draw(c, (c->side * 2 - 1) * (c->anim_timer << 2), 0, 0x1000, 0x1000);
+            break;
+        case CURSOR_COMMAND_MODE:
             PlayerPanel_DrawCommandMode(c, &rgb.r);
             PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
-        } else if (c->state == CURSOR_CHOOSING) {
-            PlayerPanel_DrawChoosing(c, &rgb.r, shade);
-            PlayerTag_Draw(c, (side * 2 - 1) * c->anim_timer * 4, 0, 0x1000, 0x1000);
-        } else if (c->state == CURSOR_DECIDED) {
+            break;
+        case CURSOR_DECIDED:
             PlayerPanel_DrawDecided(c);
             PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            break;
         }
-        a = c->anim_timer * 0x80 + 0xC00;
-        NameLabel_Draw(side, c->index, 0, 0, a, shade);
+        NameLabel_Draw(c->side, c->index, 0, 0, c->anim_timer * 0x80 + 0xC00, shade);
     } else {
-        DR_TPAGE *mode;
-        SPRT *s = alloc_sprt(&mode);
-        s->r0 = s->g0 = s->b0 = shade;
+        SPRT *s = (SPRT *)g_PrimNext;
+        DR_TPAGE *mode = (DR_TPAGE *)s;
+        u16 tpage;
+        int wob;
+
+        s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+        g_PrimNext = (u32 *)(s + 1);
+        SetSprt(s);
+        tpage = Retail_PortraitSprites[side].tpage;
+        s->r0 = shade; s->g0 = shade; s->b0 = shade;
         s->x0 = c->panel->x; s->y0 = c->panel->y;
-        s->u0 = slot->u; s->v0 = slot->v; s->clut = slot->clut;
-        s->w = slot->w; s->h = slot->h;
-        SetDrawTPage(mode, 1, 1, slot->tpage);
+        s->u0 = Retail_PortraitSprites[side].u; s->v0 = Retail_PortraitSprites[side].v;
+        s->clut = Retail_PortraitSprites[side].clut;
+        s->w = Retail_PortraitSprites[side].w; s->h = Retail_PortraitSprites[side].h;
+        SetDrawTPage(mode, 1, 1, tpage);
         OT_LINK(OT_SLOT(0x190), s);
         OT_LINK(OT_SLOT(0x190), mode);
 
-        wob = (int)(u16)g_SinTable[((g_SelectFrameCounter * 0x40 + side * 0x400) & 0xFFF) + 0x400] << 16;
-        if (c->state == CURSOR_DECIDED) {
+        wob = g_SinTable[(((g_SelectFrameCounter << 6) + (c->side << 10)) & 0xFFF) + 0x400];
+        if (c->state == CURSOR_DECIDED)
             PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
-        } else {
-            a = wob >> 21;
-            PlayerTag_Draw(c, 0, wob >> 26, a + 0x1000, 0x1000 - a);
-        }
-        NameLabel_Draw(side, c->index, 0, 0, 0x1000, shade);
+        else
+            PlayerTag_Draw(c, 0, wob >> 10, (wob >> 5) + 0x1000, 0x1000 - (wob >> 5));
+        NameLabel_Draw(c->side, c->index, 0, 0, 0x1000, shade);
     }
 
     Tile_Draw(rgb.r, rgb.g, rgb.b, c->panel->x, c->panel->y,
-              Retail_PortraitSprites[side].w, Retail_PortraitSprites[side].h, 0, OT_SLOT(0x1B8));
+              (u16)Retail_PortraitSprites[side].w, (u16)Retail_PortraitSprites[side].h, 0, OT_SLOT(0x1B8));
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 126 words, 152 bytes shorter. */
 int PlayerPanel_DrawChoosing(SelectCursor *c, u8 *rgb_out, u8 shade)
 {
-    TimSprite *slot = &Retail_PortraitSprites[c->side];
-    int t = c->anim_timer, k, v;
-
     Sprite_DrawWaveStrips(shade, shade, shade, c->panel->x, c->panel->y,
-                          slot->u, slot->v, slot->clut, slot->w, slot->h, slot->tpage,
-                          0, 240, (8 - t) >> 1, OT_SLOT(0x190));
+                          Retail_PortraitSprites[c->side].u, Retail_PortraitSprites[c->side].v,
+                          Retail_PortraitSprites[c->side].clut, (u16)Retail_PortraitSprites[c->side].w,
+                          (u16)Retail_PortraitSprites[c->side].h, Retail_PortraitSprites[c->side].tpage,
+                          0, 240, (8 - c->anim_timer) >> 1, OT_SLOT(0x190));
 
-    for (k = 0; k < 3; k++) {
-        v = (&Retail_PanelColors[c->index].r)[k] * t + (&Retail_PanelColors[c->prev_index].r)[k] * (8 - t);
-        rgb_out[k] = (u8)(v / 8);
-    }
+    rgb_out[0] = (Retail_PanelColors[c->index].r * c->anim_timer +
+                  Retail_PanelColors[c->prev_index].r * (8 - c->anim_timer)) / 8;
+    rgb_out[1] = (Retail_PanelColors[c->index].g * c->anim_timer +
+                  Retail_PanelColors[c->prev_index].g * (8 - c->anim_timer)) / 8;
+    rgb_out[2] = (Retail_PanelColors[c->index].b * c->anim_timer +
+                  Retail_PanelColors[c->prev_index].b * (8 - c->anim_timer)) / 8;
     c->anim_timer++;
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 137 words, 24 bytes longer. */
 int PlayerPanel_DrawCommandMode(SelectCursor *c, u8 *rgb_out)
 {
-    TimSprite *slot = &Retail_PortraitSprites[c->side];
-    TimSprite *banner = &SelectUiSprites[9];
-    DR_TPAGE *mode;
-    SPRT *s = alloc_sprt(&mode);
-    int grow = c->anim_timer * 16;
+    SPRT *s = (SPRT *)g_PrimNext;
+    DR_TPAGE *mode = (DR_TPAGE *)s;
+    u16 tpage;
+    int side = c->side;
 
-    s->r0 = s->g0 = s->b0 = 0x80;
+    s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+    g_PrimNext = (u32 *)(s + 1);
+    SetSprt(s);
+    tpage = Retail_PortraitSprites[side].tpage;
+    s->r0 = 0x80; s->g0 = 0x80; s->b0 = 0x80;
     s->x0 = c->panel->x; s->y0 = c->panel->y;
-    s->u0 = slot->u; s->v0 = slot->v; s->clut = slot->clut;
-    s->w = slot->w; s->h = slot->h;
-    SetDrawTPage(mode, 1, 1, slot->tpage);
+    s->u0 = Retail_PortraitSprites[side].u; s->v0 = Retail_PortraitSprites[side].v;
+    s->clut = Retail_PortraitSprites[side].clut;
+    s->w = Retail_PortraitSprites[side].w; s->h = Retail_PortraitSprites[side].h;
+    SetDrawTPage(mode, 1, 1, tpage);
     OT_LINK(OT_SLOT(0x190), s);
     OT_LINK(OT_SLOT(0x190), mode);
 
-    CommandModeLabel_Draw(c, 0, ((u16)banner->h >> 1) - (((u16)banner->h * grow) >> 8), 0x80, grow);
+    CommandModeLabel_Draw(c, 0, ((u16)SelectUiSprites[9].h >> 1) - (((u16)SelectUiSprites[9].h * (c->anim_timer << 4)) >> 8),
+                          0x80, c->anim_timer << 4);
     rgb_out[0] = Retail_PanelColors[c->index].r;
     rgb_out[1] = Retail_PanelColors[c->index].g;
     rgb_out[2] = Retail_PanelColors[c->index].b;
@@ -153,82 +151,90 @@ int PlayerPanel_DrawCommandMode(SelectCursor *c, u8 *rgb_out)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 110 words, same size. */
 int PlayerPanel_DrawDecided(SelectCursor *c)
 {
-    TimSprite *slot = &Retail_PortraitSprites[c->side];
-    int k = g_SelectCursor[c->side].anim_timer & 7;
-    DR_TPAGE *mode;
-    SPRT *s = alloc_sprt(&mode);
+    SPRT *s = (SPRT *)g_PrimNext;
+    DR_TPAGE *mode = (DR_TPAGE *)s;
+    u16 tpage;
+    int side = c->side;
 
-    s->r0 = s->g0 = s->b0 = 0x80;
-    s->x0 = c->panel->x + (g_SinTable[k * 0x200] >> 10);
-    s->y0 = c->panel->y + (g_SinTable[k * 0x200 + 0x400] >> 10);
-    s->u0 = slot->u; s->v0 = slot->v; s->clut = slot->clut;
-    s->w = slot->w; s->h = slot->h;
-    SetDrawTPage(mode, 1, 1, slot->tpage);
+    s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+    g_PrimNext = (u32 *)(s + 1);
+    SetSprt(s);
+    tpage = Retail_PortraitSprites[side].tpage;
+    s->r0 = 0x80; s->g0 = 0x80; s->b0 = 0x80;
+    s->x0 = c->panel->x + (g_SinTable[(g_SelectCursor[side].anim_timer << 9) & 0xFFF] >> 10);
+    s->y0 = c->panel->y + (g_SinTable[((g_SelectCursor[side].anim_timer << 9) & 0xFFF) + 0x400] >> 10);
+    s->u0 = Retail_PortraitSprites[side].u; s->v0 = Retail_PortraitSprites[side].v;
+    s->clut = Retail_PortraitSprites[side].clut;
+    s->w = Retail_PortraitSprites[side].w; s->h = Retail_PortraitSprites[side].h;
+    SetDrawTPage(mode, 1, 1, tpage);
     OT_LINK(OT_SLOT(0x190), s);
     OT_LINK(OT_SLOT(0x190), mode);
     c->anim_timer++;
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 216 words, 180 bytes shorter. */
-int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
+int NameLabel_Draw(int side, s16 object, int dx, int dy, int scale, u8 shade)
 {
-    SelectNameLabel *lab = &Retail_NameLabels[object];      /* 800A24F0 */
-
-    TimSprite *sheet = &LabelSheets[lab->sheet];
-    int x = side * 268 + 122 - (lab->w >> 1) + dx;
-    int y = 199 - (lab->h >> 1) + dy;
-
-    u16 clut = sheet->clut + (u16)((s8)g_SelectCursor[side].command_mode << 6);
+    SelectNameLabel *lab = &Retail_NameLabels[object];
+    int x0 = side * 268 + 122;
+    int x = x0 - (lab->w >> 1);
+    int y = 199 - (lab->h >> 1);
 
     if (scale == 0x1000) {
-        DR_TPAGE *mode;
-        SPRT *s = alloc_sprt(&mode);
-        s->r0 = s->g0 = s->b0 = shade;
-        s->x0 = (s16)x; s->y0 = (s16)y;
-        s->u0 = sheet->u + lab->u; s->v0 = sheet->v + lab->v;
-        s->clut = clut;
+        SPRT *s = (SPRT *)g_PrimNext;
+        DR_TPAGE *mode = (DR_TPAGE *)s;
+        u16 tpage;
+
+        s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+        g_PrimNext = (u32 *)(s + 1);
+        SetSprt(s);
+        tpage = LabelSheets[lab->sheet].tpage;
+        s->r0 = shade; s->g0 = shade; s->b0 = shade;
+        s->x0 = x + dx; s->y0 = y + dy;
+        s->u0 = LabelSheets[lab->sheet].u + lab->u; s->v0 = LabelSheets[lab->sheet].v + lab->v;
+        s->clut = LabelSheets[lab->sheet].clut + ((s8)g_SelectCursor[side].command_mode << 6);
         s->w = lab->w; s->h = lab->h;
-        SetDrawTPage(mode, 1, 1, sheet->tpage);
+        SetDrawTPage(mode, 1, 1, tpage);
         OT_LINK(OT_SLOT(NAME_OT), s);
         OT_LINK(OT_SLOT(NAME_OT), mode);
     } else {
-        int sw = (lab->w * scale) >> 12;
-        int sh = (lab->h * scale) >> 12;
-        int sy;
-        sy = y - ((lab->h - sh) >> 1);
-
+        int sw = ((lab->w * scale) >> 12);
+        int sh = ((lab->h * scale) >> 12);
         PolyFT4_DrawRect(shade, shade, shade,
-                         x + ((lab->w - sw) >> 1), sy,
-                         x + ((lab->w - sw) >> 1) + sw, sy + sh,
-                         sheet->u + lab->u, sheet->v + lab->v, clut, lab->w, lab->h,
-                         sheet->tpage, 1, OT_SLOT(NAME_OT));
+                         x + dx + ((lab->w - sw) >> 1),
+                         y + dy - ((lab->h - sh) >> 1),
+                         x + dx + ((lab->w - sw) >> 1) + sw,
+                         y + dy - ((lab->h - sh) >> 1) + sh,
+                         LabelSheets[lab->sheet].u + lab->u, LabelSheets[lab->sheet].v + lab->v,
+                         LabelSheets[lab->sheet].clut + ((s8)g_SelectCursor[side].command_mode << 6),
+                         lab->w, lab->h, LabelSheets[lab->sheet].tpage, 1, OT_SLOT(NAME_OT));
     }
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 14 of 136 words, same size. */
 int Profile_FormatText(s8 object)
 {
-    SelectProfile *p = &Retail_Profiles[object];            /* 800A2504 */
     int len;
+    SelectProfile *p = &Retail_Profiles[object];
 
     FormatDecimal(p->age, TXT_AGE, 8);
     FormatDecimal(p->height, TXT_HGT, 8);
     FormatDecimal(p->bust, TXT_B, 8);
     FormatDecimal(p->waist, TXT_W, 8);
     FormatDecimal(p->hip, TXT_H, 8);
-    if (p->sex == 0)       strncpy(TXT_SEX, s_MALE, 5);
-    else if (p->sex == 1)  strncpy(TXT_SEX, s_FEMALE, 7);
-    else if (p->sex == -1) strncpy(TXT_SEX, s_BLANK, 2);
-
+    switch (p->sex) {
+    case 0:  strncpy(TXT_SEX, s_MALE, 5); break;
+    case 1:  strncpy(TXT_SEX, s_FEMALE, 7); break;
+    case -1: strncpy(TXT_SEX, s_BLANK, 2); break;
+    }
     FormatDecimal(p->weight_x10, TXT_WGT, 8);
     len = strlen(TXT_WGT);
+    if (object == 15)
+        TXT_UNIT_W[0] = 0;
     if (p->weight_x10 > 0) {
-        if ((p->weight_x10 % 10) == 0) {
+        if ((s16)(p->weight_x10 % 10) == 0) {
             TXT_WGT[len - 1] = TXT_WGT[len];
         } else {
             TXT_WGT[len + 1] = TXT_WGT[len];
@@ -236,10 +242,13 @@ int Profile_FormatText(s8 object)
             TXT_WGT[len - 1] = '.';
         }
     }
-
-    TXT_UNIT_W[0] = 'b'; TXT_UNIT_H[0] = 'a'; TXT_UNIT_H[1] = 0; TXT_UNIT_W[1] = 0;
-    if (object == 11) { TXT_UNIT_H[0] = 'm'; TXT_UNIT_W[0] = 't'; }
-    if (object == 15) { TXT_UNIT_W[0] = 0; }
+    TXT_UNIT_H[0] = 'a'; TXT_UNIT_H[1] = 0; TXT_UNIT_W[0] = 'b'; TXT_UNIT_W[1] = 0;
+    if (object == 11) {
+        TXT_UNIT_H[0] = 'm';
+        TXT_UNIT_W[0] = 't';
+    }
+    if (object == 15)
+        TXT_UNIT_W[0] = 0;
     return 1;
 }
 
@@ -269,70 +278,70 @@ int FormatDecimal(s16 value, s8 *buf, s8 size)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 497 words, 264 bytes shorter. */
 int Profile_Draw(void)
 {
-    TimSprite *frame = &SelectUiSprites[7];                /* 80093FF4 */
-    int L = g_ActiveSide * (0xBD - frame->w);
-    int base = L + 0xA5;
-    DR_TPAGE *mode;
     SPRT *s;
+    DR_TPAGE *mode;
+    u16 tpage;
+    int x;
 
-    int k = 0x80;
-
-    Font_DrawText(k, k, k, base, 0x52, 3, 0, 1, s_AGE);
-    Font_DrawText(k, k, k, base, 0x60, 3, 0, 1, s_HGT);
-    Font_DrawText(k, k, k, base, 0x6E, 3, 0, 1, s_WGT);
-    Font_DrawText(k, k, k, base, 0x7C, 3, 0, 1, s_B);
-    Font_DrawText(k, k, k, base, 0x8A, 3, 0, 1, s_W);
-    Font_DrawText(k, k, k, base, 0x97, 3, 0, 1, s_H);
-
-    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_AGE, 1), 0x52, 3, 0, 1, TXT_AGE);
-    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_HGT, 1), 0x60, 3, 0, 1, TXT_HGT);
-    Font_DrawText(k, k, k, L + 0x108, 0x60, 3, 0, 1, TXT_UNIT_H);
-    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_WGT, 1), 0x6E, 3, 0, 1, TXT_WGT);
-    Font_DrawText(k, k, k, L + 0x108, 0x6E, 3, 0, 1, TXT_UNIT_W);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xA5, 0x52, 3, 0, 1, s_AGE);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xA5, 0x60, 3, 0, 1, s_HGT);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xA5, 0x6E, 3, 0, 1, s_WGT);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xA5, 0x7C, 3, 0, 1, s_B);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xA5, 0x8A, 3, 0, 1, s_W);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xA5, 0x97, 3, 0, 1, s_H);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108 - Font_TextWidth(TXT_AGE, 1), 0x52, 3, 0, 1, TXT_AGE);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108 - Font_TextWidth(TXT_HGT, 1), 0x60, 3, 0, 1, TXT_HGT);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108, 0x60, 3, 0, 1, TXT_UNIT_H);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108 - Font_TextWidth(TXT_WGT, 1), 0x6E, 3, 0, 1, TXT_WGT);
+    Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108, 0x6E, 3, 0, 1, TXT_UNIT_W);
     if (TXT_B[0] == '?') {
-        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_B, 1), 0x7C, 3, 0, 1, TXT_B);
-        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_W, 1), 0x8A, 3, 0, 1, TXT_W);
-        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_H, 1), 0x97, 3, 0, 1, TXT_H);
+        Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108 - Font_TextWidth(TXT_B, 1), 0x7C, 3, 0, 1, TXT_B);
+        Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108 - Font_TextWidth(TXT_W, 1), 0x8A, 3, 0, 1, TXT_W);
+        Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0x108 - Font_TextWidth(TXT_H, 1), 0x97, 3, 0, 1, TXT_H);
     } else {
-        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_B, 1) >> 1), 0x7C, 3, 0, 1, TXT_B);
-        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_W, 1) >> 1), 0x8A, 3, 0, 1, TXT_W);
-        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_H, 1) >> 1), 0x97, 3, 0, 1, TXT_H);
+        Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xF7 - (Font_TextWidth(TXT_B, 1) >> 1), 0x7C, 3, 0, 1, TXT_B);
+        Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xF7 - (Font_TextWidth(TXT_W, 1) >> 1), 0x8A, 3, 0, 1, TXT_W);
+        Font_DrawText(0x80, 0x80, 0x80, g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w) + 0xF7 - (Font_TextWidth(TXT_H, 1) >> 1), 0x97, 3, 0, 1, TXT_H);
     }
-
-    Font_DrawText(k, k, k,
-                  g_ActiveSide * (0xBD - frame->w) + 0xA2 + (frame->w >> 1) - (Font_TextWidth(TXT_SEX, 1) >> 1),
-                  0xA5, 3, 0, 1, TXT_SEX);
-
-    s = alloc_sprt(&mode);
-    s->r0 = s->g0 = s->b0 = 0x80;
-    s->x0 = (s16)(g_ActiveSide * (0xBC - frame->w) + 0xA3);
-    s->y0 = 0x4B;
-    s->u0 = frame->u; s->v0 = frame->v; s->clut = frame->clut;
-    s->w = frame->w; s->h = frame->h;
-    SetDrawTPage(mode, 1, 1, frame->tpage);
+    Font_DrawText(0x80, 0x80, 0x80, (int)((u32)(g_ActiveSide * (0xBD - (u16)SelectUiSprites[7].w)) + 0xA2) + ((u16)SelectUiSprites[7].w >> 1) - (Font_TextWidth(TXT_SEX, 1) >> 1), 0xA5, 3, 0, 1, TXT_SEX);
+    s = (SPRT *)g_PrimNext;
+    mode = (DR_TPAGE *)s;
+    s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+    g_PrimNext = (u32 *)(s + 1);
+    SetSprt(s);
+    tpage = SelectUiSprites[7].tpage;
+    s->r0 = 0x80; s->g0 = 0x80; s->b0 = 0x80;
+    s->x0 = g_ActiveSide * (0xBC - (u16)SelectUiSprites[7].w) + 0xA3; s->y0 = 0x4B;
+    s->u0 = SelectUiSprites[7].u; s->v0 = SelectUiSprites[7].v;
+    s->clut = SelectUiSprites[7].clut;
+    s->w = SelectUiSprites[7].w; s->h = SelectUiSprites[7].h;
+    SetDrawTPage(mode, 1, 1, tpage);
     OT_LINK(OT_SLOT(0x78), s);
     OT_LINK(OT_SLOT(0x78), mode);
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 93 words, 4 bytes longer. */
-int Heading_Draw(s16 dx, s16 dy, s8 variant)
+int Heading_Draw(int dx, int dy, int variant)
 {
-    TimSprite *h = &SelectUiSprites[3];
-    DR_TPAGE *mode;
-    SPRT *s = alloc_sprt(&mode);
-
+    SPRT *s; DR_TPAGE *mode; u16 tpage;
+    int x = dx - 0x67, x1;
+    s = (SPRT *)g_PrimNext;
+    mode = (DR_TPAGE *)s;
+    s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+    g_PrimNext = (u32 *)(s + 1);
+    x1 = x + g_SelectIconGroup.origin.x;
+    x = x1;
+    SetSprt(s);
+    tpage = SelectUiSprites[3].tpage;
     SetSemiTrans(s, 1);
-    s->r0 = s->g0 = s->b0 = 0x80;
-    s->x0 = dx - 0x67 + g_SelectIconGroup.origin.x;
-    s->y0 = dy + 16;                                         /* 80094934 */
-    s->u0 = h->u; s->v0 = h->v + variant * 20;
-    s->clut = h->clut;
+    s->r0 = 0x80; s->g0 = 0x80; s->b0 = 0x80;
+    s->x0 = x; s->y0 = dy + 16;
+    s->u0 = SelectUiSprites[3].u; s->v0 = SelectUiSprites[3].v + variant * 20;
+    s->clut = SelectUiSprites[3].clut;
     s->w = 208; s->h = 20;
-    SetDrawTPage(mode, 1, 1, h->tpage);
+    SetDrawTPage(mode, 1, 1, tpage);
     OT_LINK(OT_SLOT(0x28), s);
     OT_LINK(OT_SLOT(0x28), mode);
     return 1;
@@ -357,28 +366,33 @@ int PanelBackground_Draw(void)
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 163 words, 84 bytes shorter. */
 int CommandModeLabel_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scale_y)
 {
-    TimSprite *b = &SelectUiSprites[9];
-    int x = c->side * 364 + dx + 19;
-    u16 clut = b->clut + (u16)((s8)c->command_mode << 6);
-
     if (scale_x == 0x80 && scale_y == 0x80) {
-        DR_TPAGE *mode;
-        SPRT *s = alloc_sprt(&mode);
+        SPRT *s = (SPRT *)g_PrimNext;
+        DR_TPAGE *mode = (DR_TPAGE *)s;
+        u16 tpage;
+
+        s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));
+        g_PrimNext = (u32 *)(s + 1);
+        SetSprt(s);
+        tpage = SelectUiSprites[9].tpage;
         SetSemiTrans(s, 1);
-        s->r0 = s->g0 = s->b0 = 0x80;
-        s->x0 = (s16)x; s->y0 = (s16)(dy + 99);
-        s->u0 = b->u; s->v0 = b->v; s->clut = clut;
-        s->w = b->w; s->h = b->h;
-        SetDrawTPage(mode, 1, 1, b->tpage | 0x40);
+        s->r0 = 0x80; s->g0 = 0x80; s->b0 = 0x80;
+        s->x0 = c->side * 364 - -(dx + 19); s->y0 = dy + 99;
+        s->u0 = SelectUiSprites[9].u; s->v0 = SelectUiSprites[9].v;
+        s->clut = SelectUiSprites[9].clut + ((s8)c->command_mode << 6);
+        s->w = SelectUiSprites[9].w; s->h = SelectUiSprites[9].h;
+        SetDrawTPage(mode, 1, 1, tpage | 0x40);
         OT_LINK(OT_SLOT(0x28), s);
         OT_LINK(OT_SLOT(0x28), mode);
     } else {
-        PolyFT4_DrawRect(0x80, 0x80, 0x80, x, dy + 99,
-                         x + ((b->w * scale_x) >> 7), dy + ((b->h * scale_y) >> 7) + 99,
-                         b->u, b->v, clut, b->w, b->h, b->tpage, 3, OT_SLOT(0x28));
+        PolyFT4_DrawRect(0x80, 0x80, 0x80, c->side * 364 - -(dx + 19), dy + 99,
+                         c->side * 364 - -(dx + 19) + (((u16)SelectUiSprites[9].w * scale_x) >> 7),
+                         dy - -((((u16)SelectUiSprites[9].h * scale_y) >> 7) + 99),
+                         SelectUiSprites[9].u, SelectUiSprites[9].v,
+                         SelectUiSprites[9].clut + ((s8)c->command_mode << 6),
+                         SelectUiSprites[9].w, SelectUiSprites[9].h, SelectUiSprites[9].tpage, 3, OT_SLOT(0x28));
     }
     return 1;
 }

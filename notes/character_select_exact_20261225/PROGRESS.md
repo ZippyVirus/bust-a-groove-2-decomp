@@ -1,11 +1,24 @@
 # Byte-exact Character Select, first batch (PROGRESS)
 
-Byte match: 25/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
+Byte match: 55/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
 
 - Behaviour at the baseline: `python tools/overlay_diff.py character_select`: 58 of 58 pass.
 - Retail listing: read through the Ghidra MCP server from a task-owned project (`CharSelectExact`, port 56205, PID 50608)
   that holds the untouched entry-5 bytes. The shared Studio's Character Select program carries CE edits, so it is not a
   retail reference. The window was closed after all 58 functions were captured.
+
+- Behaviour at 55/58: `overlay_diff.py character_select` 58 of 58 pass; Title 11 of 11 and Endings 3 of 3 pass with the
+  same scores as before (they share `include/bag2_select_externals.h`).
+
+## Functions left
+
+| Function | Retail bytes | Built bytes | Matching words |
+| --- | ---: | ---: | ---: |
+| `PolyFT4_DrawRotScaled` | 768 | 812 | 8/203 |
+| `PolyFT4_DrawScaledCentered` | 476 | 512 | 13/128 |
+| `SelectCursors_Setup` | 976 | 968 | 59/244 |
+
+Next step: one more bounded attempt at each of the three, then the finishing checks and the push.
 
 ## Baseline scores, smallest first
 

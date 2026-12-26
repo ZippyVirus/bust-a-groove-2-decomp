@@ -123,6 +123,17 @@ typedef struct SelectColor {
     u8 pad;
 } SelectColor;
 
+typedef struct SelectPoint {
+    s16 x;
+    s16 y;
+} SelectPoint;
+
+typedef struct SelectPad {
+    u16 held;
+    u16 pressed;
+    u16 pad[2];
+} SelectPad;
+
 typedef enum SelectScreenStateId {
     SELECT_STATE_SETUP_CURSORS      = 0,
     SELECT_STATE_CHOOSING           = 1,

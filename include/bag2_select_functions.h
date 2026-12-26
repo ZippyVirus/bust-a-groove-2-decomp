@@ -28,30 +28,30 @@ int Cursor_MarkIcon(SelectCursor *c);   /* 80092084 */
 int IconGrid_ClearCursorBits(SelectIconGroup *group);   /* 800920E0 */
 int Portrait_Upload(SelectCursor *c);   /* 80092100 */
 int StagePreview_Upload(SelectCursor *st);   /* 800921B8 */
-int IconGroup_SetPosition(SelectMotion *origin, s16 x, s16 y);   /* 80092218 */
-int CharacterCursor_Init(SelectCursor *c, s8 index, SelectIconGroup *group, s8 side, int state, int anim_timer, SelectMotion *panel);   /* 80092228 */
-int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv, u16 tpage, u16 clut, u8 shade, u8 cursor_bits);   /* 80092274 */
-void CharacterSelect_LoadUnlocks(void);   /* 800926B4 */
+int IconGroup_SetPosition(SelectMotion *origin, int x, int y);   /* 80092218 */
+int CharacterCursor_Init(SelectCursor *c, int index, SelectIconGroup *group, int side, int state, int anim_timer, SelectMotion *panel);   /* 80092228 */
+int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv, u16 tpage, u16 clut, u16 shade, u16 cursor_bits);   /* 80092274 */
+int CharacterSelect_LoadUnlocks(void);   /* 800926B4 */
 int SelectAssets_Load(void);   /* 8009281C */
 int SelectMusic_Start(void);   /* 80092928 */
 int IconGrid_Draw(SelectIconGroup *group);   /* 80092988 */
 int IconGrid_DrawCursor(int x, int y, int p1, int p2);   /* 80092A94 */
 int PlayerPanel_Draw(SelectCursor *c);   /* 80092EB0 */
-int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade);   /* 800932B0 */
+int NameLabel_Draw(int side, s16 object, int dx, int dy, int scale, u8 shade);   /* 800932B0 */
 int StagePanel_DrawPreview(SelectMotion *panel);   /* 80093610 */
 int StagePanel_DrawName(int stage_id);   /* 80093AD0 */
 int CenterEmblem_Draw(int scale, int angle);   /* 80093D04 */
 int Profile_FormatText(s8 object);   /* 80093D90 */
 int Profile_Draw(void);   /* 80093FB0 */
 int FormatDecimal(s16 value, s8 *buf, s8 size);   /* 80094774 */
-int Heading_Draw(s16 dx, s16 dy, s8 variant);   /* 800948B8 */
+int Heading_Draw(int dx, int dy, int variant);   /* 800948B8 */
 int PlayerTag_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scale_y);   /* 80094A28 */
 int PanelBackground_Draw(void);   /* 80094B20 */
 int CommandModeLabel_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scale_y);   /* 80094BEC */
 int PlayerPanel_DrawChoosing(SelectCursor *c, u8 *rgb_out, u8 shade);   /* 80094E78 */
 int PlayerPanel_DrawCommandMode(SelectCursor *c, u8 *rgb_out);   /* 80095070 */
 int PlayerPanel_DrawDecided(SelectCursor *c);   /* 8009527C */
-int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, s16 x, int y, u8 u, int v, u16 clut, u16 w, int h, u16 tpage, int semi, int strips, int amplitude, u32 *ot);   /* 80095434 */
+int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, int x, int y, int u, int v, int clut, int w, int h, int tpage, int semi, int strips, int amplitude, u32 *ot);   /* 80095434 */
 void PolyFT4_DrawScaledCentered(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int scale, int semi, u32 *ot);   /* 80095654 */
 int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1, u8 u, u8 v, u16 clut, s16 tw, s16 th, u16 tpage, int semi, u32 *ot);   /* 80095830 */
 int Tile_Draw(u8 r, u8 g, u8 b, int x, int y, int w, int h, int semi, u32 *ot);   /* 800959B8 */

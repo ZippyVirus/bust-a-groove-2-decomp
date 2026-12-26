@@ -22,21 +22,6 @@ extern s8 PortraitWaveOffsets[32];            /* 80096C9C */
         g_PrimNext += 2;                                  \
     }
 
-static void link_blend_mode(u32 *ot, int semi)
-{
-    u32 *p = g_PrimNext;
-    p[0] = 0x01000000;
-    p[1] = ((semi - 1) * 0x20) | 0xE1000600;
-    OT_LINK(ot, p);
-    g_PrimNext = p + 2;
-}
-
-__attribute__((noinline)) static void ot_link_pair(u32 *ot, void *prim, void *mode)
-{
-    OT_LINK(ot, prim);
-    OT_LINK(ot, mode);
-}
-
 int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1,
                      u8 u, u8 v, u16 clut, s16 tw, s16 th, u16 tpage, int semi, u32 *ot)
 {
@@ -150,34 +135,37 @@ void PolyFT4_DrawRotScaled(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clu
     OT_LINK(ot, p);
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 136 words, 24 bytes shorter. */
-int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, s16 x, int y, u8 u, int v, u16 clut, u16 w,
-                          int h, u16 tpage, int semi, int strips, int amplitude, u32 *ot)
+int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, int x, int y, int u, int v, int clut, int w,
+                          int h, int tpage, int semi, int strips, int amplitude, u32 *ot)
 {
+    int i;
     int strip_h = h / strips;
-    u32 wave = (u32)g_SelectFrameCounter;
+    int wave;
 
     y += strip_h / 2;
-    while (strips-- > 0) {
-        u32 *pk = g_PrimNext;
-        DR_TPAGE *mode = (DR_TPAGE *)pk;
-        SPRT *s = (SPRT *)(pk + 2);
-        u16 tp = tpage;
-        g_PrimNext = pk + 7;
+    wave = g_SelectFrameCounter;
+    for (i = 0; i < strips; i++) {
+        int tp;
+        u32 *p = g_PrimNext;
+        DR_TPAGE *mode = (DR_TPAGE *)p;
+        SPRT *s = (SPRT *)(p + 2);
+        g_PrimNext = p + 7;
         SetSprt(s);
+        tp = tpage;
         if (semi != 0) {
             SetSemiTrans(s, 1);
-            tp = tpage | (u16)((semi - 1) * 0x20);
+            tp |= (semi - 1) * 0x20;
         }
         s->r0 = r; s->g0 = g; s->b0 = b;
-        s->x0 = x + PortraitWaveOffsets[wave] * (s16)(amplitude >> 1);
-        s->y0 = (s16)y;
-        s->u0 = u; s->v0 = (u8)v;
+        s->x0 = x + PortraitWaveOffsets[wave] * (amplitude >> 1);
+        s->y0 = y;
+        s->u0 = u; s->v0 = v;
         s->clut = clut;
-        s->w = w; s->h = (s16)strip_h;
-        wave = (wave + 1) & 31;
+        s->w = w; s->h = strip_h;
+        wave++; wave &= 31;
         SetDrawTPage(mode, 1, 1, tp);
-        ot_link_pair(ot, s, mode);
+        OT_LINK(ot, s);
+        OT_LINK(ot, mode);
         y += strip_h;
         v += strip_h;
     }
