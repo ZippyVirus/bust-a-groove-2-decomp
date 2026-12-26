@@ -1,3 +1,5 @@
+STATUS: DONE
+
 # Byte-exact Character Select, first batch (PROGRESS)
 
 Byte match: 57/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
