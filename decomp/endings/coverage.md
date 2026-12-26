@@ -13,6 +13,8 @@ python tools/overlay_diff.py endings        # behaviour: 2,000 generated states 
 python tools/overlay_score.py endings       # byte comparison with CC1PSX GCC 2.95.2
 ```
 
+All three are byte-exact (`byte_match.csv`); the source patterns are in `PROGRESS.md`. The states are synthetic.
+
 **Not in C:** `Ending_Update` (`800927F8`), `Ending_DirectorCommand` (`8009218C`), `EndingBank_Load` (`80091F50`), the
 outro steps and the draw passes. BAG2CE has them only as summaries or fragments for documentation, not as whole
 compilable functions.

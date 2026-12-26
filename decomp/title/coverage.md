@@ -11,7 +11,7 @@ python tools/bag2_decomp.py report title_retail     # byte comparison with CC1PS
 python tools/ranking_diff.py                        # behaviour: 200 random states per routine
 ```
 
-- **Byte-exact:** see `byte_match.csv`. The other routines have a `NONMATCHING` comment with the result and the reason.
+- **Byte-exact:** all 19 (`byte_match.csv`). The source patterns behind the matches are in `PROGRESS.md`.
 - **Behaviour:** `ranking_diff.py` runs the C and the untouched overlay side by side under Unicorn. All RAM below
   the stack, the calls to resident routines and the results are equal for all 19 routines. The states are synthetic.
 
@@ -51,5 +51,5 @@ python tools/overlay_diff.py title                     # 2,000 generated states 
 python tools/overlay_score.py title --sources options.c
 ```
 
-None of the 11 is byte-exact yet. The states are synthetic. Not in C: `Options_Init`, `Options_Update` and the other
+All 11 are byte-exact. The states are synthetic. Not in C: `Options_Init`, `Options_Update` and the other
 pages, which BAG2CE only has as CE rewrites or raw decompiler output.
