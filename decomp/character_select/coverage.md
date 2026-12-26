@@ -8,7 +8,7 @@ functions, sizes as splat finds them in the retail bytes). All 58 are in `src/ch
 states and compares RAM outside the stack, the result, saved registers and the ordered calls to stubbed routines
 (every `jal` of the retail routine). This is synthetic behaviour evidence, not captured game states and not a byte
 match. Byte-match scores (`python tools/overlay_score.py character_select`, CC1PSX 2.95.2 -O2 -G0) are in
-`byte_match.csv`; an inexact function carries a `NONMATCHING` comment.
+`byte_match.csv`: 57 of 58 are byte-exact, only `SelectCursors_Setup` is not and carries a `NONMATCHING` comment.
 
 The states keep indices inside their tables (18 characters, 12 stages, two players). Behaviour outside those ranges
 is not covered. Calls into the executable (CD, sound, libgpu) are stubs, so their effects are not checked.

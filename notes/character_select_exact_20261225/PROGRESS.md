@@ -1,24 +1,25 @@
 # Byte-exact Character Select, first batch (PROGRESS)
 
-Byte match: 55/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
+Byte match: 57/58 (baseline 5/58, 2026-12-25, `main` 69669ce)
 
 - Behaviour at the baseline: `python tools/overlay_diff.py character_select`: 58 of 58 pass.
 - Retail listing: read through the Ghidra MCP server from a task-owned project (`CharSelectExact`, port 56205, PID 50608)
   that holds the untouched entry-5 bytes. The shared Studio's Character Select program carries CE edits, so it is not a
   retail reference. The window was closed after all 58 functions were captured.
 
-- Behaviour at 55/58: `overlay_diff.py character_select` 58 of 58 pass; Title 11 of 11 and Endings 3 of 3 pass with the
-  same scores as before (they share `include/bag2_select_externals.h`).
+- Behaviour at 57/58: `overlay_diff.py character_select` 58 of 58 pass.
+- Sharing `include/bag2_select_externals.h`: Title 11 of 11 and Endings 3 of 3 pass, their byte-match scores are unchanged.
+  Not re-run: the high score screen (`ranking.c`) and the main executable, which do not include the changed headers.
+- What was learned is in `decomp/character_select/PROGRESS.md`.
 
 ## Functions left
 
 | Function | Retail bytes | Built bytes | Matching words |
 | --- | ---: | ---: | ---: |
-| `PolyFT4_DrawRotScaled` | 768 | 812 | 8/203 |
-| `PolyFT4_DrawScaledCentered` | 476 | 512 | 13/128 |
-| `SelectCursors_Setup` | 976 | 968 | 59/244 |
+| `SelectCursors_Setup` | 976 | 968 | 59/244 (28 rows of the aligned listing differ) |
 
-Next step: one more bounded attempt at each of the three, then the finishing checks and the push.
+Next step: `SelectCursors_Setup` alone, starting from the "Not matched yet" section of
+`decomp/character_select/PROGRESS.md`. Not merged; review the branch and merge it.
 
 ## Baseline scores, smallest first
 

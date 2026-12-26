@@ -128,6 +128,9 @@ int SelectState_Setup(void)
     return 1;
 }
 
+/* 28 rows of the aligned listing differ. Retail keeps a second copy of the high half of &g_ActiveSide (move s8,s7)
+ * and rebuilds &g_SelectScreen for decide_time; this C uses one register for the first and keeps the second in s8. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 59 of 244 words, 8 bytes shorter. */
 int SelectCursors_Setup(void)
 {
     int other = (s8)(g_ActiveSide ^ 1);

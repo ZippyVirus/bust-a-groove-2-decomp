@@ -29,8 +29,8 @@ PlayerPanel_DrawCommandMode,524,524,131,131,yes
 PlayerPanel_DrawDecided,440,440,110,110,yes
 PlayerTag_Draw,248,248,62,62,yes
 PolyFT4_DrawRect,392,392,98,98,yes
-PolyFT4_DrawRotScaled,768,812,8,203,no
-PolyFT4_DrawScaledCentered,476,512,13,128,no
+PolyFT4_DrawRotScaled,768,768,192,192,yes
+PolyFT4_DrawScaledCentered,476,476,119,119,yes
 Portrait_Upload,184,184,46,46,yes
 Profile_Draw,1988,1988,497,497,yes
 Profile_FormatText,544,544,136,136,yes

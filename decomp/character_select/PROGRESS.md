@@ -75,3 +75,27 @@ per function in `byte_match.csv`. The general method is in `decomp/game_flow/PRO
 - **Repeated code was repeated in the source.** `StageCursor_Input` contains the "next slot, skip locked stages" loop four
   times. One helper for all four was 165 words, retail is 425; writing it out four times was one word off at the first try.
 - **`return 1;` in both arms** keeps `li v0,1` in each arm; one shared `return` merges them.
+
+### Spilled variables: the two scaled sprite functions
+
+When more values live across a call than the nine saved registers can hold, the compiler ranks each variable by its
+number of uses divided by the length of its life; the losers go to the stack ("spilled").
+
+- **One temporary for two jobs.** `PolyFT4_DrawScaledCentered` computes a scaled width and then a scaled height in the same
+  register (`t1`), although lower ones are free. Two variables would each take the lowest free register; one variable used
+  twice has to avoid everything live during both uses. `t = scale * w >> 12; ... t = scale * h >> 12;` took the function
+  from 51 differing rows to 9.
+- **Stores decide the ranking.** `p->u1 = p->u3 = u + w;` counts one use where two statements count two. Chained stores for
+  the texture corners and separate stores for the positions gave the retail choice of what is spilled.
+- **Statement order among independent sums.** In `PolyFT4_DrawRotScaled` the four rotated half-sizes do not depend on each
+  other, but only one group of orders matches: `ax` finished first, then the texture width and `ay`, then `bx`, the packet
+  pointer, `by`. The hill climb of `tools/match_search.py` found it in 689 variants after the variables were right (95
+  differing rows to 0); with the wrong variables, order alone did not help.
+
+## Not matched yet
+
+`SelectCursors_Setup` (28 differing rows of 244 words, 8 bytes shorter). Retail loads the high half of `&g_ActiveSide`
+into `s7`, copies it to `s8` and uses `s8` in most places; it also builds `&g_SelectScreen` again for `decide_time`. Our C
+gets one register for the first and shares the second. About 400 spellings (order at entry, `switch`, side and index in
+locals, pointers) did not change this. A separate symbol for the `state` word at `80096CBC` does give the second
+part, but nothing else supports two variables at one address, so it is not used.

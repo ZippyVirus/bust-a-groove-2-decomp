@@ -85,49 +85,71 @@ int LineG2_Draw(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1,
     return 1;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 130 words, 44 bytes longer. */
 void PolyFT4_DrawScaledCentered(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut,
                                 s16 w, s16 h, u16 tpage, int scale, int semi, u32 *ot)
 {
     POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-    int sw = (scale * w) >> 12, sh = (scale * h) >> 12;
-    s16 x0 = cx - sw / 2, y0 = cy - sh / 2;
-    s16 x1 = x0 + sw, y1 = y0 + sh;
+    int t, x0, y0, x1, y1;
 
+    t = (scale * w) >> 12;
+    x0 = cx - t / 2;
+    x1 = x0 + t;
+    t = (scale * h) >> 12;
+    y0 = cy - t / 2;
+    y1 = y0 + t;
     g_PrimNext += 10;
     SetPolyFT4(p);
-    APPLY_SEMI(p, tpage, semi);
+    if (semi != 0) {
+        SetSemiTrans(p, 1);
+        tpage |= (semi - 1) * 0x20;
+    }
     p->r0 = r; p->g0 = g; p->b0 = b;
-    p->u0 = u; p->v0 = v;       p->u1 = u + w; p->v1 = v;
-    p->u2 = u; p->v2 = v + h;   p->u3 = u + w; p->v3 = v + h;
-    p->tpage = tpage; p->clut = clut;
-
-    p->x0 = x1; p->y0 = y0;  p->x1 = x0; p->y1 = y0;
-    p->x2 = x1; p->y2 = y1;  p->x3 = x0; p->y3 = y1;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + w;
+    p->v2 = p->v3 = v + h;
+    p->tpage = tpage;
+    p->clut = clut;
+    p->x0 = x1;
+    p->y0 = y0;
+    p->x1 = x0;
+    p->y1 = y0;
+    p->x2 = x1;
+    p->y2 = y1;
+    p->x3 = x0;
+    p->y3 = y1;
     OT_LINK(ot, p);
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 204 words, 48 bytes longer. */
 void PolyFT4_DrawRotScaled(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut,
                            s16 w, s16 h, u16 tpage, int scale, u16 angle, int semi, u32 *ot)
 {
     POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-    int c = g_SinTable[(angle & 0xFFF) + 0x400];
-    int s = g_SinTable[angle & 0xFFF];
-    s16 ax = (s16)(((((c * w - s * h) * scale) >> 15) << 3) / 5 >> 10);
-    s16 ay = (s16)(((s * w + c * h) * scale) >> 25);
-    s16 bx = (s16)(((((c * -w - s * h) * scale) >> 15) << 3) / 5 >> 10);
-    s16 by = (s16)(((s * -w + c * h) * scale) >> 25);
+    int c, s;
+    int ax, bx, ay, by, uw;
 
+    c = g_SinTable[(angle & 0xFFF) + 0x400];
+    s = g_SinTable[angle & 0xFFF];
+    ax = (c * w - s * h) * scale >> 15;
+    ax = (ax << 3) / 5 >> 10;
+    uw = (w * 0x1999) >> 12;
+    ay = (s * w + c * h) * scale >> 25;
+    bx = (c * -w - s * h) * scale >> 15;
+    bx = (bx << 3) / 5 >> 10;
     g_PrimNext += 10;
+    by = (s * -w + c * h) * scale >> 25;
     SetPolyFT4(p);
-    APPLY_SEMI(p, tpage, semi);
+    if (semi != 0) {
+        SetSemiTrans(p, 1);
+        tpage |= (semi - 1) * 0x20;
+    }
     p->r0 = r; p->g0 = g; p->b0 = b;
-    p->u0 = u; p->v0 = v;
-    p->u1 = u + (u8)((w * 0x1999) >> 12) - 1; p->v1 = v;
-    p->u2 = u; p->v2 = v + (u8)h - 1;
-    p->u3 = p->u1; p->v3 = p->v2;
-    p->tpage = tpage; p->clut = clut;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + uw - 1;
+    p->v2 = p->v3 = v + h - 1;
+    p->clut = clut;
+    p->tpage = tpage;
     p->x0 = cx - ax; p->y0 = cy - ay;
     p->x1 = cx - bx; p->y1 = cy - by;
     p->x2 = cx + bx; p->y2 = cy + by;

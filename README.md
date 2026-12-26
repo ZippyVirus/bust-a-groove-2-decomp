@@ -15,11 +15,11 @@ You need your own copy of the game; this repository contains no game data.
 | Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
 | Title and Options | 30 reconstructed | 49,740 | 37.5% | 0.0% | 37.5% | 14 of 30 functions, 10.9% of bytes |
 | Main program | 198 reconstructed | 251,532 | 37.2% | 0.0% | 37.2% | 22 of 197 functions, 0.9% of bytes |
-| Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 5 of 58 functions, 0.9% of bytes |
+| Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
 | Endings | 3 reconstructed | 24,148 | 4.3% | 0.0% | 4.3% | 0 of 3 functions, 0.0% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 7 of 50 functions, 0.5% of bytes |
 | Stage overlays | 81 reconstructed | 443,012 | 8.4% | 0.0% | 8.4% | 8 of 81 functions, 0.1% of bytes |
-| Whole game | - | 1,135,144 | 25.1% | 4.0% | 20.5% | 4.1% |
+| Whole game | - | 1,135,144 | 25.1% | 4.0% | 20.5% | 6.4% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the
