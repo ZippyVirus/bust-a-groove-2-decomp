@@ -1685,11 +1685,11 @@
   },
   {
    "address": "8004F280",
-   "name": "g_ChartTable",
-   "type": "pointer[]",
-   "confidence": "Likely",
-   "evidence": "Chart_Load; per-stage chart table at 0x8004F280.",
-   "comment": "Index 12 = Fever chart."
+    "name": "g_ChartTable",
+    "type": "pointer[]",
+    "confidence": "Confirmed",
+    "evidence": "USA Chart_Load at 8009999C, readable C and differential replay. Normal 1P, VS, Practice and attract-demo setup pass byte 0 of g_StageObject; FeverTime_Begin passes 12. See SONG_DATA.md.",
+    "comment": "Battle chart pointer table; entries 0-11 point into stage overlays, and the Fever payload is resident."
   },
   {
    "address": "8004F681",
