@@ -1,16 +1,18 @@
 # Byte-exact Title and Options, then Endings (PROGRESS)
 
-Byte match: Title 30/30, Endings 0/3 (baseline 14/30 and 0/3, 2026-12-26, `main` 63b6f80)
+Byte match: Title 30/30, Endings 3/3 (baseline 14/30 and 0/3, 2026-12-26, `main` 63b6f80)
 
+- Endings: `overlay_diff.py endings` 3 of 3 pass. The first exact functions confirm that this overlay was built with
+  CC1PSX GCC 2.95.2 `-O2 -G0`, like the others.
 - Behaviour at 30/30: `overlay_diff.py title` 11 of 11 pass (2,000 states each), `ranking_diff.py` 19 of 19 pass.
 - Retail listing: read through the Ghidra MCP server from a task-owned project (`TitleExact`, port 49633, PID 40700)
   that holds the untouched overlay bytes of BUST2.BIN entries 2, 3 and 5. It is open while this task runs.
 
 ## Functions left
 
-`Ending_RunOutro`, `Ending_ExitToTitle`, `Ending_Init`: at the baseline scores below.
+None in Title or Endings. Optional: `SelectCursors_Setup` (Character Select), 59/244.
 
-Next step: Endings, then the pattern notes in `decomp/title/PROGRESS.md` and `decomp/endings/PROGRESS.md`.
+Next step: the pattern notes in `decomp/title/PROGRESS.md` and `decomp/endings/PROGRESS.md`, then `SelectCursors_Setup`.
 
 ## Baseline scores, smallest first
 
