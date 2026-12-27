@@ -214,7 +214,6 @@ void ShortyFx_InitRibbons(void)
 s32 ShortyFx_Ribbons(void)
 {
     ShortyStrip *r = g_ShortyRibbon;
-    ShortyLink *l;
     s16 i, k;
 
     switch (r->state) {
@@ -230,20 +229,18 @@ s32 ShortyFx_Ribbons(void)
         break;
     case 1:
         for (i = 0; i < 3; i++) {
-            r->pos.vx = g_ShortyPlatformPos.x + (SIN(r->phase) * 0x200 >> 12);
-            r->pos.vy = g_ShortyPlatformPos.y + (SIN(g_ShortyRibbonWave[i]) * 0x100 >> 12) + 0x4B0;
+            r->pos.vx = (SIN(r->phase) * 0x200 >> 12) + g_ShortyPlatformPos.x;
+            r->pos.vy = (SIN(g_ShortyRibbonWave[i]) * 0x100 >> 12) + g_ShortyPlatformPos.y + 0x4B0;
             r->pos.vz = g_ShortyPlatformPos.z + (COS(r->phase) * 0x400 >> 12);
             r->phase = (r->phase + 0x40) & 0xFFF;
-            l = g_ShortyChain[i];
-            ShortyChain_Follow(&r->pos, l);
+            ShortyChain_Follow(&r->pos, g_ShortyChain[i]);
             for (k = 0; k < 4; k++) {
-                r->pt[k * 2].vx = l->pos.vx - 150;
-                r->pt[k * 2 + 1].vx = l->pos.vx + 150;
-                r->pt[k * 2].vy = l->pos.vy - k * 200;
-                r->pt[k * 2 + 1].vy = l->pos.vy - k * 200;
+                r->pt[k * 2].vx = g_ShortyChain[i][k].pos.vx - 150;
+                r->pt[k * 2 + 1].vx = g_ShortyChain[i][k].pos.vx + 150;
+                r->pt[k * 2].vy = g_ShortyChain[i][k].pos.vy - k * 200;
+                r->pt[k * 2 + 1].vy = g_ShortyChain[i][k].pos.vy - k * 200;
                 r->pt[k * 2].vz = r->pos.vz;
                 r->pt[k * 2 + 1].vz = r->pos.vz;
-                l++;
             }
             r->shade = (SIN(g_ShortyRibbonWave[i]) * 0x40 >> 12) + 0x40;
             g_ShortyRibbonWave[i] = (g_ShortyRibbonWave[i] + 0x80) & 0xFFF;

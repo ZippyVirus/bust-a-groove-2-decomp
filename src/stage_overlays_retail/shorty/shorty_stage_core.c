@@ -22,22 +22,22 @@
 
 /* ---- overlay state (BSS unless noted; names ours) ---------------------------------------------------------- */
 extern s8  g_ShortyFinaleOn;            /* 801E663C step 15: doors open, lights to the finale preset */
-extern u8  g_ShortyGateSwingOn;         /* 801E663D step 5: the gate leaves swing (ShortyGate_Swing) */
-extern u8  g_ShortyFlockState;          /* 801E663E step 6: 0 idle, 1 the 32 sprites fly, 3 reset */
-extern u8  g_ShortyCurtainOn;           /* 801E663F step 10: the dropping curtain */
-extern u8  g_ShortyRibbonsOn;           /* 801E6640 step 12: the three ribbons */
-extern u8  g_ShortyBalloonOn;           /* 801E6641 step 14: the two-sprite balloon */
-extern u8  g_ShortyFeverFx;             /* 801E6642 Fever cue 1: the confetti burst */
-extern u8  g_ShortyFeverBoost;          /* 801E6643 Fever cue 2: the platform runs faster, the script a step ahead */
-extern u8  g_ShortyFeverLift;           /* 801E6644 Fever cue 0: the lift's lamp nodes */
-extern u8  g_ShortyPlatformMoving;      /* 801E6645 */
+extern s8  g_ShortyGateSwingOn;         /* 801E663D step 5: the gate leaves swing (ShortyGate_Swing) */
+extern s8  g_ShortyFlockState;          /* 801E663E step 6: 0 idle, 1 the 32 sprites fly, 3 reset */
+extern s8  g_ShortyCurtainOn;           /* 801E663F step 10: the dropping curtain */
+extern s8  g_ShortyRibbonsOn;           /* 801E6640 step 12: the three ribbons */
+extern s8  g_ShortyBalloonOn;           /* 801E6641 step 14: the two-sprite balloon */
+extern s8  g_ShortyFeverFx;             /* 801E6642 Fever cue 1: the confetti burst */
+extern s8  g_ShortyFeverBoost;          /* 801E6643 Fever cue 2: the platform runs faster, the script a step ahead */
+extern s8  g_ShortyFeverLift;           /* 801E6644 Fever cue 0: the lift's lamp nodes */
+extern s8  g_ShortyPlatformMoving;      /* 801E6645 */
 extern s16 g_ShortyAnimDelay;           /* 801E6646 frames before the platform starts */
-extern u8  g_ShortySkyOn;               /* 801E6648 */
+extern s8  g_ShortySkyOn;               /* 801E6648 */
 extern s8  g_ShortyTunnelPhase;         /* 801E67D8 read by Exe_FrameUpdateB 8002F3D8 */
-extern u8  g_ShortyStep;                /* 801E4365 (data) */
-extern u8  g_ShortyBellDone;            /* 801E4364 (data) step 8: the one-shot sound 0x5502 */
+extern s8  g_ShortyStep;                /* 801E4365 (data) */
+extern s8  g_ShortyBellDone;            /* 801E4364 (data) step 8: the one-shot sound 0x5502 */
 extern s16 g_ShortyTunnelLightTick;     /* 801E4366 (data) */
-extern u8  g_ShortyTunnelLightAlt;      /* 801E4368 (data) */
+extern s16 g_ShortyTunnelLightAlt;      /* 801E4368 (data) */
 extern s8  g_ShortyFinaleLightsSet;     /* 801E4382 (data) */
 extern u16 g_ShortyScrollTick;          /* 801E4380 (data) */
 extern s16 g_ShortyScrollRow;           /* 801E437E (data) */
@@ -113,8 +113,8 @@ void ShortyFx_Panels(void);                     /* 801DF464 */
 void ShortyFx_GateSwing(void);                  /* 801DCEA8 */
 void ShortyFx_Signs(void);                      /* 801DD094 */
 void ShortySky_Draw(void);                      /* 801E1394 */
-void ShortyFx_Beacons(void);                    /* 801DC704 */
-void ShortyFx_Ribbons(void);                    /* 801DC034 */
+s32  ShortyFx_Beacons(void);                    /* 801DC704 */
+s32  ShortyFx_Ribbons(void);                    /* 801DC034 */
 void ShortyFx_Balloon(void);                    /* 801DC3AC */
 void ShortyFx_Curtain(void);                    /* 801DBCC8 */
 void ShortyFx_Doors(void);                      /* 801DD41C */
@@ -279,7 +279,8 @@ void ShortyStage_StepDispatcher(void)
         break;
     }
 
-    if (g_ShortyTunnelPhase == 0) {
+    switch (g_ShortyTunnelPhase) {
+    case 0:
         ShortyFx_Flock();
         ShortyFx_Fans();
         ShortyFx_Panels();
@@ -287,14 +288,19 @@ void ShortyStage_StepDispatcher(void)
         if (g_ShortyGateSwingOn == 1)
             ShortyFx_GateSwing();
         g_CameraDistQuarter = 0;
-    } else if (g_ShortyTunnelPhase == 1) {
-        if (g_ShortyPlatform.waypoint >= 12 && (s16)++g_ShortyTunnelLightTick >= 6) {
-            g_ShortyTunnelLightTick = 0;
-            ShortyStage_SetLightPreset((s8)(g_ShortyTunnelLightAlt + 2), 6);   /* presets 2 and 3 alternate */
-            g_ShortyTunnelLightAlt = (g_ShortyTunnelLightAlt + 1) & 1;
+        break;
+    case 1:
+        if (g_ShortyPlatform.waypoint >= 12) {
+            g_ShortyTunnelLightTick++;
+            if (g_ShortyTunnelLightTick >= 6) {
+                g_ShortyTunnelLightTick = 0;
+                ShortyStage_SetLightPreset(g_ShortyTunnelLightAlt + 2, 6);     /* presets 2 and 3 alternate */
+                g_ShortyTunnelLightAlt = (g_ShortyTunnelLightAlt + 1) & 1;
+            }
         }
         g_StageObjectsReset = 1;
         g_CameraDistQuarter = 1;
+        break;
     }
 
     ShortyFx_Signs();
@@ -315,9 +321,8 @@ void ShortyStage_StepDispatcher(void)
     ShortyFx_Trails();
 
     if (g_GameType != 4) {                  /* not in Dance View */
-        s16 t = g_ShortyAnimDelay - (u16)g_FrameStep;
-        g_ShortyAnimDelay = t;
-        if (t < 1) {
+        g_ShortyAnimDelay -= g_FrameStep;
+        if (g_ShortyAnimDelay < 1) {
             g_ShortyAnimDelay = 0;
             ShortyMover_StepPlatform();
             ShortyLift_Update();
@@ -326,9 +331,9 @@ void ShortyStage_StepDispatcher(void)
 
     if (g_StageFeverCue == 1) {
         if (g_StageFeverCueKind == 0 && g_ShortyFeverLift == 0)
-            g_ShortyFeverLift = g_StageFeverCue;
+            g_ShortyFeverLift = 1;
         if (g_StageFeverCueKind == 1 && g_ShortyFeverFx == 0)
-            g_ShortyFeverFx = g_StageFeverCueKind;
+            g_ShortyFeverFx = 1;
         if (g_StageFeverCueKind == 2 && g_ShortyFeverBoost == 0)
             g_ShortyFeverBoost = 1;
     }

@@ -62,7 +62,7 @@ extern ShortyLiftLamp g_ShortyLiftLamp; /* 801E5BE4 */
 s32 Stepper(s16 x, s16 y, s16 tx, s16 ty, s16 *out, s16 n);  /* 801DEB10 */
 s16 ShortyMover_Heading(SVECTOR *from, SVECTOR *to);        /* 801DD5F0 */
 void ShortyMover_Step(ShortyMover *m);                      /* 801DE8A8 */
-void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s16 a, s16 b, s16 c, s16 d);   /* 801DD7AC */
+void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 a, s32 b, s32 c, s32 d);   /* 801DD7AC */
 void ShortyFx_SignQuads(void);                              /* 801DDB44 */
 void ShortyFx_Lanterns(void);                               /* 801DD110 */
 void ShortyFx_ResetFireflies(void);                         /* 801DE3D0 */
@@ -90,7 +90,6 @@ void ShortyFx_Signs(void)
 void ShortyFx_Lanterns(void)
 {
     SVECTOR base, p[4];
-    SVECTOR *q0 = &p[0], *q1 = &p[1], *q2 = &p[2], *q3 = &p[3];
     s32 dummy, flag;
     StageMesh *m = g_StageObject->node[20].mesh;
     POLY_FT4 *f;
@@ -101,8 +100,7 @@ void ShortyFx_Lanterns(void)
     base.vy = m->v[9].vy + 0x1E;
     base.vz = m->v[9].vz + 0x1E;
     for (i = 0; i < 3; i++) {
-        f = (POLY_FT4 *)g_PrimNext;
-        g_PrimNext += sizeof(POLY_FT4);
+        f = NEXT_PRIM(POLY_FT4);
         SetPolyFT4(f);
         SetSemiTrans(f, 1);
         f->r0 = 0x96;
@@ -115,7 +113,7 @@ void ShortyFx_Lanterns(void)
         f->tpage = g_StageSheets[3].tpage;
         f->v2 = f->v3 = g_StageSheets[3].v + g_ShortyRects[27].v + g_ShortyRects[27].h - 1;
         p[0].vx = base.vx - 0x154;
-        p[0].vy = base.vy + ((SIN(g_ShortyLanternPhase[i]) * 5 >> 8) + 300) - i * 0x20;
+        p[0].vy = (SIN(g_ShortyLanternPhase[i]) * 5 >> 8) + (base.vy + 300) - i * 0x20;
         p[0].vz = base.vz + i * 0x40;
         p[1].vx = base.vx + 0x154;
         p[1].vy = p[0].vy;
@@ -127,7 +125,7 @@ void ShortyFx_Lanterns(void)
         p[3].vy = base.vy;
         p[3].vz = base.vz;
         g_ShortyLanternPhase[i] = (g_ShortyLanternPhase[i] + 0x280) & 0xFFF;
-        otz = RotTransPers4(q0, q1, q2, q3, (s32 *)&f->x0, (s32 *)&f->x1, (s32 *)&f->x2, (s32 *)&f->x3, &dummy, &flag);
+        otz = RotTransPers4(&p[0], &p[1], &p[2], &p[3], (s32 *)&f->x0, (s32 *)&f->x1, (s32 *)&f->x2, (s32 *)&f->x3, &dummy, &flag);
         otz -= 0x60;
         if (otz >= 0 && otz < 0x1000)
             addPrim(&g_OrderingTable[otz + 0x180], f);
@@ -184,36 +182,56 @@ void ShortyTex_Scroll2(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 s, s32 mo
 
 /* 801DD7AC: rotate four column blocks of a texture by a, b, c, d texel rows (the flowing signs) */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 153 words, 36 bytes longer. */
-void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s16 a, s16 b, s16 c, s16 d)
+void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 a, s32 b, s32 c, s32 d)
 {
     RECT r[8];
-    s32 rem = w % 16;
-    s16 bw, last;
-    s16 x0, y0;
+    s32 rem, bw;
 
-    last = rem ? (s16)(rem >> 2) : 0;
+    rem = w % 16;
+    if (rem != 0)
+        rem >>= 2;
     x >>= 2;
-    w >>= 4;
-    bw = (s16)w;
-    last = bw + last;
-    x0 = row->pixel_rect.x + (s16)x;
-    y0 = row->pixel_rect.y + (s16)y;
-    r[0].x = x0;           r[0].y = y0;      r[0].w = bw;   r[0].h = a;
-    r[1].x = x0;           r[1].y = y0 + a;  r[1].w = bw;   r[1].h = h;
-    r[2].x = x0 + bw;      r[2].y = y0;      r[2].w = bw;   r[2].h = b;
-    r[3].x = r[2].x;       r[3].y = y0 + b;  r[3].w = bw;   r[3].h = h;
-    r[4].x = r[2].x + bw;  r[4].y = y0;      r[4].w = bw;   r[4].h = c;
-    r[5].x = r[4].x;       r[5].y = y0 + c;  r[5].w = bw;   r[5].h = h;
-    r[6].x = r[4].x + bw;  r[6].y = y0;      r[6].w = last; r[6].h = d;
-    r[7].x = r[6].x;       r[7].y = y0 + d;  r[7].w = last; r[7].h = h;
+    bw = w >> 4;
+    r[0].x = row->pixel_rect.x + x;
+    r[0].y = row->pixel_rect.y + y;
+    r[0].w = bw;
+    r[0].h = a;
+    r[1].x = row->pixel_rect.x + x;
+    r[1].y = row->pixel_rect.y + y + a;
+    r[1].w = bw;
+    r[1].h = h;
+    r[2].x = row->pixel_rect.x + x + bw;
+    r[2].y = row->pixel_rect.y + y;
+    r[2].w = bw;
+    r[2].h = b;
+    r[3].x = row->pixel_rect.x + x + bw;
+    r[3].y = row->pixel_rect.y + y + b;
+    r[3].w = bw;
+    r[3].h = h;
+    r[4].x = row->pixel_rect.x + x + bw + bw;
+    r[4].y = row->pixel_rect.y + y;
+    r[4].w = bw;
+    r[4].h = c;
+    r[5].x = row->pixel_rect.x + x + bw + bw;
+    r[5].y = row->pixel_rect.y + y + c;
+    r[5].w = bw;
+    r[5].h = h;
+    r[6].x = row->pixel_rect.x + x + bw + bw + bw;
+    r[6].y = row->pixel_rect.y + y;
+    r[6].w = bw + rem;
+    r[6].h = d;
+    r[7].x = row->pixel_rect.x + x + bw + bw + bw;
+    r[7].y = row->pixel_rect.y + y + d;
+    r[7].w = bw + rem;
+    r[7].h = h;
     MoveImage(&r[0], row->pixel_rect.x + x, row->pixel_rect.y + y + h);
     MoveImage(&r[1], row->pixel_rect.x + x, row->pixel_rect.y + y);
-    MoveImage(&r[2], row->pixel_rect.x + x + w, row->pixel_rect.y + y + h);
-    MoveImage(&r[3], row->pixel_rect.x + x + w, row->pixel_rect.y + y);
-    MoveImage(&r[4], row->pixel_rect.x + x + w * 2, row->pixel_rect.y + y + h);
-    MoveImage(&r[5], row->pixel_rect.x + x + w * 2, row->pixel_rect.y + y);
-    MoveImage(&r[6], row->pixel_rect.x + x + w * 3, row->pixel_rect.y + y + h);
-    MoveImage(&r[7], row->pixel_rect.x + x + w * 3, row->pixel_rect.y + y);
+    MoveImage(&r[2], row->pixel_rect.x + x + bw, row->pixel_rect.y + y + h);
+    MoveImage(&r[3], row->pixel_rect.x + x + bw, row->pixel_rect.y + y);
+    MoveImage(&r[4], row->pixel_rect.x + x + bw + bw, row->pixel_rect.y + y + h);
+    MoveImage(&r[5], row->pixel_rect.x + x + bw + bw, row->pixel_rect.y + y);
+    MoveImage(&r[6], row->pixel_rect.x + x + bw + bw + bw, row->pixel_rect.y + y + h);
+    MoveImage(&r[7], row->pixel_rect.x + x + bw + bw + bw, row->pixel_rect.y + y);
 }
 
 /* 801DD9EC: the two sign quads' corners, locator 20's vertices 5..8 and 7..10 (model units, no >> 2) */
@@ -251,8 +269,7 @@ void ShortyFx_SignQuads(void)
     s16 i;
 
     for (i = 0; i < 2; i++) {
-        s->prim = (POLY_FT4 *)g_PrimNext;
-        g_PrimNext += sizeof(POLY_FT4);
+        s->prim = NEXT_PRIM(POLY_FT4);
         SetPolyFT4(s->prim);
         s->prim->r0 = 0x82;
         s->prim->g0 = 0x82;

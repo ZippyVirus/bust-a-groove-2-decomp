@@ -163,6 +163,9 @@ void Sprite3D_DrawFT4Base(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E2E4 */
 
 #define setVector(v, _x, _y, _z) (v)->vx = _x, (v)->vy = _y, (v)->vz = _z      /* PsyQ libgte.h */
 
+/* take the next packet from the allocator: a post-increment through a pointer to the packet type */
+#define NEXT_PRIM(type) ((*(type **)&g_PrimNext)++)
+
 /* PsyQ libgpu.h: link packet p in front of the ordering-table entry *ot. The 24-bit addresses are bit fields, which
  * decides the order of the masks in the machine code. */
 typedef struct { u32 addr : 24, len : 8; } P_TAG;

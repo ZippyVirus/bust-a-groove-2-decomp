@@ -355,8 +355,7 @@ void ShortyBillboard_BaseXY(u32 r, u32 g, u32 b, SVECTOR *pos, u8 u, u8 v, u16 c
     otz = RotTransPers(pos, &sxy, &depth, &flag);
     if ((u32)(otz - 0x60) >= 0x1000 || flag < 0)
         return;
-    p = (POLY_FT4 *)g_PrimNext;
-    g_PrimNext += sizeof(POLY_FT4);
+    p = NEXT_PRIM(POLY_FT4);
     SetPolyFT4(p);
     if (semi) {
         SetSemiTrans(p, 1);
