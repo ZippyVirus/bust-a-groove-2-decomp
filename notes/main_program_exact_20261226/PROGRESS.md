@@ -44,7 +44,7 @@ Branch `dev/main-program-exact-20261226`, pushed to `origin`, not merged. The so
 `Model_ScreenMatrices` is a nested function; its outer function is not reconstructed. The hand-written and library routines are listed in
 `decomp/main_executable/PROGRESS.md`.
 
-The `gemini-chat` server was not available in this session, so no work went there.
+The chat helper server named in the brief was not available in this session, so no work went there.
 
 ## Next step
 
@@ -52,7 +52,7 @@ The 28 functions marked `open` (from `Camera_UpdateAttackTarget`, 784 bytes, up 
 effect records: it halved the difference each time it was tried. `EffectActor` in `hit_effects.c` is a start for `Effect_UpdateHitA`,
 `Effect_UpdateHitB` and `Effect_StartBurst`. After that the two overlay batches.
 
-Retail listing: Ghidra project `MainExact` (task-owned, untouched `SLUS_011.59` text, port 50240, PID 43960); closed at the end.
+Retail listing: Ghidra project `MainExact` (task-owned, untouched `SLUS_011.59` text, port 50240, PID 43960); saved and closed. The project was scratch and is deleted: import the retail text again for the next batch.
 
 ## Questions for the user
 
