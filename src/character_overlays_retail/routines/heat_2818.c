@@ -2,7 +2,7 @@
  * DECOMPILED 2026-11-27 from the retail bytes, every instruction (221 words; the P2 copy is the same code
  * relocated). What it does, once per frame: steps the glow record at ovl+0x6430 (phase +0xC: 1 grows size and alpha
  * until the size reaches 0x80, 2 fades alpha to 0x40, 10 shrinks both to nothing and resets; the frame +0xB follows
- * the match timer), places it at the default right hand (node Heat_HandNode[5]: ApplyMatrixSV of the offset
+ * the match timer), places it at the default right hand (node Heat_HandNode5: ApplyMatrixSV of the offset
  * ovl+0x40F4 by the node's matrix plus its translation), builds the screen matrix from the camera and the actor's
  * matrix, and draws it through ovl+0x2B8C with the side's texture-slot record (CharTexSlots[side][Heat]: u/v
  * +0x3E/+0x3F, +0x44, +0x46). The drawn scale is alpha * stage scale (stage object +4) / 256, a fourteenth of that
@@ -60,7 +60,7 @@ extern u32 g_Unk6EE80;                           /* 8006EE80 */
 extern void *g_OrderingTable;                    /* 8006EE88 */
 extern int g_FrameStep;                          /* 8006EE8C */
 extern MATRIX g_CameraMatrix;                    /* 8005E4D0 */
-extern u8 Heat_HandNode[11];                     /* ovl+0x4E49 node numbers (heat_setup.c) */
+extern u8 Heat_HandNode5;                        /* ovl+0x4E4E node number (heat_setup.c) */
 extern SVECTOR Heat_GlowOffset;                  /* ovl+0x40F4 */
 extern HandGlow Heat_Glow;                       /* ovl+0x6430 */
 
@@ -73,7 +73,7 @@ void Heat_Ovl2B8C(int w, int h, int d, SVECTOR *pos, /* ovl+0x2B8C the glow spri
 
 void Heat_DrawHandGlow(Actor *actor)
 {
-    ModelNode *hand = &actor->nodes[Heat_HandNode[5]];
+    ModelNode *hand = &actor->nodes[Heat_HandNode5];
     TexSlot *tex = CharTexSlots[actor->side][CHAR_HEAT];
     MATRIX m;
     SVECTOR pos;

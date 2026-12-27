@@ -28,7 +28,19 @@ typedef struct Actor {
     ModelNode *nodes;                      /* +0x028 node list */
 } Actor;
 
-extern u8 Comet_NodeMap[13];                    /* ovl+0x60BD (BSS) */
+extern unsigned char Comet_Node0;           /* ovl+0x60BD node numbers of the loaded layout (BSS) */
+extern unsigned char Comet_Node1;           /* ovl+0x60BE */
+extern unsigned char Comet_Node2;           /* ovl+0x60BF */
+extern unsigned char Comet_Node3;           /* ovl+0x60C0 */
+extern unsigned char Comet_Node4;           /* ovl+0x60C1 */
+extern unsigned char Comet_Node5;           /* ovl+0x60C2 */
+extern unsigned char Comet_Node6;           /* ovl+0x60C3 */
+extern unsigned char Comet_Node7;           /* ovl+0x60C4 */
+extern unsigned char Comet_Node8;           /* ovl+0x60C5 */
+extern unsigned char Comet_Node9;           /* ovl+0x60C6 */
+extern unsigned char Comet_Node10;          /* ovl+0x60C7 */
+extern unsigned char Comet_Node11;          /* ovl+0x60C8 */
+extern unsigned char Comet_Node12;          /* ovl+0x60C9 */
 void Comet_Event(Actor *actor, int flag);    /* ovl+0x3D50 (shape as Columbo_Event) */
 void Comet_InitProps(Actor *actor, int which);  /* ovl+0x47EC (calls ovl+0x3D50 twice) */
 void Comet_InitA4(Actor *actor);                /* ovl+0xA4 */
@@ -38,28 +50,27 @@ void Comet_InitA4(Actor *actor);                /* ovl+0xA4 */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 491 words, 160 bytes shorter. */
 void Comet_Setup(Actor *actor)
 {
-    u8 *m = Comet_NodeMap;
     ModelNode *n;
     if (actor->layout == 0) {
-        m[0] = 0x10; m[1] = 0x11; m[2] = 0x15; m[3] = 0x16; m[4] = 0x13; m[5] = 0x14; m[6] = 0x17;
-        m[7] = 0x18; m[8] = 0x1A; m[9] = 0x19; m[10] = 0x1B; m[11] = 0x26; m[12] = 0x28;
+        Comet_Node0 = 0x10; Comet_Node1 = 0x11; Comet_Node2 = 0x15; Comet_Node3 = 0x16; Comet_Node4 = 0x13; Comet_Node5 = 0x14; Comet_Node6 = 0x17;
+        Comet_Node7 = 0x18; Comet_Node8 = 0x1A; Comet_Node9 = 0x19; Comet_Node10 = 0x1B; Comet_Node11 = 0x26; Comet_Node12 = 0x28;
     } else {
-        m[0] = 0x10; m[1] = 0x12; m[2] = 0x19; m[3] = 0x1A; m[4] = 0x15; m[5] = 0x17; m[6] = 0x1B;
-        m[7] = 0x1C; m[8] = 0x1E; m[9] = 0x1D; m[10] = 0x1F; m[11] = 0x2A; m[12] = 0x2C;
+        Comet_Node0 = 0x10; Comet_Node1 = 0x12; Comet_Node2 = 0x19; Comet_Node3 = 0x1A; Comet_Node4 = 0x15; Comet_Node5 = 0x17; Comet_Node6 = 0x1B;
+        Comet_Node7 = 0x1C; Comet_Node8 = 0x1E; Comet_Node9 = 0x1D; Comet_Node10 = 0x1F; Comet_Node11 = 0x2A; Comet_Node12 = 0x2C;
     }
     n = actor->nodes;
-    COPY_POSE(n, m[2], m[1]);
-    COPY_POSE(n, m[6], m[5]);
-    COPY_POSE(n, m[3], m[1]);
-    COPY_POSE(n, m[7], m[5]);
-    COPY_POSE(n, m[8], m[1]);
-    COPY_POSE(n, m[9], m[5]);
-    n[m[2]].link_94 = n[m[1]].link_94;
-    n[m[3]].link_94 = n[m[1]].link_94;
-    n[m[8]].link_94 = n[m[1]].link_94;
-    n[m[6]].link_94 = n[m[5]].link_94;
-    n[m[7]].link_94 = n[m[5]].link_94;
-    n[m[9]].link_94 = n[m[5]].link_94;
+    COPY_POSE(n, Comet_Node2, Comet_Node1);
+    COPY_POSE(n, Comet_Node6, Comet_Node5);
+    COPY_POSE(n, Comet_Node3, Comet_Node1);
+    COPY_POSE(n, Comet_Node7, Comet_Node5);
+    COPY_POSE(n, Comet_Node8, Comet_Node1);
+    COPY_POSE(n, Comet_Node9, Comet_Node5);
+    n[Comet_Node2].link_94 = n[Comet_Node1].link_94;
+    n[Comet_Node3].link_94 = n[Comet_Node1].link_94;
+    n[Comet_Node8].link_94 = n[Comet_Node1].link_94;
+    n[Comet_Node6].link_94 = n[Comet_Node5].link_94;
+    n[Comet_Node7].link_94 = n[Comet_Node5].link_94;
+    n[Comet_Node9].link_94 = n[Comet_Node5].link_94;
     Comet_Event(actor, 0);
     Comet_InitProps(actor, -1);
     Comet_InitA4(actor);

@@ -29,36 +29,53 @@ typedef struct Actor {
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
 #define NODE_COPY(n, dst, src) ((n)[dst].word28 = (n)[src].word28, (n)[dst].shape = (n)[src].shape)
 
-extern u8 Kelly_NodeMap[20];                 /* ovl+0x6276: node indices for the loaded costume's model */
+extern unsigned char Kelly_Node0;           /* ovl+0x6276: node indices for the loaded costume's model */
+extern unsigned char Kelly_Node1;           /* ovl+0x6277 */
+extern unsigned char Kelly_Node2;           /* ovl+0x6278 */
+extern unsigned char Kelly_Node3;           /* ovl+0x6279 */
+extern unsigned char Kelly_Node4;           /* ovl+0x627A */
+extern unsigned char Kelly_Node5;           /* ovl+0x627B */
+extern unsigned char Kelly_Node6;           /* ovl+0x627C */
+extern unsigned char Kelly_Node7;           /* ovl+0x627D */
+extern unsigned char Kelly_Node8;           /* ovl+0x627E */
+extern unsigned char Kelly_Node9;           /* ovl+0x627F */
+extern unsigned char Kelly_Node10;          /* ovl+0x6280 */
+extern unsigned char Kelly_Node11;          /* ovl+0x6281 */
+extern unsigned char Kelly_Node12;          /* ovl+0x6282 */
+extern unsigned char Kelly_Node13;          /* ovl+0x6283 */
+extern unsigned char Kelly_Node14;          /* ovl+0x6284 */
+extern unsigned char Kelly_Node15;          /* ovl+0x6285 */
+extern unsigned char Kelly_Node16;          /* ovl+0x6286 */
+extern unsigned char Kelly_Node17;          /* ovl+0x6287 */
+extern unsigned char Kelly_Node18;          /* ovl+0x6288 */
+extern unsigned char Kelly_Node19;          /* ovl+0x6289 */
 void Kelly_Event(Actor *actor, int event);   /* ovl+0x3FE4: switch on the event (0, 5, 0x6A, ...) */
 void Kelly_PropState(Actor *actor, int cmd);     /* ovl+0x4A98: -1 resets, 1 / 2 start */
 void Kelly_ResetVectors(void);                   /* ovl+0x284: clears a block of halfword vectors */
 void Kelly_ResetFlag(Actor *actor);              /* ovl+0x27F8: clears one state byte when a test passes (a0 passed) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 437 words, 220 bytes shorter. */
 void Kelly_Setup(Actor *actor)
 {
-    u8 *m = Kelly_NodeMap;
     Node *n;
 
     if (actor->costume == 0) {
-        m[0] = 0x16; m[1] = 0x17; m[2] = 0x1B; m[3] = 0x1D; m[4] = 0x19;
-        m[5] = 0x1A; m[6] = 0x1C; m[7] = 0x1E; m[8] = 0x1F; m[9] = 0x20;
-        m[10] = 0x0E; m[11] = 0x08; m[12] = 0x01; m[13] = 0x00; m[14] = 0x0F;
-        m[15] = 0x10; m[16] = 0x11; m[17] = 0x21; m[18] = 0x2E; m[19] = 0x30;
+        Kelly_Node0 = 0x16; Kelly_Node1 = 0x17; Kelly_Node2 = 0x1B; Kelly_Node3 = 0x1D; Kelly_Node4 = 0x19;
+        Kelly_Node5 = 0x1A; Kelly_Node6 = 0x1C; Kelly_Node7 = 0x1E; Kelly_Node8 = 0x1F; Kelly_Node9 = 0x20;
+        Kelly_Node10 = 0x0E; Kelly_Node11 = 0x08; Kelly_Node12 = 0x01; Kelly_Node13 = 0x00; Kelly_Node14 = 0x0F;
+        Kelly_Node15 = 0x10; Kelly_Node16 = 0x11; Kelly_Node17 = 0x21; Kelly_Node18 = 0x2E; Kelly_Node19 = 0x30;
     } else {
-        m[0] = 0x12; m[1] = 0x13; m[2] = 0x17; m[3] = 0x19; m[4] = 0x15;
-        m[5] = 0x16; m[6] = 0x18; m[7] = 0x1A; m[8] = 0x1B; m[9] = 0x1C;
-        m[10] = 0x0D; m[11] = 0x08; m[12] = 0x01; m[13] = 0x00; m[14] = 0x0E;
-        m[15] = 0x0F; m[16] = 0x10; m[17] = 0x1D; m[18] = 0x2A; m[19] = 0x2C;
+        Kelly_Node0 = 0x12; Kelly_Node1 = 0x13; Kelly_Node2 = 0x17; Kelly_Node3 = 0x19; Kelly_Node4 = 0x15;
+        Kelly_Node5 = 0x16; Kelly_Node6 = 0x18; Kelly_Node7 = 0x1A; Kelly_Node8 = 0x1B; Kelly_Node9 = 0x1C;
+        Kelly_Node10 = 0x0D; Kelly_Node11 = 0x08; Kelly_Node12 = 0x01; Kelly_Node13 = 0x00; Kelly_Node14 = 0x0E;
+        Kelly_Node15 = 0x0F; Kelly_Node16 = 0x10; Kelly_Node17 = 0x1D; Kelly_Node18 = 0x2A; Kelly_Node19 = 0x2C;
     }
     n = actor->nodes;                        /* loaded once, after the map stores */
-    NODE_COPY(n, m[2], m[1]);
-    NODE_COPY(n, m[6], m[5]);
-    NODE_COPY(n, m[3], m[1]);
-    NODE_COPY(n, m[7], m[5]);
-    NODE_COPY(n, m[8], m[1]);
-    NODE_COPY(n, m[9], m[1]);
+    NODE_COPY(n, Kelly_Node2, Kelly_Node1);
+    NODE_COPY(n, Kelly_Node6, Kelly_Node5);
+    NODE_COPY(n, Kelly_Node3, Kelly_Node1);
+    NODE_COPY(n, Kelly_Node7, Kelly_Node5);
+    NODE_COPY(n, Kelly_Node8, Kelly_Node1);
+    NODE_COPY(n, Kelly_Node9, Kelly_Node1);
     Kelly_Event(actor, 0);
     Kelly_PropState(actor, -1);
     Kelly_ResetVectors();
