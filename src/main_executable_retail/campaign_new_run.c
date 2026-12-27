@@ -33,10 +33,9 @@ extern u16 g_Stage;                   /* 8005FB56 */
 extern u8  g_CampaignFlag4C;          /* 8005FB4C */
 extern u8  g_RouteTable[4][17];       /* 800526AC Confirmed: 4 routes x 17 nodes */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 49 of 52 words, same size. */
 void Campaign_InitNewRun(void)
 {
-    int r, k;
+    int r; unsigned k;
     g_TotalScore = 0;
     g_CampaignFlag61 = 0;
     r = rand();
@@ -47,8 +46,8 @@ void Campaign_InitNewRun(void)
     for (k = 1; k < 17; k++)
         g_NodeCleared[k] = 0;
     g_CampaignFlagC7C = 0;
-    g_CampaignFlagBE = 0;
     g_CampaignFlagD8 = 0;
+    g_CampaignFlagBE = 0;
     g_CampaignWords[0] = 0;
     g_CampaignFlagBC[0] = 0;
     g_CampaignWords[1] = 2;
@@ -63,11 +62,11 @@ extern u8  g_CampaignMapTims[];       /* 8005623C TimSprite table (0x30-byte rec
 extern u16 g_CampaignMapIconPos[][4]; /* 8005653C x, y, w, h per icon sprite */
 extern u32 g_DbiInstallAddress;       /* 80010E54: 801CC510, the P1 overlay window (executable data) */
 extern u8 *g_CharTexSlots[2][19];     /* 800548CC Confirmed */
-extern u8  g_PackedPlayer[2];         /* 8008A318: character + (costume << 5) per side, 0xFF none */
+extern u8  g_PackedPlayer1;           /* 8008A318: character + (costume << 5), 0xFF none */
+extern u8  g_PackedPlayer2;           /* 8008A319: side 2 */
 extern u8 *g_MapDataSource;           /* 8008A304 Speculative */
 extern u8 *g_MapData[2];              /* 8008A2F0: [0] destination, [1] its end rounded up to a word */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 93 of 107 words, same size. */
 void CampaignMap_Load(u8 *archive)
 {
     u8 *child, *tims, *p;
@@ -79,7 +78,7 @@ void CampaignMap_Load(u8 *archive)
     Archive_GetChild(archive, next, &child);
     Dbi_Install(child, g_DbiInstallAddress);
     next++;
-    tims = g_CharTexSlots[0][g_PackedPlayer[0] & 0x1F];
+    tims = g_CharTexSlots[0][g_PackedPlayer1 & 0x1F];
     if (**(s8 **)tims != 0) {
         p = tims;
         pos = g_CampaignMapIconPos[0];
@@ -93,10 +92,9 @@ void CampaignMap_Load(u8 *archive)
         } while (**(s8 **)p != 0);
     }
     next = TimTable_DecompressUpload(tims, archive, next);
-    Archive_GetChild(archive, next, &child);
-    next++;
+    Archive_GetChild(archive, next++, &child);
     Sound_OpenBankGroup(child, 0);
-    if (g_PackedPlayer[0] == 0xFF || g_PackedPlayer[1] == 0xFF)
+    if (g_PackedPlayer1 == 0xFF || g_PackedPlayer2 == 0xFF)
         return;
     g_MapData[0] = g_MapDataSource;
     size = Archive_GetChild(archive, next, &child);

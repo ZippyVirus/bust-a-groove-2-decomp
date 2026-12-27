@@ -1,0 +1,142 @@
+# Byte-exact match of the main program (PROGRESS)
+
+Goal: each function in `src/main_executable_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
+assembled through maspsx), gives the retail bytes. Score: `python tools/main_exe_score.py` (about 3 s); per function in
+`byte_match.csv`. The general method is in `decomp/game_flow/PROGRESS.md`, "How it works"; more patterns are in
+`decomp/character_select/PROGRESS.md` and `decomp/title/PROGRESS.md`.
+
+Terms: a *register* is one of the CPU's 32 fast storage cells. `v0` holds a function's result, `a0`-`a3` its first four
+arguments, `s0`-`s8` survive a call. The *delay slot* is the instruction after a jump; it runs before the jump takes effect.
+`lui` + `addiu` build a 32-bit address in two halves.
+
+## Patterns that turned near misses into exact matches
+
+### What the data looked like
+
+- **One symbol or several?** Retail loads both halves of the address for each variable that is its own symbol, and reaches the
+  fields of one array or struct from one base. `MemCard_ClearHwEvents` builds four addresses with four `lui`: four separate
+  event variables, not `g_CardEvents[4]`. The same showed that the two vibration counters and the two packed player bytes
+  are separate variables.
+- **A struct assignment copies in blocks.** `g_Save = *use` for the 132-byte save record became retail's loop of four loads
+  and four stores (`MemCard_Load`). Three words loaded, then three stored, is a 12-byte copy (`Clip_Rewind`), and
+  `lwl`/`lwr`/`swl`/`swr` is a copy of a struct of 16-bit fields, for which the compiler only knows 2-byte alignment.
+- **A 32-bit constant stored at a colour's address** (`lui` + `ori` + `sw`) sets r, g, b and code at once
+  (`Shadow_BuildPrims`).
+- **`addPrim` is PsyQ's 24-bit bitfield macro** (`Prim_FillRect`), as in Game Flow.
+
+### Types
+
+- **`void` functions leave a result by accident.** `Anim_FitStep` seemed to return the key, because `v0` held it at the end. As a
+  `void` function it is exact: the compiler had only used `v0` as a scratch register for the store before.
+- **An unsigned counter gives `sltiu`,** a signed one `slti` (`Campaign_InitNewRun`).
+- **`s16` results of a shift.** `(a * b * c) >> 19` already fits 16 bits, so storing it in an `s16` costs nothing where it is
+  computed; the maximum of two such values is then sign-extended again, which retail does (`Sfx_SetSlotVolume`).
+- **A row address computed from the index first.** `index * 8 + (u32)base` gives `addu a1,a1,a0`; `base + index * 8` gives
+  `addu a1,a0,a1`. The compiler puts the pointer first when it knows which operand is one (`Archive_GetChild`).
+
+### Loops
+
+- **Index, do not walk.** `for (i = 0; i < 24; i++) g_SfxSlots[i][0] = 0xFFFF;` made the compiler count down and step its own
+  pointer, exactly as retail. The same loop with a hand-written pointer or count-down loads its constants in another order
+  (`Sfx_StopAll`, `Pose_CopyValidMatrices`, `Sound_UpdateVoiceSlots`, `Pad_Read`).
+- **A search loop from 0.** A separate test of element 0 followed by a loop from 1 was the compiler's own copy of the first round,
+  not something in the source (`Sound_CloseBanksFrom`).
+- **The step belongs in the body or in the header.** `p += 0x14` as the last statement of the body lets the counter's `addiu`
+  move into a load delay (`FlatMesh_BuildPrims`).
+- **`continue` instead of `if (...) return`.** `MemCard_SaveRetry` needed `if (failed) { if (tries++ < 6) continue; return r; }
+  return 0;`: one shared exit with the result prepared in a delay slot.
+
+### Statements and temporaries
+
+- **A value read before a store.** `step = g_FrameStep; phase += step << 5;` loads 32 bits; `phase += g_FrameStep << 5` narrows
+  the load to 16 bits, because only 16 bits are stored (`Effect_UpdateBurst13`).
+- **One variable, reused.** In `Sound_OpenBankGroup` one register takes three table entries in turn: one variable assigned three
+  times. Three variables let the compiler load all of them first.
+- **One variable per job.** The reverse in `Pad_ReadPressedCheckConnected`: the `else` arm needs its own `status`, or it shares
+  the register of the first arm.
+- **Post-increment in an argument:** `Archive_GetChild(archive, next++, &child)` increments before the call.
+- **`if` / `else` instead of `?:`** keeps a store in each arm (`Sound_SetCdReverb`, `Pad_SendActuator`).
+- **An `if` chain, not a `switch`,** when every test is a `beq` on the same register in source order (`Frame_Begin`).
+- **The order of independent stores** shows in the bytes. All orders of the five statements in question were compiled
+  (`Camera_InitMatch`, `Dialog_OpenYesNo`, `Prim_FillRect`).
+
+### Nested functions
+
+GNU C lets a function be defined inside another one and use its variables. The compiler then passes a hidden pointer to the outer
+function's stack frame, on MIPS in `v0`. A routine that reads `v0` on entry, although nothing returned a value there, is a nested
+function. `Stage_DrawNode` looked as if it took a hand-made work area in `v0`; written inside `Stage_DrawNodeList`, both are exact, and
+the offsets give the outer function's locals in order: two shared arrays of 0x1E00 entries, 10,000 lit colours, the node index, the
+packet pointer and the saved ordering table.
+
+### The scorer
+
+A `jal` or a table address only matches if its target sits at the retail address. `main_exe_score.py` therefore links
+a nested or static helper at the address in its comment and a jump table at the address in `RODATA`. That alone made three
+functions exact.
+
+## Second set of patterns
+
+### Structs tell the compiler what cannot overlap
+
+- **A real `struct` pointer instead of `*(s16 *)(p + 0x10)`.** The compiler must assume that a store through a cast pointer may change
+  any global variable, so it reloads globals after it and keeps loads and stores in source order. A field of a struct cannot
+  be a plain global variable, so it reorders freely, as retail did. This was the largest single win: `Pose_SampleMatrices`,
+  `Effect_UpdateBurst14`, `Exe_FrameUpdateB`, and `Fever_LoadStep` (125 differing rows down to 22 in one rewrite).
+- **PsyQ's `TIM_IMAGE`.** `TimTable_Resolve` and `TimTable_LoadCore` load the same values from the stack again and again. They are
+  the fields of a local `TIM_IMAGE {mode, crect, caddr, prect, paddr}`: the header reader from the PsyQ samples, copied into the code.
+- **The exception:** where retail adds a large offset only in the load itself (`lhu v1,0x3ec(a0)`), the source used a cast address,
+  not a struct array, which would have put the offset into a register before the loop (`Clip_SeekFrame`).
+- **Copying four aligned bytes at once** is a struct assignment (`MemCard_Format`); the card file is built from three struct
+  assignments (`MemCard_Save`).
+- **`volatile`** on a variable that an interrupt writes forces a new load at each use (`g_VBlankCount` in `Game_Main`).
+
+### Prototypes
+
+- **A `void` prototype frees `v0`.** After a call to a function declared to return a value, `v0` counts as written even when the result
+  is ignored, so the next temporary goes to `v1`. The last three rows of `Fever_LoadStep` became exact when the BIOS memory copy
+  was declared `void`; the last three of `TimTable_LoadCore` when `LoadImage` was declared to return `int`, as in PsyQ.
+- **`(signed char)x != 0` is not enough for `lb`:** for a test against 0 the sign does not matter and the compiler loads unsigned. The
+  pointer itself must point to signed characters.
+- **`int` parameters copied into `s16` locals** keep the narrowing inside the function; the order of these locals is the order of the
+  loads (`Sound_SetMixLevel`).
+
+### Repeated code is a macro
+
+GCC 2.95 at `-O2` does not expand an ordinary `static` function in place. Where retail repeats a calculation, the source had a macro or
+wrote it out: sprite corners (`Sprite3D_*`), text sprites, ring steps, the effect anchor.
+
+### Variables
+
+- **One variable, several jobs.** In `MemCard_Save` the loop counter and the byte count of `write` and `read` share `s0`: one variable. The
+  same holds for the accumulating `v` in `Xa_Update` and for the counter of both loops in `Clip_Open`.
+- **Separate results.** `count += f();` without a temporary, when retail does not share a register with an earlier result.
+- **The order of local declarations** sets the stack offsets of arrays and structs.
+- **`{ int next = width + 1; width = next + glyph->width; }`** adds the 1 first; the compiler merges `width += 1; width += w` differently.
+- **A byte kept in a local** (`step = clip[6]`) is loaded once; `clip[6]` at each use is loaded again after every store.
+
+### Loops and branches
+
+- **An unused counter runs backwards.** `for (i = 0; i < n; i++)` whose body never reads `i` becomes a count-down (`Font_DrawText`).
+- **`switch` with two cases** compares in another order than `if` / `else if` and puts the bodies after the tests (`Fever_LoadStep`,
+  `Dialog_UpdateYesNo`).
+- **`goto retry`** inside a `for` gives retail's shape for "try this item again"; an inner `while` does not (`Xa_Init`).
+- **Default inside each branch.** Where retail sets the same default in both arms, so did the source (`PadJudge_CountCommandSteps`).
+
+### Arithmetic
+
+- **`(x * 64) >> 12` and `x >> 6`** are equal, but the first loads signed and shifts once; the second loads unsigned.
+- **`value % 10` stored in a `u8`** keeps the `andi` that a later use as `int` would drop (`Font_DrawNumber`).
+- **`* 32 / 5`, `/ 2`:** plain division. The rounding correction for negative numbers in retail (`srl 31`, `addu`) proves it.
+
+### Strings and tables
+
+- **`u8 path[80] = "\\";`** copies 2 bytes and calls `memset` for the rest (`Archive_OpenToc`). The scorer needs the file's constant data
+  address in `RODATA`.
+- **A real 3-D table** `g_CommandTables[side][mode][kind]` gives retail's order of shifts and adds.
+
+### Not output of this compiler
+
+These read as hand-written assembly or as PsyQ library code, so they stay behavioural reconstructions: the `MeshPrim_Type*` family,
+`Mesh_TransformVertices`, `Copy32Bytes`, `Vec_ScaleToShort`, `Matrix_ScaleByVector`, `Gte_Dot`, `MulMatrix0`, `CompMatrix`,
+`PadIrq_VblankPending`, `PadIrq_ResetJoyCtrl`, `Exe_8004BD18`, `_patch_pad`, `_remove_ChgclrPAD`. The signs: the first values go to `t` registers
+while `v1` and `a3` are free, `at` is used as an ordinary register, or the return address is kept in `t3` instead of on the stack.

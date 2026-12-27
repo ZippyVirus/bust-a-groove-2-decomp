@@ -36,7 +36,8 @@ void Actor_InitControl(u32 *ctrl, u8 *actor, s32 *offset, u16 draw);   /* 8002B4
 static s32 div256(s32 v) { return (v < 0 ? v + 0xFF : v) >> 8; }
 #define PAIR(id) ((id) == 10 || (id) == 14)    /* Capoeira, Chichi and Sally: their companion stands beside them */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 14 of 320 words, 108 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 14 of 320 words, 108 bytes shorter;
+ * open: no exact form found yet. */
 void Actor_BindData(u32 *ctrl, u8 *actor)
 {
     s32 offset[3];                     /* sp+0x10: x, y, z */

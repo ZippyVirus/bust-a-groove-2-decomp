@@ -53,19 +53,17 @@ enum { CdlMute = 0x0B, CdlDemute = 0x0C, CdlSetfilter = 0x0D, CdlSetmode = 0x0E,
 #define XA_PHYSICAL(track) (track)
 
 /* 8003564C Xa_Init, Confirmed: wait for libcd, find every XA file and keep its position, stop, full volume. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 50 words, 28 bytes longer. */
 int Xa_Init(void)
 {
     CdlFILE fp;
-    CdlLOC *pos = g_XaFilePos;
-    const char **name = g_XaFileNamesRetail;
-    int left;
+    int i;
     while (!CdInit())
         ;
-    for (left = XA_FILES - 1; left >= 0; left--, name++, pos++) {
-        while ((u32)((int)CdSearchFile(&fp, *name) + 1) < 2)
-            ;
-        *pos = fp.pos;
+    for (i = 0; i < XA_FILES; i++) {
+    retry:
+        if ((u32)((int)CdSearchFile(&fp, g_XaFileNamesRetail[i]) + 1) < 2)
+            goto retry;
+        g_XaFilePos[i] = fp.pos;
     }
     Xa_Stop();
     g_XaMasterVolume = 0x7F;
@@ -75,12 +73,11 @@ int Xa_Init(void)
 
 /* 80035760 Xa_Play(track, flag), Confirmed: start XA track `track` (file track / 8, channel track % 8); refused (-1)
  * when the track is out of range or another track plays. flag & 1: Xa_Update restarts it at its end. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 90 words, 36 bytes shorter. */
 int Xa_Play(int track, int flag)
 {
-    u8 filter[2], mode[1];
+    u8 filter[2], mode;
     unsigned physical;
-    const CdlLOC *loc;
+    
     if (track >= XA_TRACKS || g_XaTrack != -1)
         return -1;
     CdControl(CdlMute, 0, 0);
@@ -89,17 +86,16 @@ int Xa_Play(int track, int flag)
     filter[1] = physical & 7;
     g_XaChannel = filter[1];
     CdControlB(CdlSetfilter, filter, 0);
-    mode[0] = 0xC8;                   /* double speed, XA-ADPCM, filter */
-    CdControlB(CdlSetmode, mode, 0);
-    do {
-        loc = &g_XaFilePos[XA_PHYSICAL(track) / 8];
-    } while (!CdControlB(CdlReadS, (const u8 *)loc, 0));
+    mode = 0xC8;                   /* double speed, XA-ADPCM, filter */
+    CdControlB(CdlSetmode, &mode, 0);
+    while (!CdControlB(CdlReadS, (const u8 *)&g_XaFilePos[track / 8], 0))
+        ;
     CdControl(CdlDemute, 0, 0);
     g_XaTrack = track;                /* the logical track: Xa_Update, the length and level tables keep using it */
     g_XaLoop = flag & 1;
-    g_XaSector = (loc->second << 8) + loc->sector;
+    g_XaSector = g_XaFilePos[track / 8].sector + (g_XaFilePos[track / 8].second << 8);
+        g_XaSector += g_XaFilePos[track / 8].minute << 16;
     g_XaClock = 0;
-    g_XaSector += loc->minute << 16;
     g_XaStartSector = g_XaSector;
     return 0;
 }
@@ -116,31 +112,33 @@ void Xa_SeekFile(int track)
 
 /* 80035AA8 Xa_Update(resume), Confirmed: once a frame. At the track's length (seconds) a looping track restarts and
  * any other stops; while fading (g_XaLoop & 2) the level steps down to 0 and the track stops. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 79 words, 4 bytes longer. */
 void Xa_Update(int resume)
 {
-    int track;
+    int v;
     if (resume == 1)
         Xa_ResumeTrack();
-    track = g_XaTrack;
-    if (track == -1)
-        return;
-    if (g_XaClock / 60 >= g_XaLength[track]) {
-        if (g_XaLoop & 1) {
-            g_XaTrack = -1;
-            Xa_Play(track, 1);
-        } else {
-            Xa_StopNow();
+    if (g_XaTrack != -1) {
+        v = g_XaClock / 60;
+        if (v >= g_XaLength[g_XaTrack]) {
+            if (g_XaLoop & 1) {
+                v = g_XaTrack;
+                g_XaTrack = -1;
+                Xa_Play(v, 1);
+            } else {
+                Xa_StopNow();
+            }
+        }
+        if (g_XaLoop & 2) {
+            if (g_XaFadeLeft == 0) {
+                g_XaFadeTotal = 0;
+                g_XaFadeLeft = 0;
+                Xa_StopNow();
+            } else {
+                g_XaFadeLeft--;
+                v = g_XaFadeLeft;
+                v = (v << 12) * g_XaVolume / g_XaFadeTotal >> 12;
+                Xa_ApplyCdMixVolume(v & 0xFF);
+            }
         }
     }
-    if (!(g_XaLoop & 2))
-        return;
-    if (g_XaFadeLeft == 0) {
-        g_XaFadeTotal = 0;
-        g_XaFadeLeft = 0;
-        Xa_StopNow();
-        return;
-    }
-    g_XaFadeLeft--;
-    Xa_ApplyCdMixVolume((((int)g_XaFadeLeft << 12) * g_XaVolume / (int)g_XaFadeTotal >> 12) & 0xFF);
 }

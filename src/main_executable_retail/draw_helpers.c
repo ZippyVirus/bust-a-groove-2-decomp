@@ -30,85 +30,98 @@ void SetSemiTrans(void *p, int on);           /* 8004AD9C */
  * before a negative one) drawn with Font_DrawText; returns its width as s16. Quirks kept: at most 10 digits (an 11th
  * would return 0 without drawing; no int has one), and -0x80000000 stays negative, so its single "digit" is
  * (u8)(-8) + '0' = '(' after the '-'. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 65 words, 12 bytes longer. */
-int Font_DrawNumber(int r, int g, int b, int x, int y, int palette, int semi, int font, int value)
+int Font_DrawNumber(int r_, int g_, int b_, int x_, int y_, int palette_, int semi, int font_, int value)
 {
+    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_;
+    s16 x = (s16)x_, y = (s16)y_;
+    u16 palette = (u16)palette_;
+    s16 font = (s16)font_;
     char text[12];
-    int negative = 0, i = 10;
+    int negative = 0, i;
+    s16 width = 0;
 
     if (value < 0) {
         negative = 1;
-        value = -value;
+        value = value < 0 ? -value : value;
     }
     text[11] = 0;
-    do {
-        int q = value / 10;
+    for (i = 10; i > 0; i--) {
+        u8 d = value % 10;
 
-        text[i] = (u8)(value - q * 10) + '0';
-        value = q;
+        text[i] = d + '0';
+        value /= 10;
         if (value <= 0) {
             if (negative)
                 text[--i] = '-';
-            return (s16)Font_DrawText((u8)r, (u8)g, (u8)b, (s16)x, (s16)y, (u16)palette, semi, (s16)font, &text[i]);
+            width = Font_DrawText(r, g, b, x, y, palette, semi, font, &text[i]);
+            break;
         }
-    } while (--i > 0);
-    return 0;
+    }
+    return width;
 }
+
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+#define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+typedef struct {
+    u32 tag; u8 r0, g0, b0, code;
+    s16 x0, y0; u8 u0, v0; u16 clut;
+    s16 x1, y1; u8 u1, v1; u16 tpage;
+    s16 x2, y2; u8 u2, v2; u16 pad1;
+    s16 x3, y3; u8 u3, v3; u16 pad2;
+} POLY_FT4;                             /* 0x28 */
 
 /* 8002D68C PolyFT4_DrawScaledCentered_Exe, Confirmed: a textured quad of w x h texels at scale / 4096 centred on
  * (cx, cy) (each half rounded toward zero: (n + sign) >> 1), tinted r g b; semi != 0 makes it semi-transparent with
  * blend mode semi - 1 in the tpage; linked at the head of *ot. 40-byte POLY_FT4 from g_PrimNext. The command word's
  * and the OT entry's high bytes are kept. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 127 words, 32 bytes longer. */
 void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, int u_, int v_, int clut_, int w_,
                                     int h_, int tpage_, int scale, int semi, u32 *ot)
 {
-    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_, u = (u8)u_, v = (u8)v_;
-    s16 cx = (s16)cx_, cy = (s16)cy_, w = (s16)w_, h = (s16)h_;
-    u16 clut = (u16)clut_, tpage = (u16)tpage_;
-    u8 *p = (u8 *)g_PrimNext;
-    int px = scale * w, py = scale * h;
-    int width = px >> 12, height = py >> 12;
-    s16 left = cx - ((width + (int)((u32)px >> 31)) >> 1);
-    s16 top = cy - ((height + (int)((u32)py >> 31)) >> 1);
-    s16 right = left + width, bottom = top + height;
-    u8 u1 = u + w, v1 = v + h;
+    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_;
+    s16 cx = (s16)cx_, cy = (s16)cy_;
+    u8 u = (u8)u_, v = (u8)v_;
+    u16 clut = (u16)clut_;
+    s16 w = (s16)w_, h = (s16)h_;
+    u16 tpage = (u16)tpage_;
+    POLY_FT4 *p;
+    int width, height, x0, y0, x1, y1;
 
-    g_PrimNext = (u32 *)(p + 0x28);
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u32 *)(p + 1);
+    width = scale * w >> 12;
+    x0 = cx - width / 2;
+    x1 = x0 + width;
+    width = scale * h >> 12;
+    y0 = cy - width / 2;
+    y1 = y0 + width;
     SetPolyFT4(p);
-    if (semi != 0) {
+    if (semi) {
         SetSemiTrans(p, 1);
-        tpage = (u16)(tpage | (semi - 1) << 5);
+        tpage |= (semi - 1) << 5;
     }
-    p[5] = g;
-    p[4] = r;
-    p[0x1C] = u;
-    p[0x0C] = u;
-    p[0x15] = v;
-    p[0x0D] = v;
-    p[6] = b;
-    p[0x24] = u1;
-    p[0x14] = u1;
-    *(u16 *)(p + 0x16) = tpage;
-    p[0x25] = v1;
-    p[0x1D] = v1;
-    *(s16 *)(p + 0x08) = left;
-    *(s16 *)(p + 0x0A) = top;
-    *(u16 *)(p + 0x0E) = clut;
-    *(s16 *)(p + 0x18) = left;
-    *(s16 *)(p + 0x12) = top;
-    *(s16 *)(p + 0x10) = right;
-    *(s16 *)(p + 0x20) = right;
-    *(s16 *)(p + 0x1A) = bottom;
-    *(s16 *)(p + 0x22) = bottom;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000u) | (*ot & 0x00FFFFFFu);
-    *ot = (*ot & 0xFF000000u) | ((u32)p & 0x00FFFFFFu);
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + w;
+    p->v2 = p->v3 = v + h;
+    p->tpage = tpage;
+    p->clut = clut;
+    p->x0 = x0;
+    p->y0 = y0;
+    p->x1 = x1;
+    p->x2 = x0;
+    p->y1 = y0;
+    p->y2 = y1;
+    p->x3 = x1;
+    p->y3 = y1;
+    ADD_PRIM(ot, p);
 }
 
 /* 8002E96C Tile_AddRect(rect, colour, ot), Likely: a TILE (x, y, w, h from rect; r g b from colour[0..2]) linked at
  * the head of *ot; colour[3] != 0xFF also makes it semi-transparent and links a DR_TPAGE packet before it (in front:
  * drawn first) selecting blend mode colour[3] (0xE1000600 | mode << 5, not masked: 0..0xFE). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 25 of 72 words, 4 bytes longer. */
 void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
 {
     u8 *p = (u8 *)g_PrimNext;
@@ -122,18 +135,18 @@ void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
     p[4] = colour[0];
     p[5] = colour[1];
     p[6] = colour[2];
-    *(u32 *)p = (*ot & 0x00FFFFFFu) | 0x03000000;
-    *ot = (*ot & 0xFF000000u) | ((u32)p & 0x00FFFFFFu);
+    ADD_PRIM(ot, p);
     g_PrimNext = (u32 *)((u8 *)g_PrimNext + 0x10);
     if (colour[3] != 0xFF) {
-        u32 *t;
+        u32 mode = 0xE1000600;
+        
 
         p[7] |= 2;
-        t = g_PrimNext;
-        t[0] = 0x01000000;
-        t[1] = (u32)colour[3] << 5 | 0xE1000600u;
-        t[0] = (t[0] & 0xFF000000u) | (*ot & 0x00FFFFFFu);
-        *ot = (*ot & 0xFF000000u) | ((u32)t & 0x00FFFFFFu);
-        g_PrimNext = t + 2;
+        
+        g_PrimNext[0] = 0x01000000;
+        mode |= colour[3] << 5;
+        g_PrimNext[1] = mode;
+        ADD_PRIM(ot, g_PrimNext);
+        g_PrimNext += 2;
     }
 }

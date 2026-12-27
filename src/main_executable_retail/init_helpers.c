@@ -60,17 +60,14 @@ void Font_Init(void)
 /* 800238EC  MemCard_Format                              Confirmed           */
 /* Formats the card in slot `port` (0 or 1, as a libcard channel port << 4)
  * and reloads its directory. 0 on success, -1 on any failure.              */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 41 words, 24 bytes longer. */
+typedef struct { s32 chars; } DeviceName;
 s32 MemCard_Format(s32 port)
 {
     char device[6];
 
     if (MemCard_Ready() != 0)
         return -1;
-    device[0] = g_CardDeviceName[0];
-    device[1] = g_CardDeviceName[1];
-    device[2] = g_CardDeviceName[2];
-    device[3] = g_CardDeviceName[3];
+    *(DeviceName *)device = *(const DeviceName *)g_CardDeviceName;
     device[4] = g_CardDeviceName[4];
     device[5] = 0;
     if (format(device) != 1)

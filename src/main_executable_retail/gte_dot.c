@@ -11,7 +11,8 @@
  * rotation matrix and leaves MAC1/MAC2/IR1..3 changed.
  */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 22 words, 4 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 22 words, 4 bytes longer;
+ * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
 int Gte_Dot(const int *a, const int *b)
 {
     unsigned int vxy = (unsigned short)a[0] | (unsigned int)(unsigned short)a[1] << 16;

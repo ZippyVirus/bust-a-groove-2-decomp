@@ -16,7 +16,11 @@ typedef int            s32;
 typedef unsigned int   u32;
 typedef unsigned char  u8;
 
-extern s32 g_CardEvents[4];             /* 800608F0  I/O done, error, timeout, new card (PsyQ order; Likely) */
+/* PsyQ's order (Likely) */
+extern s32 g_CardEventDone;             /* 800608F0  I/O done */
+extern s32 g_CardEventError;            /* 800608F4 */
+extern s32 g_CardEventTimeout;          /* 800608F8 */
+extern s32 g_CardEventNew;              /* 800608FC  new card */
 extern u8  g_SoundMode;                 /* 8005E6B8  1 = mono */
 
 s32  TestEvent(s32 event);                              /* 8004B68C */
@@ -26,17 +30,16 @@ void SpuSetCommonAttr(void *attr);                      /* 8003915C */
 /* ------------------------------------------------------------------------ */
 /* 80023720  MemCard_WaitHwEvent                           Confirmed           */
 /* Polls the four card events until one has fired; returns its index.       */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 39 words, 20 bytes shorter. */
 s32 MemCard_WaitHwEvent(void)
 {
     for (;;) {
-        if (TestEvent(g_CardEvents[0]) == 1)
+        if (TestEvent(g_CardEventDone) == 1)
             return 0;
-        if (TestEvent(g_CardEvents[1]) == 1)
+        if (TestEvent(g_CardEventError) == 1)
             return 1;
-        if (TestEvent(g_CardEvents[2]) == 1)
+        if (TestEvent(g_CardEventTimeout) == 1)
             return 2;
-        if (TestEvent(g_CardEvents[3]) == 1)
+        if (TestEvent(g_CardEventNew) == 1)
             return 3;
     }
 }
@@ -45,13 +48,12 @@ s32 MemCard_WaitHwEvent(void)
 /* 800237BC  MemCard_ClearHwEvents                         Confirmed           */
 /* Testing an event also clears it: drops any stale result before a new
  * card operation.                                                           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 22 words, 8 bytes shorter. */
 void MemCard_ClearHwEvents(void)
 {
-    TestEvent(g_CardEvents[0]);
-    TestEvent(g_CardEvents[1]);
-    TestEvent(g_CardEvents[2]);
-    TestEvent(g_CardEvents[3]);
+    TestEvent(g_CardEventDone);
+    TestEvent(g_CardEventError);
+    TestEvent(g_CardEventTimeout);
+    TestEvent(g_CardEventNew);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -87,12 +89,14 @@ typedef struct {
 
 #define SPU_COMMON_CDREV 0x100
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 15 words, 8 bytes shorter. */
 void Sound_SetCdReverb(s32 on)
 {
     SpuCommonAttr attr;
 
-    attr.cd_reverb = (on == 1) ? on : 0;
+    if (on == 1)
+        attr.cd_reverb = on;
+    else
+        attr.cd_reverb = 0;
     attr.mask = SPU_COMMON_CDREV;
     SpuSetCommonAttr(&attr);
 }

@@ -50,7 +50,8 @@ void Overlay_Install(const u32 *dbi, u8 *dest);             /* 8001F7E0 */
  * argument words at sp+0, the buffer at sp+0x10, ra/s0..s2 in the top 16 bytes. The C keeps the frame size and the
  * buffer offset (the proof logs each buffer's distance below the caller's stack pointer). */
 #define MODE_FRAME 0x15068
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 54 words, same size. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 54 words, same size;
+ * order of the address loads. */
 void Mode_LoadOverlay(u32 mode)
 {
     /* sp+0x10 up to the 8-byte slot GCC -O2 keeps for the packed pointer, then ra/s0..s2: the frame is MODE_FRAME */

@@ -73,7 +73,8 @@ void Columbo_CompanionInit_P2(u8 *actor);            /* 801D6390 */
 /* 80030704  Actor_LoadCompanion(tex, side, mem, slots, packed, package, &child): builds the second actor of a
  * pair character in `mem` from the package's next child (it shares the main actor's clips), stores it in slots[1]
  * inactive, and returns the bytes used from mem.                                                    Confirmed  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 211 words, 4 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 211 words, 4 bytes longer;
+ * open: no exact form found yet. */
 u32 Actor_LoadCompanion(u8 *tex, int side, u8 *mem, u8 **slots, u32 packed, void *package, int *child)
 {
     u32 *model;
@@ -178,7 +179,8 @@ static int prop_objects(u8 *a)
  * package (child: model, clips; then a companion's model and the prop objects' model as the character needs), runs
  * the character overlay's Init (node map) and Setup, stores it in slots[0] (and the companion in slots[1]), and
  * returns the bytes used from the actor's address.                                                  Confirmed  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 493 words, 840 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 493 words, 840 bytes longer;
+ * open: no exact form found yet. */
 u32 Actor_LoadModelPackage(u32 packed, int side, u8 *a, u8 **slots, void *package, int child)
 {
     u32 *model, *data;
@@ -407,7 +409,8 @@ static s32 mul12(s32 x, s32 y)
     return (s32)((u32)x * (u32)y) >> 12;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 24 of 581 words, 1808 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 24 of 581 words, 1808 bytes longer;
+ * open: no exact form found yet. */
 void Actor_PoseAndDraw(u8 *a)
 {
     u8 camera[32];

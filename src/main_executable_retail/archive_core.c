@@ -65,10 +65,9 @@ int IsBpeMagic(const void *p)
 /* ==== 8001F8CC Archive_GetChild (Confirmed) ===========================================================================
  * A DFS_ / DBI_ style archive: {magic, count, {offset, size}[count]}. *child = archive + offset[index]; returns
  * size[index]. No range check. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 9 words, same size. */
 u32 Archive_GetChild(u8 *archive, int index, u8 **child)
 {
-    u32 *row = (u32 *)(archive + index * 8);
+    u32 *row = (u32 *)(index * 8 + (u32)archive);
 
     *child = archive + row[2];
     return row[3];
@@ -77,7 +76,8 @@ u32 Archive_GetChild(u8 *archive, int index, u8 **child)
 /* ==== 8001F0C8 Copy32Bytes (Confirmed) ================================================================================
  * Copies 32 bytes (a MATRIX) as words: four loads then four stores, twice (the order matters for overlapping
  * buffers, which the loads-then-stores halves keep). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 18 words, 4 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 18 words, 4 bytes shorter;
+ * reads as hand-written assembly: values go to the t registers first. */
 void Copy32Bytes(u32 *dst, const u32 *src)
 {
     u32 a, b, c, d;
@@ -98,7 +98,8 @@ void Copy32Bytes(u32 *dst, const u32 *src)
  *   a big-endian u16 count of packed bytes, then the bytes, each expanded through the tables.
  * Every block starts from left[c] = c (written as words). Returns the end of the output; *src_end = the end of the
  * input. (Callers: ModeOverlay_Load, TimTable_LoadCore.) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 122 words, 76 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 122 words, 76 bytes longer;
+ * open: no exact form found yet. */
 u8 *Bpe_Decompress(const u8 *src, u8 *dst, const u8 **src_end)
 {
     u32 *save = (u32 *)0x1F800000;
@@ -194,64 +195,59 @@ typedef struct TimSprite {          /* 0x30 bytes (tim_table_load.c) */
 u16 GetClut(int x, int y);                                 /* 8004AD3C PsyQ LIBGPU */
 u16 GetTPage(int tp, int abr, int x, int y);               /* 8004ACFC PsyQ LIBGPU */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 188 words, 164 bytes shorter. */
+typedef struct { u32 mode; RECT *crect; u32 *caddr; RECT *prect; u32 *paddr; } TIM_IMAGE;    /* PsyQ libgpu */
 int TimTable_Resolve(TimSprite *t, u8 *archive, int index)
 {
     RECT crect, prect;
+    TIM_IMAGE im;
+    u8 *tim;
+    int mode;
 
-    while (t->name[0] != 0) {
-        u8 *tim, *pix;
-        u32 flags, mode, shift;
-        RECT *cr;
-        u16 *clut_words;
-
+    while (*(signed char *)t->name != 0) {
         Archive_GetChild(archive, index, &tim);
-        flags = *(u32 *)(tim + 4);
-        mode = flags & 7;
-        if (flags & 8) {
-            u16 *h = (u16 *)(tim + 0x14);
-
-            cr = &crect;
-            clut_words = h;
-            crect.x = h[-4]; crect.y = h[-3]; crect.w = h[-2]; crect.h = h[-1];
-            pix = tim + 0x14 + ((*(u32 *)(tim + 8) >> 2) << 2);
+        im.mode = ((u32 *)tim)[1];
+        mode = im.mode & 7;
+        if (im.mode & 8) {
+            im.crect = &crect;
+            im.caddr = (u32 *)tim + 5;
+            im.crect->x = ((u16 *)im.caddr)[-4];
+            im.crect->y = ((u16 *)im.caddr)[-3];
+            im.crect->w = ((u16 *)im.caddr)[-2];
+            im.crect->h = ((u16 *)im.caddr)[-1];
+            im.paddr = im.caddr + (im.caddr[-3] >> 2);
         } else {
-            cr = 0;
-            clut_words = 0;
-            pix = tim + 0x14;
+            im.crect = 0;
+            im.caddr = 0;
+            im.paddr = (u32 *)tim + 5;
         }
-        {
-            u16 *h = (u16 *)pix;
-
-            prect.x = h[-4]; prect.y = h[-3]; prect.w = h[-2]; prect.h = h[-1];
-        }
-        t->clut_data = clut_words;
-        t->pixel_data = pix;
-        if (t->vram_clut_x >= 0 && (flags & 8)) {
-            cr->x = t->vram_clut_x;
-            cr->y = t->vram_clut_y;
+        im.prect = &prect;
+        im.prect->x = ((u16 *)im.paddr)[-4];
+        im.prect->y = ((u16 *)im.paddr)[-3];
+        im.prect->w = ((u16 *)im.paddr)[-2];
+        im.prect->h = ((u16 *)im.paddr)[-1];
+        t->clut_data = im.caddr;
+        t->pixel_data = im.paddr;
+        if (t->vram_clut_x >= 0 && (im.mode & 8)) {
+            im.crect->x = t->vram_clut_x;
+            im.crect->y = t->vram_clut_y;
         }
         if (t->vram_pixel_x >= 0) {
-            prect.x = t->vram_pixel_x;
-            prect.y = t->vram_pixel_y;
+            im.prect->x = t->vram_pixel_x;
+            im.prect->y = t->vram_pixel_y;
         }
-        if (flags & 8) {
-            t->clut = GetClut(cr->x, cr->y);
-            t->clut_rect = *cr;
+        if (im.mode & 8) {
+            t->clut = GetClut(im.crect->x, im.crect->y);
+            t->clut_rect = *im.crect;
         } else {
             t->clut = 0xFFFF;
-            t->clut_rect.h = 0;
-            t->clut_rect.w = 0;
-            t->clut_rect.y = 0;
-            t->clut_rect.x = 0;
+            t->clut_rect.x = t->clut_rect.y = t->clut_rect.w = t->clut_rect.h = 0;
         }
-        t->tpage = GetTPage(mode, 0, prect.x, prect.y);
-        shift = (2 - mode) & 31;                       /* sllv: 4-bit x4, 8-bit x2, 16-bit x1 (others wrap) */
-        t->u = (prect.x << shift) & (0xFF >> mode);
-        t->v = (u8)prect.y;
-        t->w = prect.w << shift;
-        t->h = prect.h;
-        t->pixel_rect = prect;
+        t->tpage = GetTPage(mode, 0, im.prect->x, im.prect->y);
+        t->u = (im.prect->x << (2 - mode)) & (0xFF >> mode);
+        t->v = im.prect->y;
+        t->w = im.prect->w << (2 - mode);
+        t->h = im.prect->h;
+        t->pixel_rect = *im.prect;
         t++;
         index++;
     }

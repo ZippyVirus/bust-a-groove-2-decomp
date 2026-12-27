@@ -34,13 +34,13 @@ typedef int s32;
 typedef struct { s16 x, y, z, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
-/* memory views (volatile: these records are read and written through several widths) */
-#define B(p, o)   (*(volatile u8  *)((u8 *)(p) + (o)))
-#define SB8(p, o) (*(volatile s8  *)((u8 *)(p) + (o)))
-#define H(p, o)   (*(volatile s16 *)((u8 *)(p) + (o)))
-#define UH(p, o)  (*(volatile u16 *)((u8 *)(p) + (o)))
-#define W(p, o)   (*(volatile s32 *)((u8 *)(p) + (o)))
-#define UW(p, o)  (*(volatile u32 *)((u8 *)(p) + (o)))
+/* memory views */
+#define B(p, o)   (*(u8  *)((u8 *)(p) + (o)))
+#define SB8(p, o) (*(s8  *)((u8 *)(p) + (o)))
+#define H(p, o)   (*(s16 *)((u8 *)(p) + (o)))
+#define UH(p, o)  (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o)   (*(s32 *)((u8 *)(p) + (o)))
+#define UW(p, o)  (*(u32 *)((u8 *)(p) + (o)))
 #define MUL(a, b) ((s32)((u32)(s32)(a) * (u32)(s32)(b)))     /* mult / mflo: the low word */
 
 extern u8 *g_StageObject;              /* 8008A2C8 stage object: +0 kind, +4 scale (s16) */
@@ -94,58 +94,81 @@ void Effect_BurstSpawnB(u8 *actor, int n);  /* 8001B9C0 ids 12..14's extra setup
 #define HUD0_TPAGE     UH(g_HudSprites, 0x16)
 #define HUD1_CLUT      UH(g_HudSprites, 0x30 + 0x14)
 
-/* the effect anchor: the actor's anchor node, x halfway to the companion's when the companion is active */
-static void anchor(u8 *actor, s32 *c)
-{
-    u8 *comp;
-    int side;
-    c[0] = NODE_X(actor);
-    c[1] = W(NODE(actor), 0x44) + H(NODE(actor), 0x34) * 2;
-    c[2] = W(NODE(actor), 0x48) + H(NODE(actor), 0x3A) * 2;
-    side = B(actor, 5);
-    comp = g_DancerObjects[side][1];
-    if (comp != 0 && B(comp, 0) == 1)
-        c[0] = (s32)((u32)NODE_X(g_DancerObjects[side][0]) + (u32)NODE_X(comp)) >> 1;
-}
+typedef struct { u8 unk_00[0x2E]; s16 move_x, unk_30[2], move_y, unk_36[2], move_z, unk_3C[2]; s32 pos[3]; u8 unk_4C[0x64]; } EffectNode;  /* 0xB0 */
+typedef struct {                       /* 0x30 */
+    s32 x, y, z;
+    u8 unk_0C[0x14];
+    s16 bright, angle, radius, age, size;
+    u8 unk_2A[2], frame, blend, unk_2E, on;
+} EffectSpark;
+typedef struct { EffectSpark spark[8]; s16 state; u8 unk_182, count; } HitEffect;
+typedef struct {
+    u8 kind, unk_01[3], id, side, unk_06[0x22];
+    EffectNode *nodes;                 /* +0x28 */
+    u8 unk_2C[0x7DE], anchor_node, unk_80B[0xD95];
+    HitEffect hit;                     /* +0x15A0 */
+} EffectActor;
+
+/* the effect anchor: the actor's anchor node, x halfway to the companion's when the companion is active. Retail repeats
+ * the whole calculation in each effect, so it is a macro. */
+#define ANCHOR_NODE(a)   (a)->nodes[(a)->anchor_node]
+#define ANCHOR_X(a)      (ANCHOR_NODE(a).pos[0] + ANCHOR_NODE(a).move_x * 2)
+#define SIDE_ACTOR(s, n) ((EffectActor *)g_DancerObjects[s][n])
+#define EFFECT_ANCHOR(a, c)                                                                         \
+    c[0] = ANCHOR_X(a);                                                                             \
+    c[1] = ANCHOR_NODE(a).pos[1] + ANCHOR_NODE(a).move_y * 2;                                       \
+    c[2] = ANCHOR_NODE(a).pos[2] + ANCHOR_NODE(a).move_z * 2;                                       \
+    if (SIDE_ACTOR((a)->side, 1) != 0 && SIDE_ACTOR((a)->side, 1)->kind == 1)                       \
+        c[0] = (ANCHOR_X(SIDE_ACTOR((a)->side, 0)) + ANCHOR_X(SIDE_ACTOR((a)->side, 1))) >> 1
 
 /* 8001A640 Effect_StartHitA (Likely; Actor_StartEffect id 1): eight particles on a circle around the anchor,
  * radius 100 (kind 11: 300 for the giant, 64 for the rider; character 10 always 200). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 155 words, 272 bytes shorter. */
-void Effect_StartHitA(u8 *actor)
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 83 of 156 words, 4 bytes longer;
+ * six rows: the compiler moves the constant 11 out of the loop, retail loads it inside. */
+void Effect_StartHitA(EffectActor *actor)
 {
     s32 c[3];
-    u8 *fx = FX(actor), *p;
-    int i, a, r;
-    anchor(actor, c);
+    HitEffect *fx = &actor->hit;
+    EffectSpark *spark = actor->hit.spark;
+    int i, v;
+
+    EFFECT_ANCHOR(actor, c);
     for (i = 0; i < 8; i++) {
-        p = fx + i * 0x30;
-        H(p, 0x24) = 100;
-        if (ATTACK_KIND(g_StageObject) == 11)
-            H(p, 0x24) = B(actor, 5) == g_Stage11Side ? 300 : 64;
-        if (B(actor, 4) == 10)
-            H(p, 0x24) = 200;
-        H(p, 0x20) = 0x80;
-        H(p, 0x22) = i << 9;
-        H(p, 0x26) = 0;
-        B(p, 0x2D) = 0;
-        B(p, 0x2C) = 0;
-        B(p, 0x2F) = 1;
-        H(p, 0x28) = (i & 1) ? 6 : 16;
-        a = UH(p, 0x22) & 0xFFF;
-        r = H(p, 0x24);
-        W(p, 0) = (MUL(g_SinTable[a], r) >> 12) + c[0];
-        W(p, 4) = c[1];
-        W(p, 8) = (MUL(g_SinTable[a + 0x400], r) >> 12) + c[2];
+        v = 100;
+        spark[i].radius = v;
+        if (ATTACK_KIND(g_StageObject) == 11) {
+            if (actor->side != g_Stage11Side)
+                spark[i].radius = 64;
+            else
+                spark[i].radius = 300;
+        }
+        if (actor->id == 10)
+            spark[i].radius = 200;
+        v = 0x80;
+        spark[i].bright = v;
+        spark[i].angle = i << 9;
+        spark[i].age = 0;
+        spark[i].blend = 0;
+        spark[i].frame = 0;
+        spark[i].on = 1;
+        if (!(i & 1))
+            spark[i].size = 16;
+        else
+            spark[i].size = 6;
+        spark[i].x = (g_SinTable[spark[i].angle & 0xFFF] * spark[i].radius >> 12) + c[0];
+        spark[i].z = (g_SinTable[(spark[i].angle & 0xFFF) + 0x400] * spark[i].radius >> 12) + c[2];
+        spark[i].y = c[1];
     }
-    H(fx, 0x180) = 0;
-    B(fx, 0x183) = 0;
+    fx->state = 0;
+    fx->count = 0;
 }
 
 /* 8001A8AC Effect_UpdateHitA (Likely; effect id 1 per frame): spins the particles out (angle +22, radius growing),
  * fades them after 80 frames, then draws each as a billboard (even: big frame from HitA_Frames, mirrored when the
  * particle moves against the camera; odd: a 16x16 spark) plus an additive copy from age 25; starts sound 0x0E once
  * and forgets it when its voice slot is free again. Ends the effect unless fx+0x17F keeps it. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 669 words, 320 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 23 of 669 words, 216 bytes shorter;
+ * open: no exact form found yet. */
 void Effect_UpdateHitA(u8 *actor)
 {
     s32 c[3], old[3], d[3], rot[3];
@@ -157,7 +180,7 @@ void Effect_UpdateHitA(u8 *actor)
     u16 step16, scale;
     s32 x, z, prod;
 
-    anchor(actor, c);
+    EFFECT_ANCHOR(((EffectActor *)actor), c);
     if (UH(actor, 0x1544) != 0) {
         if (g_PauseFlag == 0 && g_FrameStep != 0) {
             for (i = 0; i < 8; i++) {
@@ -282,33 +305,33 @@ void Effect_UpdateHitA(u8 *actor)
  * victim effect of Pinky's attack. */
 int rand(void);                        /* 8004B5DC */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 64 words, 20 bytes longer. */
 void Effect_StartHitB(u8 *actor)
 {
-    u8 *fx = FX(actor), *p = fx;
-    s16 delay = 0;
+    u8 *fx = FX(actor), *p;
     int i, r;
     if (B(fx, 0x182) == 0)
         B(fx, 0x183) = 0;
-    for (i = 7; i >= 0; i--) {
+    for (i = 0; i < 8; i++) {
+        p = fx + i * 0x30;
         W(p, 4) = W(actor, 0x14BC) - W(actor, 0x14DC);
         W(p, 0) = W(actor, 0x810);
-        H(p, 0x24) = 0;
+        W(p, 8) = W(actor, 0x818);
+                H(p, 0x24) = 0;
         H(p, 0x20) = 0x80;
         H(p, 0x28) = 4;
         B(p, 0x2D) = 0;
-        W(p, 8) = W(actor, 0x818);
         r = rand();
-        H(p, 0x26) = delay;
-        delay += 6;
+        H(p, 0x26) = i * 6;
         B(p, 0x2C) = r >> 12;
         H(p, 0x22) = 0;
         B(p, 0x2F) = 1;
         B(p, 0x2E) = 0;
         H(p, 0x2A) = 1;
-        p += 0x30;
     }
-    H(fx, 0x2A) = W(actor, 0x154C) == 0x5D ? 0 : 1;
+    if (W(actor, 0x154C) != 0x5D)
+        H(fx, 0x2A) = 1;
+    else
+        H(fx, 0x2A) = 0;
 }
 
 /* 80019E0C Effect_UpdateHitB (Likely; effect ids 2 and 3 per frame): phase 0 waits out the particle's delay, then
@@ -316,7 +339,8 @@ void Effect_StartHitB(u8 *actor)
  * and draws it (variant 0: one 32x24 frame; other variants: HitB_Frames animated by age) with an additive copy from
  * age 25. Sound 0x11 starts once. Clip 0x5D (with fx particle 0's +0x2A == 1) cancels it; clip 0x5D before its frame
  * 15 skips the update. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 533 words, 32 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 18 of 525 words, 120 bytes shorter;
+ * open: no exact form found yet. */
 void Effect_UpdateHitB(u8 *actor)
 {
     u8 *fx = FX(actor), *p, *comp, *st, *fr;
@@ -448,7 +472,8 @@ void Effect_UpdateHitB(u8 *actor)
  * call their extra setup per record), ids 15..19 the record's radius / height from fixed sizes and Burst_LevelSize x
  * the stage scale (kind 11: the giant 800.., the rider 80.. and a twelfth of the height). Then each record's origin:
  * ids < 15 the actor's root (character 10 shifted -0x80, its side-1 twin +0x80) in record 0, else each body's x / z. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 424 words, 732 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 424 words, 800 bytes shorter;
+ * open: no exact form found yet. */
 void Effect_StartBurst(u8 *actor)
 {
     u8 *fx = FX(actor), *comp, *rec, *st;
@@ -544,7 +569,8 @@ static void ot_link(u32 *slot, u8 *prim)
  * and 16 gouraud triangles (centre colour fx+8/+C/+10, rim black, semi-transparent) and one draw-mode packet,
  * all linked 4 slots behind the centre's depth (kind 11 with actor+7 == 0: 84 slots in front). Off screen (depth
  * outside 0x60..0x105F or flag < 0): nothing. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 45 of 248 words, 208 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 48 of 248 words, 212 bytes shorter;
+ * open: no exact form found yet. */
 void Effect_DrawBurstFan(u8 *actor)
 {
     u8 *fx = FX(actor), *prim;
@@ -602,7 +628,8 @@ void Effect_DrawBurstFan(u8 *actor)
  * rg+8/+C/+10 on the inner edge, black outside. Effect id < 18: 16 points / 16 quads; id 18: 16 points / 8 quads
  * (every other one); id > 18: 32 points / 16 quads (every other one). Each quad with a draw-mode packet, linked 16
  * (giant: 260) slots in front of its depth minus 96. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 745 words, 1684 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 745 words, 1764 bytes shorter;
+ * open: no exact form found yet. */
 void Effect_DrawBurstRing(u8 *actor, s16 *rg)
 {
     /* retail frame layout from sp+0x28: quads, then the outer and inner point arrays {x, _, z, _} (s16) */

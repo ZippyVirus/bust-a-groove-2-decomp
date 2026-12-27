@@ -38,7 +38,8 @@ extern u16         g_PadRing[2][148][4];    /* 8005FDB8  per-side input history 
 extern volatile int g_PadRingIndex;         /* 800606F8 */
 extern u16         g_PadMatch[2][4];        /* 80060700  the match's pad records */
 extern PadActuator g_PadActuators[2][4];    /* 8005FD48 */
-extern s32         g_VibrationFrames[2];    /* 8005FD38  countdown per port (port 1, port 2) */
+extern s32         g_VibrationFrames1;      /* 8005FD38  countdown of port 1 */
+extern s32         g_VibrationFrames2;      /* 8005FD3C  countdown of port 2 */
 extern u8          g_OptionVibration;       /* 8004F666  save block +0x16: 0 = vibration off */
 extern u8          g_PadActAlign[6];        /* 80052840  {0, 1, 0xFF, 0xFF, 0xFF, 0xFF} */
 
@@ -64,7 +65,6 @@ void Pad_SetVibration(int mode, int port, int frames);
 /* 80022838  Pad_Init                                    Confirmed           */
 /* Called once by Game_Main: clear the input history, receive buffers, match
  * records and actuators, start libpad on both ports, stop the motors.      */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 58 of 66 words, same size. */
 void Pad_Init(void)
 {
     int side, i;
@@ -72,12 +72,22 @@ void Pad_Init(void)
     g_PadRingIndex = 0;
     for (side = 0; side < 2; side++)
         for (i = 0; i < 148; i++)
-            g_PadRing[side][i][0] = g_PadRing[side][i][1] = g_PadRing[side][i][2] = g_PadRing[side][i][3] = 0;
+            {
+            g_PadRing[side][i][1] = 0;
+            g_PadRing[side][i][0] = 0;
+            g_PadRing[side][i][2] = 0;
+            g_PadRing[side][i][3] = 0;
+        }
     for (side = 0; side < 2; side++)
         for (i = 0x21; i >= 0; i--)
             g_PadBuffers[side][i] = 0;
     for (side = 0; side < 2; side++)
-        g_PadMatch[side][0] = g_PadMatch[side][1] = g_PadMatch[side][2] = g_PadMatch[side][3] = 0;
+        {
+        g_PadMatch[side][0] = 0;
+        g_PadMatch[side][1] = 0;
+        g_PadMatch[side][2] = 0;
+        g_PadMatch[side][3] = 0;
+    }
     bzero(g_PadActuators, sizeof g_PadActuators);
     PadInitDirect(g_PadBuffers[0], g_PadBuffers[1]);
     Pad_SetVibration(-1, 0, 0);
@@ -91,13 +101,16 @@ void Pad_Init(void)
  * buffer with libpad until that has succeeded. Returns 1 if the port's
  * receive buffer reports no controller, else 0. Port 0 reads buffer 1's
  * status, every other id buffer 2's.                                         */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 76 words, 8 bytes shorter. */
 int Pad_SendActuator(int port, int small, int large)
 {
-    const u8 *buf = (port == 0) ? g_PadBuffers[0] : g_PadBuffers[1];
+    const u8 *buf;
     PadActuator *act;
     int state;
 
+    if (port == 0)
+        buf = g_PadBuffers[0];
+    else
+        buf = g_PadBuffers[1];
     if (buf[0] != 0)
         return 1;
     act = &g_PadActuators[port >> 4][port & 3];
@@ -128,33 +141,36 @@ int Pad_SendActuator(int port, int small, int large)
 /* mode > 0: start a countdown of `frames` on port 1 (port == 0) or port 2.
  * mode == 0: the per-frame update (motors on while counting down).
  * mode < 0, or the Options byte off during an update: stop everything.     */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 67 words, 28 bytes longer. */
 void Pad_SetVibration(int mode, int port, int frames)
 {
-    if (mode > 0) {
-        if (port == 0)
-            g_VibrationFrames[0] = frames;
-        else
-            g_VibrationFrames[1] = frames;
-        return;
-    }
-    if (mode == 0 && g_OptionVibration != 0) {
-        if (g_VibrationFrames[0] != 0) {
-            g_VibrationFrames[0]--;
-            Pad_SendActuator(PAD_PORT1, 1, 0xFF);
+    if (mode < 0) {
+        g_VibrationFrames1 = 0;
+        g_VibrationFrames2 = 0;
+        Pad_SendActuator(PAD_PORT1, 0, 0);
+        Pad_SendActuator(PAD_PORT2, 0, 0);
+    } else if (mode == 0) {
+        if (g_OptionVibration != 0) {
+            if (g_VibrationFrames1 != 0) {
+                g_VibrationFrames1--;
+                Pad_SendActuator(PAD_PORT1, 1, 0xFF);
+            } else {
+                Pad_SendActuator(PAD_PORT1, 0, 0);
+            }
+            if (g_VibrationFrames2 != 0) {
+                g_VibrationFrames2--;
+                Pad_SendActuator(PAD_PORT2, 1, 0xFF);
+            } else {
+                Pad_SendActuator(PAD_PORT2, 0, 0);
+            }
         } else {
+            g_VibrationFrames1 = 0;
+            g_VibrationFrames2 = 0;
             Pad_SendActuator(PAD_PORT1, 0, 0);
-        }
-        if (g_VibrationFrames[1] != 0) {
-            g_VibrationFrames[1]--;
-            Pad_SendActuator(PAD_PORT2, 1, 0xFF);
-        } else {
             Pad_SendActuator(PAD_PORT2, 0, 0);
         }
-        return;
+    } else if (port == 0) {
+        g_VibrationFrames1 = frames;
+    } else {
+        g_VibrationFrames2 = frames;
     }
-    g_VibrationFrames[0] = 0;
-    g_VibrationFrames[1] = 0;
-    Pad_SendActuator(PAD_PORT1, 0, 0);
-    Pad_SendActuator(PAD_PORT2, 0, 0);
 }

@@ -195,7 +195,8 @@ void LoadAverage12(s32 *v0, s32 *v1, int p0, int p1, s32 *out); /* 800479DC PsyQ
 #define IS_PAIR(a) ((a)->kind == 10 || (a)->kind == 14)
 #define GAME_TYPE_3_OR_4() ((u32)((u16)g_GameType - 3) < 2)   /* lhu: practice or Dance View */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 1430 words, 4924 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 1430 words, 4924 bytes longer;
+ * open: no exact form found yet. */
 void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_param)
 {
     Actor *actor = ctrl->actor;

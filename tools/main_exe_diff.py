@@ -107,7 +107,7 @@ def compile_unit(src, work, cflags=(), ovl_base=None):
     work.mkdir(parents=True, exist_ok=True)
     obj, elf, ld = work / 'u.o', work / 'u.elf', work / 'u.ld'
     tools = toolchain()
-    subprocess.run([str(tools['gcc']), '-O2', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
+    subprocess.run([str(tools['gcc']), '-O2', '-fwrapv', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
                     '-mno-abicalls', '-fno-pic', '-ffreestanding',
                     *([] if ovl_base is None else [f'-DOVL_BASE=0x{ovl_base:08X}u']), '-fno-builtin', '-nostdlib', '-std=gnu99', '-w',
                     '-fno-zero-initialized-in-bss', '-mno-check-zero-division', '-I', str(ROOT / 'include'), *cflags,
@@ -192,7 +192,8 @@ class Machine:
         uc.mem_write(self.slot[key] & 0x1FFFFFFF, struct.pack('<I', value & 0xFFFFFFFF))
         for r, v in zip(SCRATCH, self.clobber):    # a real callee leaves caller-saved registers undefined
             uc.reg_write(r, v)
-        self.calls.append((name, *args))
+        if not name.startswith('_'):              # '_name': a library call one compiler expands in place, not compared
+            self.calls.append((name, *args))
 
     def run(self, state):
         uc = self.uc

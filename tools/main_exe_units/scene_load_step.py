@@ -9,8 +9,9 @@ READABLE = ROOT / 'src/main_executable_retail'
 # Scene_LoadStep 80033324 (decomp/main_executable/readable/scene_load_step.c), one call = one frame of a scene load.
 #
 # Every routine outside it is a stub (CD reads and polls, the "DFS_" check, the overlay / stage / package installers,
-# the TIM uploads, the text and tile draws, the sound calls, rand); PsyQ SetSprt / SetSemiTrans / SetDrawTPage run
-# natively. Tables are the image's own data; the route table (800526AC) is written by the state, every global
+# the TIM uploads, the text and tile draws, the sound calls, rand); PsyQ SetSprt / SetPolyFT4 / SetSemiTrans /
+# SetDrawTPage run natively, and so does Sprite_DrawMirrored (0x80033188),
+# which is nested in Scene_LoadStep. Tables are the image's own data; the route table (800526AC) is written by the state, every global
 # and buffer is randomized.
 _S_BUF1, _S_BUF2, _S_PRIM, _S_OT = 0x80150000, 0x80152000, 0x80158000, 0x80160000
 
@@ -35,7 +36,6 @@ _S_STUBS = {
     'Scene_BuildP2': (0x80032D34, (32, 32)),
     'Scene_InstallShared': (0x80032FBC, (32,)),
     'Scene_ClearMissingSide': (0x800330B4, ()),
-    'Sprite_DrawMirrored': (0x80033188, (32,) * 13),
     'rand': (0x8004B5DC, ()),
 }
 _S_ROUTE = 0x800526AC
@@ -99,6 +99,9 @@ def _S_state(rng):
     for d in (0x8005638C, 0x8005647C):                # the portraits' height
         if rng.random() < 0.3:
             add(d + 0x12, rng.choice([0, 0x10, 0x40, 0x80, rng.randrange(0x10000)]), 2)
+    for d in (0x8005644C, 0x800564DC):                # the two records Sprite_DrawMirrored draws: u v w h clut tpage
+        if rng.random() < 0.7:
+            add(d + 0xE, rng.randrange(1 << 80), 10)
     rets = {'Archive_PollRead': [rng.choice([-1, 0, 0, 1, 7]) & 0xFFFFFFFF],
             'IsDfsMagic': [rng.choice([0, 1, 1])],
             'rand': [rng.randrange(0x8000)],

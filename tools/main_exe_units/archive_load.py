@@ -21,8 +21,8 @@ def _M_rand(rng, n):
 
 
 # ---- Archive_OpenToc 8001F454 / Archive_StartRead 8001F5E8 (readable/archive_load.c) --------------------------------
-# libcd and the BIOS string calls are stubs. Modelled: memset / strcat do their work (the path is then recorded as
-# 80 bytes at each call); CdSearchFile writes the next scripted 24-byte CdlFILE record and returns the next scripted
+# libcd and the BIOS strcat are stubs; memset (the path's initialiser, which GCC 12 expands in place) is modelled but
+# not compared. Modelled: strcat does its work (the path is then recorded as 80 bytes at each call); CdSearchFile writes the next scripted 24-byte CdlFILE record and returns the next scripted
 # value (NULL, -1 or a pointer); CdRead writes the scripted directory (6144 bytes: up to 767 rows) into its buffer,
 # with that attempt's scripted first word (garbage, or "DF2_"); CdReadSync returns a scripted sequence (> 0 polls, 0
 # done, < 0 error); CdIntToPos writes a function of its sector into the CdlLOC it is given. Counters and scripts sit
@@ -72,8 +72,8 @@ def _M_inttopos(uc, regs):
 
 
 _M_AR_STUBS = {
-    'memset': (0x8004B5CC, (('mem', 4), 8, 32), _M_memset),
-    'strcat': (0x8004B55C, (('mem', 80), ('mem', 16)), _M_strcat),
+    '_memset': (0x8004B5CC, (), _M_memset),
+    'strcat': (0x8004B55C, (('mem', 80), 'str'), _M_strcat),
     'CdSearchFile': (0x80040FCC, (32, ('mem', 80)), _M_search),
     'CdControl': (0x80043F5C, (8, ('mem', 4), 32)),
     'CdRead': (0x80044A6C, (32, 32, 32), _M_cdread),

@@ -57,14 +57,15 @@ void Effect_UpdateBurst10(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001C568  Effect_UpdateBurst11                        Confirmed (id Likely) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 50 words, 92 bytes shorter. */
 void Effect_UpdateBurst11(u8 *actor)
 {
     u8 *fx = FX(actor);
-    s32 s = advance(fx, 48);
-
-    *(s32 *)(fx + 0x08) = (s * 255) >> 12;
-    *(s32 *)(fx + 0x10) = (s * 255) >> 12;
+    
+    PHASE(fx) += g_FrameStep * 48;
+    if (PHASE(fx) > PHASE_END)
+        PHASE(fx) = PHASE_END;
+    *(s32 *)(fx + 0x08) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
+    *(s32 *)(fx + 0x10) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
     Effect_BurstPartsA(actor, 5);
     if (fx[0xDC] == 2)
         DONE(fx) = 0;
@@ -72,14 +73,15 @@ void Effect_UpdateBurst11(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001C630  Effect_UpdateBurst12                        Confirmed (id Likely) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 47 words, 76 bytes shorter. */
 void Effect_UpdateBurst12(u8 *actor)
 {
     u8 *fx = FX(actor);
-    s32 s = advance(fx, 48);
-
-    *(s32 *)(fx + 0x0C) = s >> 6;
-    *(s32 *)(fx + 0x10) = (s * 255) >> 12;
+    
+    PHASE(fx) += g_FrameStep * 48;
+    if (PHASE(fx) > PHASE_END)
+        PHASE(fx) = PHASE_END;
+    *(s32 *)(fx + 0x0C) = (g_SinTable[PHASE(fx) & 0xFFF] * 64) >> 12;
+    *(s32 *)(fx + 0x10) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
     Effect_BurstPartsB(actor, 4);
     if (fx[0xBC] == 2)
         DONE(fx) = 0;
@@ -92,13 +94,13 @@ void Effect_UpdateBurst12(u8 *actor)
  * parts A until +0xDC equals the stage (2), stage 3 ends the effect.        */
 void Effect_BurstPartsC(u8 *actor, s32 n);      /* 8001BF8C (not reconstructed) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 76 of 77 words, same size. */
 void Effect_UpdateBurst13(u8 *actor)
 {
     u8 *fx = FX(actor);
     s16 stage;
+    s32 step = g_FrameStep;
 
-    PHASE(fx) += g_FrameStep << 5;
+    PHASE(fx) += step << 5;
     if (PHASE(fx) > PHASE_END)
         PHASE(fx) = PHASE_END;
     stage = *(s16 *)(fx + 0x140);
@@ -146,14 +148,18 @@ void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short
 
 #define STAGE(fx)       (*(s16 *)((fx) + 0x140))
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 169 words, 24 bytes longer. */
+typedef struct Spark {
+    s32 x, y, unk_08, unk_0C;
+    s16 bright, unk_12, unk_14, phase, unk_18, grow;
+} Spark;
 void Effect_UpdateBurst14(u8 *actor)
 {
     u8 *fx = FX(actor);
-    u8 *spark = actor + 0x15E0;
-    s16 *spark_phase = (s16 *)(spark + 0x16);
+    Spark *spark = (Spark *)(actor + 0x15E0);
+    s32 step;
 
-    PHASE(fx) += g_FrameStep << 5;
+    step = g_FrameStep;
+    PHASE(fx) += step << 5;
     if (PHASE(fx) > PHASE_END)
         PHASE(fx) = PHASE_END;
     *(s32 *)(fx + 0x08) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
@@ -165,35 +171,30 @@ void Effect_UpdateBurst14(u8 *actor)
             STAGE(fx)++;
         break;
     case 1:
-        *spark_phase = 0;
-        *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810);
+        spark->phase = 0;
+        spark->x = *(s32 *)(actor + 0x810);
         if (*(unsigned short *)(actor + 4) == 0xA)
-            *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810) - 0x80;
+            spark->x = *(s32 *)(actor + 0x810) - 0x80;
         else if (*(unsigned short *)(actor + 4) == 0x10A)
-            *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810) + 0x80;
-        *(s32 *)(spark + 4) = *(s32 *)(actor + 0x814);
+            spark->x = *(s32 *)(actor + 0x810) + 0x80;
+        spark->y = *(s32 *)(actor + 0x814);
         STAGE(fx)++;
         break;
     case 2: {
         SVECTOR pos;
-        s32 s, size;
-        u8 bright;
 
-        *spark_phase += g_FrameStep * 48;
-        if (*spark_phase >= 0x800) {
-            *spark_phase = 0x800;
+        spark->phase += g_FrameStep * 48;
+        if (spark->phase >= 0x800) {
+            spark->phase = 0x800;
             STAGE(fx)++;
         }
-        s = g_SinTable[*spark_phase & 0xFFF];
-        *(s16 *)(spark + 0x10) = s >> 5;
-        size = g_SinTable[*spark_phase & 0xFFF] >> 4;
-        *(s16 *)(spark + 0x1A) = size;
-        pos.vx = *(unsigned short *)(spark + 0);
-        pos.vy = *(unsigned short *)(spark + 4);
+        spark->bright = (g_SinTable[spark->phase & 0xFFF] * 128) >> 12;
+        pos.vx = spark->x;
+        spark->grow = (g_SinTable[spark->phase & 0xFFF] * 256) >> 12;
+        pos.vy = spark->y;
         pos.vz = *(unsigned short *)(actor + 0x818);
-        bright = spark[0x10];
-        Sprite3D_DrawFT4(bright, bright, bright, &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
-                         g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, size, 2,
+        Sprite3D_DrawFT4(spark->bright, spark->bright, spark->bright, &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
+                         g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, spark->grow, 2,
                          g_OrderingTable);
         break;
     }

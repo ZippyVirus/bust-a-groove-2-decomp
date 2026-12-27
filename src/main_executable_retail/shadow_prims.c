@@ -68,26 +68,26 @@ void Shadow_InitCircle(void)
  * tpage -> quad 0 -> ... -> quad 7; quad 7's link still holds the tpage's
  * old link until the caller splices the chain into an ordering table.
  * *tail = quad 7. Returns buf + 0xC8, the next free byte.                    */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 58 words, 4 bytes longer. */
+#define Q ((POLY_F4 *)buf)
 u8 *Shadow_BuildPrims(u8 *buf, POLY_F4 **tail)
 {
-    DR_TPAGE *tp = (DR_TPAGE *)buf;
-    POLY_F4 *quad = (POLY_F4 *)(buf + sizeof(DR_TPAGE));
+    DR_TPAGE *tp;
     int i;
 
     Shadow_InitCircle();                /* recomputed at every load; the table is shared */
+    tp = (DR_TPAGE *)buf;
+    buf += sizeof(DR_TPAGE);
     SetDrawTPage(tp, 1, 1, TPAGE_SUBTRACT);
     for (i = 0; i < SHADOW_QUADS; i++) {
-        quad[i].r0 = quad[i].g0 = quad[i].b0 = SHADOW_GREY;
-        quad[i].code = 0;
-        SetPolyF4(&quad[i]);
-        SetSemiTrans(&quad[i], 1);
+        *(u32 *)&Q[i].r0 = SHADOW_GREY << 16 | SHADOW_GREY << 8 | SHADOW_GREY;
+        SetPolyF4(&Q[i]);
+        SetSemiTrans(&Q[i], 1);
     }
-    *tail = &quad[SHADOW_QUADS - 1];
-    AddPrim(tp, &quad[0]);
+    *tail = &Q[SHADOW_QUADS - 1];
+    AddPrim(tp, &Q[0]);
     for (i = 0; i < SHADOW_QUADS - 1; i++)
-        AddPrim(&quad[i], &quad[i + 1]);
-    return (u8 *)&quad[SHADOW_QUADS];
+        AddPrim(&Q[i], &Q[i + 1]);
+    return (u8 *)&Q[SHADOW_QUADS];
 }
 
 /* ------------------------------------------------------------------------ */
@@ -115,7 +115,8 @@ void PointList_Project(const void *p, u32 *xy, int *z, u32 n);      /* 8001F278 
 #define SCRATCH_WORLD  ((MATRIX *)0x1F8000A8)   /* camera x actor x local */
 #define SHADOW_OT_BIAS 0x60
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 138 words, 8 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 138 words, 8 bytes shorter;
+ * open: no exact form found yet. */
 void Actor_DrawShadow(u8 *actor, int *scale, MATRIX *m)
 {
     MATRIX *local = SCRATCH_LOCAL;

@@ -65,18 +65,20 @@ static Node *node_at(Node *nodes, s32 index)
     return index < 0 ? 0 : &nodes[index];
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 72 words, 124 bytes shorter. */
 s32 *Model_LinkNodes(s32 *file, Node *nodes)
 {
     s32 count = *file++;
     s32 k;
 
     for (k = 0; k < count; k++) {
-        nodes[k].parent    = node_at(nodes, file[0]);
-        nodes[k].sibling   = node_at(nodes, file[1]);
-        nodes[k].child     = node_at(nodes, file[2]);
-        nodes[k].next_root = node_at(nodes, file[3]);
-        file += 4;
+        nodes[k].parent = *file < 0 ? 0 : &nodes[*file];
+        file++;
+        nodes[k].sibling = *file < 0 ? 0 : &nodes[*file];
+        file++;
+        nodes[k].child = *file < 0 ? 0 : &nodes[*file];
+        file++;
+        nodes[k].next_root = *file < 0 ? 0 : &nodes[*file];
+        file++;
     }
     return file;
 }
@@ -85,38 +87,39 @@ s32 *Model_LinkNodes(s32 *file, Node *nodes)
 /* 80022578  ModelNode_InitMatrices                      Confirmed           */
 /* Gives every node of the subtree the next MATRIX of the buffer m, sets its
  * rotation from the node and its translation; returns the next free MATRIX. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 35 words, 4 bytes longer. */
 MATRIX *ModelNode_InitMatrices(Node *node, MATRIX *m)
 {
-    if (node == 0)
-        return m;
-    node->matrix = m;
-    RotMatrixZYX(node, m);
-    node->matrix->t[0] = node->trans[0];
-    node->matrix->t[1] = node->trans[1];
-    node->matrix->t[2] = node->trans[2];
-    m = ModelNode_InitMatrices(node->sibling, m + 1);
-    return ModelNode_InitMatrices(node->child, m);
+    if (node != 0) {
+        node->matrix = m;
+        RotMatrixZYX(node, m);
+        node->matrix->t[0] = node->trans[0];
+        node->matrix->t[1] = node->trans[1];
+        node->matrix->t[2] = node->trans[2];
+        m = ModelNode_InitMatrices(node->sibling, m + 1);
+        m = ModelNode_InitMatrices(node->child, m);
+    }
+    return m;
 }
 
 /* ------------------------------------------------------------------------ */
 /* 80021D5C  FlatMesh_BuildPrims                         Confirmed           */
 /* Type-4 node meshes: per face one flat semi-transparent grey polygon
  * (count of triangles at +0x14, of quads at +0x16); returns the next byte.  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 20 of 52 words, 8 bytes longer. */
 u8 *FlatMesh_BuildPrims(u8 *mesh, u8 *p)
 {
     s32 i;
 
-    for (i = 0; i < *(s16 *)(mesh + 0x14); i++, p += 0x14) {
+    for (i = 0; i < *(s16 *)(mesh + 0x14); i++)  {
         *(u32 *)(p + 4) = FLAT_GREY;
         SetPolyF3(p);
         SetSemiTrans(p, 1);
+        p += 0x14;
     }
-    for (i = 0; i < *(s16 *)(mesh + 0x16); i++, p += 0x18) {
+    for (i = 0; i < *(s16 *)(mesh + 0x16); i++)  {
         *(u32 *)(p + 4) = FLAT_GREY;
         SetPolyF4(p);
         SetSemiTrans(p, 1);
+        p += 0x18;
     }
     return p;
 }
@@ -127,7 +130,6 @@ u8 *FlatMesh_BuildPrims(u8 *mesh, u8 *p)
  * returns the next free byte. Per node type (jump table 80010398):
  *   0, 3  none (packet_bytes 0)      1  its own mesh      2  the mesh of the node it points at
  *   4     flat grey polygons         5+ SystemError('H', 0x3A2), then carries on with the children   */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 11 words, same size. */
 u8 *Model_BuildPackets(Node *root, void *texture, u8 *cursor, int buffer)
 {
     u8 *build(Node *node, void *texture, u8 *cursor)       /* 800223D8 */

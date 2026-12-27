@@ -36,43 +36,50 @@ typedef struct ClipState {
 
 /* ------------------------------------------------------------------------ */
 /* 800124E4  Clip_Open                                   Confirmed           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 103 words, 44 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 44 of 92 words, 4 bytes shorter;
+ * 34 rows differ: retail finishes the length before the first value. */
 void Clip_Open(u8 *clip, u32 param, ClipState *s)
 {
     const u8 *map = clip + 8;
-    u32 channels, c, k, axis;
+    u32 channels, offset, c, axis;
     u8 *p;
 
     s->param = param;
     s->clip = clip;
     s->frames = *(u16 *)(clip + 4);
     channels = clip[7];
-    for (k = 1; k < CLIP_SLOTS; k++) {  /* every joint slot starts absent */
-        s->cur[k][0] = 0;
-        s->start[k][0] = 0;
+    offset = *(u32 *)clip;
+    for (c = 1; c < CLIP_SLOTS; c++) {  /* every joint slot starts absent */
+        s->cur[c][0] = 0;
+        s->start[c][0] = 0;
     }
     s->frame = 0;
-    p = clip + *(u32 *)clip + 4;
+    p = clip + offset + 4;
     for (axis = 0; axis < 3; axis++) {  /* the root's three streams */
-        u32 length = p[0] | p[1] << 8;
-        s16 first = p[2] + (p[3] << 8);
-        p += 4;
-        s->value[0][axis] = first;
-        s->first[0][axis] = first;
-        s->cur[0][axis] = p;
-        s->start[0][axis] = p;
+        u32 length;
+        int first;
+
+        length = p[0] | p[1] << 8;
+        p += 2;
+        first = p[0] + (p[1] << 8);
+        p += 2;
+        *(s16 *)((u8 *)s + axis * 2 + 0x2F4) =
+            *(s16 *)((u8 *)s + axis * 2 + 0x3EC) = first;
+        s->cur[0][axis] = s->start[0][axis] = p;
         p += length - 4;
     }
     for (c = 0; c < channels; c++) {
         for (axis = 0; axis < 3; axis++) {
-            u32 slot = map[c] + 1;
-            u32 length = p[0] | p[1] << 8;
-            s16 first = p[2] + (p[3] << 8);
-            p += 4;
-            s->value[slot][axis] = first;
-            s->first[slot][axis] = first;
-            s->cur[slot][axis] = p;
-            s->start[slot][axis] = p;
+            u32 length;
+            int first;
+
+            length = p[0] | p[1] << 8;
+            p += 2;
+            first = p[0] + (p[1] << 8);
+            p += 2;
+            *(s16 *)((u8 *)s + map[c] * 8 + axis * 2 + 0x2FC) =
+                *(s16 *)((u8 *)s + map[c] * 8 + axis * 2 + 0x3F4) = first;
+            s->cur[map[c] + 1][axis] = s->start[map[c] + 1][axis] = p;
             p += length - 4;
         }
     }
@@ -81,19 +88,20 @@ void Clip_Open(u8 *clip, u32 param, ClipState *s)
 /* ------------------------------------------------------------------------ */
 /* 80012654  Clip_Rewind                                 Confirmed           */
 /* Back to frame 0: every decode position and value returns to its start.    */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 31 words, 24 bytes longer. */
+typedef struct { u32 w[3]; } ClipCursor;
+typedef struct { s16 v[4]; } ClipValue;
+
 void Clip_Rewind(ClipState *s)
 {
     u32 k;
 
     for (k = 0; k < CLIP_SLOTS; k++) {
-        s->cur[k][0] = s->start[k][0];
-        s->cur[k][1] = s->start[k][1];
-        s->cur[k][2] = s->start[k][2];
-        s->value[k][0] = s->first[k][0];
-        s->value[k][1] = s->first[k][1];
-        s->value[k][2] = s->first[k][2];
-        s->value[k][3] = s->first[k][3];
+        u32 a = s->start[k][0], b = s->start[k][1], c = s->start[k][2];
+
+        s->cur[k][0] = a;
+        s->cur[k][1] = b;
+        s->cur[k][2] = c;
+        *(ClipValue *)s->value[k] = *(ClipValue *)s->first[k];
     }
     s->frame = 0;
 }

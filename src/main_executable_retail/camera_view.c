@@ -57,7 +57,8 @@ void Copy32Bytes(void *dst, const void *src);               /* 8001F0C8 */
 #define SCRATCH_S32 ((s32 *)0x1F800000)
 
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 254 words, 96 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 254 words, 96 bytes longer;
+ * open: no exact form found yet. */
 void Camera_BuildView(void)
 {
     s32 *k = SCRATCH_S32;

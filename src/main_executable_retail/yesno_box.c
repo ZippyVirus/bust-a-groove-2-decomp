@@ -72,7 +72,8 @@ extern u16       g_Pad[8];                 /* 8005FD60  per pad: [4*side] held, 
 extern u8       *g_PrimNext;               /* 80052E10  packet allocator */
 extern u32      *g_OrderingTable;          /* 8006EE88  this frame's main OT */
 extern u32      *g_OrderingTableTop;       /* 8006EE74  4-entry table drawn last */
-extern TimSprite g_FontSheets[2];          /* 80052048, 80052078 */
+extern TimSprite g_FontSheet;              /* 80052048 */
+extern TimSprite g_FontPalettes;           /* 80052078: its clut is palette 0 of the font */
 
 void SetPolyF4(void *p);                                   /* 8004AE4C */
 void SetPolyFT4(void *p);                                  /* 8004AE6C */
@@ -95,21 +96,41 @@ void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused);
 #define LABEL_PALETTE       12
 #define LABEL_PALETTE_LIT   13
 
-/* AddPrim: prepend packet p to the list that starts at *ot (the low 24 bits are the link). */
-static void link_prim(u32 *ot, void *p)
-{
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+#define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+
+/* One sprite from the font sheet at texel (du, dv) of the sheet: a draw-mode packet and a SPRT from the packet
+ * allocator, linked so that the draw mode comes first. 0x80 in r, g, b leaves the texture colours unchanged. */
+#define FONT_SPRITE(r, g, b, sx, sy, du, dv, sw, sh, palette) { \
+    SPRT *s = (SPRT *)g_PrimNext; \
+    DR_TPAGE *tp = (DR_TPAGE *)s; \
+    int tpage; \
+    s = (SPRT *)(tp + 1); \
+    g_PrimNext = (u8 *)(s + 1); \
+    SetSprt(s); \
+    tpage = font->tpage; \
+    s->r0 = r; \
+    s->g0 = g; \
+    s->b0 = b; \
+    s->x0 = sx; \
+    s->y0 = sy; \
+    s->u0 = font->u + du; \
+    s->v0 = font->v + dv; \
+    s->clut = g_FontPalettes.clut + (palette) * CLUT_ROW; \
+    s->w = sw; \
+    s->h = sh; \
+    SetDrawTPage(tp, 1, 1, tpage); \
+    ADD_PRIM(g_OrderingTable, s); \
+    ADD_PRIM(g_OrderingTable, tp); \
 }
 
 /* ------------------------------------------------------------------------ */
 /* 80026AC8  Dialog_OpenYesNo                            Confirmed           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 24 words, same size. */
 void Dialog_OpenYesNo(void)
 {
     g_DialogResult = -1;
-    g_DialogBox.state = 1;
     g_DialogCursor = 1;                     /* NO is the default answer */
+    g_DialogBox.state = 1;
     g_DialogBox.x = 0x164;
     g_DialogBox.y = 0xA6;
     g_DialogBox.target_w = 0x2E;
@@ -125,52 +146,57 @@ void Dialog_OpenYesNo(void)
 /* Returns -1 while the question is open, else the cursor (0 YES, 1 NO) on
  * Cross from pad 1 or pad 2. alt_sound (low byte) picks sound 0x18 for the
  * cursor instead of 0x200. Up stops at YES, Down at NO, without a sound.  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 155 words, 56 bytes shorter. */
 int Dialog_UpdateYesNo(int alt_sound)
 {
-    YesNoBox *box = &g_DialogBox;
     u8 alt = (u8)alt_sound;
+    YesNoBox *box = &g_DialogBox;
 
-    if (box->state == 1) {
+    switch (box->state) {
+    case 1:
         if (box->restart != 0) {
             if (box->delay >= 0) {
                 box->restart = 0;
                 box->cur_w = 0;
                 box->cur_h = 0;
             }
-            return -1;
+            break;
         }
         Dialog_DrawFrame(box->x, box->y, box->cur_w, box->cur_h, 0x80, 0x80, 0x80, 0);
-        box->cur_w += (u8)box->step_w;     /* 8-bit sum: a wrap past 255 does not clamp */
+        box->cur_w += box->step_w;         /* 8-bit sum: a wrap past 255 does not clamp */
         if (box->cur_w >= box->target_w)
             box->cur_w = box->target_w;
-        box->cur_h += (u8)box->step_h;
+        box->cur_h += box->step_h;
         if (box->cur_h >= box->target_h)
             box->cur_h = box->target_h;
         if (box->cur_w == box->target_w && box->cur_h == box->target_h)
             box->state++;
-        return -1;
-    }
-    if (box->state != 2)
-        return -1;
-
-    if ((g_Pad[1] & PAD_CROSS) || (g_Pad[5] & PAD_CROSS))
-        return g_DialogCursor;
-    if ((g_Pad[1] & PAD_UP) || (g_Pad[5] & PAD_UP)) {
-        if (g_DialogCursor == 0) {
-            g_DialogCursor = 0;
-        } else {
-            g_DialogCursor--;
-            Sfx_Play(alt ? SFX_CURSOR_ALT : SFX_CURSOR_DEFAULT, -1, -1, -1);
+        break;
+    case 2:
+        if ((g_Pad[1] & PAD_CROSS) || (g_Pad[5] & PAD_CROSS))
+            return g_DialogCursor;
+        if ((g_Pad[1] & PAD_UP) || (g_Pad[5] & PAD_UP)) {
+            if (g_DialogCursor == 0) {
+                g_DialogCursor = 0;
+            } else {
+                g_DialogCursor--;
+                if (alt)
+                    Sfx_Play(SFX_CURSOR_ALT, -1, -1, -1);
+                else
+                    Sfx_Play(SFX_CURSOR_DEFAULT, -1, -1, -1);
+            }
         }
-    }
-    if ((g_Pad[1] & PAD_DOWN) || (g_Pad[5] & PAD_DOWN)) {
-        if (g_DialogCursor == 1) {
-            g_DialogCursor = 1;
-        } else {
-            g_DialogCursor++;
-            Sfx_Play(alt ? SFX_CURSOR_ALT : SFX_CURSOR_DEFAULT, -1, -1, -1);
+        if ((g_Pad[1] & PAD_DOWN) || (g_Pad[5] & PAD_DOWN)) {
+            if (g_DialogCursor == 1) {
+                g_DialogCursor = 1;
+            } else {
+                g_DialogCursor++;
+                if (alt)
+                    Sfx_Play(SFX_CURSOR_ALT, -1, -1, -1);
+                else
+                    Sfx_Play(SFX_CURSOR_DEFAULT, -1, -1, -1);
+            }
         }
+        break;
     }
     return -1;
 }
@@ -178,35 +204,24 @@ int Dialog_UpdateYesNo(int alt_sound)
 /* ------------------------------------------------------------------------ */
 /* 80026D94  Dialog_DrawYesNo                            Confirmed           */
 /* Once the box is open (state >= 2): the YES and NO labels, then the frame. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 179 words, 276 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 139 of 179 words, same size;
+ * same instructions, four saved registers dealt out differently. */
 void Dialog_DrawYesNo(void)
 {
+    TimSprite *font = &g_FontSheet;
     YesNoBox *box = &g_DialogBox;
-    int row;
+    int palette;
 
     if (box->state < 2)
         return;
-    for (row = 0; row < 2; row++) {        /* row 0 YES at y+3, row 1 NO at y+14 */
-        int lit = (row == 0) ? (g_DialogCursor == 0) : (g_DialogCursor != 0);
-        int palette = lit ? LABEL_PALETTE_LIT : LABEL_PALETTE;
-        u8 *p = g_PrimNext;
-        DR_TPAGE *tp = (DR_TPAGE *)p;
-        SPRT *s = (SPRT *)(p + sizeof(DR_TPAGE));
-
-        g_PrimNext = (u8 *)(s + 1);
-        SetSprt(s);
-        s->r0 = s->g0 = s->b0 = 0x80;      /* 0x80 = texture colours unchanged */
-        s->x0 = box->x + 8;
-        s->y0 = box->y + (row == 0 ? 3 : 14);
-        s->u0 = g_FontSheets[0].u + 0x80;
-        s->v0 = g_FontSheets[0].v + (row == 0 ? 0x70 : 0x78);
-        s->w = 0x2B;
-        s->h = 8;
-        s->clut = g_FontSheets[1].clut + palette * CLUT_ROW;
-        SetDrawTPage(tp, 1, 1, g_FontSheets[0].tpage);
-        link_prim(g_OrderingTable, s);
-        link_prim(g_OrderingTable, tp);
-    }
+    palette = LABEL_PALETTE_LIT;
+    if (g_DialogCursor != 0)
+        palette = LABEL_PALETTE;
+    FONT_SPRITE(0x80, 0x80, 0x80, box->x + 8, box->y + 3, 0x80, 0x70, 0x2B, 8, palette);     /* YES */
+    palette = LABEL_PALETTE;
+    if (g_DialogCursor != 0)
+        palette = LABEL_PALETTE_LIT;
+    FONT_SPRITE(0x80, 0x80, 0x80, box->x + 8, box->y + 14, 0x80, 0x78, 0x2B, 8, palette);    /* NO */
     Dialog_DrawFrame(box->x, box->y, box->target_w, box->target_h, 0x80, 0x80, 0x80, 0);
 }
 
@@ -214,20 +229,22 @@ void Dialog_DrawYesNo(void)
 /* 80027060  Prim_FillRect                               Confirmed           */
 /* A flat opaque rectangle (POLY_F4) linked into bucket 0 of the main
  * ordering table, or of the top table when top != 0.                       */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 76 words, 52 bytes shorter. */
 void Prim_FillRect(u8 r, u8 g, u8 b, s16 x, s16 y, s16 w, s16 h, u8 top)
 {
     POLY_F4 *p = (POLY_F4 *)g_PrimNext;
 
     g_PrimNext = (u8 *)(p + 1);
     SetPolyF4(p);
-    p->x0 = x;     p->y0 = y;
-    p->x1 = x + w; p->y1 = y;
-    p->x2 = x;     p->y2 = y + h;
-    p->x3 = x + w; p->y3 = y + h;
     p->r0 = r; p->g0 = g; p->b0 = b;
+    p->x0 = p->x2 = x;
+    p->x1 = p->x3 = x + w;
+    p->y0 = p->y1 = y;
+    p->y2 = p->y3 = y + h;
     SetSemiTrans(p, 0);
-    link_prim(top ? g_OrderingTableTop : g_OrderingTable, p);
+    if (top == 0)
+        ADD_PRIM(g_OrderingTable, p);
+    else
+        ADD_PRIM(g_OrderingTableTop, p);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -235,50 +252,27 @@ void Prim_FillRect(u8 r, u8 g, u8 b, s16 x, s16 y, s16 w, s16 h, u8 top)
 /* The 9-slice window around an inner w x h area whose top-left is (x+8, y+8).
  * r, g, b tint the corners and edges; the fill is always (216,216,216).
  * The eighth argument is passed (0) by both callers and never read.        */
-static void frame_corner(int x, int y, int du, int dv, u8 r, u8 g, u8 b)
-{
-    u8 *p = g_PrimNext;
-    DR_TPAGE *tp = (DR_TPAGE *)p;
-    SPRT *s = (SPRT *)(p + sizeof(DR_TPAGE));
-
-    g_PrimNext = (u8 *)(s + 1);
-    SetSprt(s);
-    s->r0 = r; s->g0 = g; s->b0 = b;
-    s->x0 = x;
-    s->y0 = y;
-    s->u0 = g_FontSheets[0].u + du;
-    s->v0 = g_FontSheets[0].v + dv;
-    s->w = 8;
-    s->h = 8;
-    s->clut = g_FontSheets[1].clut + FRAME_PALETTE * CLUT_ROW;
-    SetDrawTPage(tp, 1, 1, g_FontSheets[0].tpage);
-    link_prim(g_OrderingTable, s);
-    link_prim(g_OrderingTable, tp);
-}
-
 void Prim_DrawTexturedQuad(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 tw, s16 th,
                            s16 w, s16 h, u16 tpage, int semi, int anchor, u32 *ot);
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 447 words, 928 bytes shorter. */
 void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused)
 {
-    int right = x + w + 8, bottom = y + h + 8;
-    u16 clut = g_FontSheets[1].clut + FRAME_PALETTE * CLUT_ROW;
+    TimSprite *font = &g_FontSheet;
 
     Prim_FillRect(0xD8, 0xD8, 0xD8, x + 8, y + 8, w, h, 0);
-    frame_corner(x,     y,      0x60, 0x70, r, g, b);   /* top-left */
-    frame_corner(right, y,      0x78, 0x70, r, g, b);   /* top-right */
-    frame_corner(x,     bottom, 0x40, 0x78, r, g, b);   /* bottom-left */
-    frame_corner(right, bottom, 0x58, 0x78, r, g, b);   /* bottom-right */
-    /* edges: one 8x8 tile stretched over the side's length */
-    Prim_DrawTexturedQuad(r, g, b, x + 8, y, g_FontSheets[0].u + 0x68, g_FontSheets[0].v + 0x70, clut,
-                          8, 8, w, 8, g_FontSheets[0].tpage, 0, 0, g_OrderingTable);        /* top */
-    Prim_DrawTexturedQuad(r, g, b, x + 8, bottom, g_FontSheets[0].u + 0x48, g_FontSheets[0].v + 0x78, clut,
-                          8, 8, w, 8, g_FontSheets[0].tpage, 0, 0, g_OrderingTable);        /* bottom */
-    Prim_DrawTexturedQuad(r, g, b, x, y + 8, g_FontSheets[0].u + 0x40, g_FontSheets[0].v + 0x70, clut,
-                          8, 8, 8, h, g_FontSheets[0].tpage, 0, 0, g_OrderingTable);        /* left */
-    Prim_DrawTexturedQuad(r, g, b, right, y + 8, g_FontSheets[0].u + 0x58, g_FontSheets[0].v + 0x70, clut,
-                          8, 8, 8, h, g_FontSheets[0].tpage, 0, 0, g_OrderingTable);        /* right */
+    FONT_SPRITE(r, g, b, x,         y,         0x60, 0x70, 8, 8, FRAME_PALETTE);   /* top-left */
+    FONT_SPRITE(r, g, b, x + w + 8, y,         0x78, 0x70, 8, 8, FRAME_PALETTE);   /* top-right */
+    FONT_SPRITE(r, g, b, x,         y + h + 8, 0x40, 0x78, 8, 8, FRAME_PALETTE);   /* bottom-left */
+    FONT_SPRITE(r, g, b, x + w + 8, y + h + 8, 0x58, 0x78, 8, 8, FRAME_PALETTE);   /* bottom-right */
+    /* edges: one 8x8 tile stretched over the side's length: top, bottom, left, right */
+    Prim_DrawTexturedQuad(r, g, b, x + 8, y, font->u + 0x68, font->v + 0x70,
+                          g_FontPalettes.clut + FRAME_PALETTE * CLUT_ROW, 8, 8, w, 8, font->tpage, 0, 0, g_OrderingTable);
+    Prim_DrawTexturedQuad(r, g, b, x + 8, y + h + 8, font->u + 0x48, font->v + 0x78,
+                          g_FontPalettes.clut + FRAME_PALETTE * CLUT_ROW, 8, 8, w, 8, font->tpage, 0, 0, g_OrderingTable);
+    Prim_DrawTexturedQuad(r, g, b, x, y + 8, font->u + 0x40, font->v + 0x70,
+                          g_FontPalettes.clut + FRAME_PALETTE * CLUT_ROW, 8, 8, 8, h, font->tpage, 0, 0, g_OrderingTable);
+    Prim_DrawTexturedQuad(r, g, b, x + w + 8, y + 8, font->u + 0x58, font->v + 0x70,
+                          g_FontPalettes.clut + FRAME_PALETTE * CLUT_ROW, 8, 8, 8, h, font->tpage, 0, 0, g_OrderingTable);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -287,7 +281,6 @@ void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused)
  * a w x h screen rectangle at (x, y). semi != 0: semi-transparent with blend
  * mode semi - 1 (0 50/50, 1 add, 2 subtract, 3 +25%). anchor != 0: x is the
  * texel area's centre and y its bottom (x += tw/2 - w/2, y += th - h).      */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 37 of 125 words, 60 bytes shorter. */
 void Prim_DrawTexturedQuad(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 tw, s16 th,
                            s16 w, s16 h, u16 tpage, int semi, int anchor, u32 *ot)
 {
@@ -304,12 +297,22 @@ void Prim_DrawTexturedQuad(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut,
         SetSemiTrans(p, 1);
         tpage |= (semi - 1) << 5;
     }
-    p->r0 = r; p->g0 = g; p->b0 = b;
-    p->x0 = x;     p->y0 = y;     p->u0 = u;      p->v0 = v;
-    p->x1 = x + w; p->y1 = y;     p->u1 = u + tw; p->v1 = v;
-    p->x2 = x;     p->y2 = y + h; p->u2 = u;      p->v2 = v + th;
-    p->x3 = x + w; p->y3 = y + h; p->u3 = u + tw; p->v3 = v + th;
-    p->clut = clut;
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->u1 = p->u3 = u + tw;
+    p->v2 = p->v3 = v + th;
     p->tpage = tpage;
-    link_prim(ot, p);
+    p->clut = clut;
+    p->x0 = x;
+    p->y0 = y;
+    p->x1 = x + w;
+    p->y1 = y;
+    p->x2 = x;
+    p->y2 = y + h;
+    p->x3 = x + w;
+    p->y3 = y + h;
+    ADD_PRIM(ot, p);
 }

@@ -14,12 +14,12 @@ You need your own copy of the game; this repository contains no game data.
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
 | Title and Options | 30 reconstructed | 49,740 | 37.5% | 0.0% | 37.5% | 30 of 30 functions, 37.5% of bytes |
-| Main program | 198 reconstructed | 251,532 | 37.2% | 0.0% | 37.2% | 22 of 197 functions, 0.9% of bytes |
+| Main program | 198 reconstructed | 251,532 | 37.2% | 0.0% | 37.2% | 115 of 198 functions, 13.1% of bytes |
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
 | Endings | 3 reconstructed | 24,148 | 4.3% | 0.0% | 4.3% | 3 of 3 functions, 4.3% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 7 of 50 functions, 0.5% of bytes |
 | Stage overlays | 81 reconstructed | 443,012 | 8.4% | 0.0% | 8.4% | 8 of 81 functions, 0.1% of bytes |
-| Whole game | - | 1,135,144 | 25.1% | 4.0% | 20.5% | 7.6% |
+| Whole game | - | 1,135,144 | 25.1% | 4.0% | 20.5% | 10.4% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the

@@ -215,7 +215,6 @@ def mesh_draw_state(rng):
                    clobber=[rng.randrange(1 << 32) for _ in range(12)], **gte_regs(rng))
 
 
-WORK = 0x80150000                                   # the Stage_DrawNode unit's work area (0x15050 bytes)
 NODES, NODE_MESHES, NODE_LIST = 0x80166000, 0x80167000, 0x8016E000
 EDGE_H, EDGE_OFX, EDGE_OFY = 0x180, 0x1000000, 0x780000     # the projection the edge boxes are made for
 
@@ -297,23 +296,6 @@ def node_list(rng, st, n):
     return counts, visible
 
 
-def draw_node_state(rng):
-    st = St(rng)
-    edge = rng.random() < .5
-    root, n = node_tree(rng, st, edge=edge)
-    counts, visible = node_list(rng, st, n)
-    st.b(NODE_LIST, struct.pack('<iII', rng.choice([15, 15, rng.randrange(16)]), counts, visible))
-    st.b(WORK, rng.randbytes(0x2000))
-    st.b(WORK + 0x7800, rng.randbytes(0x1000))
-    st.b(WORK + 0x15040, struct.pack('<iIII', rng.choice([-1, 0, 3]), rng.randrange(1 << 32), NODE_LIST,
-                                     rng.randrange(1 << 32)))
-    st.m(OT_PTR, MESH_OT, 4)
-    st.m(DISPLAY_BUFFER, rng.choice([0, 1]), 4)
-    root = rng.choice([root, root, root, 0])
-    return st.done([root], regs={'v0': WORK}, scratch=rng.randbytes(0x400),
-                   clobber=[rng.randrange(1 << 32) for _ in range(12)], **edge_gte(rng, edge))
-
-
 def draw_node_list_state(rng):
     st = St(rng)
     edge = rng.random() < .5
@@ -326,7 +308,7 @@ def draw_node_list_state(rng):
 
 
 def mesh_draw_model(uc, regs):
-    """Mesh_Draw stand-in for the argument-recording Stage_DrawNode unit: returns the packet cursor + 0x100."""
+    """Mesh_Draw stand-in for the argument-recording Stage_DrawNodeList unit: returns the packet cursor + 0x100."""
     return (regs[1] + 0x100) & 0xFFFFFFFF
 
 UNITS = [
@@ -340,10 +322,10 @@ UNITS = [
          stubs={}, gte=dict(ref=[(0x80037D1C, 0x80037DF8)])),
     dict(name='Mesh_Draw', entry=0x80029588, source=MESH_SRC, ret=32, state=mesh_draw_state, stubs=RENDER_STUBS,
          gte=dict(ref=MESH_GTE)),
-    dict(name='Stage_DrawNode_MeshArgs', symbol='Stage_DrawNode', entry=0x80029DBC, source=MESH_SRC, ret=0,
-         state=draw_node_state, stubs={'Mesh_Draw': (0x80029588, (32,) * 6, mesh_draw_model)},
-         gte=dict(ref=MESH_GTE, native=GTE_LIB, same_bytes=[(0x80029588, 12)])),
-    dict(name='Stage_DrawNode', entry=0x80029DBC, source=MESH_SRC, ret=0, state=draw_node_state, stubs=RENDER_STUBS,
+    # Stage_DrawNode (0x80029DBC) is nested in Stage_DrawNodeList and needs its frame: both run from the outer entry. The
+    # last three arguments of Mesh_Draw point into that frame, whose layout differs between compilers: not compared.
+    dict(name='Stage_DrawNodeList_MeshArgs', symbol='Stage_DrawNodeList', entry=0x80029F04, source=MESH_SRC, ret=32,
+         state=draw_node_list_state, stubs={'Mesh_Draw': (0x80029588, (32, 32, 32, 0, 0, 0), mesh_draw_model)},
          gte=dict(ref=MESH_GTE, native=GTE_LIB, same_bytes=[(0x80029588, 12)])),
     dict(name='Stage_DrawNodeList', entry=0x80029F04, source=MESH_SRC, ret=32, state=draw_node_list_state,
          stubs=RENDER_STUBS, gte=dict(ref=MESH_GTE, native=GTE_LIB)),

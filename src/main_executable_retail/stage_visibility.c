@@ -27,7 +27,7 @@ typedef unsigned short u16;
 typedef int            s32;
 typedef unsigned int   u32;
 typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
-typedef void (*StageStep)(void);
+typedef void (*StageStep)(u8 *object);
 
 extern u8 *g_StageObject;                    /* 8008A2C8 */
 extern u32 g_StageCullScale[];               /* 80052E1C: 0xC0000, stage 5 = 0x240000 */
@@ -48,9 +48,8 @@ void Stage_SetObjectMatrix(void *obj, void *matrix, void *record);   /* 80013430
 int  Stage_DrawNodeList(void *obj, s16 *nodes, u8 *flags);    /* 80029F04 (readable/mesh_draw.c) */
 
 #define OBJ        g_StageObject
-#define PTR(o)     (*(u8 **)(OBJ + (o)))
+#define PTR(o)     (((struct { u8 at[o]; u8 *p; } *)OBJ)->p)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 48 of 207 words, 20 bytes shorter. */
 void Exe_FrameUpdateB(void)
 {
     union { u8 b[0x60]; u32 w[0x18]; } vis;  /* sp+0x10 */
@@ -58,22 +57,22 @@ void Exe_FrameUpdateB(void)
     SVECTOR p;                               /* sp+0x78 */
     s32 depth, flag;                         /* sp+0x80, sp+0x84 */
     u32 K, otz, r, i, nodes;
-    u8 *obj, *m;
+    u8 *obj;
 
     Stage_BeginFrame(OBJ);
     SetBackColor(OBJ[0x9C], OBJ[0x9D], OBJ[0x9E]);           /* far colour */
     SetColorMatrix(OBJ + 0x7C);
-    g_StagePreDraw[OBJ[0]]();                /* the stage's own per-frame step (Shorty: 801DB430) */
+    g_StagePreDraw[OBJ[0]](OBJ);                /* the stage's own per-frame step (Shorty: 801DB430) */
     SetRotMatrix(g_CameraView);
     SetTransMatrix(g_CameraView);
     K = g_StageCullScale[OBJ[0]];
 
     for (i = 0; i < OBJ[1]; i++) {
         vis.b[i] = 0;
-        m = PTR(0x28) + i * 32;              /* the object's ORIGIN, nothing else */
-        p.vx = *(s16 *)(m + 0x14);
-        p.vy = *(s16 *)(m + 0x18);
-        p.vz = *(s16 *)(m + 0x1C);
+        /* the object's ORIGIN, nothing else */
+        p.vx = *(s16 *)(i * 32 + (u32)PTR(0x28) + 0x14);
+        p.vy = *(s16 *)(i * 32 + (u32)PTR(0x28) + 0x18);
+        p.vz = *(s16 *)(i * 32 + (u32)PTR(0x28) + 0x1C);
         otz = RotTransPers(&p, sxy, &depth, &flag);   /* with the camera loaded */
         if (otz - 0x60 >= 0x1000)            /* 8002F300: view z outside 96..4191 (OT units) */
             continue;
@@ -90,16 +89,19 @@ void Exe_FrameUpdateB(void)
             vis.w[1] = 0x01010101;
         break;
     case 6:                                  /* 8002F3F4 */
-        if (g_Stage6Flag)
-            vis.b[1] = vis.b[2] = 1;
+        if (g_Stage6Flag) {
+            vis.b[1] = 1;
+            vis.b[2] = 1;
+        }
         break;
     case 12:                                 /* 8002F414 */
         vis.b[0] = 1;
         break;
     }
 
+    i = 0;
     nodes = 0;
-    for (i = 0, obj = PTR(0x20); obj; obj = *(u8 **)(obj + 0x9C), i++) {
+    for (obj = PTR(0x20); obj; obj = *(u8 **)(obj + 0x9C), i++) {
         PTR(0x0C)[i] = vis.b[i];             /* 8002F44C */
         if (vis.b[i]) {
             g_DrawParamPtr = OBJ + 0x5C;
@@ -109,7 +111,7 @@ void Exe_FrameUpdateB(void)
             nodes += PTR(0x08)[i];
         }
     }
-    g_StagePostDraw[OBJ[0]]();
+    g_StagePostDraw[OBJ[0]](OBJ);
 }
 
 /* The GTE FLAG test at 8002F318.

@@ -51,27 +51,23 @@ void *memset(void *d, int c, u32 n);        /* 8004B5CC: LIBC memset */
 void Memcpy_Fast(void *d, const void *s, int n);        /* 8001F038 */
 int  IsDf2Magic(const ArchiveToc *t);       /* 8001F8B4: *(u32 *)t == "DF2_" */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 102 words, 4 bytes longer. */
 u32 Archive_OpenToc(const char *file)
 {
-    char path[80];                          /* sp+0x10 */
+    u8 path[80] = "\\";
     u32 buffer[1024];                       /* sp+0x60: the two sectors read */
     CdlFILE fp;                             /* sp+0x1060 */
     u8 result[8];                           /* sp+0x1078 */
-    char *c;
+    u8 *p = path, c;
     int left;
 
-    path[0] = s_Root[0];                    /* = "\\": the initialiser of a char[80] */
-    path[1] = s_Root[1];
-    memset(path + 2, 0, 0x4E);
-    strcat(path, file);
+    strcat((char *)p, file);
     g_ArchiveToc = (ArchiveToc *)buffer;
-    for (c = path; *c; c++)
-        if ((u32)((u8)*c - 'a') < 26)
-            *c -= 0x20;
-    strcat(path, s_Version);
+    for (; (c = *p) != 0; p++)
+        if (c >= 'a' && c <= 'z')
+            *p = c + 0xE0;
+    strcat((char *)path, ";1");
     do {
-        while ((u32)CdSearchFile(&fp, path) + 1 < 2)   /* NULL or -1: search again */
+        while ((u32)CdSearchFile(&fp, (char *)path) + 1 < 2)   /* NULL or -1: search again */
             ;
         CdControl(2, (const u8 *)&fp.pos, 0);
         CdRead(2, (u32 *)g_ArchiveToc, 0x80);
@@ -88,15 +84,17 @@ u32 Archive_OpenToc(const char *file)
 /* 8001F5E8  Archive_StartRead                           Confirmed           */
 /* Seek to the entry's sector (its offset is 2048-aligned) and start a 2048-byte
  * sector read of the whole entry into dest. Returns the entry size in bytes.    */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 23 of 45 words, same size. */
 int Archive_StartRead(int entry, void *dest)
 {
-    u32 offset = g_ArchiveToc->entry[entry].offset;
-    int size = (int)g_ArchiveToc->entry[entry].size;
+    u32 *row = (u32 *)(entry * 8 + (u32)g_ArchiveToc);
+    u32 offset = row[2], sectors;
+    int size = (int)row[3];
     CdlLOC loc = g_Bust2Loc;
 
-    CdIntToPos(CdPosToInt(&g_Bust2Loc) + (offset >> 11), &loc);
+    offset >>= 11;
+    CdIntToPos(CdPosToInt(&g_Bust2Loc) + offset, &loc);
+    sectors = (u32)(size + 0x7FF) >> 11;
     CdControl(2 /* CdlSetloc */, (u8 *)&loc, 0);
-    CdRead((u32)(size + 0x7FF) >> 11, (u32 *)dest, 0x80 /* CdlModeSpeed, 2048-byte sectors; srl: unsigned */);
+    CdRead(sectors, (u32 *)dest, 0x80 /* CdlModeSpeed, 2048-byte sectors; srl: unsigned */);
     return size;
 }

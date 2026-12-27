@@ -36,7 +36,7 @@ extern u32 g_TimeUpdateStart;           /* 8005E690: Timer_Get32 before the stat
 extern u32 g_TimeUpdate;                /* 8005E6B0: the update's duration (the built-in frame timers) */
 extern u32 g_TimeFrameStart;            /* 8005E68C */
 extern u32 g_TimeFrame;                 /* 8005E6A8 */
-extern s32 g_VBlankCount;               /* 8005E7B0 (written by a VSync callback) */
+extern volatile s32 g_VBlankCount;               /* 8005E7B0 (written by a VSync callback) */
 extern s32 g_VBlankLast;                /* 8005E6C8 */
 extern s32 g_VBlanksPerFrame;           /* 8005E6BC */
 extern s32 g_FrameCount;                /* 8005E6C4 */
@@ -85,7 +85,6 @@ s32 FUN_80047F88(s32 mode);             /* 80047F88: > 0 while the GPU is still 
  *     VSync, frame bookkeeping, show buffer p (PutDispEnv) and draw p ^ 1's OT into it (DrawOTagEnv, or just
  *     PutDrawEnv when there is none), clear p's heads, pad, the state update (which builds buffer p's OT), the
  *     update and frame times, then rand() until the GPU is idle (the random stream advances with the wait). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 120 of 234 words, 8 bytes shorter. */
 void Game_Main(void)
 {
     FUN_80038268();
@@ -106,9 +105,9 @@ void Game_Main(void)
     FUN_8001EDAC();
     Archive_OpenToc(s_Bust2Bin);
     FUN_8001F8F0();
-    g_FlowPhase = 0;
     g_FrameParity = 0;
     g_GlobalState = 0;
+    g_FlowPhase = 0;
     g_FlowStep = 0;
     g_FlowSubStep = 0;
     for (;;) {
@@ -139,13 +138,9 @@ void Game_Main(void)
         Pad_SetVibration(0, 0, 0);
         VSync(g_VSyncMode);
         Timer_Reset();
-        {
-            s32 now = g_VBlankCount, last = g_VBlankLast, count = g_FrameCount;
-
-            g_VBlanksPerFrame = now - last;
-            g_VBlankLast = g_VBlankCount;
-            g_FrameCount = count + 1;
-        }
+        g_VBlanksPerFrame = g_VBlankCount - g_VBlankLast;
+        g_VBlankLast = g_VBlankCount;
+        g_FrameCount++;
         g_TimeFrameStart = Timer_Get32();
         {
             s32 par = g_FrameParity;

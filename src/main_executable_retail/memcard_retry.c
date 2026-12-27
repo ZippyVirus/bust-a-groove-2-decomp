@@ -30,16 +30,17 @@ int MemCard_ProbeRetry(int port)
 
 /* 80023E3C MemCard_SaveRetry (Confirmed by its body: MemCard_Save up to six times until it returns 0): returns 0 or
  * the last failure. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 22 words, 4 bytes longer. */
 int MemCard_SaveRetry(int port)
 {
-    int tries = 1, r;
+    int tries, r;
 
-    for (;;) {
+    for (tries = 1; ; ) {
         r = MemCard_Save(port);
-        if (r == 0)
-            return 0;
-        if (!(tries++ < 6))
+        if (r != 0) {
+            if (tries++ < 6)
+                continue;
             return r;
+        }
+        return 0;
     }
 }

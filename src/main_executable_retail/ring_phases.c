@@ -56,23 +56,23 @@ void    SetTransMatrix(MATRIX *m);                          /* 80045FDC */
 void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short clut, s32 w, /* 8002DDE4 */
                       s32 h, unsigned short tpage, s32 p11, s32 p12, u32 *ot);
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 74 words, 8 bytes shorter. */
 s32 Effect_DrawRingSprite(u8 *fx, s32 mode)
 {
     MATRIX m;
+    u8 *c = fx + 0xC0;
     s32 size = SCALE(fx) >> 6;
-    u32 frame = g_FrameCounter8006EE78;
-    s32 second = (frame & 4) != 0;
+    s32 bit = g_FrameCounter8006EE78 & 4;
+    s32 second = bit != 0;
 
-    if (frame & 2)
+    if (g_FrameCounter8006EE78 & 2)
         size = -size;
-    fx[0xC0] = 0x80;
-    fx[0xC1] = 0x80;
-    fx[0xC2] = 0x80;
+    c[0] = 0x80;
+    c[1] = 0x80;
+    c[2] = 0x80;
     CompMatrix(&g_CameraView, (MATRIX *)(g_StageObject + 0x34), &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    Sprite3D_DrawFT4(fx[0xC0], fx[0xC1], fx[0xC2], (SVECTOR *)(fx + 0xC8), second * 0x30 + 0x58, 0xB0,
+    Sprite3D_DrawFT4(c[0], c[1], c[2], (SVECTOR *)(fx + 0xC8), second * 0x30 + 0x58, 0xB0,
                      g_EffectSheets[3].clut + (mode << 6), 0x30, 0x30, g_EffectSheets[0].tpage, size, 2,
                      g_OrderingTable);
     return 1;
@@ -80,14 +80,13 @@ s32 Effect_DrawRingSprite(u8 *fx, s32 mode)
 
 /* ------------------------------------------------------------------------ */
 /* 80019308  Effect_RingPhaseConstant                    Confirmed           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 37 words, same size. */
 s32 Effect_RingPhaseConstant(u8 *actor)
 {
     u8 *fx = FX(actor);
     s32 r;
-
+    s32 k = ((g_FrameCounter8006EE78 & 4) >> 2) + 9;
     SCALE(fx) = 0x1900;
-    Effect_DrawRingSprite(fx, ((g_FrameCounter8006EE78 & 4) >> 2) + 9);
+    Effect_DrawRingSprite(fx, k);
     r = RADIUS(fx);
     if ((r >> 2) + (r >> 3) + (r >> 1) < LIMIT(actor))
         fx[0xD4]++;
@@ -96,7 +95,6 @@ s32 Effect_RingPhaseConstant(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001939C  Effect_RingPhaseScaled                      Confirmed           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 44 of 53 words, same size. */
 s32 Effect_RingPhaseScaled(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -107,7 +105,7 @@ s32 Effect_RingPhaseScaled(u8 *actor)
     SCALE(fx) = (((0x1900 / half) * gap) << 2) + 0x2000;
     Effect_DrawRingSprite(fx, 12);
     r = RADIUS(fx);
-    if ((r >> 4) + (r >> 2) + (r >> 3) + (r >> 1) < LIMIT(actor))
+    if ((r >> 4) + ((r >> 2) + (r >> 3) + (r >> 1)) < LIMIT(actor))
         fx[0xD4]++;
     return 1;
 }

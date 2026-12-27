@@ -1,10 +1,32 @@
 /* Retail USA input judgement, 0x80011700..0x800120BC. See decomp/main_executable/coverage.md. */
 #include "../game_flow_retail/game_flow.h"
-#define V(type,address) (*(volatile type *)(address))
-#define ANIM(side) ((SideAnim *)(0x8005E2E8u+(side)*36))
-#define MODE(side) V(u8,0x8005FBBCu+(side))
-#define ENTRY_MASK(side) V(u16,0x8004EDB4u+MODE(side)*2)
-#define FINAL_MASK(side) V(u16,0x8004EDACu+MODE(side)*2)
+
+typedef struct PadSample { u16 held, pressed, released, pad; } PadSample;
+
+extern u8 g_PlayerCommandMode[2];       /* 8005FBBC */
+extern u16 g_FinalMask[4];              /* 8004EDAC per command mode */
+extern u16 g_EntryMask[4];              /* 8004EDB4 */
+extern SideAnim g_SideAnim[2];          /* 8005E2E8 */
+extern MatchSide g_MatchSide[2];        /* 8005FC18 */
+extern PadSample g_PadRing[2][148];     /* 8005FDB8 */
+extern volatile s32 g_PadRingIndex;     /* 800606F8 */
+extern volatile s32 g_XaClock;          /* 8008A354 */
+extern s32 g_FrameStep;                 /* 8006EE8C */
+extern s16 g_BarStartFrame;             /* 8005FC0E */
+extern s16 g_BarJudgeOffset;            /* 8005F7CA */
+extern u8 g_JudgeWindowPerfect;         /* 8005FB4B */
+extern u8 *g_DancerObjects[2][2];       /* 80060E30 {actor, companion} per side */
+extern const u16 *g_CommandSeqs[4];     /* 8004F24C modes 0-1: {Jammer, Dodge, offered, 0} */
+extern const u16 *g_CommandSeqsEasy[4]; /* 8004F25C mode 2 */
+extern u8 g_CommandIds[4];              /* 8004F26C {0x6E, 0xAA, offered id, 0} */
+extern u8 g_CommandTolerance[4];        /* 8004F270 {0xFF, 0xFF, 2, 0} */
+extern const u16 **g_CommandTables[][4][2];     /* 8004EDCC [actor[4]][mode][actor[5]]: commands 1..42 */
+extern const u16 **g_CommandTablesB[][4][2];    /* 8004F00C commands 50..80 */
+
+#define ANIM(side) (&g_SideAnim[side])
+#define MODE(side) g_PlayerCommandMode[side]
+#define ENTRY_MASK(side) g_EntryMask[MODE(side)]
+#define FINAL_MASK(side) g_FinalMask[MODE(side)]
 
 /* Command modes (g_PlayerCommandMode 8005FBBC+side; names from the Move Studio):
  *   mode       FINAL_MASK 8004EDAC   ENTRY_MASK 8004EDB4   Jammer   Dodge
@@ -28,7 +50,6 @@
  * Inputs older than window_open (+0x00) are ignored by ReadBar, so presses made
  * during the previous bar's judgement (beat 4 + good window) never count twice.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 23 words, 4 bytes longer. */
 void PadJudge_OpenWindow(int delay)
 {
     int side;
@@ -39,7 +60,7 @@ void PadJudge_OpenWindow(int delay)
         anim->entered_cmd=-1;
         anim->steps_entered=0;
         anim->last_read_clock=0;                       /* last_read_clock */
-        anim->window_open=V(s32,0x8008A354)+delay; /* window_open clock */
+        anim->window_open=g_XaClock+delay; /* window_open clock */
     }
 }
 
@@ -49,30 +70,34 @@ void PadJudge_OpenWindow(int delay)
  * including its null-address path for command zero. Preserve that observation;
  * do not treat this analysis C as a portable null-safe implementation.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 103 words, same size. */
 int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frames,
                               int tolerance,int side,int final_opens,int first_clock)
 {
-    int length=0,matched=0,errors=0,i,index=last-frames+1;
-    const u16 *wanted;
+    int length=0,matched,errors,i,index;
     while(command[length])length++;
+    index=last-frames+1;
     if(index<0)index+=148;                 /* native adds once here */
-    wanted=command+length-1;
+    errors=0;
+    matched=0;
     for(i=0;i<frames;i++) {
-        unsigned expected=0,pressed,wrong;
+        u16 expected,pressed;
         if(first_clock+i<final_opens) {
-            if(matched<length-1)expected=*wanted;
-        } else if(matched==length-1)expected=*command;
-        else if(matched>length-1)errors=tolerance;
-        pressed=*(u16 *)(history+index*8+2)&ENTRY_MASK(side);
+            if(matched<length-1)expected=command[length-1-matched];
+            else expected=0;
+        } else {
+            if(matched<length-1)expected=0;
+            else if(matched==length-1)expected=*command;
+            else {expected=0;errors=tolerance;}
+        }
+        pressed=((PadSample *)history)[index].pressed&ENTRY_MASK(side);
         if(pressed) {
-            wrong=pressed&~expected&0xF0FA;
-            while(wrong) {
-                if((wrong&1) && ++errors>tolerance)return -1;
-                wrong>>=1;
+            int bit,wrong=pressed&~expected&0xF0FA;
+            if(wrong) {
+                for(bit=0;bit<16;bit++,wrong>>=1)
+                    if((wrong&1) && ++errors>tolerance)return -1;
             }
             if(expected && (pressed&expected)==expected) {
-                wanted--;matched++;errors=0;
+                matched++;errors=0;
             }
         }
         if(++index>147)index=0;
@@ -80,7 +105,7 @@ int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frame
     return matched;
 }
 
-#define MSIDE(side) ((MatchSide *)(0x8005FC18u+(side)*0x32))
+#define MSIDE(side) (&g_MatchSide[side])
 
 /* 800118F4 PadJudge_MatchBackward, Confirmed (2026-11-06, Studio pseudocode;
  * only caller PadJudge_RecognizeCommand 80011BBC).
@@ -94,7 +119,8 @@ int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frame
  * tolerance the first wrong bit before any match already fails (errors starts
  * at the limit). Wrong bits are tested over 16 bits of pressed & ~want & 0xF0FA.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 68 words, same size. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 61 of 68 words, same size;
+ * the registers of the pressed and wanted masks are swapped. */
 int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
                            int tolerance,int side)
 {
@@ -128,30 +154,32 @@ int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
  * An id outside 1..42 / 50..80 clears slot 2 (seq 0, id 0), which ends the
  * list after Dodge. Returns the id, 0 when nothing matched.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 142 words, 40 bytes shorter. */
 u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int side)
 {
-    const u16 **seq=(const u16 **)(MODE(side)>1?0x8004F25Cu:0x8004F24Cu);
-    u8 *id=(u8 *)0x8004F26Cu,*tol=(u8 *)0x8004F270u;
-    u8 *actor=V(u8 *,0x80060E30u+side*8);
-    unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
+    const u16 **seq=g_CommandSeqs;
+    u8 *id,*tol;
     int i;
-    if((unsigned)(command-1)<42) {
-        seq[2]=V(const u16 **,0x8004EDCCu+table_offset)[command];
-        id[2]=(u8)command;
-    } else if((unsigned)(command-50)<31) {
-        seq[2]=V(const u16 **,0x8004F00Cu+table_offset)[command-50];
-        id[2]=(u8)command;
+    if(MODE(side)>=2)seq=g_CommandSeqsEasy;
+    id=g_CommandIds;
+    tol=g_CommandTolerance;
+    if(command>=1 && command<43) {
+        seq[2]=g_CommandTables[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command];
+        id[2]=command;
+    } else if(command>=50 && command<81) {
+        seq[2]=g_CommandTablesB[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command-50];
+        id[2]=command;
     } else {
         seq[2]=0;
         id[2]=0;
     }
-    for(i=0;seq[i];i++) {
+    for(i=0;*seq!=0;seq++,id++,tol++,i++) {
         if(i<2) {
-            if(PadJudge_MatchBackward(history,index,seq[i],frames,tol[i],side)>0)
-                return id[i];
-        } else if((int)ANIM(side)->steps_entered>=(int)MSIDE(side)->command_len)
-            return id[i];
+            if(PadJudge_MatchBackward(history,index,*seq,frames,*tol,side)>0)
+                return *id;
+        } else {
+            if(MSIDE(side)->command_len<=ANIM(side)->steps_entered)
+                return *id;
+        }
     }
     return 0;
 }
@@ -166,32 +194,31 @@ u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int si
  * of steps_entered. In Mix a face-button entry can therefore update input_time
  * before the entry sequence is complete.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 177 words, 68 bytes shorter. */
 void PadJudge_ReadBar(int side,int command,int final_opens)
 {
     SideAnim *anim=ANIM(side);
-    int step=V(s32,0x8006EE8C),clock=V(s32,0x8008A354)-step+1;
-    int index=V(s32,0x800606F8)-step+1,i;
-    u8 *history=(u8 *)(0x8005FDB8u+side*0x4A0);
+    PadSample *ring=g_PadRing[side];
+    int clock,index,i;
     anim->gauge_flash_req=0;
-    anim->last_read_clock=V(s32,0x8008A354);
+    anim->last_read_clock=g_XaClock;
+    clock=g_XaClock-g_FrameStep+1;
+    index=g_PadRingIndex-g_FrameStep+1;
     while(index<0)index+=148;
-    for(i=0;i<step;i++,clock++) {
-        u16 pressed=*(u16 *)(history+index*8+2);
-        int first_clock=anim->window_open;
-        if(clock>=first_clock && (pressed&ENTRY_MASK(side))) {
-            const u16 *buttons=(const u16 *)0;
-            u8 *actor=V(u8 *,0x80060E30u+side*8);
-            unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
-            if((unsigned)(command-1)<42)
-                buttons=V(const u16 **,0x8004EDCCu+table_offset)[command];
-            else if((unsigned)(command-50)<31)
-                buttons=V(const u16 **,0x8004F00Cu+table_offset)[command-50];
-            anim->steps_entered=PadJudge_CountCommandSteps(history,index,buttons,
-                clock-first_clock+1,2,side,final_opens,first_clock);
-            if(pressed&FINAL_MASK(side))
-                anim->input_time=(s16)(clock-V(u16,0x8005FC0E));
+    for(i=0;i<g_FrameStep;i++) {
+        if(clock>=anim->window_open && (ring[index].pressed&ENTRY_MASK(side))) {
+            const u16 *buttons;
+            if(command>=1 && command<43)
+                buttons=g_CommandTables[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command];
+            else if(command>=50 && command<81)
+                buttons=g_CommandTablesB[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command-50];
+            else
+                buttons=0;
+            anim->steps_entered=PadJudge_CountCommandSteps((u8 *)g_PadRing[side],index,buttons,
+                clock-anim->window_open+1,2,side,final_opens,anim->window_open);
+            if(ring[index].pressed&FINAL_MASK(side))
+                anim->input_time=clock-g_BarStartFrame;
         }
+        clock++;
         if(++index>147)index=0;
     }
 }
@@ -214,30 +241,29 @@ void PadJudge_ReadBar(int side,int command,int final_opens)
  * Loads: g_BarStartFrame is lh for the window minimum (slt, signed) but lhu in
  * both subtractions; g_BarJudgeOffset 0x8005F7CA lhu; the perfect window lb.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 109 words, 48 bytes longer. */
 void PadJudge_FinishBar(int side,int command)
 {
     SideAnim *anim=ANIM(side);
-    s32 clock=V(s32,0x8008A354);
-    int start=V(s16,0x8005FC0E),count,i,index=V(s32,0x800606F8);
-    u8 *history=(u8 *)(0x8005FDB8u+side*0x4A0);
-    anim->gauge_flash_req=0;                       /* just_flash */
-    if(anim->window_open<start)start=anim->window_open;
+    PadSample *ring=g_PadRing[side];
+    int clock=g_XaClock,start=g_BarStartFrame,count,i,index;
     count=clock-start+1;
-    for(i=0;i<count;i++,clock--) {
-        u16 pressed=*(u16 *)(history+index*8+2)&FINAL_MASK(side);
+    anim->gauge_flash_req=0;                       /* just_flash */
+    if(anim->window_open<start)count=clock-anim->window_open+1;
+    index=g_PadRingIndex;
+    for(i=0;i<count;i++) {
+        u16 pressed=ring[index].pressed&FINAL_MASK(side);
         if(pressed) {
-            s16 offset;
             anim->first_mask=pressed;                  /* pressed_final */
-            anim->input_time=(s16)(clock-V(u16,0x8005FC0E));
-            anim->entered_cmd=PadJudge_RecognizeCommand(history,index,count-i,command,side);
-            offset=(s16)(clock-(V(u16,0x8005FC0E)+V(u16,0x8005F7CA)));
-            anim->timing_offset=offset;
-            if((offset<0?-offset:offset)<=V(s8,0x8005FB4B))
+            anim->input_time=clock-g_BarStartFrame;
+            anim->entered_cmd=PadJudge_RecognizeCommand((u8 *)g_PadRing[side],index,count-i,command,side);
+            anim->timing_offset=clock-(g_BarStartFrame+g_BarJudgeOffset);
+            if((anim->timing_offset<0?-anim->timing_offset:anim->timing_offset)<=(s8)g_JudgeWindowPerfect)
                 anim->gauge_flash_req=1;
             return;
         }
-        if(--index<0) while(index<0)index+=148;   /* 8001204C..80012058 */
+        clock--;
+        index--;
+        while(index<0)index+=148;
     }
 }
 
@@ -245,7 +271,6 @@ void PadJudge_FinishBar(int side,int command)
  * Called by Match_ResetState (overlay 80099748) when a match (re)starts.
  * Sides 0 then 1, then a window that opens immediately.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 16 of 18 words, same size. */
 void PadJudge_ResetSides(void)
 {
     int side;

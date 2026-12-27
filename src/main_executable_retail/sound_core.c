@@ -53,25 +53,33 @@ int  Sound_SetMixLevel(int left, int right);
  * tables of n = words / 3 entries}: for bank `index` the VH starts at group + t0[index] and runs to
  * group + t0[index + 1] (for the last bank that reads t1[0]: kept), the VB at group + t1[index], the SEDT table at
  * group + t2[index]. Returns Sound_RegisterBankSfx's result as s16, or -1 for an index outside the group (unsigned). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 39 words, 8 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 26 of 37 words, same size;
+ * the three table loads take other registers. */
 int Sound_OpenBankGroup(const u8 *group, u32 index)
 {
-    const s32 *t = (const s32 *)(group + 8);
     u32 n = ((const u32 *)group)[1] / 3;             /* multu 0xAAAAAAAB, mfhi >> 1 */
+    const s32 *t = (const s32 *)(group + 8);
+    const u8 *vh, *vb, *sedt;
+    s32 at, size;
 
-    if (index < n) {
-        s32 vh = t[index];
-        s32 end = t[index + 1];
-        return (s16)Sound_RegisterBankSfx(group + vh, end - vh, group + t[n + index], group + t[2 * n + index]);
-    }
-    return -1;
+    if (index >= n)
+        return -1;
+    at = t[index];
+    size = t[index + 1] - at;
+    vh = group + at;
+    at = (t + n)[index];
+    vb = group + at;
+    at = (t + n * 2)[index];
+    sedt = group + at;
+    return (s16)Sound_RegisterBankSfx(vh, size, vb, sedt);
 }
 
 /* 8002CE88 Sound_CloseBanksFrom(first), Likely. Stops every SFX voice, then (only when banks first.. are open)
  * rewinds the header heap to bank `first`'s header, closes the libsnd VABs first..count-1 (by number, as opened), cuts the SFX table back to
  * the first entry (from 1) whose VAB is >= first (entry 0's VAB >= first: no SFX left; no such entry: count kept) and
  * leaves `first` banks open. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 34 of 69 words, 20 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 61 of 64 words, same size;
+ * v0 and v1 swapped in three instructions. */
 void Sound_CloseBanksFrom(int first_)
 {
     s16 first = (s16)first_;
@@ -85,63 +93,52 @@ void Sound_CloseBanksFrom(int first_)
     do
         SsVabClose((s16)i);
     while (++i < g_SoundBankCount);
-    if (g_SfxTable[0].vab >= first) {
-        g_SfxTableCount = 0;
-    } else {
-        for (i = 1; i < 0x6E; i++)
-            if (g_SfxTable[i].vab >= first) {
-                g_SfxTableCount = i;
-                break;
-            }
-    }
+    for (i = 0; i < 0x6E; i++)
+        if (g_SfxTable[i].vab >= first) {
+            g_SfxTableCount = i;
+            break;
+        }
     g_SoundBankCount = first;
 }
 
 /* 8002CF88 Sfx_StopAll, Likely: all voices keyed off, every slot free (slot 23 down to 0). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 17 words, same size. */
 void Sfx_StopAll(void)
 {
     int i;
 
     SsUtAllKeyOff(0);
-    for (i = 23; i >= 0; i--)
+    for (i = 0; i < 24; i++)
         g_SfxSlots[i][0] = 0xFFFF;
 }
 
 /* 8002CFCC Sound_UpdateVoiceSlots, Likely (once a frame): a slot whose voice is off (status 0) or key-off with the
  * envelope still on (3) is freed; any other status clears the slot's 0x8000 "just keyed" bit. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 34 words, 4 bytes longer. */
 void Sound_UpdateVoiceSlots(void)
 {
     int i;
-    u16 *slot = &g_SfxSlots[0][0];
 
     SpuGetAllKeysStatus(g_SpuVoiceStatus);
-    for (i = 0; i < 24; i++, slot += 4) {
-        s8 st = g_SpuVoiceStatus[i];
-
-        if (st == 0 || st == 3)
-            *slot = 0xFFFF;
+    for (i = 0; i < 24; i++) {
+        if (g_SpuVoiceStatus[i] == 0 || g_SpuVoiceStatus[i] == 3)
+            g_SfxSlots[i][0] = 0xFFFF;
         else
-            *slot &= 0x7FFF;
+            g_SfxSlots[i][0] &= 0x7FFF;
     }
 }
 
 /* 8002D2DC Sfx_StopVoice(slot), name Likely (sound_options.c calls it Sfx_Stop; unnamed in the annotations): a busy
  * slot's voice is keyed off; when libsnd accepts (0) the slot is freed. Returns -1 for a free slot, else
  * SsUtKeyOffV's result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 18 of 24 words, same size. */
 int Sfx_StopVoice(int slot_)
 {
     s16 slot = (s16)slot_;
-    u16 *s = &g_SfxSlots[slot][0];
     int r;
 
-    if (*s == 0xFFFF)
+    if (g_SfxSlots[slot][0] == 0xFFFF)
         return -1;
     r = SsUtKeyOffV(slot);
     if (r == 0)
-        *s = 0xFFFF;
+        g_SfxSlots[slot][0] = 0xFFFF;
     return r;
 }
 
@@ -156,20 +153,18 @@ static int scale_volume(s16 v)
 }
 
 /* 8002D3C0 Sfx_SetSlotVolume(slot, left, right), Likely. Returns -1 for a free slot, else SsUtSetVVol's result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 34 of 53 words, 8 bytes shorter. */
 int Sfx_SetSlotVolume(int slot_, int left_, int right_)
 {
-    s16 slot = (s16)slot_, left = (s16)left_, right = (s16)right_;
-    int l, r;
+    s16 left = (s16)left_, right = (s16)right_, slot = (s16)slot_;
+    s16 l, r;
 
     if (g_SfxSlots[slot][0] == 0xFFFF)
         return -1;
-    l = (s32)((u32)((s32)left * g_SfxMasterVolume) * (u32)(s32)g_SfxOptionVolume) >> 19;
-    r = (s32)((u32)((s32)right * g_SfxMasterVolume) * (u32)(s32)g_SfxOptionVolume) >> 19;
+    l = (left * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
+    r = (right * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
     if (g_SoundMode == 1) {
-        int m = r < l ? l : r;
-
-        r = l = (s16)m;
+        r = (s16)(r < l ? l : r);
+        l = r;
     }
     return SsUtSetVVol(slot, l, r);
 }
@@ -191,15 +186,14 @@ int Sound_SetReverb(int type_, int depth_left_, int depth_right_)
 
 /* 8002D574 Sound_SetMixLevel(left, right): the reverb return volume (SsSetRVol), name kept (Unknown -> Likely
  * "Sound_SetReverbVolume"); the same scaling as Sfx_SetSlotVolume. Returns SsSetRVol's result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 40 words, 36 bytes shorter. */
 int Sound_SetMixLevel(int left_, int right_)
 {
-    int l = scale_volume((s16)left_), r = scale_volume((s16)right_);
+    s16 left = left_, right = right_;
 
+    left = (left * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
+    right = (right * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
     if (g_SoundMode == 1) {
-        int m = r < l ? l : r;
-
-        r = l = (s16)m;
+        left = right = right < left ? left : right;
     }
-    return SsSetRVol(l, r);
+    return SsSetRVol(left, right);
 }
