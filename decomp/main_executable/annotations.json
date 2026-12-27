@@ -1149,6 +1149,18 @@
       "evidence": "Ghidra renamed 2026-11-26. Behaviour equal to retail: tools/main_exe_diff.py unit MeshPrim_Type31."
     },
     {
+      "address": "8004010C",
+      "name": "VSync",
+      "confidence": "Confirmed",
+      "evidence": "PsyQ libetc VSync (LIBETC.LIB/VSYNC, signature match). Direct retail MIPS versus reconstructed C; tools/main_exe_units/vsync.py."
+    },
+    {
+      "address": "80040284",
+      "name": "VSync_Wait",
+      "confidence": "Confirmed",
+      "evidence": "PsyQ libetc v_wait, static in the same module; called only by VSync. Direct retail MIPS versus reconstructed C; tools/main_exe_units/vsync.py."
+    },
+    {
       "address": "8004561C",
       "name": "MulMatrix0",
       "confidence": "Likely",

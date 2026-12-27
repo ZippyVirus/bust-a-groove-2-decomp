@@ -186,6 +186,8 @@ Tile_AddRect,284,284,71,71,yes
 TimTable_DecompressUpload,68,68,17,17,yes
 TimTable_LoadCore,844,844,211,211,yes
 TimTable_Resolve,752,752,188,188,yes
+VSync,376,376,13,94,no
+VSync_Wait,152,152,12,38,no
 Vec_ScaleToShort,108,160,0,40,no
 Xa_ApplyCdMixVolume,88,88,22,22,yes
 Xa_ApplyTrackVolume,104,104,26,26,yes

@@ -190,6 +190,8 @@ function,80037DF8,MeshPrim_Type28,192,C,synthetic
 function,80037EB8,MeshPrim_Type29,224,C,synthetic
 function,80037F98,MeshPrim_Type30,180,C,synthetic
 function,8003804C,MeshPrim_Type31,208,C,synthetic
+function,8004010C,VSync,376,C,synthetic
+function,80040284,VSync_Wait,152,C,synthetic
 function,8004561C,MulMatrix0,268,C,synthetic
 function,8004572C,CompMatrix,352,C,synthetic
 function,8004BD18,Exe_8004BD18,120,C,synthetic

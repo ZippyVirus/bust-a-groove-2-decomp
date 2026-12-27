@@ -14,7 +14,7 @@ You need your own copy of the game; this repository contains no game data.
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
 | Title and Options | 30 reconstructed | 49,740 | 37.5% | 0.0% | 37.5% | 30 of 30 functions, 37.5% of bytes |
-| Main program | 198 reconstructed | 251,532 | 37.2% | 0.0% | 37.2% | 115 of 198 functions, 13.1% of bytes |
+| Main program | 200 reconstructed | 251,532 | 37.4% | 0.0% | 37.4% | 115 of 200 functions, 13.1% of bytes |
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
 | Endings | 3 reconstructed | 24,148 | 4.3% | 0.0% | 4.3% | 3 of 3 functions, 4.3% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 47 of 50 functions, 16.1% of bytes |
