@@ -34,8 +34,9 @@ void SetSemiTrans(void *p, int on);           /* 8004AD9C */
 int Font_DrawNumber(int r_, int g_, int b_, int x_, int y_, int palette_, int semi, int font_, int value)
 {
     u8 r = (u8)r_, g = (u8)g_, b = (u8)b_;
-    s16 x = (s16)x_, y = (s16)y_, font = (s16)font_;
+    s16 x = (s16)x_, y = (s16)y_;
     u16 palette = (u16)palette_;
+    s16 font = (s16)font_;
     char text[12];
     int negative = 0, i;
     s16 width = 0;
