@@ -44,26 +44,32 @@ typedef struct CharTexSlot {        /* 0x90-byte records the CharTexSlots table 
     u8 opaque5C[0x34];
 } CharTexSlot;
 
-typedef struct KittyState {         /* P1 ovl+0x6458, P2 ovl+0x4058 */
-    u8 icon_a;                      /* +0 icon A frame shown (0xFF = none) */
-    u8 icon_b;                      /* +1 */
-    u8 icon_c;                      /* +2 */
-    u8 pad3[4];
-    u8 flag12D;                     /* +7 */
-    u8 hand_node_a;                 /* +8 copy of actor +0x7F8 */
-    u8 hand_node_b;                 /* +9 copy of actor +0x7FA */
-} KittyState;
-
 #define CHAR_ROWS 19
 extern CharTexSlot *CharTexSlots[2][CHAR_ROWS];   /* 800548CC [side][character] */
 extern u16 g_GameType;                            /* 8005E6A4 */
 
-extern KittyState KittyN_State;                   /* ovl+0x6458 (P1 build) */
-extern KittyState KittyN_P2_State;                /* ovl+0x4058 (P2 build) */
+/* the P1 and P2 copies keep their state at different offsets */
+extern u8 KittyN_IconA;                 /* ovl+0x6458 (P1 build) icon A frame shown (0xFF = none) */
+extern u8 KittyN_IconB;                 /* ovl+0x6459 (P1 build) icon B */
+extern u8 KittyN_IconC;                 /* ovl+0x645A (P1 build) icon C */
+extern u8 KittyN_Flag12D;               /* ovl+0x645F (P1 build) set by events 0x12D / 0x12E */
+extern u8 KittyN_HandNodeA;             /* ovl+0x6460 (P1 build) copy of actor +0x7F8 */
+extern u8 KittyN_HandNodeB;             /* ovl+0x6461 (P1 build) copy of actor +0x7FA */
+extern u8 KittyN_P2_IconA;              /* ovl+0x4058 (P2 build) */
+extern u8 KittyN_P2_IconB;              /* ovl+0x4059 (P2 build) */
+extern u8 KittyN_P2_IconC;              /* ovl+0x405A (P2 build) */
+extern u8 KittyN_P2_Flag12D;            /* ovl+0x405F (P2 build) */
+extern u8 KittyN_P2_HandNodeA;          /* ovl+0x4060 (P2 build) */
+extern u8 KittyN_P2_HandNodeB;          /* ovl+0x4061 (P2 build) */
 void KittyN_InitProps(void *actor, int which);    /* ovl+0x3608 (P1 build) */
 void KittyN_P2_InitProps(void *actor, int which); /* ovl+0x2DD0 (P2 build) */
 #if defined(OVL_BASE) && OVL_BASE == 0x801D3B64u
-#define KittyN_State KittyN_P2_State
+#define KittyN_IconA KittyN_P2_IconA
+#define KittyN_IconB KittyN_P2_IconB
+#define KittyN_IconC KittyN_P2_IconC
+#define KittyN_Flag12D KittyN_P2_Flag12D
+#define KittyN_HandNodeA KittyN_P2_HandNodeA
+#define KittyN_HandNodeB KittyN_P2_HandNodeB
 #define KittyN_InitProps KittyN_P2_InitProps
 #endif
 
@@ -74,106 +80,137 @@ int MoveImage(RECT *rect, int x, int y);          /* 800482F4 PsyQ libgpu */
 
 #define KITTY_N 7
 
-static void hand_a(Actor *actor, ModelNode *n, int node)
-{
-    n[21].sibling = &n[node];
-    actor->hand_node_a = node;
-    KittyN_State.hand_node_a = node;
-}
-
-static void hand_b(Actor *actor, ModelNode *n, int node)
-{
-    n[24].sibling = &n[node];
-    actor->hand_node_b = node;
-    KittyN_State.hand_node_b = node;
-}
-
-/* icons A / B: frame `frame` (0x40 rows each) of the slot's +0x58 spot to its +0x28 spot (+ dy) */
-static void icon_ab(Actor *actor, int frame, int dy)
-{
-    CharTexSlot *tex = CharTexSlots[actor->side][KITTY_N];
-    RECT r;
-    r.x = tex->src58_x;
-    r.y = tex->src58_y + 0x40 * frame;
-    r.w = 0x10;
-    r.h = 0x40;
-    MoveImage(&r, tex->dst28_x, tex->dst28_y + dy);
-}
-
-/* icon C: frame 0 / 1 (0x28 rows apart) from the +0x28 spot + (0x30, 0x40) (costume 1) or the +0x58 spot + 0x10
- * (costume 2), to (+0x28 x, +0x58 y + 0x80) */
-static void icon_c(Actor *actor, int frame)
-{
-    CharTexSlot *tex = CharTexSlots[actor->side][KITTY_N];
-    RECT r;
-    if (actor->costume == 0) {
-        r.x = tex->dst28_x + 0x30;
-        r.y = tex->dst28_y + 0x40 + 0x28 * frame;
-    } else {
-        r.x = tex->src58_x + 0x10;
-        r.y = tex->src58_y + 0x28 * frame;
+/* icon A: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define ICON_A(n) \
+    if (KittyN_IconA != (n)) { \
+        t = CharTexSlots[actor->side][KITTY_N]; \
+        r.x = t->src58_x; \
+        r.y = t->src58_y + (n) * 0x40; \
+        r.w = 0x10; \
+        r.h = 0x40; \
+        MoveImage(&r, t->dst28_x, t->dst28_y); \
+        KittyN_IconA = (n); \
     }
-    r.w = 0x10;
-    r.h = 0x28;
-    MoveImage(&r, tex->dst28_x, tex->src58_y + 0x80);
-}
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 451 words, 952 bytes shorter. */
+/* icon B: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define ICON_B(n) \
+    if (KittyN_IconB != (n)) { \
+        t = CharTexSlots[actor->side][KITTY_N]; \
+        r.x = t->src58_x; \
+        r.y = t->src58_y + (n) * 0x40; \
+        r.w = 0x10; \
+        r.h = 0x40; \
+        MoveImage(&r, t->dst28_x, t->dst28_y + 0x40); \
+        KittyN_IconB = (n); \
+    }
+
+/* icon C: the source depends on the costume */
+#define ICON_C(n) \
+    if (KittyN_IconC != (n)) { \
+        t = CharTexSlots[actor->side][KITTY_N]; \
+        if (actor->costume == 0) { \
+            r.x = t->dst28_x + 0x30; \
+            r.y = t->dst28_y + 0x40 + (n) * 0x28; \
+        } else { \
+            r.x = t->src58_x + 0x10; \
+            r.y = t->src58_y + (n) * 0x28; \
+        } \
+        r.w = 0x10; \
+        r.h = 0x28; \
+        MoveImage(&r, t->dst28_x, t->src58_y + 0x80); \
+        KittyN_IconC = (n); \
+    }
+
 void KittyN_Event(Actor *actor, u32 event)
 {
     ModelNode *n = actor->nodes;
 
+    CharTexSlot *t;
+    RECT r;
+
     switch (event) {
+    case 1:
+        n[21].sibling = &n[22];
+        KittyN_HandNodeA = actor->hand_node_a = 22;
+        break;
+    case 2:
+        n[21].sibling = &n[26];
+        KittyN_HandNodeA = actor->hand_node_a = 26;
+        break;
+    case 3:
+        n[21].sibling = &n[28];
+        KittyN_HandNodeA = actor->hand_node_a = 28;
+        break;
+    case 4:
+        n[24].sibling = &n[25];
+        KittyN_HandNodeB = actor->hand_node_b = 25;
+        break;
+    case 5:
+        n[24].sibling = &n[27];
+        KittyN_HandNodeB = actor->hand_node_b = 27;
+        break;
+    case 6:
+        n[24].sibling = &n[29];
+        KittyN_HandNodeB = actor->hand_node_b = 29;
+        break;
+    case 0x65:
+        ICON_A(0)
+        break;
+    case 0x66:
+        ICON_A(1)
+        break;
+    case 0x67:
+        ICON_A(2)
+        break;
+    case 0x68:
+        ICON_B(0)
+        break;
+    case 0x69:
+        ICON_B(1)
+        break;
+    case 0x6A:
+        ICON_B(2)
+        break;
+    case 0xC9:
+        ICON_C(0)
+        break;
+    case 0xCA:
+        ICON_C(1)
+        break;
+    case 0x12D:
+        KittyN_Flag12D = 0;
+        break;
+    case 0x12E:
+        KittyN_Flag12D = 1;
+        break;
+    case 0x12F:
+        KittyN_InitProps(actor, 2);
+        break;
+    case 0x130:
+        KittyN_InitProps(actor, 3);
+        break;
+    case 0x385:
+        if (actor->b7 == 0 && (g_GameType == 1 || g_GameType == 2))
+            Dancer_StartVibration(actor);
+        break;
+    case 0x386:
+        if (actor->b7 == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_76D4(actor);
+        break;
+    case 0x387:
+        if (actor->b7 == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_76DC(actor);
+        break;
     case 0:
-        KittyN_State.icon_a = 0xFF;
-        KittyN_State.icon_b = 0xFF;
-        KittyN_State.icon_c = 0xFF;
+        KittyN_IconA = 0xFF;
+        KittyN_IconB = 0xFF;
+        KittyN_IconC = 0xFF;
         KittyN_Event(actor, 1);
         KittyN_Event(actor, 4);
         KittyN_Event(actor, 0x65);
         KittyN_Event(actor, 0x68);
         KittyN_Event(actor, 0xC9);
         KittyN_Event(actor, 0x12D);
-        return;
-    case 1: hand_a(actor, n, 22); return;
-    case 2: hand_a(actor, n, 26); return;
-    case 3: hand_a(actor, n, 28); return;
-    case 4: hand_b(actor, n, 25); return;
-    case 5: hand_b(actor, n, 27); return;
-    case 6: hand_b(actor, n, 29); return;
-    case 0x65: case 0x66: case 0x67:
-        if (KittyN_State.icon_a == event - 0x65)
-            return;
-        icon_ab(actor, event - 0x65, 0);
-        KittyN_State.icon_a = event - 0x65;
-        return;
-    case 0x68: case 0x69: case 0x6A:
-        if (KittyN_State.icon_b == event - 0x68)
-            return;
-        icon_ab(actor, event - 0x68, 0x40);
-        KittyN_State.icon_b = event - 0x68;
-        return;
-    case 0xC9: case 0xCA:
-        if (KittyN_State.icon_c == event - 0xC9)
-            return;
-        icon_c(actor, event - 0xC9);
-        KittyN_State.icon_c = event - 0xC9;
-        return;
-    case 0x12D: KittyN_State.flag12D = 0; return;
-    case 0x12E: KittyN_State.flag12D = 1; return;
-    case 0x12F: KittyN_InitProps(actor, 2); return;
-    case 0x130: KittyN_InitProps(actor, 3); return;
-    case 0x385:
-        if (actor->b7 == 0 && (u16)(g_GameType - 1) < 2)
-            Dancer_StartVibration(actor);
-        return;
-    case 0x386:
-        if (actor->b7 == 0 && (u16)(g_GameType - 1) < 2)
-            GameFlow_76D4(actor);
-        return;
-    case 0x387:
-        if (actor->b7 == 0 && (u16)(g_GameType - 1) < 2)
-            GameFlow_76DC(actor);
-        return;
+        break;
     }
 }
