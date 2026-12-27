@@ -30,7 +30,6 @@ void SpuSetCommonAttr(void *attr);                      /* 8003915C */
 /* ------------------------------------------------------------------------ */
 /* 80023720  MemCard_WaitHwEvent                           Confirmed           */
 /* Polls the four card events until one has fired; returns its index.       */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 39 words, 20 bytes shorter. */
 s32 MemCard_WaitHwEvent(void)
 {
     for (;;) {
@@ -49,7 +48,6 @@ s32 MemCard_WaitHwEvent(void)
 /* 800237BC  MemCard_ClearHwEvents                         Confirmed           */
 /* Testing an event also clears it: drops any stale result before a new
  * card operation.                                                           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 22 words, 8 bytes shorter. */
 void MemCard_ClearHwEvents(void)
 {
     TestEvent(g_CardEventDone);
@@ -91,7 +89,6 @@ typedef struct {
 
 #define SPU_COMMON_CDREV 0x100
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 15 words, 8 bytes shorter. */
 void Sound_SetCdReverb(s32 on)
 {
     SpuCommonAttr attr;

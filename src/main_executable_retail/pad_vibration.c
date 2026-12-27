@@ -65,7 +65,6 @@ void Pad_SetVibration(int mode, int port, int frames);
 /* 80022838  Pad_Init                                    Confirmed           */
 /* Called once by Game_Main: clear the input history, receive buffers, match
  * records and actuators, start libpad on both ports, stop the motors.      */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 58 of 66 words, same size. */
 void Pad_Init(void)
 {
     int side, i;
@@ -102,7 +101,6 @@ void Pad_Init(void)
  * buffer with libpad until that has succeeded. Returns 1 if the port's
  * receive buffer reports no controller, else 0. Port 0 reads buffer 1's
  * status, every other id buffer 2's.                                         */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 76 words, 8 bytes shorter. */
 int Pad_SendActuator(int port, int small, int large)
 {
     const u8 *buf;
@@ -143,7 +141,6 @@ int Pad_SendActuator(int port, int small, int large)
 /* mode > 0: start a countdown of `frames` on port 1 (port == 0) or port 2.
  * mode == 0: the per-frame update (motors on while counting down).
  * mode < 0, or the Options byte off during an update: stop everything.     */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 67 words, 28 bytes longer. */
 void Pad_SetVibration(int mode, int port, int frames)
 {
     if (mode < 0) {

@@ -65,7 +65,6 @@ int IsBpeMagic(const void *p)
 /* ==== 8001F8CC Archive_GetChild (Confirmed) ===========================================================================
  * A DFS_ / DBI_ style archive: {magic, count, {offset, size}[count]}. *child = archive + offset[index]; returns
  * size[index]. No range check. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 9 words, same size. */
 u32 Archive_GetChild(u8 *archive, int index, u8 **child)
 {
     u32 *row = (u32 *)(index * 8 + (u32)archive);
@@ -77,7 +76,8 @@ u32 Archive_GetChild(u8 *archive, int index, u8 **child)
 /* ==== 8001F0C8 Copy32Bytes (Confirmed) ================================================================================
  * Copies 32 bytes (a MATRIX) as words: four loads then four stores, twice (the order matters for overlapping
  * buffers, which the loads-then-stores halves keep). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 18 words, 4 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 18 words, 4 bytes shorter;
+ * reads as hand-written assembly: values go to the t registers first. */
 void Copy32Bytes(u32 *dst, const u32 *src)
 {
     u32 a, b, c, d;
@@ -98,7 +98,8 @@ void Copy32Bytes(u32 *dst, const u32 *src)
  *   a big-endian u16 count of packed bytes, then the bytes, each expanded through the tables.
  * Every block starts from left[c] = c (written as words). Returns the end of the output; *src_end = the end of the
  * input. (Callers: ModeOverlay_Load, TimTable_LoadCore.) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 122 words, 76 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 122 words, 76 bytes longer;
+ * open: no exact form found yet. */
 u8 *Bpe_Decompress(const u8 *src, u8 *dst, const u8 **src_end)
 {
     u32 *save = (u32 *)0x1F800000;
@@ -194,7 +195,6 @@ typedef struct TimSprite {          /* 0x30 bytes (tim_table_load.c) */
 u16 GetClut(int x, int y);                                 /* 8004AD3C PsyQ LIBGPU */
 u16 GetTPage(int tp, int abr, int x, int y);               /* 8004ACFC PsyQ LIBGPU */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 188 words, 164 bytes shorter. */
 typedef struct { u32 mode; RECT *crect; u32 *caddr; RECT *prect; u32 *paddr; } TIM_IMAGE;    /* PsyQ libgpu */
 int TimTable_Resolve(TimSprite *t, u8 *archive, int index)
 {

@@ -141,7 +141,8 @@ static void Msg_Draw(const u16 *ytable, int options)
 }
 
 /* 8002414C AutoSave_Enable (Options step 3), Likely */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 38 of 627 words, 604 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 38 of 627 words, 604 bytes shorter;
+ * open: no exact form found yet. */
 void AutoSave_Enable(void)
 {
     int r;
@@ -352,7 +353,8 @@ static void AutoSave_Fail(int kind)
 }
 
 /* 80024EA0 AutoSave_Run (global state 32), Likely */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 617 words, 624 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 617 words, 624 bytes shorter;
+ * open: no exact form found yet. */
 void AutoSave_Run(void)
 {
     int r;

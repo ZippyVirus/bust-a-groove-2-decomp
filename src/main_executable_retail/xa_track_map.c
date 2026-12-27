@@ -53,7 +53,6 @@ enum { CdlMute = 0x0B, CdlDemute = 0x0C, CdlSetfilter = 0x0D, CdlSetmode = 0x0E,
 #define XA_PHYSICAL(track) (track)
 
 /* 8003564C Xa_Init, Confirmed: wait for libcd, find every XA file and keep its position, stop, full volume. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 50 words, 28 bytes longer. */
 int Xa_Init(void)
 {
     CdlFILE fp;
@@ -74,7 +73,6 @@ int Xa_Init(void)
 
 /* 80035760 Xa_Play(track, flag), Confirmed: start XA track `track` (file track / 8, channel track % 8); refused (-1)
  * when the track is out of range or another track plays. flag & 1: Xa_Update restarts it at its end. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 90 words, 36 bytes shorter. */
 int Xa_Play(int track, int flag)
 {
     u8 filter[2], mode;
@@ -114,7 +112,6 @@ void Xa_SeekFile(int track)
 
 /* 80035AA8 Xa_Update(resume), Confirmed: once a frame. At the track's length (seconds) a looping track restarts and
  * any other stops; while fading (g_XaLoop & 2) the level steps down to 0 and the track stops. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 79 words, 4 bytes longer. */
 void Xa_Update(int resume)
 {
     int v;

@@ -9,7 +9,8 @@ routines (GTE routines: also the GTE commands and the scratchpad). This is synth
 game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
 -O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
 by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
-finds in the retail bytes.
+finds in the retail bytes. 115 of 198 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
+`-fwrapv`, because the retail compiler lets signed arithmetic wrap.
 
 ## Pad judgement
 
@@ -24,7 +25,8 @@ implementation and remapping/timing-display hooks are excluded.
 12.3.0 and runs the original and reconstructed routines on the same seeded
 states, comparing return values and memory below the stack (6/6 tests passed).
 This is synthetic
-behavioral evidence; there is no PsyQ byte-match claim.
+behavioral evidence. Separately, six of the seven routines are byte-exact under CC1PSX
+2.95.2 (`byte_match.csv`); `PadJudge_MatchBackward` has two registers swapped.
 
 Each side keeps a 148-entry ring of 8-byte pad samples. The matcher scans
 backward through the samples and compares newly pressed buttons to the

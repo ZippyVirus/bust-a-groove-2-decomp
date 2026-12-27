@@ -103,7 +103,8 @@ static inline void MeshPrim_Link(u8 *tag, u8 *pkt, u32 *ot, const u8 *z, u32 i, 
 /* ---- lit types (0-9): colours from lit[] ------------------------------------------------------------------------ */
 
 /* 80036230 type 0: F3 (0x14). Record { idx, normals n0 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 73 words, 68 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 73 words, 68 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type0(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x14,
@@ -114,7 +115,8 @@ u8 *MeshPrim_Type0(MESHPRIM_ARGS)
 }
 
 /* 80036778 type 1: F4 (0x18). Record { idx, n0 }; a, b, c -> xy3, xy2, xy0; d -> xy1 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 79 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 79 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type1(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x18,
@@ -126,7 +128,8 @@ u8 *MeshPrim_Type1(MESHPRIM_ARGS)
 }
 
 /* 80036424 type 2: FT3 (0x20). Record { idx, n0, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 73 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 73 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type2(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x20,
@@ -137,7 +140,8 @@ u8 *MeshPrim_Type2(MESHPRIM_ARGS)
 }
 
 /* 800369B0 type 3: FT4 (0x28). Record { idx, n0, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 79 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 79 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type3(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x28,
@@ -149,7 +153,8 @@ u8 *MeshPrim_Type3(MESHPRIM_ARGS)
 }
 
 /* 80036508 type 4: GT3 (0x28). Record { idx, n0 | n1, n2, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 86 words, 72 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 86 words, 72 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type4(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x14, 0x28,
@@ -163,7 +168,8 @@ u8 *MeshPrim_Type4(MESHPRIM_ARGS)
 }
 
 /* 80036AAC type 5: GT4 (0x34). Record { idx, n0 | n1, n2 | n3, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 98 words, 76 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 98 words, 76 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type5(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x18, 0x34,
@@ -179,7 +185,8 @@ u8 *MeshPrim_Type5(MESHPRIM_ARGS)
 }
 
 /* 80036310 type 6: G3 (0x1C). Record { idx, n0 | n1, n2 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 86 words, 68 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 86 words, 68 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type6(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x0C, 0x1C,
@@ -193,7 +200,8 @@ u8 *MeshPrim_Type6(MESHPRIM_ARGS)
 }
 
 /* 80036874 type 7: G4 (0x24). Record { idx, n0 | n1, n2 | n3 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 98 words, 76 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 98 words, 76 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type7(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x0C, 0x24,
@@ -210,7 +218,8 @@ u8 *MeshPrim_Type7(MESHPRIM_ARGS)
 
 /* 80036618 type 8: G3 merged with a GT3 four bytes down (one 15-word packet, 0x40; the decal's base and its
  * texture). Record { idx, n0 | n1, n2 | n3, n4 | n5, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 116 words, 112 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 116 words, 112 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type8(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x18, 0x40,
@@ -229,7 +238,8 @@ u8 *MeshPrim_Type8(MESHPRIM_ARGS)
 
 /* 80036BE8 type 9: G4 + GT4 (two packets, 0x58; the second's tag at +0x24). Record { idx, n0 | n1, n2 | n3,
  * n4 | n5, n6 | n7, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 136 words, 120 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 136 words, 120 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type9(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x20, 0x58,
@@ -253,7 +263,8 @@ u8 *MeshPrim_Type9(MESHPRIM_ARGS)
 /* ---- baked-colour types (10, 16, 17, 22-31: no lit[]) and the decal pairs 12-15 ---------------------------------- */
 
 /* 80036D90 type 10: FT3 (0x20), baked colour */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type10(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x20,
@@ -263,7 +274,8 @@ u8 *MeshPrim_Type10(MESHPRIM_ARGS)
 }
 
 /* 80036F20 type 12: G3 + FT3 (0x3C; second tag +0x1C), lit base. Record { idx, n0 | n1, n2, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 93 words, 88 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 93 words, 88 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type12(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x14, 0x3C,
@@ -278,7 +290,8 @@ u8 *MeshPrim_Type12(MESHPRIM_ARGS)
 }
 
 /* 8003703C type 13: G4 + FT4 (0x4C; second tag +0x24), lit base. Record { idx, n0 | n1, n2 | n3, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 104 words, 84 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 104 words, 84 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type13(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x18, 0x4C,
@@ -296,7 +309,8 @@ u8 *MeshPrim_Type13(MESHPRIM_ARGS)
 }
 
 /* 80037188 type 14: F3 + FT3 (0x34; second tag +0x14). Record { idx, n0 | n1, uv... }: n1 colours the FT3 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 90 words, 100 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 90 words, 100 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type14(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x34,
@@ -310,7 +324,8 @@ u8 *MeshPrim_Type14(MESHPRIM_ARGS)
 }
 
 /* 8003728C type 15: F4 + FT4 (0x40; second tag +0x18). Record { idx, n0 | n1, uv... } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 96 words, 92 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 96 words, 92 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type15(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x14, 0x40,
@@ -326,7 +341,8 @@ u8 *MeshPrim_Type15(MESHPRIM_ARGS)
 }
 
 /* 800373B0 type 16: F3 (0x14), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type16(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x14,
@@ -336,7 +352,8 @@ u8 *MeshPrim_Type16(MESHPRIM_ARGS)
 }
 
 /* 80037464 type 17: F4 (0x18), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 64 words, 48 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 64 words, 48 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type17(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x18,
@@ -349,7 +366,8 @@ u8 *MeshPrim_Type17(MESHPRIM_ARGS)
 /* ---- draw-mode types (18-23, 30, 31): a DR_MODE packet (2 words) first, the polygon's tag at +8 -------------------- */
 
 /* 80037534 type 18: DR_MODE + F3 (0x1C), lit. Record { idx, n0 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 73 words, 68 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 73 words, 68 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type18(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x1C,
@@ -360,7 +378,8 @@ u8 *MeshPrim_Type18(MESHPRIM_ARGS)
 }
 
 /* 80037614 type 19: DR_MODE + F4 (0x20), lit. Record { idx, n0 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 79 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 79 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type19(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x20,
@@ -372,7 +391,8 @@ u8 *MeshPrim_Type19(MESHPRIM_ARGS)
 }
 
 /* 80037710 type 20: DR_MODE + G3 (0x24), lit. Record { idx, n0 | n1, n2 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 86 words, 68 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 86 words, 68 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type20(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x0C, 0x24,
@@ -386,7 +406,8 @@ u8 *MeshPrim_Type20(MESHPRIM_ARGS)
 }
 
 /* 80037824 type 21: DR_MODE + G4 (0x2C), lit. Record { idx, n0 | n1, n2 | n3 } */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 98 words, 76 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 98 words, 76 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type21(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x2C,
@@ -402,7 +423,8 @@ u8 *MeshPrim_Type21(MESHPRIM_ARGS)
 }
 
 /* 80037960 type 22: DR_MODE + F3 (0x1C), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 61 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 61 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type22(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x1C,
@@ -412,7 +434,8 @@ u8 *MeshPrim_Type22(MESHPRIM_ARGS)
 }
 
 /* 80037A14 type 23: DR_MODE + F4 (0x20), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 66 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 66 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type23(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x08, 0x20,
@@ -423,7 +446,8 @@ u8 *MeshPrim_Type23(MESHPRIM_ARGS)
 }
 
 /* 80037AE4 type 24: G3 (0x1C), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type24(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x1C,
@@ -433,7 +457,8 @@ u8 *MeshPrim_Type24(MESHPRIM_ARGS)
 }
 
 /* 80037B98 type 25: G4 (0x24), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 64 words, 48 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 64 words, 48 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type25(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x14, 0x24,
@@ -444,7 +469,8 @@ u8 *MeshPrim_Type25(MESHPRIM_ARGS)
 }
 
 /* 80037C68 type 26: GT3 (0x28), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 59 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type26(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x18, 0x28,
@@ -454,7 +480,8 @@ u8 *MeshPrim_Type26(MESHPRIM_ARGS)
 }
 
 /* 80037DF8 type 28: G3 + GT3 (0x44; second tag +0x1C), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 67 words, 76 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 67 words, 76 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type28(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x18, 0x44,
@@ -465,7 +492,8 @@ u8 *MeshPrim_Type28(MESHPRIM_ARGS)
 }
 
 /* 80037EB8 type 29: G4 + GT4 (0x58; second tag +0x24), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 72 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 72 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type29(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x20, 0x58,
@@ -479,7 +507,8 @@ u8 *MeshPrim_Type29(MESHPRIM_ARGS)
 }
 
 /* 80037F98 type 30: DR_MODE + G3 (0x24), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 61 words, 64 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 61 words, 64 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type30(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x10, 0x24,
@@ -489,7 +518,8 @@ u8 *MeshPrim_Type30(MESHPRIM_ARGS)
 }
 
 /* 8003804C type 31: DR_MODE + G4 (0x2C), baked */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 66 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 66 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type31(MESHPRIM_ARGS)
 {
     MESHPRIM_LOOP(0x14, 0x2C,

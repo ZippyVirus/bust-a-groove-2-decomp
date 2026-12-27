@@ -54,7 +54,8 @@ int  strlen(const char *s);                    /* 8004B59C */
  * QUIRK: palette >= 16 takes the CLUT of g_FontSheets[1] (palette - 16), but the
  * texture page always comes from g_FontSheets[0] (lhu 0x16 of 80052048).
  * Returns the advance in pixels (font 0 adds one pixel between glyphs).        */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 185 words, 12 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 151 of 182 words, same size;
+ * register of the font sheet address and order of the argument loads. */
 typedef struct { unsigned addr : 24, len : 8; } P_TAG;
 #define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SPRT;
@@ -80,7 +81,7 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
     for (i = 0; i < n; i++) {
         const u8 *glyph = (const u8 *)g_FontGlyphTables[font];
         int c = *(const u8 *)text;
-                const TimSprite *page;
+        const TimSprite *page;
         DR_TPAGE *tp;
         SPRT *s;
         int tpage, height, width;
@@ -122,9 +123,9 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
         ADD_PRIM(g_OrderingTableTop, tp);
         if (font != 0)
             advance += width;
-        else
-            {
+        else {
             int next = advance + 1;
+
             advance = next + width;
         }
     next:
@@ -137,7 +138,6 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
 /* 8001FD40  Font_TextWidth                              Confirmed           */
 /* The advance Font_DrawText would produce, except that the overlay accents
  * ^ ~ ` { | } (drawn over the previous glyph) add nothing. No 60-char limit.    */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 57 words, same size. */
 int Font_TextWidth(const char *text, unsigned font_)
 {
     u8 font = font_;
@@ -156,9 +156,9 @@ int Font_TextWidth(const char *text, unsigned font_)
         else if (c != '^' && c != '~' && c != '`' && c != '}' && c != '{' && c != '|') {
             if (font != 0)
                 width += glyph->width;
-            else
-                {
+            else {
                 int next = width + 1;
+
                 width = next + glyph->width;
             }
         }

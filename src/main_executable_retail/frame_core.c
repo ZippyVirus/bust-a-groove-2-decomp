@@ -48,7 +48,6 @@ void PrimBuffer_Reset(void);                  /* 8002D650 */
  * and its top table (4); the draw heads for Game_Main; the packet buffer. Display: the screen is unmasked when the
  * frame counter since the reset reaches 2 (3 in the global states 11, 15, 19, 23, 25), then the counter goes on
  * (saturating at -1). Paused: no step; else the step is the VBlank count and the match timer / frame counter run. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 62 of 122 words, 12 bytes longer. */
 void Frame_Begin(void)
 {
     s32 n;
@@ -99,7 +98,6 @@ void Frame_Begin(void)
 
 /* 8002C9CC Frame_EndCleanup, name Likely: the screen masked, this parity's draw heads cleared (Game_Main draws
  * nothing for it), the GPU drained. Returns DrawSync(0)'s result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 19 of 21 words, same size. */
 int Frame_EndCleanup(void)
 {
     SetDispMask(0);
@@ -203,7 +201,8 @@ static void copy_shot(CamShot *d, const CamShot *s)
  * the attack shot owner from the two sides' attack state, solo-turn shots (stage table, beat 5 before the turn),
  * result / Fever shots, the previous-frame copies; then the camera driver of g_CameraMode, the shake and
  * Camera_BuildView. `shot` is a 16-byte frame buffer the shot routines fill (never initialised here). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 51 of 525 words, 212 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 51 of 525 words, 212 bytes shorter;
+ * open: no exact form found yet. */
 void Exe_FrameUpdateA(void)
 {
     u8 shot[16];

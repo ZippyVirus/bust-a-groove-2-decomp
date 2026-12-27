@@ -322,7 +322,7 @@ UNITS = [
          stubs={}, gte=dict(ref=[(0x80037D1C, 0x80037DF8)])),
     dict(name='Mesh_Draw', entry=0x80029588, source=MESH_SRC, ret=32, state=mesh_draw_state, stubs=RENDER_STUBS,
          gte=dict(ref=MESH_GTE)),
-    # Stage_DrawNode 80029DBC is nested in Stage_DrawNodeList and needs its frame: both run from the outer entry. The
+    # Stage_DrawNode (0x80029DBC) is nested in Stage_DrawNodeList and needs its frame: both run from the outer entry. The
     # last three arguments of Mesh_Draw point into that frame, whose layout differs between compilers: not compared.
     dict(name='Stage_DrawNodeList_MeshArgs', symbol='Stage_DrawNodeList', entry=0x80029F04, source=MESH_SRC, ret=32,
          state=draw_node_list_state, stubs={'Mesh_Draw': (0x80029588, (32, 32, 32, 0, 0, 0), mesh_draw_model)},

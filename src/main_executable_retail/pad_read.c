@@ -37,7 +37,6 @@ extern s8 g_ActiveSide;             /* 8005FBB8 */
 
 /* 80022940 Pad_Read(records), Confirmed. Called by Game_Main for g_Pad (8001E96C, 8001EB58) and by the VSync sampler
  * 8001ED0C for the match's copy at 80060700. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 47 words, 8 bytes shorter. */
 void Pad_Read(PadRecord *pad)
 {
     int side;
@@ -79,7 +78,6 @@ static int Pad_Usable(u16 s)       /* a standard (4) or analog (7) pad answered 
 /* 80035554 Pad_ReadPressedCheckConnected(pressed), Likely: the pause screen's input (80034FC8: CANCEL / QUIT /
  * CONTROLLER REMOVED). Returns 1 when the pads it reads are connected. Game Flow has the same routine at 80097384
  * (decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 63 words, 4 bytes longer. */
 int Pad_ReadPressedCheckConnected(u32 *pressed)
 {
     int connected = 0;

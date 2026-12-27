@@ -33,7 +33,6 @@ extern u16 g_Stage;                   /* 8005FB56 */
 extern u8  g_CampaignFlag4C;          /* 8005FB4C */
 extern u8  g_RouteTable[4][17];       /* 800526AC Confirmed: 4 routes x 17 nodes */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 49 of 52 words, same size. */
 void Campaign_InitNewRun(void)
 {
     int r; unsigned k;
@@ -68,7 +67,6 @@ extern u8  g_PackedPlayer2;           /* 8008A319: side 2 */
 extern u8 *g_MapDataSource;           /* 8008A304 Speculative */
 extern u8 *g_MapData[2];              /* 8008A2F0: [0] destination, [1] its end rounded up to a word */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 93 of 107 words, same size. */
 void CampaignMap_Load(u8 *archive)
 {
     u8 *child, *tims, *p;

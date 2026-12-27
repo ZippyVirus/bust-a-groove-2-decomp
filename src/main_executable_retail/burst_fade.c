@@ -57,7 +57,6 @@ void Effect_UpdateBurst10(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001C568  Effect_UpdateBurst11                        Confirmed (id Likely) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 50 words, 92 bytes shorter. */
 void Effect_UpdateBurst11(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -74,7 +73,6 @@ void Effect_UpdateBurst11(u8 *actor)
 
 /* ------------------------------------------------------------------------ */
 /* 8001C630  Effect_UpdateBurst12                        Confirmed (id Likely) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 47 words, 76 bytes shorter. */
 void Effect_UpdateBurst12(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -96,7 +94,6 @@ void Effect_UpdateBurst12(u8 *actor)
  * parts A until +0xDC equals the stage (2), stage 3 ends the effect.        */
 void Effect_BurstPartsC(u8 *actor, s32 n);      /* 8001BF8C (not reconstructed) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 76 of 77 words, same size. */
 void Effect_UpdateBurst13(u8 *actor)
 {
     u8 *fx = FX(actor);
@@ -151,8 +148,6 @@ void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short
 
 #define STAGE(fx)       (*(s16 *)((fx) + 0x140))
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 169 words, 24 bytes longer. */
-#define SPARK_PHASE     (*(s16 *)(spark + 0x16))
 typedef struct Spark {
     s32 x, y, unk_08, unk_0C;
     s16 bright, unk_12, unk_14, phase, unk_18, grow;
@@ -187,7 +182,7 @@ void Effect_UpdateBurst14(u8 *actor)
         break;
     case 2: {
         SVECTOR pos;
-        
+
         spark->phase += g_FrameStep * 48;
         if (spark->phase >= 0x800) {
             spark->phase = 0x800;
@@ -198,7 +193,7 @@ void Effect_UpdateBurst14(u8 *actor)
         spark->grow = (g_SinTable[spark->phase & 0xFFF] * 256) >> 12;
         pos.vy = spark->y;
         pos.vz = *(unsigned short *)(actor + 0x818);
-                Sprite3D_DrawFT4(spark->bright, spark->bright, spark->bright, &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
+        Sprite3D_DrawFT4(spark->bright, spark->bright, spark->bright, &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
                          g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, spark->grow, 2,
                          g_OrderingTable);
         break;

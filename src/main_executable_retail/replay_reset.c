@@ -68,7 +68,8 @@ static void reset_row(u8 *a)
     Model_ResetRowScale((u8 *)W(a, 0x28) + a[0x80A] * 0xB0);
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 259 words, 460 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 259 words, 460 bytes shorter;
+ * open: no exact form found yet. */
 void Match_ReplayReset(void)
 {
     int s;

@@ -32,7 +32,6 @@ typedef struct SaveRecord { u32 word[RECORD_BYTES / 4]; } SaveRecord;
 
 /* 800239CC MemCard_Save(port), Confirmed: header + two identical records (+0x200, +0x300) with the XOR of their first
  * 63 words in word 63, written and read back to verify. 0, -1, or 1 when the file cannot be created. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 159 words, 84 bytes shorter. */
 typedef struct { u32 words[0x80]; } SaveHeader;
 typedef struct { SaveHeader header; union { SaveRecord record; u32 words[64]; } copy[2]; } SaveFile;
 int MemCard_Save(int port)
@@ -82,7 +81,6 @@ int MemCard_Save(int port)
 }
 
 /* 80023C90 MemCard_Load(port), Confirmed: read the two records (file offset 512) and load the first valid one. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 32 of 64 words, 32 bytes shorter. */
 int MemCard_Load(int port)
 {
     u8 rec[512];

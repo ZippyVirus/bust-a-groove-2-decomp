@@ -50,7 +50,6 @@ MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);         /* 8004572C */
  * channel angles 8 bytes each from +0x3F4, channel-present words every 12
  * bytes from +0x18C). map: 30 channel numbers, one per joint, 0xFF = none.
  * Joint 0 keeps the root position, halved; other joints get t[0] = 0.       */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 65 words, same size. */
 typedef struct { s32 data[3]; } ChannelStreams;
 typedef struct { u8 head[0x180]; ChannelStreams streams[51]; } PoseSample;
 void Pose_SampleMatrices(u8 *sample, MATRIX *out, const u8 *map)
@@ -73,7 +72,6 @@ void Pose_SampleMatrices(u8 *sample, MATRIX *out, const u8 *map)
 
 /* ------------------------------------------------------------------------ */
 /* 800135AC  Pose_CopyValidMatrices                      Confirmed           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 28 words, same size. */
 void Pose_CopyValidMatrices(MATRIX *src, MATRIX *dst)
 {
     u32 i;
@@ -87,7 +85,8 @@ void Pose_CopyValidMatrices(MATRIX *src, MATRIX *dst)
 /* 80027AB0  Model_ScreenMatrices                        Confirmed           */
 /* screen = camera x world for every node of the subtree (after the camera
  * moved). Retail: a nested function; its static chain (v0) is unused.        */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 24 words, 16 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 24 words, 16 bytes shorter;
+ * a nested function whose outer function is not reconstructed. */
 void Model_ScreenMatrices(Node *node)
 {
     if (node == 0)
@@ -99,7 +98,6 @@ void Model_ScreenMatrices(Node *node)
 
 /* ------------------------------------------------------------------------ */
 /* 80029FE4  Model_CountNodes  (nested walker 80029F88)  Confirmed           */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 9 of 10 words, same size. */
 s32 Model_CountNodes(Node *root)
 {
     s32 count = 0;

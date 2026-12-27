@@ -73,3 +73,70 @@ packet pointer and the saved ordering table.
 A `jal` or a table address only matches if its target sits at the retail address. `main_exe_score.py` therefore links
 a nested or static helper at the address in its comment and a jump table at the address in `RODATA`. That alone made three
 functions exact.
+
+## Second set of patterns
+
+### Structs tell the compiler what cannot overlap
+
+- **A real `struct` pointer instead of `*(s16 *)(p + 0x10)`.** The compiler must assume that a store through a cast pointer may change
+  any global variable, so it reloads globals after it and keeps loads and stores in source order. A field of a struct cannot
+  be a plain global variable, so it reorders freely, as retail did. This was the largest single win: `Pose_SampleMatrices`,
+  `Effect_UpdateBurst14`, `Exe_FrameUpdateB`, and `Fever_LoadStep` (125 differing rows down to 22 in one rewrite).
+- **PsyQ's `TIM_IMAGE`.** `TimTable_Resolve` and `TimTable_LoadCore` load the same values from the stack again and again. They are
+  the fields of a local `TIM_IMAGE {mode, crect, caddr, prect, paddr}`: the header reader from the PsyQ samples, copied into the code.
+- **The exception:** where retail adds a large offset only in the load itself (`lhu v1,0x3ec(a0)`), the source used a cast address,
+  not a struct array, which would have put the offset into a register before the loop (`Clip_SeekFrame`).
+- **Copying four aligned bytes at once** is a struct assignment (`MemCard_Format`); the card file is built from three struct
+  assignments (`MemCard_Save`).
+- **`volatile`** on a variable that an interrupt writes forces a new load at each use (`g_VBlankCount` in `Game_Main`).
+
+### Prototypes
+
+- **A `void` prototype frees `v0`.** After a call to a function declared to return a value, `v0` counts as written even when the result
+  is ignored, so the next temporary goes to `v1`. The last three rows of `Fever_LoadStep` became exact when the BIOS memory copy
+  was declared `void`; the last three of `TimTable_LoadCore` when `LoadImage` was declared to return `int`, as in PsyQ.
+- **`(signed char)x != 0` is not enough for `lb`:** for a test against 0 the sign does not matter and the compiler loads unsigned. The
+  pointer itself must point to signed characters.
+- **`int` parameters copied into `s16` locals** keep the narrowing inside the function; the order of these locals is the order of the
+  loads (`Sound_SetMixLevel`).
+
+### Repeated code is a macro
+
+GCC 2.95 at `-O2` does not expand an ordinary `static` function in place. Where retail repeats a calculation, the source had a macro or
+wrote it out: sprite corners (`Sprite3D_*`), text sprites, ring steps, the effect anchor.
+
+### Variables
+
+- **One variable, several jobs.** In `MemCard_Save` the loop counter and the byte count of `write` and `read` share `s0`: one variable. The
+  same holds for the accumulating `v` in `Xa_Update` and for the counter of both loops in `Clip_Open`.
+- **Separate results.** `count += f();` without a temporary, when retail does not share a register with an earlier result.
+- **The order of local declarations** sets the stack offsets of arrays and structs.
+- **`{ int next = width + 1; width = next + glyph->width; }`** adds the 1 first; the compiler merges `width += 1; width += w` differently.
+- **A byte kept in a local** (`step = clip[6]`) is loaded once; `clip[6]` at each use is loaded again after every store.
+
+### Loops and branches
+
+- **An unused counter runs backwards.** `for (i = 0; i < n; i++)` whose body never reads `i` becomes a count-down (`Font_DrawText`).
+- **`switch` with two cases** compares in another order than `if` / `else if` and puts the bodies after the tests (`Fever_LoadStep`,
+  `Dialog_UpdateYesNo`).
+- **`goto retry`** inside a `for` gives retail's shape for "try this item again"; an inner `while` does not (`Xa_Init`).
+- **Default inside each branch.** Where retail sets the same default in both arms, so did the source (`PadJudge_CountCommandSteps`).
+
+### Arithmetic
+
+- **`(x * 64) >> 12` and `x >> 6`** are equal, but the first loads signed and shifts once; the second loads unsigned.
+- **`value % 10` stored in a `u8`** keeps the `andi` that a later use as `int` would drop (`Font_DrawNumber`).
+- **`* 32 / 5`, `/ 2`:** plain division. The rounding correction for negative numbers in retail (`srl 31`, `addu`) proves it.
+
+### Strings and tables
+
+- **`u8 path[80] = "\\";`** copies 2 bytes and calls `memset` for the rest (`Archive_OpenToc`). The scorer needs the file's constant data
+  address in `RODATA`.
+- **A real 3-D table** `g_CommandTables[side][mode][kind]` gives retail's order of shifts and adds.
+
+### Not output of this compiler
+
+These read as hand-written assembly or as PsyQ library code, so they stay behavioural reconstructions: the `MeshPrim_Type*` family,
+`Mesh_TransformVertices`, `Copy32Bytes`, `Vec_ScaleToShort`, `Matrix_ScaleByVector`, `Gte_Dot`, `MulMatrix0`, `CompMatrix`,
+`PadIrq_VblankPending`, `PadIrq_ResetJoyCtrl`, `Exe_8004BD18`, `_patch_pad`, `_remove_ChgclrPAD`. The signs: the first values go to `t` registers
+while `v1` and `a3` are free, `at` is used as an ordinary register, or the return address is kept in `t3` instead of on the stack.

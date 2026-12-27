@@ -20,7 +20,8 @@ typedef unsigned int u32;
  * Quirks kept: the next two vertices are loaded before the triple's results are stored, so the triple loop reads
  * up to two vertices past the end; the tail reuses those preloaded words (at most two tail vertices). */
 #define WAIT_TRANSFORM 3
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 65 words, 56 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 65 words, 56 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 void Mesh_TransformVertices(const u32 *v, u32 *xy, u32 *z, int n)
 {
     u32 w0 = v[0], w1 = v[1], w2 = v[2], w3 = v[3];     /* VXY/VZ of the next two vertices */
@@ -82,7 +83,8 @@ void Mesh_TransformVertices(const u32 *v, u32 *xy, u32 *z, int n)
  * specular repeat of 0, would loop about 2^32 times (no data has them); the next normal's VXY0 / VZ0 are loaded
  * around CDP, which does not read V0. */
 #define WAIT_LIGHT 5
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 161 words, 128 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 161 words, 128 bytes longer;
+ * open: no exact form found yet. */
 void Mesh_LightNormals(const u32 *p, u32 *lit, int groups_a, int groups_b)
 {
     int g;
@@ -245,14 +247,16 @@ static inline u8 *MeshPrim_Quad(int count, u8 *pkt, const u8 *prim, const u8 *xy
 }
 
 /* 80036E44 (type 11; textured quad, POLY_FT4 packets): NCLIP a, b, c -> xy3, xy2, xy0; d -> xy1 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 66 words, 44 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 66 words, 44 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type11(int count, u8 *pkt, const u8 *prim, const u8 *xy, const u8 *z, const u32 *lit, u32 *ot)
 {
     return MeshPrim_Quad(count, pkt, prim, xy, z, ot, 0x14, 0x28, 0x08, 0x18, 0x20, 0x10);
 }
 
 /* 80037D1C (type 27; gouraud textured quad, POLY_GT4 packets, prelit): a, b, c -> xy3, xy2, xy0; d -> xy1 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 66 words, 44 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 66 words, 44 bytes longer;
+ * reads as hand-written assembly: values go to the t registers first. */
 u8 *MeshPrim_Type27(int count, u8 *pkt, const u8 *prim, const u8 *xy, const u8 *z, const u32 *lit, u32 *ot)
 {
     return MeshPrim_Quad(count, pkt, prim, xy, z, ot, 0x20, 0x34, 0x08, 0x20, 0x2C, 0x14);
@@ -342,7 +346,8 @@ static const u8 k_TypeOrder[32] = { 0, 6, 2, 4, 8, 1, 7, 3, 5, 9, 10, 11, 12, 13
  * called, also for a count of 0 (each returns at once).
  */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 267 words, 456 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 267 words, 456 bytes shorter;
+ * open: no exact form found yet. */
 u8 *Mesh_Draw(Mesh *mesh, u8 *packets, s32 third, u32 *shared_xy, u16 *shared_z, u32 *lit)
 {
     u32 *xy = (u32 *)0x1F800000;

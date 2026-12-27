@@ -68,7 +68,6 @@ void Shadow_InitCircle(void)
  * tpage -> quad 0 -> ... -> quad 7; quad 7's link still holds the tpage's
  * old link until the caller splices the chain into an ordering table.
  * *tail = quad 7. Returns buf + 0xC8, the next free byte.                    */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 58 words, 4 bytes longer. */
 #define Q ((POLY_F4 *)buf)
 u8 *Shadow_BuildPrims(u8 *buf, POLY_F4 **tail)
 {
@@ -116,7 +115,8 @@ void PointList_Project(const void *p, u32 *xy, int *z, u32 n);      /* 8001F278 
 #define SCRATCH_WORLD  ((MATRIX *)0x1F8000A8)   /* camera x actor x local */
 #define SHADOW_OT_BIAS 0x60
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 138 words, 8 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 138 words, 8 bytes shorter;
+ * open: no exact form found yet. */
 void Actor_DrawShadow(u8 *actor, int *scale, MATRIX *m)
 {
     MATRIX *local = SCRATCH_LOCAL;

@@ -60,7 +60,8 @@ void Memcpy_Fast(u8 *dst, u8 *src, u32 n);                    /* 8001F038 */
 /* palette: the slot's CLUT id plus one row (0x40) per step of the record's palette byte */
 #define CLUT(at, row) H16(p, at) = H16(slot, 0x14) + (row) * 0x40
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 137 of 1930 words, 396 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 137 of 1930 words, 396 bytes shorter;
+ * open: no exact form found yet. */
 u8 *Mesh_BuildPackets(u8 *mesh, u8 *tex, u8 *p)
 {
     int i, semi;

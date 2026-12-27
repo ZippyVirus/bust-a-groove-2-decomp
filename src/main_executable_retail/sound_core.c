@@ -53,7 +53,8 @@ int  Sound_SetMixLevel(int left, int right);
  * tables of n = words / 3 entries}: for bank `index` the VH starts at group + t0[index] and runs to
  * group + t0[index + 1] (for the last bank that reads t1[0]: kept), the VB at group + t1[index], the SEDT table at
  * group + t2[index]. Returns Sound_RegisterBankSfx's result as s16, or -1 for an index outside the group (unsigned). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 39 words, 8 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 26 of 37 words, same size;
+ * the three table loads take other registers. */
 int Sound_OpenBankGroup(const u8 *group, u32 index)
 {
     u32 n = ((const u32 *)group)[1] / 3;             /* multu 0xAAAAAAAB, mfhi >> 1 */
@@ -77,7 +78,8 @@ int Sound_OpenBankGroup(const u8 *group, u32 index)
  * rewinds the header heap to bank `first`'s header, closes the libsnd VABs first..count-1 (by number, as opened), cuts the SFX table back to
  * the first entry (from 1) whose VAB is >= first (entry 0's VAB >= first: no SFX left; no such entry: count kept) and
  * leaves `first` banks open. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 34 of 69 words, 20 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 61 of 64 words, same size;
+ * v0 and v1 swapped in three instructions. */
 void Sound_CloseBanksFrom(int first_)
 {
     s16 first = (s16)first_;
@@ -100,7 +102,6 @@ void Sound_CloseBanksFrom(int first_)
 }
 
 /* 8002CF88 Sfx_StopAll, Likely: all voices keyed off, every slot free (slot 23 down to 0). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 17 words, same size. */
 void Sfx_StopAll(void)
 {
     int i;
@@ -112,7 +113,6 @@ void Sfx_StopAll(void)
 
 /* 8002CFCC Sound_UpdateVoiceSlots, Likely (once a frame): a slot whose voice is off (status 0) or key-off with the
  * envelope still on (3) is freed; any other status clears the slot's 0x8000 "just keyed" bit. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 34 words, 4 bytes longer. */
 void Sound_UpdateVoiceSlots(void)
 {
     int i;
@@ -129,7 +129,6 @@ void Sound_UpdateVoiceSlots(void)
 /* 8002D2DC Sfx_StopVoice(slot), name Likely (sound_options.c calls it Sfx_Stop; unnamed in the annotations): a busy
  * slot's voice is keyed off; when libsnd accepts (0) the slot is freed. Returns -1 for a free slot, else
  * SsUtKeyOffV's result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 18 of 24 words, same size. */
 int Sfx_StopVoice(int slot_)
 {
     s16 slot = (s16)slot_;
@@ -154,7 +153,6 @@ static int scale_volume(s16 v)
 }
 
 /* 8002D3C0 Sfx_SetSlotVolume(slot, left, right), Likely. Returns -1 for a free slot, else SsUtSetVVol's result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 34 of 53 words, 8 bytes shorter. */
 int Sfx_SetSlotVolume(int slot_, int left_, int right_)
 {
     s16 left = (s16)left_, right = (s16)right_, slot = (s16)slot_;
@@ -188,7 +186,6 @@ int Sound_SetReverb(int type_, int depth_left_, int depth_right_)
 
 /* 8002D574 Sound_SetMixLevel(left, right): the reverb return volume (SsSetRVol), name kept (Unknown -> Likely
  * "Sound_SetReverbVolume"); the same scaling as Sfx_SetSlotVolume. Returns SsSetRVol's result. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 40 words, 36 bytes shorter. */
 int Sound_SetMixLevel(int left_, int right_)
 {
     s16 left = left_, right = right_;

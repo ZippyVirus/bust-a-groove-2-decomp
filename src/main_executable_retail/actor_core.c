@@ -64,7 +64,6 @@ void Camera_ResetShake(void);                               /* 80017F18 */
 void Camera_ResetFade(void);                                /* 80018560 */
 void Camera_ResetFlash(void);                               /* 80018088 */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 89 of 93 words, same size. */
 void Camera_InitMatch(void)
 {
     s32 r;
@@ -116,7 +115,6 @@ void Effect_StartBurst(u8 *actor);          /* 8001B320 */
 void Effect_StartCounterRing(u8 *actor);    /* 80018BE0 */
 extern u8 g_SideEffectFlag[];               /* 8005E670 */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 47 of 49 words, same size. */
 void Actor_StartEffect(u8 *actor, int id)
 {
     u8 *fx = actor + 0x15A0;
@@ -172,8 +170,15 @@ u32 Actor_GetAnimStatus(u8 *ctrl)
 void Clip_Bind(u8 *clip, u32 arg, u8 *block);              /* 800124E4 */
 void Clip_Rewind(u8 *block);                               /* 80012654 */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 133 words, 32 bytes shorter. */
-typedef struct { u8 *clip; u16 unk_04, frames; u32 frame; u8 rest[0x174]; u8 *stream[31][3]; u8 gap[0x3EC - 0x180 - 31 * 12]; struct { s16 v[3], pad; } pose[31]; } ClipState;
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 133 words, 4 bytes shorter;
+ * instructions agree up to two swapped registers and one early save. */
+typedef struct {                       /* the clip block, as in clip_stream.c */
+    u8 *clip;
+    u16 unk_04, frames;
+    u32 frame;
+    u8 unk_0C[0x174];
+    u8 *stream[31][3];                 /* +0x180; the poses are at +0x3EC */
+} ClipState;
 void Clip_SeekFrame(ClipState *block, u32 arg, u8 *clip, u32 frame)
 {
     u32 ch, k, i;
@@ -250,7 +255,8 @@ void ModelNode_DrawIfInFront(u8 *node)
 #include "gte_asm.h"
 extern s16 g_SinTable[];                                   /* 8004F800 */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 97 words, 68 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 97 words, 68 bytes longer;
+ * open: no exact form found yet. */
 MATRIX *RotMatrixZYX(const SVECTOR *r, MATRIX *m)
 {
     u32 ax = (u16)r->vx & 0xFFF, ay = (u16)r->vy & 0xFFF, az = (u16)r->vz & 0xFFF;
@@ -305,7 +311,8 @@ MATRIX *RotMatrixZYX(const SVECTOR *r, MATRIX *m)
  * count, so each fits in 15 signed bits (|v| <= 0x4000). Callers: the hit effects (8001876C..80018950). */
 s32 Min3(s32 a, s32 b, s32 c);                             /* 80035C9C */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 40 words, 52 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 40 words, 52 bytes longer;
+ * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
 void Vec_ScaleToShort(const s32 *in, s32 *out)
 {
     s32 x = in[0], y = in[1], z = in[2];

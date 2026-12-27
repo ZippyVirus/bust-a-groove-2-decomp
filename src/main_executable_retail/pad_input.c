@@ -50,7 +50,6 @@ extern const u16 **g_CommandTablesB[][4][2];    /* 8004F00C commands 50..80 */
  * Inputs older than window_open (+0x00) are ignored by ReadBar, so presses made
  * during the previous bar's judgement (beat 4 + good window) never count twice.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 23 words, 4 bytes longer. */
 void PadJudge_OpenWindow(int delay)
 {
     int side;
@@ -71,7 +70,6 @@ void PadJudge_OpenWindow(int delay)
  * including its null-address path for command zero. Preserve that observation;
  * do not treat this analysis C as a portable null-safe implementation.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 103 words, same size. */
 int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frames,
                               int tolerance,int side,int final_opens,int first_clock)
 {
@@ -121,7 +119,8 @@ int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frame
  * tolerance the first wrong bit before any match already fails (errors starts
  * at the limit). Wrong bits are tested over 16 bits of pressed & ~want & 0xF0FA.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 68 words, same size. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 61 of 68 words, same size;
+ * the registers of the pressed and wanted masks are swapped. */
 int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
                            int tolerance,int side)
 {
@@ -155,7 +154,6 @@ int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
  * An id outside 1..42 / 50..80 clears slot 2 (seq 0, id 0), which ends the
  * list after Dodge. Returns the id, 0 when nothing matched.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 142 words, 40 bytes shorter. */
 u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int side)
 {
     const u16 **seq=g_CommandSeqs;
@@ -196,7 +194,6 @@ u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int si
  * of steps_entered. In Mix a face-button entry can therefore update input_time
  * before the entry sequence is complete.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 177 words, 68 bytes shorter. */
 void PadJudge_ReadBar(int side,int command,int final_opens)
 {
     SideAnim *anim=ANIM(side);
@@ -244,7 +241,6 @@ void PadJudge_ReadBar(int side,int command,int final_opens)
  * Loads: g_BarStartFrame is lh for the window minimum (slt, signed) but lhu in
  * both subtractions; g_BarJudgeOffset 0x8005F7CA lhu; the perfect window lb.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 109 words, 48 bytes longer. */
 void PadJudge_FinishBar(int side,int command)
 {
     SideAnim *anim=ANIM(side);
@@ -275,7 +271,6 @@ void PadJudge_FinishBar(int side,int command)
  * Called by Match_ResetState (overlay 80099748) when a match (re)starts.
  * Sides 0 then 1, then a window that opens immediately.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 16 of 18 words, same size. */
 void PadJudge_ResetSides(void)
 {
     int side;

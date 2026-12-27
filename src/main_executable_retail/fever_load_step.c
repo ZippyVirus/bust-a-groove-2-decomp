@@ -36,7 +36,6 @@ u32  Records_IndexPointers(void *records, u32 *list);          /* 800140EC: retu
 #define F32(p, o)  (*(u32 *)((u8 *)(p) + (o)))
 #define FPTR(p, o) (*(u32 **)((u8 *)(p) + (o)))
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 192 words, 16 bytes shorter. */
 typedef struct { u8 head[4]; u8 id, side; u8 body[0x81A]; u32 clip_count; u32 *clips; u32 *lengths; u32 *events; } FeverDancer;
 typedef struct { u32 count; u32 *list; } CameraList;
 #define DANCER ((FeverDancer *)g_FeverActor)

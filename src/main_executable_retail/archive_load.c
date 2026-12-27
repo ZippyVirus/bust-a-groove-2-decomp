@@ -51,7 +51,6 @@ void *memset(void *d, int c, u32 n);        /* 8004B5CC: LIBC memset */
 void Memcpy_Fast(void *d, const void *s, int n);        /* 8001F038 */
 int  IsDf2Magic(const ArchiveToc *t);       /* 8001F8B4: *(u32 *)t == "DF2_" */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 102 words, 4 bytes longer. */
 u32 Archive_OpenToc(const char *file)
 {
     u8 path[80] = "\\";
@@ -85,7 +84,6 @@ u32 Archive_OpenToc(const char *file)
 /* 8001F5E8  Archive_StartRead                           Confirmed           */
 /* Seek to the entry's sector (its offset is 2048-aligned) and start a 2048-byte
  * sector read of the whole entry into dest. Returns the entry size in bytes.    */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 23 of 45 words, same size. */
 int Archive_StartRead(int entry, void *dest)
 {
     u32 *row = (u32 *)(entry * 8 + (u32)g_ArchiveToc);

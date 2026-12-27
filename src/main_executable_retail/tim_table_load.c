@@ -44,7 +44,6 @@ u16  LoadTPage(const void *pix, int tp, int abr, int x, int y, int w, int h);   
 int  DrawSync(int mode);                                       /* 80047F88 PsyQ libgpu */
 
 /* 8002FF80 (844 B) TimTable_LoadCore(table, buffer, archive, start): returns start + the records loaded. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 211 words, 160 bytes shorter. */
 typedef struct { u32 mode; RECT *crect; u32 *caddr; RECT *prect; u32 *paddr; } TIM_IMAGE;    /* PsyQ libgpu */
 int TimTable_LoadCore(TimSprite *t, u8 *buffer, void *archive, int index)
 {
@@ -112,7 +111,6 @@ int TimTable_LoadCore(TimSprite *t, u8 *buffer, void *archive, int index)
 
 /* 800302CC (68 B) TimTable_DecompressUpload(table, archive, start): TimTable_LoadCore with a 0x15048-byte
  * decompression buffer in its own frame (frame 0x15058). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 17 words, same size. */
 int TimTable_DecompressUpload(TimSprite *t, void *archive, int index)
 {
     u8 buffer[0x15040];
@@ -123,7 +121,6 @@ int TimTable_DecompressUpload(TimSprite *t, void *archive, int index)
  * archive (the CD retry loop), copies child 0 (length-prefixed records) to dst and indexes them: after the copy,
  * word-aligned, a header {count, pointer to the index} and the index (one pointer per record) follow; *out = the
  * header. Then g_HudSprites loads from children 1... Returns the bytes used at dst. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 29 of 56 words, same size. */
 int SharedArchive_LoadEntry8(u8 *dst, u32 **out, u8 *buf)
 {
     u8 *child;

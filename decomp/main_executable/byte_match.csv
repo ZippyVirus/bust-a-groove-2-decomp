@@ -42,7 +42,7 @@ Effect_DrawRingSprite,296,296,74,74,yes
 Effect_RingPhaseConstant,148,148,37,37,yes
 Effect_RingPhaseScaled,212,212,53,53,yes
 Effect_StartBurst,1696,896,5,424,no
-Effect_StartHitA,620,340,1,155,no
+Effect_StartHitA,620,624,83,156,no
 Effect_StartHitB,236,236,59,59,yes
 Effect_UpdateBurst10,116,116,29,29,yes
 Effect_UpdateBurst11,200,200,50,50,yes
@@ -54,7 +54,7 @@ Effect_UpdateBurst16,284,284,71,71,yes
 Effect_UpdateBurst17,284,284,71,71,yes
 Effect_UpdateBurst18,268,268,67,67,yes
 Effect_UpdateBurst19,284,284,71,71,yes
-Effect_UpdateHitA,2676,2136,6,669,no
+Effect_UpdateHitA,2676,2460,23,669,no
 Effect_UpdateHitB,2100,1980,18,525,no
 Exe_8004BD18,120,108,8,30,no
 Exe_FrameUpdateA,2100,1888,51,525,no

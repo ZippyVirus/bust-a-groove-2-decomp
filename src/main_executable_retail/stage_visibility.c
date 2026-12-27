@@ -50,7 +50,6 @@ int  Stage_DrawNodeList(void *obj, s16 *nodes, u8 *flags);    /* 80029F04 (reada
 #define OBJ        g_StageObject
 #define PTR(o)     (((struct { u8 at[o]; u8 *p; } *)OBJ)->p)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 48 of 207 words, 20 bytes shorter. */
 void Exe_FrameUpdateB(void)
 {
     union { u8 b[0x60]; u32 w[0x18]; } vis;  /* sp+0x10 */
@@ -58,7 +57,7 @@ void Exe_FrameUpdateB(void)
     SVECTOR p;                               /* sp+0x78 */
     s32 depth, flag;                         /* sp+0x80, sp+0x84 */
     u32 K, otz, r, i, nodes;
-    u8 *obj, *m;
+    u8 *obj;
 
     Stage_BeginFrame(OBJ);
     SetBackColor(OBJ[0x9C], OBJ[0x9D], OBJ[0x9E]);           /* far colour */
@@ -70,7 +69,7 @@ void Exe_FrameUpdateB(void)
 
     for (i = 0; i < OBJ[1]; i++) {
         vis.b[i] = 0;
-                      /* the object's ORIGIN, nothing else */
+        /* the object's ORIGIN, nothing else */
         p.vx = *(s16 *)(i * 32 + (u32)PTR(0x28) + 0x14);
         p.vy = *(s16 *)(i * 32 + (u32)PTR(0x28) + 0x18);
         p.vz = *(s16 *)(i * 32 + (u32)PTR(0x28) + 0x1C);
@@ -90,8 +89,10 @@ void Exe_FrameUpdateB(void)
             vis.w[1] = 0x01010101;
         break;
     case 6:                                  /* 8002F3F4 */
-        if (g_Stage6Flag)
-            { vis.b[1] = 1; vis.b[2] = 1; }
+        if (g_Stage6Flag) {
+            vis.b[1] = 1;
+            vis.b[2] = 1;
+        }
         break;
     case 12:                                 /* 8002F414 */
         vis.b[0] = 1;
@@ -100,7 +101,7 @@ void Exe_FrameUpdateB(void)
 
     i = 0;
     nodes = 0;
-    for ( obj = PTR(0x20); obj; obj = *(u8 **)(obj + 0x9C), i++) {
+    for (obj = PTR(0x20); obj; obj = *(u8 **)(obj + 0x9C), i++) {
         PTR(0x0C)[i] = vis.b[i];             /* 8002F44C */
         if (vis.b[i]) {
             g_DrawParamPtr = OBJ + 0x5C;

@@ -30,7 +30,6 @@ void SetSemiTrans(void *p, int on);           /* 8004AD9C */
  * before a negative one) drawn with Font_DrawText; returns its width as s16. Quirks kept: at most 10 digits (an 11th
  * would return 0 without drawing; no int has one), and -0x80000000 stays negative, so its single "digit" is
  * (u8)(-8) + '0' = '(' after the '-'. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 65 words, 12 bytes longer. */
 int Font_DrawNumber(int r_, int g_, int b_, int x_, int y_, int palette_, int semi, int font_, int value)
 {
     u8 r = (u8)r_, g = (u8)g_, b = (u8)b_;
@@ -75,7 +74,6 @@ typedef struct {
  * (cx, cy) (each half rounded toward zero: (n + sign) >> 1), tinted r g b; semi != 0 makes it semi-transparent with
  * blend mode semi - 1 in the tpage; linked at the head of *ot. 40-byte POLY_FT4 from g_PrimNext. The command word's
  * and the OT entry's high bytes are kept. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 127 words, 32 bytes longer. */
 void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, int u_, int v_, int clut_, int w_,
                                     int h_, int tpage_, int scale, int semi, u32 *ot)
 {
@@ -124,7 +122,6 @@ void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, in
 /* 8002E96C Tile_AddRect(rect, colour, ot), Likely: a TILE (x, y, w, h from rect; r g b from colour[0..2]) linked at
  * the head of *ot; colour[3] != 0xFF also makes it semi-transparent and links a DR_TPAGE packet before it (in front:
  * drawn first) selecting blend mode colour[3] (0xE1000600 | mode << 5, not masked: 0..0xFE). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 25 of 72 words, 4 bytes longer. */
 void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
 {
     u8 *p = (u8 *)g_PrimNext;

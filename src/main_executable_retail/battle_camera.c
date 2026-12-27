@@ -56,7 +56,8 @@ void ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);  /* 80045D7C */
  * otherwise the winner (13.. kind 5, 7.. kind 11, 24.. else; kind 11 with the giant winning: slot 11 at its
  * target). On ordinary stages the winner's CharDanceBytes flags lift the shot to the result pose and move it
  * with the pose's root. Shot: +0..+8 target, +0xC flags (0x100 = P2 side). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 25 of 299 words, 32 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 48 of 291 words, same size;
+ * open: no exact form found yet. */
 void Camera_StartResultShot(s32 *winner, s32 *shot)
 {
     u8 *a;
@@ -153,7 +154,8 @@ void Camera_StartResultShot(s32 *winner, s32 *shot)
  * owner's camera target (y at least 500); on kind 11 the rider's shot targets the rider's root (+0x14D8) instead,
  * and the giant's shot looks up from below its anchor node (+3000 z, y node - 1000 / - 500); the hold counts down.
  * Otherwise the stage's default eye / target (kind 11) or the fixed eye (0, 501, 2666) on target (0, 501, 0). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 30 of 201 words, 20 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 28 of 200 words, 16 bytes longer;
+ * open: no exact form found yet. */
 void Camera_UpdateAttackTarget(void)
 {
     SVECTOR v;

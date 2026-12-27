@@ -1,16 +1,58 @@
 # Byte-exact main program, first batch (PROGRESS)
 
-Byte match: Main program 25/197 (baseline 22/197, 2026-12-26, `main` 15bd51a)
+Byte match: Main program 115/197 (baseline 22/197, 2026-12-26, `main` 15bd51a)
+
+The scorer lists 198 functions, because `Stage_DrawNode` is now scored on its own; the README table counts them the same way.
 
 Branch `dev/main-program-exact-20261226`, pushed to `origin`, not merged. The source patterns are in
+`decomp/main_executable/PROGRESS.md`; every function that is not exact has a `NONMATCHING` comment with its score and reason.
+
+## What was done
+
+- 93 more functions exact: sound and CD audio, memory card, pad reading and judging, sprites, text, dialog, stage drawing, model matrices, TIM
+  tables, archive loading, the fever loader, the main loop.
+- `tools/main_exe_score.py` scores in parallel (about 3 s) and links nested helpers, jump tables and constant data at their retail
+  addresses. Before, a `jal` or `lui` that names one could never match.
+- `tools/main_exe_diff.py` compiles with `-fwrapv` (the retail compiler wraps signed arithmetic). A stub whose name starts with `_` is run but not
+  compared: `memset` in `Archive_OpenToc`, which GCC 12 expands in place.
+- `Stage_DrawNode` and `Sprite_DrawMirrored` are GNU C nested functions, now inside `Stage_DrawNodeList` and `Scene_LoadStep`. They are tested through
+  these; `sprite_mirrored.c` and its unit are gone.
+
+## Checks at the end
+
+- `tools/main_exe_diff.py` units: 189 of 189 pass, 300 states each. Pad judgement 6 of 6, mesh packets 1 of 1.
+- `pytest tests tools`: all pass. Game Flow builds to its recorded hash.
+- Other components keep their exact functions: Character Select 57 of 58, Title 30 of 30, Endings 3 of 3, character
+  overlays 7 of 50, stage overlays 8 of 81. Behaviour: Character Select 58, Endings 3, Title 11 units and all 19 ranking routines pass.
+- Title's `ranking.c` needs `bag2_decomp.py split title_retail`, then `report title_retail`; `overlay_score.py title` only covers
+  `options.c` and rewrites `byte_match.csv` without the other 19 rows, so pass `--sources options.c` and check the file.
+
+## Tried and failed
+
+| Function | Rows that differ | What was tried |
+| --- | ---: | --- |
+| `Sound_CloseBanksFrom` | 3 | loop forms, index or pointer: `v0` and `v1` stay swapped |
+| `Effect_StartHitA` | 6 | value variables, `switch`, struct access: the constant 11 stays outside the loop |
+| `PadJudge_MatchBackward` | 7 | declaration order, types, loop forms: two masks swap registers |
+| `Sound_OpenBankGroup` | 11 | one or three table variables |
+| `Effect_DancerPoint` | 16 | struct access, temporaries |
+| `Clip_SeekFrame` | 20 at equal size, 8 with an `int` argument | step and count variables, loop bounds |
+| `Font_DrawText` | 26 | pointer to the sheet, argument order |
+| `Clip_Open` | 34 | length and value types, store order, shared counters |
+| `Dialog_DrawYesNo` | 39 | variable order; four saved registers are dealt out differently |
+
+`Model_ScreenMatrices` is a nested function; its outer function is not reconstructed. The hand-written and library routines are listed in
 `decomp/main_executable/PROGRESS.md`.
 
-## State
+The `gemini-chat` server was not available in this session, so no work went there.
 
-- Milestone 1: baseline recorded below. `tools/main_exe_score.py` now scores the sources in parallel (about 3 s) and links nested
-  helpers and jump tables at their documented retail addresses. Before, a `jal` or `lui` that names one could never match:
-  `Actor_StartEffect`, `Model_BuildPackets` and `Model_CountNodes` were exact all along.
-- Retail listing: Ghidra project `MainExact` (task-owned, untouched `SLUS_011.59` text, port 50240, PID 43960).
+## Next step
+
+The 28 functions marked `open` (from `Camera_UpdateAttackTarget`, 784 bytes, up to `Mesh_BuildPackets`, 7,720). Start with a real struct for the actor and
+effect records: it halved the difference each time it was tried. `EffectActor` in `hit_effects.c` is a start for `Effect_UpdateHitA`,
+`Effect_UpdateHitB` and `Effect_StartBurst`. After that the two overlay batches.
+
+Retail listing: Ghidra project `MainExact` (task-owned, untouched `SLUS_011.59` text, port 50240, PID 43960); closed at the end.
 
 ## Questions for the user
 

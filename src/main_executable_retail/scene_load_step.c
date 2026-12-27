@@ -169,7 +169,8 @@ static void sprite(int semi, int rgb, int x, int y, int u, int v, int clut, int 
     sprite(semi, 0x80, x, y, (d)->u, (d)->v, clut, (d)->w, (d)->h, tp, k)
 
 /* ==== Scene_LoadStep ============================================================================================ */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 82 of 1833 words, 1968 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 12 of 1833 words, 1948 bytes shorter;
+ * open: no exact form found yet. */
 int Scene_LoadStep(int step)
 {
     int gt, r;

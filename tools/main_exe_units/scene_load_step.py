@@ -10,7 +10,8 @@ READABLE = ROOT / 'src/main_executable_retail'
 #
 # Every routine outside it is a stub (CD reads and polls, the "DFS_" check, the overlay / stage / package installers,
 # the TIM uploads, the text and tile draws, the sound calls, rand); PsyQ SetSprt / SetPolyFT4 / SetSemiTrans /
-# SetDrawTPage run natively, and so does Sprite_DrawMirrored 80033188, which is nested in Scene_LoadStep. Tables are the image's own data; the route table (800526AC) is written by the state, every global
+# SetDrawTPage run natively, and so does Sprite_DrawMirrored (0x80033188),
+# which is nested in Scene_LoadStep. Tables are the image's own data; the route table (800526AC) is written by the state, every global
 # and buffer is randomized.
 _S_BUF1, _S_BUF2, _S_PRIM, _S_OT = 0x80150000, 0x80152000, 0x80158000, 0x80160000
 

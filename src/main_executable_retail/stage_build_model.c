@@ -46,7 +46,8 @@ u8  *Model_BuildPackets(u8 *node, u8 *tex, u8 *cursor, int pass);   /* 8002254C 
 #define P(p, o)    (*(u8 **)((u8 *)(p) + (o)))
 #define NEXT(o)    P(o, 0x9C)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 20 of 317 words, 24 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 20 of 317 words, 24 bytes longer;
+ * open: no exact form found yet. */
 u32 Stage_BuildModel(int kind, u8 *dest, u8 **out, void *package, int child)
 {
     void *data;                        /* sp+0x10 */

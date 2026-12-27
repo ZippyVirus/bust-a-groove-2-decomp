@@ -37,7 +37,6 @@ int SsUtKeyOnV(s16 voice, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 v
 /* 8002D050 Sfx_PlayInSlot(slot, id, volL, volR, pitch): the first table entry whose id matches is keyed on in voice
  * `slot`; -1 arguments take the entry's own volume / pitch. Returns slot, or -1 when no loaded bank has the id.
  * Both paths clear g_SfxSide. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 9 of 120 words, 16 bytes shorter. */
 int Sfx_PlayInSlot(s16 slot, u16 id, s16 volL, s16 volR, s16 pitch)
 {
     int i;
@@ -68,7 +67,6 @@ int Sfx_PlayInSlot(s16 slot, u16 id, s16 volL, s16 volR, s16 pitch)
 
 /* 8002D230 Sfx_Play(id, volL, volR, pitch): the first free slot of 0..13 (slots 14.. are reserved: 14 = the result
  * announcer, 15/16 = Game Flow's looping pair). Returns the slot, or -1 (all busy, or the id is not loaded). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 43 words, 36 bytes shorter. */
 int Sfx_Play(u16 id, s16 volL, s16 volR, s16 pitch)
 {
     int slot = -1;

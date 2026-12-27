@@ -141,7 +141,6 @@ void Sprite3D_DrawFT4Base(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u3
 /* 8002E580: the half extents turned by the angle (an extra argument before semi). Corners: xy0 = s - a,
  * xy1 = s - c, xy2 = s + c, xy3 = s + a, with a = R(w, h), c = R(-w, h) (R = rotate by angle, then scaled like the
  * others: x through / 5 << 8 / d, y << 10 / d). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 251 words, 40 bytes shorter. */
 void Sprite3D_DrawFT4Rotated(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
                              u32 tpage_, s32 scale, u32 angle_, s32 semi, u32 *ot)
 {

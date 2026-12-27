@@ -19,7 +19,8 @@ void ApplyMatrixSV(MATRIX *m, const void *v, u16 *r);   /* 80045D7C PsyQ LIBGTE 
 extern u8 *g_StageObject;             /* 8008A2C8 Likely */
 extern u8 *g_DancerObjects[2][2];     /* 80060E30 Confirmed: {actor, companion} per side (8-byte stride) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 36 of 48 words, same size. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 36 of 48 words, same size;
+ * v0 and v1 alternate differently through the address chain. */
 void Effect_DancerPoint(const u32 *point, u16 *out, int side)
 {
     u8 kind = g_StageObject[0];

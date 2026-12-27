@@ -32,7 +32,8 @@ static u8 *GetB0Table(void)                             /* B(57h): t1 = 0x57, ca
 }
 
 /* 8004BEB4 _patch_pad (PsyQ LIBAPI PATCH) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 28 words, 4 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 28 words, 4 bytes shorter;
+ * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
 void _patch_pad(void)
 {
     u32 *p;
@@ -48,7 +49,8 @@ void _patch_pad(void)
 }
 
 /* 8004BF2C _remove_ChgclrPAD (PsyQ LIBAPI CHCLRPAD) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 26 words, 8 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 26 words, 8 bytes shorter;
+ * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
 void _remove_ChgclrPAD(void)
 {
     u32 *p;
