@@ -85,6 +85,13 @@ def common(rng, ram):
     w8(ram, SKY_ON, rng.choice([0, 1, 1]))
     w8(ram, TUNNEL, rng.choice([0, 0, 1, 2]))
     w16(ram, PLATFORM + 0x10, rng.randrange(18))      # 0..17: ShortyMover_Step wraps at 18 (beyond: stale stack)
+    # the TIM upload is a stub, which leaves the sheet rows zero: give u, v, w, h, CLUT, page and rectangles values
+    for table, rows in ((0x80055244, 9), (0x80055FCC, 4)):
+        for a in range(table, table + rows * 0x30, 0x30):
+            for o in (0x0E, 0x0F):
+                w8(ram, a + o, rng.randrange(256))
+            for o in (*range(0x10, 0x18, 2), *range(0x20, 0x30, 2)):
+                w16(ram, a + o, rng.randrange(0x400))
 
 
 def s16(ram, a):

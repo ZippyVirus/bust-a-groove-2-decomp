@@ -43,21 +43,9 @@ typedef struct ShortyLink {     /* 0x24 bytes */
     struct ShortyLink *back;    /* +0x20 */
 } ShortyLink;
 
-typedef struct { s16 u, v, w, h; } ShortyRect;          /* only the low bytes of u, v, w, h are used */
 
-/* a stage TIM row (0x30 bytes): the uploaded texture's u/v corner, CLUT and texture page */
-typedef struct { u8 pad[0x0E]; u8 u, v; u8 pad10[4]; u16 clut; u16 tpage; u8 pad18[0x18]; } TimRow;
 
-extern TimRow g_TimRow55244;            /* 80055244 */
-extern TimRow g_TimRow55274;            /* 80055274 */
-extern TimRow g_TimRow552A4;            /* 800552A4 */
-extern TimRow g_TimRow552D4;            /* 800552D4 */
-extern TimRow g_TimRow55FCC;            /* 80055FCC */
-extern TimRow g_TimRow56060;            /* 80056060 */
-extern ShortyRect g_ShortyRects[];      /* 801E4084 (data) */
 extern ShortyRect g_ShortyRectsB[];     /* 801E416C (data) */
-extern ShortyRect g_ShortyFireflyRect;  /* 801E4054 (data) */
-extern ShortyRect g_ShortyBalloonRects[2];  /* 801E411C (data) */
 extern s16 g_ShortyBeaconFrames[8];     /* 801E419C (data) */
 extern u16 g_ShortyRibbonWave[3];       /* 801E4194 (data) */
 
@@ -86,19 +74,13 @@ extern VECTOR g_ShortyFlockOrigin;       /* 801DB1F8 (data) */
 /* fans, gate, doors */
 extern s32 g_ShortyFanSwayX;            /* 801E41AC (data) */
 extern s32 g_ShortyFanSwayY;            /* 801E41B0 (data) */
-extern u16 g_ShortyFanPhase;            /* 801E41B4 (data) */
+extern s32 g_ShortyFanPhase;            /* 801E41B4 (data) */
 extern s32 g_ShortyFanTurn;             /* 801E41B8 (data) */
-extern u16 g_ShortyFanPhase2;           /* 801E41BC (data) */
-extern s16 g_ShortyGateAngle;           /* 801E5BD4 */
-extern s16 g_ShortyGateLift;            /* 801E5BD6 */
-extern u16 g_ShortyGatePhase;           /* 801E5BD8 */
-extern u16 g_ShortyGateState;           /* 801E5BDA */
-extern u16 g_ShortyGateDelay;           /* 801E5BDC */
-extern u16 g_ShortyGateDone;            /* 801E5BDE */
-extern s16 g_ShortyDoorAngle;           /* 801E5BF4 */
-extern u16 g_ShortyDoorPhase;           /* 801E5BF6 */
-extern u16 g_ShortyDoorHold;            /* 801E5BF8 */
-extern u16 g_ShortyDoorState;           /* 801E5BFA */
+extern s32 g_ShortyFanPhase2;          /* 801E41BC (data) */
+typedef struct { s16 angle, lift, phase, state, delay, done; } ShortyGate;
+extern ShortyGate g_ShortyGate;         /* 801E5BD4 */
+typedef struct { s16 angle, phase, hold, state; } ShortyDoor;
+extern ShortyDoor g_ShortyDoor;         /* 801E5BF4 */
 extern u16 g_ShortyBeaconPhase;         /* 801E436A (data) */
 extern u16 g_ShortyBeaconFrame;         /* 801E436C (data) */
 
@@ -122,17 +104,17 @@ void ShortyChain_Follow(SVECTOR *lead, ShortyLink *c);      /* 801E0CD8 */
 void ShortyFx_InitCurtain(void)
 {
     ShortyStrip *c = &g_ShortyCurtain;
-    SVECTOR *v = g_StageObject->node[20].mesh->v;
+    StageMesh *m = g_StageObject->node[20].mesh;
     s32 i;
     s16 y;
 
-    c->origin.vx = v[0].vx >> 2;
-    c->origin.vy = v[0].vy >> 2;
+    c->origin.vx = m->v[0].vx >> 2;
+    c->origin.vy = m->v[0].vy >> 2;
     c->pos.vy = 0x956;
     c->rect = 0x11;
     c->clut = 1;
     c->rows = 8;
-    c->origin.vz = v[0].vz >> 2;
+    c->origin.vz = m->v[0].vz >> 2;
     c->timer = 100;
     c->pad_c2 = 5;
     c->vstep = 0x12;
@@ -210,10 +192,11 @@ void ShortyFx_Curtain(void)
 void ShortyFx_InitRibbons(void)
 {
     ShortyStrip *r = g_ShortyRibbon;
-    s32 i, k;
+    s32 k;
+    s16 i;
     s16 y;
 
-    for (i = 0; i < 3; i = (s16)(i + 1), r++) {
+    for (i = 0; i < 3; i++) {
         s16 x = g_ShortyPlatformPos.x;
         s16 yy = g_ShortyPlatformPos.y + 1000;
         s16 z;
@@ -246,6 +229,7 @@ void ShortyFx_InitRibbons(void)
             r->pt[2 * k + 1].vy = y;
             r->pt[2 * k + 1].vz = 0;
         }
+        r++;
     }
     ShortyChain_Link(g_ShortyChain[0], (SVECTOR *)r, 4);    /* r = one past the last ribbon: its first words */
     ShortyChain_Link(g_ShortyChain[1], (SVECTOR *)r, 4);
@@ -259,10 +243,11 @@ void ShortyFx_InitRibbons(void)
 s32 ShortyFx_Ribbons(void)
 {
     ShortyStrip *r = g_ShortyRibbon;
-    s32 i, k;
+    s32 k;
+    s16 i;
 
     if (r->state == 1) {
-        for (i = 0; i < 3; i = (s16)(i + 1)) {
+        for (i = 0; i < 3; i++) {
             u32 a = (u16)r->phase & 0xFFF;
             ShortyLink *l = g_ShortyChain[i];
             s16 dy;
@@ -289,22 +274,24 @@ s32 ShortyFx_Ribbons(void)
             r->state = 2;
     } else if (r->state < 2) {
         if (r->state == 0) {
-            for (i = 0; i < 3; i = (s16)(i + 1), r++) {
+            for (i = 0; i < 3; i++) {
                 r->shade += 2;
                 if (r->shade > 0x40) {
                     r->shade = 0x40;
                     r->state = 1;
                 }
+                r++;
             }
         }
     } else if (r->state == 2) {
-        for (i = 0; i < 3; i = (s16)(i + 1), r++) {
+        for (i = 0; i < 3; i++) {
             r->shade -= 2;
             if (r->shade < 1) {
                 r->shade = 0;
                 r->state = 0;
                 g_ShortyRibbonsOn = 0;
             }
+            r++;
         }
     }
     return 0;
@@ -315,17 +302,17 @@ s32 ShortyFx_Ribbons(void)
 void ShortyFx_InitBalloon(void)
 {
     ShortyStrip *b = &g_ShortyBalloon;
-    SVECTOR *v = g_StageObject->node[20].mesh->v;
+    StageMesh *m = g_StageObject->node[20].mesh;
 
-    b->origin.vx = v[4].vx >> 2;
-    b->origin.vy = v[4].vy >> 2;
-    b->pos.vy = b->origin.vy;
+    b->origin.vx = m->v[4].vx >> 2;
+    b->origin.vy = m->v[4].vy >> 2;
+    b->origin.vz = m->v[4].vz >> 2;
     b->pos.vx = b->origin.vx;
+    b->pos.vy = b->origin.vy;
+    b->pos.vz = b->origin.vz;
     b->timer = 100;
     b->pad_c2 = 5;
     b->phase = 0;
-    b->origin.vz = v[4].vz >> 2;
-    b->pos.vz = b->origin.vz;
 }
 
 /* 801DC3AC: the balloon walks (Stepper, 10 steps a frame) toward locator 20's vertex 2 (z - 600), bobbing, drawn as
@@ -334,14 +321,14 @@ void ShortyFx_InitBalloon(void)
 void ShortyFx_Balloon(void)
 {
     ShortyStrip *b = &g_ShortyBalloon;
-    SVECTOR *v = g_StageObject->node[20].mesh->v;
+    StageMesh *m = g_StageObject->node[20].mesh;
     SVECTOR top, basket, goal;
     s32 arrived;
     u32 a;
 
-    goal.vx = v[2].vx >> 2;
-    goal.vy = v[2].vy >> 2;
-    goal.vz = (v[2].vz >> 2) - 600;
+    goal.vx = m->v[2].vx >> 2;
+    goal.vy = m->v[2].vy >> 2;
+    goal.vz = (m->v[2].vz >> 2) - 600;
     arrived = Stepper(b->pos.vx, b->pos.vz, goal.vx, goal.vz, &b->pos.vx, 10);
     a = (u16)b->phase;
     top.vx = b->pos.vx;
@@ -352,13 +339,13 @@ void ShortyFx_Balloon(void)
     b->pos.vy = (b->origin.vy - (s16)(g_SinTable[a & 0xFFF] * 0x19 >> 10)) - 900;
     top.vy = b->pos.vy + (g_SinTable[(a & 0x3FF) * 4] >> 7);
     basket.vy = (b->pos.vy - (g_SinTable[(a & 0x3FF) * 4] >> 7)) - 0xF7;
-    Sprite3D_DrawFT4Cam(0x80, 0x80, 0x80, &top, g_TimRow55274.u + g_ShortyBalloonRects[0].u,
-                        g_TimRow55274.v + g_ShortyBalloonRects[0].v, g_TimRow55274.clut,
-                        g_ShortyBalloonRects[0].w, g_ShortyBalloonRects[0].h, g_TimRow55274.tpage, 0x40, 0,
+    Sprite3D_DrawFT4Cam(0x80, 0x80, 0x80, &top, g_StageSheets[1].u + g_ShortyRects[19].u,
+                        g_StageSheets[1].v + g_ShortyRects[19].v, g_StageSheets[1].clut,
+                        g_ShortyRects[19].w, g_ShortyRects[19].h, g_StageSheets[1].tpage, 0x40, 0,
                         g_OrderingTable + g_StageObject->ot_bias[0] - 6);
-    Sprite3D_DrawFT4Cam(0x80, 0x80, 0x80, &basket, g_TimRow55274.u + g_ShortyBalloonRects[1].u,
-                        g_TimRow55274.v + g_ShortyBalloonRects[1].v, g_TimRow55274.clut,
-                        g_ShortyBalloonRects[1].w, g_ShortyBalloonRects[1].h, g_TimRow55274.tpage, 0x40, 0,
+    Sprite3D_DrawFT4Cam(0x80, 0x80, 0x80, &basket, g_StageSheets[1].u + g_ShortyRects[20].u,
+                        g_StageSheets[1].v + g_ShortyRects[20].v, g_StageSheets[1].clut,
+                        g_ShortyRects[20].w, g_ShortyRects[20].h, g_StageSheets[1].tpage, 0x40, 0,
                         g_OrderingTable + g_StageObject->ot_bias[0]);
     if (arrived == 1) {
         ShortyFx_InitBalloon();
@@ -370,22 +357,22 @@ void ShortyFx_Balloon(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 51 words, 32 bytes shorter. */
 void ShortyFx_InitBeacons(void)
 {
-    SVECTOR *v = g_StageObject->node[20].mesh->v;
+    StageMesh *m = g_StageObject->node[20].mesh;
     SVECTOR *b = &g_ShortyBeacon[0][0];
-    s32 i;
+    s16 i;
 
-    for (i = 0; i < 2; i = (s16)(i + 1), b += 2) {
-        s16 c = v[1 + i].vx >> 2;
+    for (i = 0; i < 2; i++, b += 2) {
+        s16 c = m->v[1 + i].vx >> 2;
         b[1].vx = c;
         b[0].vx = c;
-        c = v[1 + i].vy >> 2;
+        c = m->v[1 + i].vy >> 2;
         b[1].vy = c;
         b[0].vy = c;
-        c = v[1 + i].vz >> 2;
+        c = m->v[1 + i].vz >> 2;
         b[1].vz = c;
         b[0].vz = c;
     }
-    ShortyChain_Link(g_ShortyBeaconChain, &g_ShortyBeaconChain[0].prev, 8);   /* start: b + 0x18 = 801E5ABC */
+    ShortyChain_Link(g_ShortyBeaconChain, &b[1], 8);   /* start: b + 0x18 = 801E5ABC */
 }
 
 /* 801DC704: the two beacons, animated sprites (8 frames) with a swaying first beacon, colour pulsing */
@@ -394,18 +381,18 @@ s32 ShortyFx_Beacons(void)
 {
     u32 a = g_ShortyBeaconPhase;
     SVECTOR *b = &g_ShortyBeacon[0][0];
-    s32 i;
+    s16 i;
 
     g_ShortyBeaconFrame = (g_ShortyBeaconFrame + 1) & 7;
     g_ShortyBeaconPhase = (g_ShortyBeaconPhase + 0x80) & 0xFFF;
     g_ShortyBeacon[0][1].vz = g_ShortyBeacon[0][0].vz;
     g_ShortyBeacon[0][1].vx = g_ShortyBeacon[0][0].vx + (s16)(g_SinTable[a & 0xFFF] * 0x7D >> 10);
     g_ShortyBeacon[0][1].vy = g_ShortyBeacon[0][0].vy + (s16)(g_SinTable[(a & 0xFFF) + 0x400] * 0x7D >> 10);
-    for (i = 0; i < 2; i = (s16)(i + 1), b += 2) {
+    for (i = 0; i < 2; i++, b += 2) {
         ShortyRect *r = &g_ShortyRectsB[g_ShortyBeaconFrames[(s16)g_ShortyBeaconFrame]];
 
-        Sprite3D_DrawFT4Base(0x80, 0x80, 0x80, b, g_TimRow552A4.u + r->u, g_TimRow552A4.v + r->v,
-                             g_TimRow552A4.clut + 0x240, r->w, r->h, g_TimRow552A4.tpage,
+        Sprite3D_DrawFT4Base(0x80, 0x80, 0x80, b, g_StageSheets[2].u + r->u, g_StageSheets[2].v + r->v,
+                             g_StageSheets[2].clut + 0x240, r->w, r->h, g_StageSheets[2].tpage,
                              (g_SinTable[g_ShortyBeaconPhase & 0xFFF] >> 8) + 0x90, 2, g_OrderingTable + 0x200);
     }
     return 0;
@@ -542,12 +529,12 @@ void ShortyFx_FlockMove(s16 i, s16 *goal)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 16 words, 16 bytes longer. */
 void ShortyFx_InitGateSwing(void)
 {
-    g_ShortyGatePhase = 0xC00;
-    g_ShortyGateAngle = 0;
-    g_ShortyGateState = 1;
-    g_ShortyGateLift = 0;
-    g_ShortyGateDone = 0;
-    g_ShortyGateDelay = 0x60;
+    g_ShortyGate.phase = 0xC00;
+    g_ShortyGate.angle = 0;
+    g_ShortyGate.state = 1;
+    g_ShortyGate.lift = 0;
+    g_ShortyGate.done = 0;
+    g_ShortyGate.delay = 0x60;
 }
 
 /* 801DCEA8: the gate's three leaves (nodes 11, 12, 13) swing open once: sound 0x5500 at the start of each swing */
@@ -556,55 +543,55 @@ void ShortyFx_GateSwing(void)
 {
     StageNode *n;
 
-    if (g_ShortyGateState == 0) {
+    if (g_ShortyGate.state == 0) {
         Sfx_Play(0x5500, -1, -1, -1);
-        g_ShortyGateState = 1;
-    } else if (g_ShortyGateState != 1) {
+        g_ShortyGate.state = 1;
+    } else if (g_ShortyGate.state != 1) {
         goto draw;
     }
     {
-        s16 d = g_ShortyGateDelay - (g_FrameStep & 0xFFFF);
-        u32 a = g_ShortyGatePhase;
+        s16 d = g_ShortyGate.delay - (g_FrameStep & 0xFFFF);
+        u32 a = g_ShortyGate.phase;
         s16 next;
 
-        g_ShortyGateDelay = d;
-        if (d < 1 && g_ShortyGateDone == 0) {
-            g_ShortyGateDelay = 0;
-            g_ShortyGateDone = 1;
-            g_ShortyGateState = 0;
+        g_ShortyGate.delay = d;
+        if (d < 1 && g_ShortyGate.done == 0) {
+            g_ShortyGate.delay = 0;
+            g_ShortyGate.done = 1;
+            g_ShortyGate.state = 0;
         }
         next = a + g_FrameStep * 10;
-        g_ShortyGatePhase = next;
-        g_ShortyGateLift = (s16)(g_SinTable[a & 0xFFF] * 0x19 >> 9) + 200;
-        g_ShortyGateAngle = (s16)(g_SinTable[a & 0xFFF] * 0x7D >> 11);
+        g_ShortyGate.phase = next;
+        g_ShortyGate.lift = (s16)(g_SinTable[a & 0xFFF] * 0x19 >> 9) + 200;
+        g_ShortyGate.angle = (s16)(g_SinTable[a & 0xFFF] * 0x7D >> 11);
         if (next - 0xC00 > 0xFFF) {
-            g_ShortyGatePhase = 0xC00;
-            g_ShortyGateState = 1;
-            g_ShortyGateDone = 0;
-            g_ShortyGateDelay = 0x60;
+            g_ShortyGate.phase = 0xC00;
+            g_ShortyGate.state = 1;
+            g_ShortyGate.done = 0;
+            g_ShortyGate.delay = 0x60;
             g_ShortyGateSwingOn = 0;
         }
     }
 draw:
     n = &g_StageObject->node[11];
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixX(g_ShortyGateAngle + 0x180, n->local);
+    RotMatrixX(g_ShortyGate.angle + 0x180, n->local);
     n = &g_StageObject->node[12];
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixX(-0x180 - g_ShortyGateAngle, n->local);
+    RotMatrixX(-0x180 - g_ShortyGate.angle, n->local);
     n = &g_StageObject->node[13];
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixX(g_ShortyGateLift, n->local);
+    RotMatrixX(g_ShortyGate.lift, n->local);
 }
 
 /* 801DD400 */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 9 words, 8 bytes longer. */
 void ShortyFx_InitDoors(void)
 {
-    g_ShortyDoorAngle = 0;
-    g_ShortyDoorPhase = 0;
-    g_ShortyDoorHold = 0;
-    g_ShortyDoorState = 0;
+    g_ShortyDoor.angle = 0;
+    g_ShortyDoor.phase = 0;
+    g_ShortyDoor.hold = 0;
+    g_ShortyDoor.state = 0;
 }
 
 /* 801DD41C: the finale doors (nodes 29 and 24) open to sin(phase)/4 (phase 0 -> 0x400: a quarter turn), hold 500
@@ -614,42 +601,42 @@ void ShortyFx_Doors(void)
 {
     StageNode *n;
 
-    if (g_ShortyDoorState == 1) {
-        u32 a = g_ShortyDoorPhase;
+    if (g_ShortyDoor.state == 1) {
+        u32 a = g_ShortyDoor.phase;
         s16 next = a + g_FrameStep * 8;
-        g_ShortyDoorPhase = next;
-        g_ShortyDoorAngle = g_SinTable[a & 0xFFF] >> 2;
+        g_ShortyDoor.phase = next;
+        g_ShortyDoor.angle = g_SinTable[a & 0xFFF] >> 2;
         if (next > 0x3FF) {
-            g_ShortyDoorHold = 500;
-            g_ShortyDoorState = 2;
+            g_ShortyDoor.hold = 500;
+            g_ShortyDoor.state = 2;
         }
-    } else if (g_ShortyDoorState < 2) {
-        if (g_ShortyDoorState == 0) {
+    } else if (g_ShortyDoor.state < 2) {
+        if (g_ShortyDoor.state == 0) {
             Sfx_Play(0x5501, -1, -1, -1);
-            g_ShortyDoorState = 1;
+            g_ShortyDoor.state = 1;
         }
-    } else if (g_ShortyDoorState == 2) {
-        s16 h = g_ShortyDoorHold - (g_FrameStep & 0xFFFF);
-        g_ShortyDoorHold = h;
+    } else if (g_ShortyDoor.state == 2) {
+        s16 h = g_ShortyDoor.hold - (g_FrameStep & 0xFFFF);
+        g_ShortyDoor.hold = h;
         if (h < 1)
-            g_ShortyDoorState = 3;
-    } else if (g_ShortyDoorState == 3) {
-        u32 a = g_ShortyDoorPhase;
+            g_ShortyDoor.state = 3;
+    } else if (g_ShortyDoor.state == 3) {
+        u32 a = g_ShortyDoor.phase;
         s16 next = a + g_FrameStep * 8;
-        g_ShortyDoorPhase = next;
-        g_ShortyDoorAngle = g_SinTable[a & 0xFFF] >> 2;
+        g_ShortyDoor.phase = next;
+        g_ShortyDoor.angle = g_SinTable[a & 0xFFF] >> 2;
         if (next > 0x7FF) {
-            g_ShortyDoorPhase = 0;
+            g_ShortyDoor.phase = 0;
             g_ShortyFinaleOn = 0;
-            g_ShortyDoorState = 0;
+            g_ShortyDoor.state = 0;
         }
     }
     n = &g_StageObject->node[29];
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixY(g_ShortyDoorAngle, n->local);
+    RotMatrixY(g_ShortyDoor.angle, n->local);
     n = &g_StageObject->node[24];
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixY(-g_ShortyDoorAngle, n->local);
+    RotMatrixY(-g_ShortyDoor.angle, n->local);
 }
 
 /* ============================================================================================================ */
@@ -659,7 +646,7 @@ void ShortyStrip_DrawRigged(ShortyStrip *s)
 {
     s32 sxy[18], sz[18];
     MATRIX view, m;
-    s32 i;
+    s16 i;
 
     m = g_IdentityMatrix;                   /* the copy covers the 3x3 part (+0x00..+0x13) */
     view = g_CameraView;
@@ -672,7 +659,7 @@ void ShortyStrip_DrawRigged(ShortyStrip *s)
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     PointList_Project(s->pt, sxy, sz, 18);
-    for (i = 0; i < s->rows; i = (s16)(i + 1)) {
+    for (i = 0; i < s->rows; i++) {
         POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
         ShortyRect *r;
         s32 dv = (s16)(i * s->vstep);
@@ -683,17 +670,17 @@ void ShortyStrip_DrawRigged(ShortyStrip *s)
         g_PrimNext += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = p->g0 = p->b0 = 0x80;
-        p->clut = g_TimRow55274.clut + s->clut * 0x40;
-        p->tpage = g_TimRow55274.tpage;
+        p->clut = g_StageSheets[1].clut + s->clut * 0x40;
+        p->tpage = g_StageSheets[1].tpage;
         r = &g_ShortyRects[s->rect];
-        p->u0 = g_TimRow55274.u + (u8)r->u;
-        p->v0 = g_TimRow55274.v + (u8)r->v + dv;
-        p->u1 = (u8)r->w + g_TimRow55274.u + (u8)r->u - 1;
-        p->v1 = g_TimRow55274.v + (u8)r->v + dv;
-        p->u2 = g_TimRow55274.u + (u8)r->u;
-        p->v2 = (u8)s->vstep + g_TimRow55274.v + (u8)r->v + dv;
-        p->u3 = (u8)r->w + g_TimRow55274.u + (u8)r->u - 1;
-        p->v3 = (u8)s->vstep + g_TimRow55274.v + (u8)r->v + dv;
+        p->u0 = g_StageSheets[1].u + (u8)r->u;
+        p->v0 = g_StageSheets[1].v + (u8)r->v + dv;
+        p->u1 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
+        p->v1 = g_StageSheets[1].v + (u8)r->v + dv;
+        p->u2 = g_StageSheets[1].u + (u8)r->u;
+        p->v2 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
+        p->u3 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
+        p->v3 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
         depth = ((sz[2 * i] + sz[2 * i + 3]) >> 3) - 0x60;
         if (depth < 0x1000) {
             *(s32 *)&p->x0 = sxy[2 * i];
@@ -710,12 +697,12 @@ void ShortyStrip_DrawRigged(ShortyStrip *s)
 void ShortyStrip_DrawWorld(ShortyStrip *s)
 {
     s32 sxy[18], sz[18];
-    s32 i;
+    s16 i;
 
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
     PointList_Project(s->pt, sxy, sz, 18);
-    for (i = 0; i < s->rows; i = (s16)(i + 1)) {
+    for (i = 0; i < s->rows; i++) {
         POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
         ShortyRect *r;
         s32 dv = (s16)(i * s->vstep);
@@ -730,17 +717,17 @@ void ShortyStrip_DrawWorld(ShortyStrip *s)
         p->r0 = c;
         p->g0 = c;
         p->b0 = c;
-        p->clut = g_TimRow55274.clut + s->clut * 0x40;
-        p->tpage = g_TimRow55274.tpage | 0x20;
+        p->clut = g_StageSheets[1].clut + s->clut * 0x40;
+        p->tpage = g_StageSheets[1].tpage | 0x20;
         r = &g_ShortyRects[s->rect];
-        p->u0 = g_TimRow55274.u + (u8)r->u;
-        p->v0 = g_TimRow55274.v + (u8)r->v + dv;
-        p->u1 = (u8)r->w + g_TimRow55274.u + (u8)r->u - 1;
-        p->v1 = g_TimRow55274.v + (u8)r->v + dv;
-        p->u2 = g_TimRow55274.u + (u8)r->u;
-        p->v2 = (u8)s->vstep + g_TimRow55274.v + (u8)r->v + dv;
-        p->u3 = (u8)r->w + g_TimRow55274.u + (u8)r->u - 1;
-        p->v3 = (u8)s->vstep + g_TimRow55274.v + (u8)r->v + dv;
+        p->u0 = g_StageSheets[1].u + (u8)r->u;
+        p->v0 = g_StageSheets[1].v + (u8)r->v + dv;
+        p->u1 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
+        p->v1 = g_StageSheets[1].v + (u8)r->v + dv;
+        p->u2 = g_StageSheets[1].u + (u8)r->u;
+        p->v2 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
+        p->u3 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
+        p->v3 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
         depth = ((sz[2 * i] + sz[2 * i + 3]) >> 3) - 0x60;
         if (depth < 0x1000) {
             *(s32 *)&p->x0 = sxy[2 * i];
@@ -755,14 +742,15 @@ void ShortyStrip_DrawWorld(ShortyStrip *s)
 /* 801E0C50: link n chain records (front/back pointers) and place them all at `start` */
 void ShortyChain_Link(ShortyLink *c, SVECTOR *start, s16 n)
 {
-    s32 i;
+    s16 i;
 
-    for (i = 0; i < n; i = (s16)(i + 1), c++) {
+    for (i = 0; i < n; i++) {
         c->front = i == 0 ? 0 : c - 1;
         c->back = i == n - 1 ? 0 : c + 1;
         c->pos.vx = start->vx;
         c->pos.vy = start->vy;
         c->pos.vz = start->vz;
+        c++;
     }
 }
 

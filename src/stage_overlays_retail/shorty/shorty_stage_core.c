@@ -86,7 +86,6 @@ extern s8 g_HypeShotLevel;              /* 8005FBBF */
 extern s8 g_HypeLevel;                  /* 8005FB70 */
 extern u8 g_8005FCA0;                   /* 8005FCA0 */
 extern u8 g_8005FBC4;                   /* 8005FBC4 */
-extern u8 g_StageTextureRows[];         /* 80055384 */
 extern s16 g_RenderSeed;                /* 80051000 */
 
 /* other routines of this overlay */
@@ -341,9 +340,9 @@ void ShortyStage_SetupNodes(void)
 {
     StageRecordHead *st = g_StageObject;
     VECTOR scale;
-    s32 i;
+    s16 i;
 
-    for (i = 0; i < st->nodes; i = (s16)(i + 1)) {
+    for (i = 0; i < st->nodes; i++) {
         if ((u32)(i - 20) >= 2) {
             st->ot_bias[i] = 0x200;
             if (i == 0)
@@ -353,7 +352,7 @@ void ShortyStage_SetupNodes(void)
             st->ot_bias[31] -= 200;
     }
     scale = g_ShortyNodeScale;
-    for (i = 0; i < g_StageObject->nodes; i = (s16)(i + 1)) {
+    for (i = 0; i < g_StageObject->nodes; i++) {
         if ((u32)(i - 20) >= 2 && i != 0) {
             StageNode *n = &g_StageObject->node[i];
             Node_RotMatrix(&n->rot, n->local);
@@ -390,20 +389,20 @@ void ShortyStage_SetupNodes(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 117 words, 12 bytes shorter. */
 void ShortyStage_SetNodeFlags(s32 tunnel)
 {
-    s32 i;
+    s16 i;
 
     if ((s8)tunnel == 0) {
-        for (i = 0; i <= g_StageObject->nodes; i = (s16)(i + 1)) {
+        for (i = 0; i <= g_StageObject->nodes; i++) {
             if ((u32)(i - 20) >= 2)
                 g_StageObject->draw[i] = 1;
             if (i == 31)
                 g_StageObject->draw[31] = 0;
         }
     } else if ((s8)tunnel == 1) {
-        for (i = 0; i <= g_StageObject->nodes; i = (s16)(i + 1))
+        for (i = 0; i <= g_StageObject->nodes; i++)
             if ((u32)(i - 20) >= 2)
                 g_StageObject->draw[i] = 0;
-        for (i = 0; i < 11; i = (s16)(i + 1))
+        for (i = 0; i < 11; i++)
             g_StageObject->draw[g_ShortyTunnelNodes[i]] = 1;
     }
     if (g_GameType == 4) {
@@ -474,16 +473,16 @@ void ShortyStage_ScrollTextures(s32 on)
     }
     if ((s8)on == 0)
         g_ShortyScrollRow = 0;
-    r.x = *(s16 *)&g_StageTextureRows[0];                       /* 80055384 */
-    r.y = *(s16 *)&g_StageTextureRows[2] + g_ShortyScrollRow;
+    r.x = g_StageSheets[6].clut_rect.x;                       /* 80055384 */
+    r.y = g_StageSheets[6].clut_rect.y + g_ShortyScrollRow;
     r.w = 16;
     r.h = 1;
-    MoveImage(&r, *(s16 *)0x800552C4, *(s16 *)0x800552C6 + 6);
-    r.x = *(s16 *)&g_StageTextureRows[0x30];                    /* 800553B4 */
-    r.y = *(s16 *)&g_StageTextureRows[0x32] + g_ShortyScrollRow;
+    MoveImage(&r, g_StageSheets[2].clut_rect.x, g_StageSheets[2].clut_rect.y + 6);
+    r.x = g_StageSheets[7].clut_rect.x;                    /* 800553B4 */
+    r.y = g_StageSheets[7].clut_rect.y + g_ShortyScrollRow;
     r.w = 16;
     r.h = 1;
-    MoveImage(&r, *(s16 *)0x800552F4, *(s16 *)0x800552F6 + 5);
+    MoveImage(&r, g_StageSheets[3].clut_rect.x, g_StageSheets[3].clut_rect.y + 5);
 }
 
 /* ============================================================================================================ */
