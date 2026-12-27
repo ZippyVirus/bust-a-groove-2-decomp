@@ -1,3 +1,5 @@
+STATUS: DONE
+
 # Byte-exact character overlays, first batch (PROGRESS)
 
 Byte match: Character overlays 47/50 (2026-12-26; baseline 7/50 at base 3e9a275)
