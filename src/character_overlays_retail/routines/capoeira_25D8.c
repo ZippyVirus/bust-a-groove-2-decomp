@@ -27,7 +27,6 @@ extern s8 g_CapoColour[3];             /* ovl+0x3EA4 (P1 801D03B4, P2 801D7A08) 
 
 #define CAPOEIRA 10                    /* his character id: row 10 of the texture slots */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 76 words, 40 bytes shorter. */
 void Capoeira_PaletteEvent(u8 *chr, int arg)
 {
     s16 code = arg;                    /* retail: sll 16 / sra 16 of a1 */
@@ -35,26 +34,27 @@ void Capoeira_PaletteEvent(u8 *chr, int arg)
     RECT r;
     int i;
 
-    if (code == 2000) {
+    switch (code) {
+    case 2000:
         g_CapoCycleOn = 1;
         g_CapoColour[0] = 0x1F;
         g_CapoColour[1] = 0x1E;
         g_CapoColour[2] = 0x13;
-        return;
+        break;
+    case 2001:
+        g_CapoCycleOn = 0;
+        g_CapoColour[0] = 0x1F;
+        g_CapoColour[1] = 0x1E;
+        g_CapoColour[2] = 0x13;
+        for (i = 1; i < 16; i++)
+            g_CapoClut[i] = g_CapoColour[0] | g_CapoColour[1] << 5 | g_CapoColour[2] << 10;
+        g_CapoClut[0] = 0;
+        t = CharTexSlots[chr[5]][CAPOEIRA];
+        r.x = t->clut_x;
+        r.y = t->clut_y;
+        r.w = 16;
+        r.h = 1;
+        LoadImage(&r, g_CapoClut);
+        break;
     }
-    if (code != 2001)
-        return;
-    g_CapoCycleOn = 0;
-    g_CapoColour[0] = 0x1F;
-    g_CapoColour[1] = 0x1E;
-    g_CapoColour[2] = 0x13;
-    for (i = 1; i < 16; i++)
-        g_CapoClut[i] = 0x1F | 0x1E << 5 | 0x13 << 10;   /* the constants the colour bytes were set to */
-    g_CapoClut[0] = 0;
-    t = CharTexSlots[chr[5]][CAPOEIRA];
-    r.x = t->clut_x;
-    r.w = 16;
-    r.h = 1;
-    r.y = t->clut_y;
-    LoadImage(&r, g_CapoClut);
 }

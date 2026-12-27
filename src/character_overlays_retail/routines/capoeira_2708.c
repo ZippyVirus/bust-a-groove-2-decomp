@@ -29,13 +29,11 @@ extern s8 g_CapoColour[3];             /* ovl+0x3EA4 (P1 801D03B4, P2 801D7A08) 
 
 #define CAPOEIRA 10
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 21 of 77 words, 16 bytes shorter. */
 void Capoeira_PaletteCycle(u8 *chr)
 {
     TexSlot *t;
     RECT r;
     s8 old;
-    u16 c;
     int i;
 
     if (g_CapoCycleOn == 0)
@@ -50,16 +48,15 @@ void Capoeira_PaletteCycle(u8 *chr)
         g_CapoColour[1] = 0x1E;
         g_CapoColour[2] = 0x13;
     }
-    if (g_CapoColour[0] == old)
+    if (old == g_CapoColour[0])
         return;
-    c = g_CapoColour[0] | g_CapoColour[1] << 5 | g_CapoColour[2] << 10;
     for (i = 1; i < 16; i++)
-        g_CapoClut[i] = c;
+        g_CapoClut[i] = g_CapoColour[0] | g_CapoColour[1] << 5 | g_CapoColour[2] << 10;
     g_CapoClut[0] = 0;
     t = CharTexSlots[chr[5]][CAPOEIRA];
     r.x = t->clut_x;
+    r.y = t->clut_y;
     r.w = 16;
     r.h = 1;
-    r.y = t->clut_y;
     LoadImage(&r, g_CapoClut);
 }

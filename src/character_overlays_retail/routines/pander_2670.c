@@ -42,9 +42,9 @@ typedef struct PanderRing {            /* ovl+0x45E4 (ovl+0x27B4 draws it) */
 extern TexSlot *CharTexSlots[2][CHAR_ROWS];  /* 800548CC [side][character] */
 extern s16 g_SinTable[];               /* 8004F800 4096-step sine (Likely) */
 extern PanderRing g_PanderRing;        /* ovl+0x45E4 */
+extern s16 g_PanderAngle;              /* ovl+0x4632 */
 int MoveImage(RECT *r, int x, int y);  /* 800482F4 PsyQ libgpu */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 51 of 81 words, same size. */
 void Pander_RingStep(Actor *a)
 {
     TexSlot *t = CharTexSlots[a->side][CHAR_PANDER];
@@ -54,16 +54,16 @@ void Pander_RingStep(Actor *a)
     if (s->on != 1)
         return;
     r1.x = t->src_x + 0x28;
+    r1.y = t->src_y + 0x80;
     r1.w = 2;
     r1.h = 6;
-    r1.y = t->src_y + 0x80;
     r2.x = t->src_x + 0x28;
+    r2.y = t->src_y + 0x86;
     r2.w = 2;
     r2.h = 0x68;
-    r2.y = t->src_y + 0x86;
     MoveImage(&r1, t->src_x + 0x28, t->src_y + 0xE8);
     MoveImage(&r2, t->src_x + 0x28, t->src_y + 0x80);
-    s->bright = g_SinTable[(s->angle * 2) & 0xFFE] >> 5;
+    s->bright = (g_SinTable[(g_PanderAngle * 2) & 0xFFE] * 0x80) >> 12;
     s->x = a->x;
     s->y = a->y;
     s->z = a->z;
