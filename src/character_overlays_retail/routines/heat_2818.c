@@ -71,65 +71,63 @@ void SetTransMatrix(MATRIX *m);                  /* 80045FDC */
 void Heat_Ovl2B8C(int w, int h, int d, SVECTOR *pos, /* ovl+0x2B8C the glow sprite */
                   int u, int v, int h44, int sw, int sh, int h46, int scale, int mode, void *ot);
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 221 words, 20 bytes shorter. */
 void Heat_DrawHandGlow(Actor *actor)
 {
     ModelNode *hand = &actor->nodes[Heat_HandNode[5]];
-    TexSlot *tex;
-    HandGlow *g = &Heat_Glow;
+    TexSlot *tex = CharTexSlots[actor->side][CHAR_HEAT];
     MATRIX m;
     SVECTOR pos;
     u8 *stage;
     u8 bank, kind;
-    int scale, drawn;
+    int scale;
+    s16 drawn;
 
-    g->frame = (g_MatchTimer >> 1) & 7;
-    tex = CharTexSlots[actor->side][CHAR_HEAT];
+    Heat_Glow.frame = (g_MatchTimer >> 1) & 7;
     bank = ((g_Unk6EE80 >> 1) & 1) + 3;
-    switch (g->phase) {
+    switch (Heat_Glow.phase) {
     case 1:                                      /* grow */
-        g->alpha += g_FrameStep * 6;
-        g->size += g_FrameStep * 8;
-        if ((s16)g->size >= 0x80) {
-            g->size = 0x80;
-            g->phase++;
+        Heat_Glow.alpha += g_FrameStep * 6;
+        Heat_Glow.size += g_FrameStep * 8;
+        if ((s16)Heat_Glow.size >= 0x80) {
+            Heat_Glow.size = 0x80;
+            Heat_Glow.phase++;
         }
         break;
     case 2:                                      /* fade to 0x40 */
-        g->alpha -= g_FrameStep * 8;
-        if (g->alpha <= 0x40) {
-            g->alpha = 0x40;
-            g->phase++;
+        Heat_Glow.alpha -= g_FrameStep * 8;
+        if (Heat_Glow.alpha <= 0x40) {
+            Heat_Glow.alpha = 0x40;
+            Heat_Glow.phase++;
         }
         break;
     case 10:                                     /* shrink away */
-        g->alpha -= g_FrameStep * 4;
-        g->size -= g_FrameStep * 8;
-        if ((s16)g->size <= 0) {
-            g->size = 0;
-            g->alpha = 0;
-            g->phase = 0;
+        Heat_Glow.alpha -= g_FrameStep * 4;
+        Heat_Glow.size -= g_FrameStep * 8;
+        if ((s16)Heat_Glow.size <= 0) {
+            Heat_Glow.size = 0;
+            Heat_Glow.alpha = 0;
+            Heat_Glow.phase = 0;
         }
         break;
     }
-    ApplyMatrixSV(&hand->world, &Heat_GlowOffset, (SVECTOR *)g);
-    g->pos[0] += (u16)hand->world.t[0];
-    g->pos[1] += (u16)hand->world.t[1];
-    g->pos[2] += (u16)hand->world.t[2];
+    ApplyMatrixSV(&hand->world, &Heat_GlowOffset, (SVECTOR *)&Heat_Glow);
+    Heat_Glow.pos[0] += (u16)hand->world.t[0];
+    Heat_Glow.pos[1] += (u16)hand->world.t[1];
+    Heat_Glow.pos[2] += (u16)hand->world.t[2];
     CompMatrix(&g_CameraMatrix, &actor->matrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    pos.vx = g->pos[0];
-    pos.vy = g->pos[1];
-    pos.vz = g->pos[2];
+    pos.vx = Heat_Glow.pos[0];
+    pos.vy = Heat_Glow.pos[1];
+    pos.vz = Heat_Glow.pos[2];
     stage = g_StageObject;
-    scale = (g->alpha * *(s16 *)(stage + 4)) >> 8;
+    scale = (Heat_Glow.alpha * *(s16 *)(stage + 4)) >> 8;
     drawn = scale;
     kind = stage[0];
     if (kind == 11 && actor->side != g_Stage11Side)
         drawn = (s16)(scale / 14);
     if (actor->scale_word != 0x1000)
-        drawn = (g->alpha * *(s16 *)(g_StageObject + 4)) >> 9;
-    Heat_Ovl2B8C((u8)g->size, (u8)g->size, (u8)g->size, &pos, (u8)(tex->u + g->frame * 32), (u8)(tex->v + 0xB4),
+        drawn = (Heat_Glow.alpha * *(s16 *)(g_StageObject + 4)) >> 9;
+    Heat_Ovl2B8C((u8)Heat_Glow.size, (u8)Heat_Glow.size, (u8)Heat_Glow.size, &pos, (u8)(tex->u + Heat_Glow.frame * 32), (u8)(tex->v + 0xB4),
                  (u16)(tex->h44 + bank * 64), 0x20, 0x40, tex->h46, drawn, 2, g_OrderingTable);
 }

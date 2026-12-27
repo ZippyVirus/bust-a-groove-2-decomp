@@ -43,15 +43,16 @@ extern Spark g_RoboSparks[32];         /* ovl+0x7350 (P1 801D3860, P2 801DAEB4) 
 
 #define ROBOZ_GOLD 11                  /* his character id: row 11 of the texture slots */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 105 words, 20 bytes shorter. */
 void RoboZGold_DrawSparks(u8 *chr)
 {
     TexSlot *t = CharTexSlots[chr[5]][ROBOZ_GOLD];
-    Spark *p = g_RoboSparks;
-    int i, u, v, size;
+    int i;
     SVECTOR pos;
 
-    for (i = 31; i >= 0; i--, p++) {
+    for (i = 0; i < 32; i++) {
+        Spark *p = &g_RoboSparks[i];
+        u8 u, v;
+        int size;
         if (p->active != 1)
             continue;
         if (++p->frame >= 4)
@@ -64,11 +65,11 @@ void RoboZGold_DrawSparks(u8 *chr)
         if (p->big) {
             v = 0x18;
             size = 0x20;
-            u = p->frame << 5;
+            u = p->frame * size;
         } else {
             v = 8;
             size = 0x10;
-            u = p->frame << 4;
+            u = p->frame * size;
         }
         pos.vx = p->x;
         pos.vy = p->y;
