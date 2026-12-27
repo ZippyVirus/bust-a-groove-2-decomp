@@ -24,13 +24,12 @@ typedef struct Actor {
 } Actor;
 
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
-#define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
+#define NODE_COPY(n, dst, src) ((n)[dst].word28 = (n)[src].word28, (n)[dst].shape = (n)[src].shape)
 
 void Capoeira_Event(Actor *actor, int event);  /* ovl+0x294C: switch on the event (0, 2, 5, ...) */
 void Capoeira_ResetVectors(void);                  /* ovl+0x104: clears a block of words and halfwords */
 void Capoeira_ResetFlag(Actor *actor);             /* ovl+0x25CC: clears one state byte (a0 passed, unused there) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 105 words, 4 bytes shorter. */
 void Capoeira_Setup(Actor *actor)
 {
     Node *n;

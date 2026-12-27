@@ -47,70 +47,73 @@ void Dancer_StartVibration(Actor *actor);        /* 800976AC (Game Flow) */
 void GameFlow_Event386(Actor *actor);            /* 800976D4 (Game Flow, empty in retail) */
 void GameFlow_Event387(Actor *actor);            /* 800976DC (Game Flow, empty in retail) */
 
-static void copy_cell(TexSlot *t, int cx)
-{
-    RECT r;
-    r.x = t->x + cx;
-    r.y = t->y;
-    r.w = 8;
-    r.h = 0x33;
-    MoveImage(&r, t->x + 4, t->y + 0x10);
-}
+/* the face: copy the cell at cx of the texture slot onto the displayed one, unless it is there already */
+#define FACE_CELL(n, cx) \
+    if (HustleKong_CellState != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_HUSTLE_KONG]; \
+        r.x = t->x + (cx); \
+        r.y = t->y; \
+        r.w = 8; \
+        r.h = 0x33; \
+        MoveImage(&r, t->x + 4, t->y + 0x10); \
+        HustleKong_CellState = (n); \
+    }
 
-#define TEX(a) CharTexSlots[(a)->side][CHAR_HUSTLE_KONG]
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 212 words, 124 bytes shorter. */
 void HustleKong_Event(Actor *actor, u32 event)
 {
     ModelNode *n = actor->nodes;
-    u8 sel;
+    TexSlot *t;
+    RECT r;
 
     switch (event) {
-    case 0:
-        HustleKong_CellState = 0xFF;
-        HustleKong_Event(actor, 0x65);
+    case 1:
+        n[14].link = &n[15];
+        HustleKong_ShownA = ACTOR_PART(actor)[13] = 15;
         break;
-    case 1: case 2: case 3:
-        n[14].link = &n[event == 1 ? 15 : event == 2 ? 19 : 21];
-        sel = event == 1 ? 0x0F : event == 2 ? 0x13 : 0x15;
-        ACTOR_PART(actor)[13] = sel;
-        HustleKong_ShownA = sel;
+    case 2:
+        n[14].link = &n[19];
+        HustleKong_ShownA = ACTOR_PART(actor)[13] = 19;
         break;
-    case 4: case 5: case 6:
-        n[17].link = &n[event == 4 ? 18 : event == 5 ? 20 : 22];
-        sel = event == 4 ? 0x12 : event == 5 ? 0x14 : 0x16;
-        ACTOR_PART(actor)[11] = sel;
-        HustleKong_ShownB = sel;
+    case 3:
+        n[14].link = &n[21];
+        HustleKong_ShownA = ACTOR_PART(actor)[13] = 21;
+        break;
+    case 4:
+        n[17].link = &n[18];
+        HustleKong_ShownB = ACTOR_PART(actor)[11] = 18;
+        break;
+    case 5:
+        n[17].link = &n[20];
+        HustleKong_ShownB = ACTOR_PART(actor)[11] = 20;
+        break;
+    case 6:
+        n[17].link = &n[22];
+        HustleKong_ShownB = ACTOR_PART(actor)[11] = 22;
         break;
     case 0x65:
-        if (HustleKong_CellState != 0) {
-            copy_cell(TEX(actor), 0x1E);
-            HustleKong_CellState = 0;
-        }
+        FACE_CELL(0, 0x1E)
         break;
     case 0x66:
-        if (HustleKong_CellState != 1) {
-            copy_cell(TEX(actor), 0x0E);
-            HustleKong_CellState = 1;
-        }
+        FACE_CELL(1, 0x0E)
         break;
     case 0x67:
-        if (HustleKong_CellState != 2) {
-            copy_cell(TEX(actor), 0x16);
-            HustleKong_CellState = 2;
-        }
+        FACE_CELL(2, 0x16)
         break;
     case 0x385:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             Dancer_StartVibration(actor);
         break;
     case 0x386:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event386(actor);
         break;
     case 0x387:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event387(actor);
+        break;
+    case 0:
+        HustleKong_CellState = 0xFF;
+        HustleKong_Event(actor, 0x65);
         break;
     }
 }

@@ -35,9 +35,8 @@ void KittyN_P2_Init1518(void);                     /* ovl+0xCE0 (P2 build: the P
 #define KittyN_Init1518 KittyN_P2_Init1518
 #endif
 
-#define COPY_POSE(n, d, s) do { (n)[d].pose_28 = (n)[s].pose_28; (n)[d].pose = (n)[s].pose; } while (0)
+#define COPY_POSE(n, d, s) ((n)[d].pose_28 = (n)[s].pose_28, (n)[d].pose = (n)[s].pose)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 103 words, 4 bytes shorter. */
 void KittyN_Setup(Actor *actor)
 {
     ModelNode *n;

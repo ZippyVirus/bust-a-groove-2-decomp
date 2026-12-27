@@ -27,7 +27,7 @@ typedef struct Actor {
 } Actor;
 
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
-#define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
+#define NODE_COPY(n, dst, src) ((n)[dst].word28 = (n)[src].word28, (n)[dst].shape = (n)[src].shape)
 
 extern u8 Kelly_NodeMap[20];                 /* ovl+0x6276: node indices for the loaded costume's model */
 void Kelly_Event(Actor *actor, int event);   /* ovl+0x3FE4: switch on the event (0, 5, 0x6A, ...) */

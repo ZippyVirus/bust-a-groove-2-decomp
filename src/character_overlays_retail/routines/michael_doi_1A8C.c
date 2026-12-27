@@ -51,67 +51,95 @@ extern u8 g_DoiHandB;                  /* ovl+0x2F7E */
 
 void MichaelDoi_Event(Actor *a, unsigned code);
 
-static void face_a(Actor *a, int frame)
-{
-    TexSlot *t = CharTexSlots[a->side][CHAR_DOI];
-    RECT r;
+/* the first face area: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define FACE_A(n) \
+    if (g_DoiFaceA != (n)) { \
+        t = CharTexSlots[a->side][CHAR_DOI]; \
+        r.x = t->src_x + (n) * 0x10; \
+        r.y = t->src_y; \
+        r.w = 0x10; \
+        r.h = 0x40; \
+        MoveImage(&r, t->page_x + 2, t->page_y + 8); \
+        g_DoiFaceA = (n); \
+    }
 
-    r.x = t->src_x + 0x10 * frame;
-    r.w = 0x10;
-    r.h = 0x40;
-    r.y = t->src_y;
-    MoveImage(&r, t->page_x + 2, t->page_y + 8);
-    g_DoiFaceA = frame;
-}
+/* the second face area: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define FACE_B(n) \
+    if (g_DoiFaceB != (n)) { \
+        t = CharTexSlots[a->side][CHAR_DOI]; \
+        r.x = t->src_x + (n) * 0x14; \
+        r.y = t->src_y + 0x40; \
+        r.w = 0x14; \
+        r.h = 0x30; \
+        MoveImage(&r, t->page_x, t->page_y + 0x58); \
+        g_DoiFaceB = (n); \
+    }
 
-static void face_b(Actor *a, int frame)
-{
-    TexSlot *t = CharTexSlots[a->side][CHAR_DOI];
-    RECT r;
-
-    r.x = t->src_x + 0x14 * frame;
-    r.w = 0x14;
-    r.h = 0x30;
-    r.y = t->src_y + 0x40;
-    MoveImage(&r, t->page_x, t->page_y + 0x58);
-    g_DoiFaceB = frame;
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 23 of 288 words, 364 bytes shorter. */
 void MichaelDoi_Event(Actor *a, unsigned code)
 {
     ModelNode *n = a->nodes;
 
+    TexSlot *t;
+    RECT r;
+
     switch (code) {
+    case 1:
+        n[17].child = &n[18];
+        g_DoiHandA = a->hand_a = 18;
+        break;
+    case 2:
+        n[17].child = &n[22];
+        g_DoiHandA = a->hand_a = 22;
+        break;
+    case 3:
+        n[17].child = &n[24];
+        g_DoiHandA = a->hand_a = 24;
+        break;
+    case 4:
+        n[20].child = &n[21];
+        g_DoiHandB = a->hand_b = 21;
+        break;
+    case 5:
+        n[20].child = &n[23];
+        g_DoiHandB = a->hand_b = 23;
+        break;
+    case 6:
+        n[20].child = &n[25];
+        g_DoiHandB = a->hand_b = 25;
+        break;
+    case 0x65:
+        FACE_A(0)
+        break;
+    case 0x66:
+        FACE_A(1)
+        break;
+    case 0x67:
+        FACE_A(2)
+        break;
+    case 0xC9:
+        FACE_B(0)
+        break;
+    case 0xCA:
+        FACE_B(1)
+        break;
+    case 0x385:
+        if (a->view == 0 && (g_GameType == 1 || g_GameType == 2))
+            Dancer_StartVibration(a);
+        break;
+    case 0x386:
+        if (a->view == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76D4(a);
+        break;
+    case 0x387:
+        if (a->view == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76DC(a);
+        break;
     case 0:
         g_DoiFaceA = 0xFF;
         MichaelDoi_Event(a, 1);
         MichaelDoi_Event(a, 4);
         MichaelDoi_Event(a, 0x65);
         MichaelDoi_Event(a, 0xC9);
-        break;
-    case 1: n[17].child = &n[18]; a->hand_a = g_DoiHandA = 18; break;
-    case 2: n[17].child = &n[22]; a->hand_a = g_DoiHandA = 22; break;
-    case 3: n[17].child = &n[24]; a->hand_a = g_DoiHandA = 24; break;
-    case 4: n[20].child = &n[21]; a->hand_b = g_DoiHandB = 21; break;
-    case 5: n[20].child = &n[23]; a->hand_b = g_DoiHandB = 23; break;
-    case 6: n[20].child = &n[25]; a->hand_b = g_DoiHandB = 25; break;
-    case 0x65: if (g_DoiFaceA != 0) face_a(a, 0); break;
-    case 0x66: if (g_DoiFaceA != 1) face_a(a, 1); break;
-    case 0x67: if (g_DoiFaceA != 2) face_a(a, 2); break;
-    case 0xC9: if (g_DoiFaceB != 0) face_b(a, 0); break;
-    case 0xCA: if (g_DoiFaceB != 1) face_b(a, 1); break;
-    case 0x385:
-        if (a->view == 0 && (unsigned)(g_GameType - 1) < 2)
-            Dancer_StartVibration(a);
-        break;
-    case 0x386:
-        if (a->view == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76D4(a);
-        break;
-    case 0x387:
-        if (a->view == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76DC(a);
         break;
     }
 }

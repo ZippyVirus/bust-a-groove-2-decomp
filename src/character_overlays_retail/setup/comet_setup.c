@@ -33,7 +33,7 @@ void Comet_Event(Actor *actor, int flag);    /* ovl+0x3D50 (shape as Columbo_Eve
 void Comet_InitProps(Actor *actor, int which);  /* ovl+0x47EC (calls ovl+0x3D50 twice) */
 void Comet_InitA4(Actor *actor);                /* ovl+0xA4 */
 
-#define COPY_POSE(n, d, s) do { (n)[d].pose_28 = (n)[s].pose_28; (n)[d].pose = (n)[s].pose; } while (0)
+#define COPY_POSE(n, d, s) ((n)[d].pose_28 = (n)[s].pose_28, (n)[d].pose = (n)[s].pose)
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 491 words, 160 bytes shorter. */
 void Comet_Setup(Actor *actor)

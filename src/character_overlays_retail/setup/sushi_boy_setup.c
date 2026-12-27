@@ -25,7 +25,7 @@ typedef struct Actor {
 } Actor;
 
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
-#define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
+#define NODE_COPY(n, dst, src) ((n)[dst].word28 = (n)[src].word28, (n)[dst].shape = (n)[src].shape)
 
 void Sushi_Event(Actor *actor, int event);   /* ovl+0x3E64: switch on the event (0, 1, 4, 0x65..0x67, 0xC9, ...) */
 void Sushi_PropState(Actor *actor, int cmd);     /* ovl+0x4314: -1 clears its three state bytes, 1 starts */
@@ -33,7 +33,6 @@ void Sushi_InitEffects(Actor *actor);            /* ovl+0x4FC: clears the effect
 void Sushi_PlaceProps(Actor *actor);             /* ovl+0x4: reads node 0's world matrix (+0x2C) */
 extern u8 Sushi_StateByte;                       /* ovl+0x5472: set to 0xFF here (use not traced) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 67 words, 8 bytes longer. */
 void SushiBoy_Setup(Actor *actor)
 {
     Node *n;
