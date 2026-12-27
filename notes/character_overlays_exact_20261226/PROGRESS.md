@@ -3,7 +3,8 @@
 Byte match: Character overlays 47/50 (2026-12-26; baseline 7/50 at base 3e9a275)
 
 Branch `dev/character-overlays-exact-20261226`. Retail listing: Ghidra project `CharOvlExact` (task-owned, 19 untouched overlay
-bodies from BUST2.BIN, port 64985, PID 13908), read through the Ghidra MCP server.
+bodies from BUST2.BIN, port 64985, PID 13908), read through the Ghidra MCP server. Closed on
+2026-12-26 and its project and two helper files removed.
 
 The chat helper server named in the brief is not available in this session.
 
