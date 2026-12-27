@@ -37,46 +37,52 @@ void GameFlow_Event386(Actor *actor);            /* 800976D4 (Game Flow, empty i
 void GameFlow_Event387(Actor *actor);            /* 800976DC (Game Flow, empty in retail) */
 void McLoad_Ovl2664(Actor *actor, int event);    /* ovl+0x2664 */
 
-static void copy_cell(TexSlot *t, int cx)
-{
-    RECT r;
-    r.x = t->x + cx;
-    r.y = t->y + 4;
-    r.w = 12;
-    r.h = 0x54;
-    MoveImage(&r, t->x + 2, t->y + 4);
-}
+/* the face cell: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define FACE_CELL(n) \
+    if (McLoad_CellState != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_MCLOAD]; \
+        r.x = t->x + 0x12 + (n) * 0x10; \
+        r.y = t->y + 4; \
+        r.w = 12; \
+        r.h = 0x54; \
+        MoveImage(&r, t->x + 2, t->y + 4); \
+        McLoad_CellState = (n); \
+    }
 
-#define TEX(a) CharTexSlots[(a)->side][CHAR_MCLOAD]
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 174 words, 288 bytes shorter. */
 void McLoad_Event(Actor *actor, u32 event)
 {
+    TexSlot *t;
+    RECT r;
+
     switch (event) {
-    case 0:
-        McLoad_CellState = 0xFF;
-        McLoad_Event(actor, 0x65);
+    case 0x65:
+        FACE_CELL(0)
         break;
-    case 0x65: case 0x66: case 0x67:
-        if (McLoad_CellState != event - 0x65) {
-            copy_cell(TEX(actor), 0x12 + (event - 0x65) * 0x10);
-            McLoad_CellState = event - 0x65;
-        }
+    case 0x66:
+        FACE_CELL(1)
+        break;
+    case 0x67:
+        FACE_CELL(2)
         break;
     case 0x385:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             Dancer_StartVibration(actor);
         break;
     case 0x386:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event386(actor);
         break;
     case 0x387:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event387(actor);
         break;
-    case 0xA28: case 0xA29:
+    case 0xA28:
+    case 0xA29:
         McLoad_Ovl2664(actor, (s16)event);
+        break;
+    case 0:
+        McLoad_CellState = 0xFF;
+        McLoad_Event(actor, 0x65);
         break;
     }
 }

@@ -19,17 +19,16 @@ extern TexSlot *CharTexSlots[2][CHAR_ROWS];  /* 800548CC [side][character] */
 int MoveImage(RECT *r, int x, int y);  /* 800482F4 PsyQ libgpu */
 
 extern u8 Strike_PalRowB[4];           /* ovl+0x3E14 row offset per selection (loaded data, 2 bytes in the file) */
-extern u8 Strike_HandSel[2];           /* ovl+0x3E18 selection shown, 0xFF = none (BSS) */
+extern u8 Strike_HandSelB;             /* ovl+0x3E19 selection shown, 0xFF = none (BSS); a variable of its own */
 
 #define STRIKE 1
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 45 words, 4 bytes longer. */
 void Strike_PaletteRowB(u8 *chr, int sel)
 {
     TexSlot *t;
     RECT r;
 
-    if (Strike_HandSel[1] == sel)
+    if (Strike_HandSelB == sel)
         return;
     t = CharTexSlots[chr[5]][STRIKE];
     r.x = t->clut_x;
@@ -37,5 +36,5 @@ void Strike_PaletteRowB(u8 *chr, int sel)
     r.w = 0x10;
     r.h = 1;
     MoveImage(&r, t->clut_x, t->clut_y + 9);
-    Strike_HandSel[1] = sel;
+    Strike_HandSelB = sel;
 }

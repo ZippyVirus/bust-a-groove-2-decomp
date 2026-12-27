@@ -36,7 +36,10 @@ typedef struct TexSlot {
 
 extern TexSlot *CharTexSlots[2][CHAR_ROWS];      /* 800548CC [side][character] */
 extern u16 g_GameType;                           /* 8005E6A4 */
-extern u8 Shorty_CellState[4];                   /* ovl+0x52E0 */
+extern u8 Shorty_CellA;                          /* ovl+0x52E0 cell shown, 0xFF = none */
+extern u8 Shorty_CellB;                          /* ovl+0x52E1 */
+extern u8 Shorty_CellC;                          /* ovl+0x52E2 */
+extern u8 Shorty_CellD;                          /* ovl+0x52E3 */
 extern u8 Shorty_Ovl5390;                        /* ovl+0x5390 */
 
 void MoveImage(RECT *r, int x, int y);           /* 800482F4 */
@@ -48,74 +51,97 @@ void Shorty_Ovl23C4(Actor *actor);               /* ovl+0x23C4 */
 
 #define NODE_WORD(n, off) (*(u32 *)((n) + (off)))
 
-/* MoveImage of the w x h sheet cell at (+cx, +cy) to the displayed position (+tx, +ty) */
-static void copy_cell(TexSlot *t, int cx, int cy, int w, int h, int tx, int ty)
-{
-    RECT r;
-    r.x = t->sx + cx;
-    r.y = t->sy + cy;
-    r.w = w;
-    r.h = h;
-    MoveImage(&r, t->dx + tx, t->dy + ty);
-}
+/* cell A: copy frame n onto the displayed place, unless it is there already */
+#define CELL_A(n) \
+    if (Shorty_CellA != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_SHORTY]; \
+        r.x = t->sx + (n) * 10; \
+        r.y = t->sy; \
+        r.w = 10; \
+        r.h = 0x38; \
+        MoveImage(&r, t->dx + 2, t->dy + 0x10); \
+        Shorty_CellA = (n); \
+    }
 
-/* the third cell: its target depends on the costume */
-static void copy_cell3(Actor *actor, TexSlot *t, int cx)
-{
-    RECT r;
-    r.x = t->sx + cx;
-    r.y = t->sy + 0x58;
-    r.w = 4;
-    r.h = 0x1C;
-    if (actor->costume == 0)
-        MoveImage(&r, t->dx + 0x24, t->dy + 0x68);
-    else
-        MoveImage(&r, t->dx + 2, t->dy + 0xC0);
-}
+/* cell B: copy frame n onto the displayed place, unless it is there already */
+#define CELL_B(n) \
+    if (Shorty_CellB != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_SHORTY]; \
+        r.x = t->sx + (n) * 10; \
+        r.y = t->sy; \
+        r.w = 10; \
+        r.h = 0x38; \
+        MoveImage(&r, t->dx + 2, t->dy + 0x58); \
+        Shorty_CellB = (n); \
+    }
 
-#define TEX(a) CharTexSlots[(a)->side][CHAR_SHORTY]
+/* cell C: its place depends on the costume */
+#define CELL_C(n) \
+    if (Shorty_CellC != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_SHORTY]; \
+        r.x = t->sx + (n) * 4; \
+        r.y = t->sy + 0x58; \
+        r.w = 4; \
+        r.h = 0x1C; \
+        if (actor->costume == 0) \
+            MoveImage(&r, t->dx + 0x24, t->dy + 0x68); \
+        else \
+            MoveImage(&r, t->dx + 2, t->dy + 0xC0); \
+        Shorty_CellC = (n); \
+    }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 558 words, 1096 bytes shorter. */
+/* cell D */
+#define CELL_D(n) \
+    if (Shorty_CellD != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_SHORTY]; \
+        r.x = t->sx + (n) * 12; \
+        r.y = t->sy + 0x38; \
+        r.w = 12; \
+        r.h = 0x20; \
+        MoveImage(&r, t->dx + 2, t->dy + 0x98); \
+        Shorty_CellD = (n); \
+    }
+
 void Shorty_Event(Actor *actor, u32 event)
 {
     u8 *n = actor->nodes;
 
+    TexSlot *t;
+    RECT r;
+
     switch (event) {
-    case 0:
-        Shorty_CellState[0] = 0xFF;
-        Shorty_CellState[1] = 0xFF;
-        Shorty_CellState[2] = 0xFF;
-        Shorty_CellState[3] = 0xFF;
-        Shorty_Event(actor, 0x65);
-        Shorty_Event(actor, 0x68);
-        Shorty_Event(actor, 0x6B);
-        Shorty_Event(actor, 0xC9);
-        Shorty_Event(actor, 0x12D);
-        Shorty_Event(actor, 0x5DD);
+    case 0x65:
+        CELL_A(0)
         break;
-    case 0x65: case 0x66: case 0x67:
-        if (Shorty_CellState[0] != event - 0x65) {
-            copy_cell(TEX(actor), (event - 0x65) * 0x0A, 0, 10, 0x38, 2, 0x10);
-            Shorty_CellState[0] = event - 0x65;
-        }
+    case 0x66:
+        CELL_A(1)
         break;
-    case 0x68: case 0x69: case 0x6A:
-        if (Shorty_CellState[1] != event - 0x68) {
-            copy_cell(TEX(actor), (event - 0x68) * 0x0A, 0, 10, 0x38, 2, 0x58);
-            Shorty_CellState[1] = event - 0x68;
-        }
+    case 0x67:
+        CELL_A(2)
         break;
-    case 0x6B: case 0x6C: case 0x6D:
-        if (Shorty_CellState[2] != event - 0x6B) {
-            copy_cell3(actor, TEX(actor), (event - 0x6B) * 4);
-            Shorty_CellState[2] = event - 0x6B;
-        }
+    case 0x68:
+        CELL_B(0)
         break;
-    case 0xC9: case 0xCA:
-        if (Shorty_CellState[3] != event - 0xC9) {
-            copy_cell(TEX(actor), (event - 0xC9) * 0x0C, 0x38, 12, 0x20, 2, 0x98);
-            Shorty_CellState[3] = event - 0xC9;
-        }
+    case 0x69:
+        CELL_B(1)
+        break;
+    case 0x6A:
+        CELL_B(2)
+        break;
+    case 0x6B:
+        CELL_C(0)
+        break;
+    case 0x6C:
+        CELL_C(1)
+        break;
+    case 0x6D:
+        CELL_C(2)
+        break;
+    case 0xC9:
+        CELL_D(0)
+        break;
+    case 0xCA:
+        CELL_D(1)
         break;
     case 0x12D:
         Shorty_Ovl5390 = 0;
@@ -130,15 +156,15 @@ void Shorty_Event(Actor *actor, u32 event)
         Shorty_Ovl31C0(actor, 3);
         break;
     case 0x385:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             Dancer_StartVibration(actor);
         break;
     case 0x386:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event386(actor);
         break;
     case 0x387:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event387(actor);
         break;
     case 0x5DC:
@@ -161,6 +187,18 @@ void Shorty_Event(Actor *actor, u32 event)
             NODE_WORD(n, 0x8D8) = 0;
             NODE_WORD(n, 0x1800) = 0;
         }
+        break;
+    case 0:
+        Shorty_CellA = 0xFF;
+        Shorty_CellB = 0xFF;
+        Shorty_CellC = 0xFF;
+        Shorty_CellD = 0xFF;
+        Shorty_Event(actor, 0x65);
+        Shorty_Event(actor, 0x68);
+        Shorty_Event(actor, 0x6B);
+        Shorty_Event(actor, 0xC9);
+        Shorty_Event(actor, 0x12D);
+        Shorty_Event(actor, 0x5DD);
         break;
     }
 }

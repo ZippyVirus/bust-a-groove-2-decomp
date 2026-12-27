@@ -42,17 +42,18 @@ void Heat_Ovl0004(Actor *actor, void *record);   /* ovl+0x4 */
 void Heat_Ovl092C(int slot, int angle);          /* ovl+0x92C the projectile setup */
 void Stage11_Event(int code);                    /* 801E3C1C the Robo-Z Gold stage overlay */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 67 words, 4 bytes longer. */
 void Heat_StartFlame(Actor *actor, u32 param)
 {
-    FlameSlot *s = Heat_FlameSlots;
     s16 third;
     int i;
 
     Heat_Ovl0004(actor, Heat_Ovl4E60);
     Heat_TexSlot = CharTexSlots[actor->side][CHAR_HEAT];
     third = (s16)(param / 3);                    /* unsigned divide (multu 0xAAAAAAAB), kept as a short */
-    for (i = 0; i < 3; i++, s++) {
+    i = 0;
+    do {
+        FlameSlot *s = &Heat_FlameSlots[i];
+
         if (s->active == 0) {
             s->active = 1;
             s->h4 = 0;
@@ -65,7 +66,8 @@ void Heat_StartFlame(Actor *actor, u32 param)
             s->b11 = 0;
             break;
         }
-    }
+        i++;
+    } while (i < 3);
     if (*g_StageObject == 11)
         Stage11_Event(4);
 }

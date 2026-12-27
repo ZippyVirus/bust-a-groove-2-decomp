@@ -36,8 +36,9 @@ typedef struct Actor {
     u8 viewer;                         /* +0x07 nonzero in Dance View */
     u8 opaque8[0x20];
     Node *nodes;                       /* +0x28 */
+    u8 opaque2C[0x7BE];
+    u8 remap[0x20];                    /* +0x7EA node shown per part, indexed by node number - the first one; length Likely */
 } Actor;
-#define NODE_REMAP(a) ((u8 *)(a) + 0x7EA)   /* actor bytes indexed by node number - m[17] */
 
 #define CHAR_ROWS 19
 extern TexSlot *CharTexSlots[2][CHAR_ROWS];  /* 800548CC [side][character] */
@@ -55,51 +56,164 @@ extern u8 Kelly_FrameA;                /* ovl+0x626C frame shown, 0xFF = none (B
 extern u8 Kelly_FrameB;                /* ovl+0x626D */
 extern u8 Kelly_FrameC;                /* ovl+0x626E */
 extern u8 Kelly_Flag;                  /* ovl+0x6273 */
-extern u8 Kelly_Shown[2];              /* ovl+0x6274 node shown by each slot */
-extern u8 Kelly_NodeMap[20];           /* ovl+0x6276 */
+extern u8 Kelly_ShownA;                /* ovl+0x6274 node shown by each slot */
+extern u8 Kelly_ShownB;                /* ovl+0x6275 */
+extern u8 Kelly_Node0;             /* ovl+0x6276 */
+extern u8 Kelly_Node1;             /* ovl+0x6277 */
+extern u8 Kelly_Node2;             /* ovl+0x6278 */
+extern u8 Kelly_Node3;             /* ovl+0x6279 */
+extern u8 Kelly_Node4;             /* ovl+0x627A */
+extern u8 Kelly_Node5;             /* ovl+0x627B */
+extern u8 Kelly_Node6;             /* ovl+0x627C */
+extern u8 Kelly_Node7;             /* ovl+0x627D */
+extern u8 Kelly_Node8;             /* ovl+0x627E */
+extern u8 Kelly_Node9;             /* ovl+0x627F */
+extern u8 Kelly_Node10;            /* ovl+0x6280 */
+extern u8 Kelly_Node11;            /* ovl+0x6281 */
+extern u8 Kelly_Node12;            /* ovl+0x6282 */
+extern u8 Kelly_Node13;            /* ovl+0x6283 */
+extern u8 Kelly_Node14;            /* ovl+0x6284 */
+extern u8 Kelly_Node15;            /* ovl+0x6285 */
+extern u8 Kelly_Node16;            /* ovl+0x6286 */
+extern u8 Kelly_Node17;            /* ovl+0x6287 */
+extern u8 Kelly_Node18;            /* ovl+0x6288 */
+extern u8 Kelly_Node19;            /* ovl+0x6289 */
 
 #define KELLY 4
-#define M Kelly_NodeMap
 
-/* node M[s] draws node M[d]; the remap byte of node M[r] takes M[d] (retail re-reads every byte) */
-#define SHOW(s, d, r) \
-    (nodes[M[s]].shape = &nodes[M[d]], NODE_REMAP(a)[M[r] - M[17]] = M[d])
+/* node s draws node d; the remap byte of node r takes d (every byte is read again) */
+#define SHOW(shown, s, d, r) \
+    nodes[Kelly_Node##s].shape = &nodes[Kelly_Node##d]; \
+    a->remap[Kelly_Node##r - Kelly_Node17] = Kelly_Node##d; \
+    shown = Kelly_Node##d;
 
-static void strip(Actor *a, int y, int dx, int dy)
-{
-    TexSlot *t = CharTexSlots[a->side][KELLY];
-    RECT r;
-
-    r.x = t->src_x;
-    r.y = t->src_y + y;
-    r.w = 0x10;
-    r.h = 0x40;
-    MoveImage(&r, t->page_x + dx, t->page_y + dy);
-}
-
-static void strip_c(Actor *a, int y0, int y1)
-{
-    TexSlot *t = CharTexSlots[a->side][KELLY];
-    RECT r;
-
-    if (a->costume == 0) {
-        r.x = t->page_x;
-        r.y = t->page_y + y0;
-    } else {
-        r.x = t->page_x + 0x10;
-        r.y = t->page_y + y1;
+/* strip A: copy frame n onto the displayed place, unless it is there already */
+#define STRIP_A(n) \
+    if (Kelly_FrameA != (n)) { \
+        t = CharTexSlots[a->side][KELLY]; \
+        r.x = t->src_x; \
+        r.y = t->src_y + (n) * 0x40; \
+        r.w = 0x10; \
+        r.h = 0x40; \
+        MoveImage(&r, t->page_x, t->page_y); \
+        Kelly_FrameA = (n); \
     }
-    r.w = 0x10;
-    r.h = 0x28;
-    MoveImage(&r, t->page_x, t->page_y + 0x70);
-}
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 57 of 675 words, 788 bytes shorter. */
+/* strip B: copy frame n onto the displayed place, unless it is there already */
+#define STRIP_B(n) \
+    if (Kelly_FrameB != (n)) { \
+        t = CharTexSlots[a->side][KELLY]; \
+        r.x = t->src_x; \
+        r.y = t->src_y + (n) * 0x40; \
+        r.w = 0x10; \
+        r.h = 0x40; \
+        MoveImage(&r, t->page_x + 0x24, t->page_y + 0xC0); \
+        Kelly_FrameB = (n); \
+    }
+
+/* strip C: its source depends on the costume */
+#define STRIP_C(n) \
+    if (Kelly_FrameC != (n)) { \
+        t = CharTexSlots[a->side][KELLY]; \
+        if (a->costume == 0) { \
+            r.x = t->page_x; \
+            r.y = t->page_y + 0x98 + (n) * 0x28; \
+        } else { \
+            r.x = t->page_x + 0x10; \
+            r.y = t->page_y + 0xA0 + (n) * 0x28; \
+        } \
+        r.w = 0x10; \
+        r.h = 0x28; \
+        MoveImage(&r, t->page_x, t->page_y + 0x70); \
+        Kelly_FrameC = (n); \
+    }
+
 void Kelly_Event(Actor *a, unsigned code)
 {
     Node *nodes = a->nodes;
 
+    TexSlot *t;
+    RECT r;
+
     switch (code) {
+    case 1:
+        SHOW(Kelly_ShownA, 0, 1, 18)
+        break;
+    case 2:
+        SHOW(Kelly_ShownA, 0, 2, 18)
+        break;
+    case 3:
+        SHOW(Kelly_ShownA, 0, 3, 18)
+        break;
+    case 4:
+        SHOW(Kelly_ShownB, 4, 5, 19)
+        break;
+    case 5:
+        SHOW(Kelly_ShownB, 4, 6, 19)
+        break;
+    case 6:
+        SHOW(Kelly_ShownB, 4, 7, 19)
+        break;
+    case 0x12D:
+        Kelly_Flag = 0;
+        break;
+    case 0x12E:
+        Kelly_Flag = 1;
+        break;
+    case 0x12F:
+        Kelly_PropState(a, 2);
+        break;
+    case 0x130:
+        Kelly_PropState(a, 3);
+        break;
+    case 0x578:
+        SHOW(Kelly_ShownA, 0, 8, 18)
+        break;
+    case 0x579:
+        SHOW(Kelly_ShownA, 0, 9, 18)
+        break;
+    case 0x582:
+        Kelly_Ovl2814(a);
+        break;
+    case 0x583:
+        Kelly_ResetFlag(a);
+        break;
+    case 0x65:
+        STRIP_A(0)
+        break;
+    case 0x66:
+        STRIP_A(1)
+        break;
+    case 0x67:
+        STRIP_A(2)
+        break;
+    case 0x68:
+        STRIP_B(0)
+        break;
+    case 0x69:
+        STRIP_B(1)
+        break;
+    case 0x6A:
+        STRIP_B(2)
+        break;
+    case 0xC9:
+        STRIP_C(0)
+        break;
+    case 0xCA:
+        STRIP_C(1)
+        break;
+    case 0x385:
+        if (a->viewer == 0 && (g_GameType == 1 || g_GameType == 2))
+            Dancer_StartVibration(a);
+        break;
+    case 0x386:
+        if (a->viewer == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76D4(a);
+        break;
+    case 0x387:
+        if (a->viewer == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76DC(a);
+        break;
     case 0:
         Kelly_FrameA = 0xFF;
         Kelly_FrameB = 0xFF;
@@ -111,55 +225,5 @@ void Kelly_Event(Actor *a, unsigned code)
         Kelly_Event(a, 0xC9);
         Kelly_Event(a, 0x12D);
         break;
-    case 1: SHOW(0, 1, 18); Kelly_Shown[0] = M[1]; break;
-    case 2: SHOW(0, 2, 18); Kelly_Shown[0] = M[2]; break;
-    case 3: SHOW(0, 3, 18); Kelly_Shown[0] = M[3]; break;
-    case 0x578: SHOW(0, 8, 18); Kelly_Shown[0] = M[8]; break;
-    case 0x579: SHOW(0, 9, 18); Kelly_Shown[0] = M[9]; break;
-    case 4: SHOW(4, 5, 19); Kelly_Shown[1] = M[5]; break;
-    case 5: SHOW(4, 6, 19); Kelly_Shown[1] = M[6]; break;
-    case 6: SHOW(4, 7, 19); Kelly_Shown[1] = M[7]; break;
-    case 0x65:
-        if (Kelly_FrameA != 0) { strip(a, 0, 0, 0); Kelly_FrameA = 0; }
-        break;
-    case 0x66:
-        if (Kelly_FrameA != 1) { strip(a, 0x40, 0, 0); Kelly_FrameA = 1; }
-        break;
-    case 0x67:
-        if (Kelly_FrameA != 2) { strip(a, 0x80, 0, 0); Kelly_FrameA = 2; }
-        break;
-    case 0x68:
-        if (Kelly_FrameB != 0) { strip(a, 0, 0x24, 0xC0); Kelly_FrameB = 0; }
-        break;
-    case 0x69:
-        if (Kelly_FrameB != 1) { strip(a, 0x40, 0x24, 0xC0); Kelly_FrameB = 1; }
-        break;
-    case 0x6A:
-        if (Kelly_FrameB != 2) { strip(a, 0x80, 0x24, 0xC0); Kelly_FrameB = 2; }
-        break;
-    case 0xC9:
-        if (Kelly_FrameC != 0) { strip_c(a, 0x98, 0xA0); Kelly_FrameC = 0; }
-        break;
-    case 0xCA:
-        if (Kelly_FrameC != 1) { strip_c(a, 0xC0, 0xC8); Kelly_FrameC = 1; }
-        break;
-    case 0x12D: Kelly_Flag = 0; break;
-    case 0x12E: Kelly_Flag = 1; break;
-    case 0x12F: Kelly_PropState(a, 2); break;
-    case 0x130: Kelly_PropState(a, 3); break;
-    case 0x385:
-        if (a->viewer == 0 && (unsigned)(g_GameType - 1) < 2)
-            Dancer_StartVibration(a);
-        break;
-    case 0x386:
-        if (a->viewer == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76D4(a);
-        break;
-    case 0x387:
-        if (a->viewer == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76DC(a);
-        break;
-    case 0x582: Kelly_Ovl2814(a); break;
-    case 0x583: Kelly_ResetFlag(a); break;
     }
 }

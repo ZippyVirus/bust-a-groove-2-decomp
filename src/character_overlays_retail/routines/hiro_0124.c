@@ -13,13 +13,15 @@ typedef struct { s16 m[3][3]; s16 pad; int t[3]; } MATRIX;          /* PsyQ libg
 typedef struct { int vx, vy, vz, pad; } VECTOR;
 typedef struct { s16 x, y, w, h; } RECT;
 
+typedef struct Pose { u32 w[5]; } Pose;   /* a node's pose record (what the words hold: Unknown) */
+
 typedef struct ModelNode {
     u32 pose0[2];                   /* +0x00 */
     int scale[3];                   /* +0x08 node scale (4.12) */
     int pose14;                     /* +0x14 */
     int trans[3];                   /* +0x18 node translation */
     int pose24;                     /* +0x24 */
-    u32 *pose_src;                  /* +0x28 a record the pose block is copied from (5 words read here) */
+    Pose *pose_src;                 /* +0x28 a record the pose block is copied from (5 words read here) */
     MATRIX world;                   /* +0x2C world matrix (t = world position) */
     u8 opaque4C[0x4C];
     struct ModelNode *sibling;      /* +0x98 the node drawn next (the hand variants are switched through it) */
@@ -46,7 +48,7 @@ typedef struct CharTexSlot {        /* 0x90-byte records the CharTexSlots table 
 } CharTexSlot;
 
 typedef struct PropHold {           /* ovl+0x50C8: the prop as it was put away (event 0x713) */
-    u32 pose[5];                    /* +0x00 from the prop node's pose source */
+    Pose pose;                      /* +0x00 from the prop node's pose source */
     int pos[3];                     /* +0x14 the prop node's world position */
     u16 h20;                        /* +0x20 = low half of pos[1] */
     u16 h22;                        /* +0x22 */
@@ -54,7 +56,7 @@ typedef struct PropHold {           /* ovl+0x50C8: the prop as it was put away (
 } PropHold;
 
 typedef struct PropFlight {         /* ovl+0x50F8: the prop thrown from node 25 (events 0x71C / 0x71D) */
-    u32 pose[5];                    /* +0x00 from node 25's pose source */
+    Pose pose;                      /* +0x00 from node 25's pose source */
     int pos[3];                     /* +0x14 start position: node 25's matrix x offset vector, + its translation */
     u16 h20, h22, h24, pad26;       /* +0x20 cleared */
     u16 h28;                        /* +0x28 = low half of pos[1] */
@@ -85,15 +87,21 @@ int MoveImage(RECT *rect, int x, int y);          /* 800482F4 PsyQ libgpu */
 #define OVL_SIDE 0
 #endif
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 9 of 240 words, 24 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 57 differing rows, 28 bytes longer. One cause: retail copies the 5-word poses with
+ * a fixed instruction block (lw $t0-$t3, sw $t0-$t3, lw $t0, sw $t0) that no C assignment or memcpy gives, so the
+ * original had an assembler macro there. With that block in place of the two pose assignments, every other
+ * instruction of this source matches retail (checked in a scratch build). */
 void Hiro_PropEvent(Actor *actor, s16 event)
 {
     ModelNode *n = actor->nodes;
     ModelNode *prop;
     CharTexSlot *tex;
     PropFlight *f;
-    VECTOR v;
-    RECT r;
+    u16 *o;
+    union {                                     /* one stack slot serves both */
+        VECTOR v;
+        RECT r;
+    } u;
 
     switch (event) {
     case 0x712:                                   /* +0x184: take the prop out (drawn as node 18's sibling) */
@@ -107,14 +115,7 @@ void Hiro_PropEvent(Actor *actor, s16 event)
         prop = g_PropObjects[OVL_SIDE][0];
         if (g_GameType == 4)
             return;
-        {
-            u32 *s = prop->pose_src;
-            Hiro_PropHold.pose[0] = s[0];
-            Hiro_PropHold.pose[1] = s[1];
-            Hiro_PropHold.pose[2] = s[2];
-            Hiro_PropHold.pose[3] = s[3];
-            Hiro_PropHold.pose[4] = s[4];
-        }
+        Hiro_PropHold.pose = *prop->pose_src;
         Hiro_PropHold.pos[0] = prop->world.t[0];
         Hiro_PropHold.pos[1] = prop->world.t[1];
         Hiro_PropHold.pos[2] = prop->world.t[2];
@@ -124,7 +125,7 @@ void Hiro_PropEvent(Actor *actor, s16 event)
         n[18].sibling = 0;
         Hiro_PropHold.held = 1;
         Hiro_PropHold.h22 = 0;
-        Hiro_PropHold.h20 = (u16)Hiro_PropHold.pos[1];
+        Hiro_PropHold.h20 = Hiro_PropHold.pos[1];
         return;
     case 0x714:                                   /* +0x26C: back to full size at a fixed offset */
         prop = g_PropObjects[OVL_SIDE][0];
@@ -148,29 +149,23 @@ void Hiro_PropEvent(Actor *actor, s16 event)
         Hiro_Event(actor, 0x70B);
         prop = &g_PropObjects[OVL_SIDE][0][1];      /* the prop's node 1 */
         Copy32Bytes(&n[25].world, &n[12].world);
-        {
-            u32 *s = n[25].pose_src;
-            f->pose[0] = s[0];
-            f->pose[1] = s[1];
-            f->pose[2] = s[2];
-            f->pose[3] = s[3];
-            f->pose[4] = s[4];
-        }
-        ApplyMatrixLV(&n[25].world, &Hiro_FlightOffset, &v);
-        v.vx += n[25].world.t[0];
-        v.vy += n[25].world.t[1];
-        f->pos[1] = v.vy;
-        f->pos[0] = v.vx;
+        f->pose = *n[25].pose_src;
+        ApplyMatrixLV(&n[25].world, &Hiro_FlightOffset, &u.v);
+        u.v.vx += n[25].world.t[0];
+        u.v.vy += n[25].world.t[1];
+        u.v.vz += n[25].world.t[2];
+        f->pos[0] = u.v.vx;
+        f->pos[1] = u.v.vy;
+        f->pos[2] = u.v.vz;
         f->active = 1;
         f->started = 1;
         f->event = event;
         f->h2A = 0;
-        f->h20 = 0;
-        f->h22 = 0;
-        f->h24 = 0;
-        v.vz += n[25].world.t[2];
-        f->pos[2] = v.vz;
-        f->h28 = (u16)f->pos[1];
+        o = &f->h20;                            /* the three are one vector */
+        o[0] = 0;
+        o[1] = 0;
+        o[2] = 0;
+        f->h28 = f->pos[1];
         prop->scale[0] = 0x400;
         prop->scale[1] = 0x400;
         prop->scale[2] = 0x400;
@@ -185,16 +180,16 @@ void Hiro_PropEvent(Actor *actor, s16 event)
         if (Hiro_PropFlight.started == 0)
             return;
         tex = CharTexSlots[actor->side][HIRO];
-        r.x = tex->src88_x + 0x18;
-        r.w = 0x40;
-        r.h = 0x40;
-        r.y = tex->src88_y + 0x40;
-        MoveImage(&r, tex->dst28_x + 0x30, tex->dst28_y + 0xC0);
-        r.x = tex->src80_x;
-        r.w = 0x10;
-        r.h = 1;
-        r.y = tex->src80_y + 2;
-        MoveImage(&r, tex->dst20_x, tex->dst20_y + 0xB);
+        u.r.x = tex->src88_x + 0x18;
+        u.r.y = tex->src88_y + 0x40;
+        u.r.w = 0x40;
+        u.r.h = 0x40;
+        MoveImage(&u.r, tex->dst28_x + 0x30, tex->dst28_y + 0xC0);
+        u.r.x = tex->src80_x;
+        u.r.y = tex->src80_y + 2;
+        u.r.w = 0x10;
+        u.r.h = 1;
+        MoveImage(&u.r, tex->dst20_x, tex->dst20_y + 0xB);
         return;
     }
 }

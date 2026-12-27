@@ -66,42 +66,52 @@ extern SVECTOR g_ChichiLightOffset[2]; /* ovl+0x358C */
 extern Light g_ChichiLight[2];         /* ovl+0x47A0 */
 
 int MoveImage(RECT *r, int x, int y);  /* 800482F4 PsyQ libgpu */
-void ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);   /* 80045D7C */
+SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);   /* 80045D7C */
 void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);        /* 8004572C */
 void SetRotMatrix(MATRIX *m);          /* 80045F4C */
 void SetTransMatrix(MATRIX *m);        /* 80045FDC */
 void Sprite3D_DrawFT4(int r, int g, int b, SVECTOR *pos, int u, int v, int clut, int w, int h, /* 8002DDE4 */
                       int tpage, int scale, int mode, void *ot);
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 12 of 236 words, 88 bytes shorter. */
+/* one of the four palette-row copies (row `from` of the character's lines onto row `to`) */
+#define LINE(from, to) \
+    r.x = t->line_x; \
+    r.y = t->line_y + (from); \
+    r.w = 0x10; \
+    r.h = 1; \
+    MoveImage(&r, t->line_x, t->line_y + (to));
+
 void ChichiSally_DrawLight(Actor *a, int which)
 {
     s16 k = which;                     /* a short parameter: the callee sign-extends the low half */
     Light *l = &g_ChichiLight[k];
-    TexSlot *t;
+    TexSlot *t = CharTexSlots[a->side & 1][CHAR_CHICHI];
     RECT r;
     Actor *d;
     ModelNode *n;
     SVECTOR pos;
     MATRIX m;
-    int scale;
+    int size;
+    s16 scale;
 
     l->was_on = l->on;
-    t = CharTexSlots[a->side & 1][CHAR_CHICHI];
     if (((g_MatchTimer >> 4) & 7) == 0)
         l->on = 1;
     else
         l->on = 0;
     if (l->on != l->was_on) {
-        r.x = t->line_x;
-        r.w = 0x10;
-        r.h = 1;
         if (l->on) {
-            r.y = t->line_y + (k == 0 ? 6 : 7);
-            MoveImage(&r, t->line_x, t->line_y + (k == 0 ? 3 : 4));
+            if (k == 0) {
+                LINE(6, 3)
+            } else {
+                LINE(7, 4)
+            }
         } else {
-            r.y = t->line_y + (k == 0 ? 8 : 9);
-            MoveImage(&r, t->line_x, t->line_y + (k == 0 ? 3 : 4));
+            if (k == 0) {
+                LINE(8, 3)
+            } else {
+                LINE(9, 4)
+            }
         }
     }
     if (l->on) {
@@ -109,8 +119,7 @@ void ChichiSally_DrawLight(Actor *a, int which)
         if (l->level >= 0x80)
             l->level = 0x80;
     } else {
-        l->level -= g_FrameStep * 8;
-        if (l->level <= 0)
+        if ((l->level -= g_FrameStep * 8) <= 0)
             l->level = 0;
     }
     if (l->level <= 0)
@@ -121,8 +130,12 @@ void ChichiSally_DrawLight(Actor *a, int which)
     pos.vx += (u16)n->world.t[0];
     pos.vy += (u16)n->world.t[1];
     pos.vz += (u16)n->world.t[2];
-    scale = (((d->scale_a * d->scale_b) >> 12) * d->scale_c) >> 12;
-    scale = (scale * 3 << 14) >> 16;
+    size = d->scale_a;
+    size *= d->scale_b;
+    size >>= 12;
+    size *= d->scale_c;
+    size >>= 12;
+    scale = size * 3 >> 2;
     CompMatrix(&g_CameraMatrix, &g_DancerObjects[a->side & 1][k]->matrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);

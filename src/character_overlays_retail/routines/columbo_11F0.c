@@ -32,53 +32,51 @@ extern u8 g_ColumboFace;               /* ovl+0x2448 (P1 801CE958, P2 801D5FAC) 
 
 #define COLUMBO 12
 
-static void face(u8 *chr, int frame)
-{
-    TexSlot *t = CharTexSlots[chr[5]][COLUMBO];
-    RECT r;
+/* the face frame: copy frame n of the strip onto the displayed place, unless it is there already */
+#define FACE_FRAME(n) \
+    if (g_ColumboFace != (n)) { \
+        t = CharTexSlots[chr[5]][COLUMBO]; \
+        r.x = t->src_x + (n) * 4; \
+        r.y = t->src_y + 0x58; \
+        r.w = 4; \
+        r.h = 0x1C; \
+        if (chr[6] == 0) \
+            MoveImage(&r, t->page_x + 0x24, t->page_y + 0x68); \
+        else \
+            MoveImage(&r, t->page_x + 2, t->page_y + 0xC0); \
+        g_ColumboFace = (n); \
+    }
 
-    r.x = t->src_x + 4 * frame;
-    r.w = 4;
-    r.h = 0x1C;
-    r.y = t->src_y + 0x58;
-    if (chr[6] == 0)
-        MoveImage(&r, t->page_x + 0x24, t->page_y + 0x68);
-    else
-        MoveImage(&r, t->page_x + 2, t->page_y + 0xC0);
-    g_ColumboFace = frame;
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 215 words, 416 bytes shorter. */
 void Columbo_Event(u8 *chr, unsigned code)
 {
+    TexSlot *t;
+    RECT r;
+
     switch (code) {
-    case 0:
-        g_ColumboFace = 0xFF;
-        Columbo_Event(chr, 0x65);
-        break;
     case 0x65:
-        if (g_ColumboFace != 0)
-            face(chr, 0);
+        FACE_FRAME(0)
         break;
     case 0x66:
-        if (g_ColumboFace != 1)
-            face(chr, 1);
+        FACE_FRAME(1)
         break;
     case 0x67:
-        if (g_ColumboFace != 2)
-            face(chr, 2);
+        FACE_FRAME(2)
         break;
     case 0x385:
-        if (chr[7] == 0 && (unsigned)(g_GameType - 1) < 2)
+        if (chr[7] == 0 && (g_GameType == 1 || g_GameType == 2))
             Dancer_StartVibration(chr);
         break;
     case 0x386:
-        if (chr[7] == 0 && (unsigned)(g_GameType - 1) < 2)
+        if (chr[7] == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Empty76D4(chr);
         break;
     case 0x387:
-        if (chr[7] == 0 && (unsigned)(g_GameType - 1) < 2)
+        if (chr[7] == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Empty76DC(chr);
+        break;
+    case 0:
+        g_ColumboFace = 0xFF;
+        Columbo_Event(chr, 0x65);
         break;
     }
 }

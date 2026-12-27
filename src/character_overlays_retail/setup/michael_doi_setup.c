@@ -21,13 +21,12 @@ typedef struct Actor {
 } Actor;
 
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
-#define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
+#define NODE_COPY(n, dst, src) ((n)[dst].word28 = (n)[src].word28, (n)[dst].shape = (n)[src].shape)
 
 void Doi_Event(Actor *actor, int event);     /* ovl+0x1A8C: switch on the event (0, 3, 0x65, ...) */
 void Doi_PropState(Actor *actor, int cmd);       /* ovl+0x1F34: -1 clears its state bytes, 1 starts */
 void Doi_ResetVectors(void);                     /* ovl+0xE8: clears a block of halfword vectors */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 103 words, 4 bytes shorter. */
 void MichaelDoi_Setup(Actor *actor)
 {
     Node *n;

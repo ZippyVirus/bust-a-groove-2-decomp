@@ -29,7 +29,6 @@ int MoveImage(RECT *rect, int x, int y);          /* 800482F4 PsyQ libgpu */
 
 #define HIRO 8
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 57 words, 8 bytes shorter. */
 void Hiro_SmokeFrame(Actor *actor, int which)
 {
     CharTexSlot *tex;
@@ -38,15 +37,19 @@ void Hiro_SmokeFrame(Actor *actor, int which)
     if (Hiro_SmokeFrameShown == which)
         return;
     tex = CharTexSlots[actor->side][HIRO];
-    r.x = tex->dst20_x;
-    r.w = 0x10;
-    r.h = 1;
     if (actor->costume == 0) {
-        r.y = tex->dst20_y + 0xA + which;
+        r.x = tex->dst20_x;
+        r.y = (s16)(tex->dst20_y + 0xA) + which;
+        r.w = 0x10;
+        r.h = 1;
         MoveImage(&r, tex->dst20_x, tex->dst20_y + 2);
+        Hiro_SmokeFrameShown = which;
     } else {
-        r.y = tex->dst20_y + 9 + which;
+        r.x = tex->dst20_x;
+        r.y = (s16)(tex->dst20_y + 9) + which;
+        r.w = 0x10;
+        r.h = 1;
         MoveImage(&r, tex->dst20_x, tex->dst20_y + 8);
+        Hiro_SmokeFrameShown = which;
     }
-    Hiro_SmokeFrameShown = which;
 }

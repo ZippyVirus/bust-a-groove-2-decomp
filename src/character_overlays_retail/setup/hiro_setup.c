@@ -24,9 +24,8 @@ void Hiro_InitProps(Actor *actor, int which);   /* ovl+0x3D50 (calls ovl+0x3654 
 void Hiro_Init10B4(Actor *actor);               /* ovl+0x10B4 */
 void Hiro_Init58(Actor *actor);                 /* ovl+0x58 */
 
-#define COPY_POSE(n, d, s) do { (n)[d].pose_28 = (n)[s].pose_28; (n)[d].pose = (n)[s].pose; } while (0)
+#define COPY_POSE(n, d, s) ((n)[d].pose_28 = (n)[s].pose_28, (n)[d].pose = (n)[s].pose)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 174 words, 8 bytes shorter. */
 void Hiro_Setup(Actor *actor)
 {
     ModelNode *n;

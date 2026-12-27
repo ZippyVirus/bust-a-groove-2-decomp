@@ -38,7 +38,12 @@ typedef struct {                       /* eye (P1 801D2294) and target (801D22C4
 #define X(a) (*(s32 *)((a) + 0x810))
 #define Z(a) (*(s32 *)((a) + 0x818))
 
-extern u8 g_MatchSide[2][0x32];        /* 8005FC18 per-side judge record (+0x26 flags) */
+typedef struct {                       /* per-side judge record, 0x32 bytes */
+    u8 opaque0[0x26];
+    u16 flags;                         /* +0x26 bit 0 picks the camera angle */
+    u8 opaque28[0xA];
+} MatchSide;
+extern MatchSide g_MatchSide[2];       /* 8005FC18 */
 extern u8 *g_StageObject;              /* 8008A2C8 +0 stage kind, +4 stage scale (s16); */
 extern s8 g_Stage11Side;               /* 801EA08C stage-11 overlay: the giant's side */
 
@@ -66,47 +71,40 @@ extern AttackCam g_TsutomuTarget_P2;   /* 801D7C40 (P2) */
 
 #define FRAMING_H(v) Tsutomu_Framing[(v)[4]]   /* retail: re-read at every use */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 9 of 222 words, 8 bytes shorter. */
 void Tsutomu_AttackCamera_Reframe(u8 *chr)
 {
-    u8 *v = g_TsutomuActors.victim, *p, *game;
-    s32 z;
-
     g_TsutomuCamFlags[2] = 1;
+    g_TsutomuEye.x = X(g_TsutomuActors.victim);
     g_TsutomuEye.y = 0;
-    g_TsutomuEye.x = X(v);
-    p = g_TsutomuActors.victim2;
-    if (p != 0 && p[0] == 1)
-        g_TsutomuEye.x = (X(v) + X(p)) >> 1;
-    g_TsutomuEye.x16 = (s16)g_TsutomuEye.x;
+    if (g_TsutomuActors.victim2 != 0 && g_TsutomuActors.victim2[0] == 1)
+        g_TsutomuEye.x = (X(g_TsutomuActors.victim) + X(g_TsutomuActors.victim2)) >> 1;
+    g_TsutomuEye.x16 = g_TsutomuEye.x;
     g_TsutomuTarget.x = g_TsutomuEye.x;
     g_TsutomuTarget.y = g_TsutomuEye.y;
-    g_TsutomuEye.angle = (*(u16 *)(g_MatchSide[chr[5]] + 0x26) & 1) ? 0 : 0x800;
-    v = g_TsutomuActors.victim;
-    z = Z(v) + (FRAMING_H(v) << 1);
-    g_TsutomuEye.z = z;
+    if (g_MatchSide[chr[5]].flags & 1)
+        g_TsutomuEye.angle = 0;
+    else
+        g_TsutomuEye.angle = 0x800;
+    g_TsutomuEye.z = Z(g_TsutomuActors.victim) + FRAMING_H(g_TsutomuActors.victim) * 2;
+    g_TsutomuEye.dist_a = FRAMING_H(g_TsutomuActors.victim) * 3;
     g_TsutomuEye.dist_b = 0;
-    g_TsutomuEye.dist_a = FRAMING_H(v) * 3;
-    g_TsutomuEye.dist_c = FRAMING_H(v) << 2;
-    g_TsutomuEye.speed = (FRAMING_H(v) * 3) >> 1;
-    g_TsutomuEye.swing = FRAMING_H(v) * 3;
-    g_TsutomuTarget.z = z + (FRAMING_H(v) >> 2);
+    g_TsutomuEye.dist_c = FRAMING_H(g_TsutomuActors.victim) * 4;
+    g_TsutomuEye.speed = FRAMING_H(g_TsutomuActors.victim) * 3 >> 1;
+    g_TsutomuEye.swing = FRAMING_H(g_TsutomuActors.victim) * 3;
+    g_TsutomuTarget.z = g_TsutomuEye.z + (s16)(FRAMING_H(g_TsutomuActors.victim) >> 2);
+    g_TsutomuTarget.dist_a = FRAMING_H(g_TsutomuActors.victim) * 3;
     g_TsutomuTarget.dist_b = 0;
-    g_TsutomuTarget.dist_a = FRAMING_H(v) * 3;
-    game = g_StageObject;
-    g_TsutomuTarget.dist_c = FRAMING_H(v) << 2;
-    if (STAGE_KIND(game) != 11)
-        return;
-    if (v[5] != g_Stage11Side) {
-        /* the rider (not the giant): framed at 1/14 (retail multiplies by 0x92492493) */
-        z = Z(v) + (FRAMING_H(v) * 2) / 14;
-        g_TsutomuEye.z = z;
-        g_TsutomuEye.speed = (FRAMING_H(v) * 8 >> 1) / 14;
-        g_TsutomuTarget.z = z + (s16)((s16)(FRAMING_H(v) >> 2) / 14);
-        return;
+    g_TsutomuTarget.dist_c = FRAMING_H(g_TsutomuActors.victim) * 4;
+    if (STAGE_KIND(g_StageObject) == 11) {
+        if (g_TsutomuActors.victim[5] != g_Stage11Side) {
+            /* the rider (not the giant): framed at 1/14 (the compiler divides by multiplying with 0x92492493) */
+            g_TsutomuEye.z = Z(g_TsutomuActors.victim) + (FRAMING_H(g_TsutomuActors.victim) << 1) / 14;
+            g_TsutomuEye.speed = (FRAMING_H(g_TsutomuActors.victim) * 8 >> 1) / 14;
+            g_TsutomuTarget.z = g_TsutomuEye.z + (s16)((s16)(FRAMING_H(g_TsutomuActors.victim) >> 2) / 14);
+        } else {
+            g_TsutomuEye.speed = (FRAMING_H(g_TsutomuActors.victim) * 3 >> 1) * STAGE_SCALE(g_StageObject) >> 8;
+            g_TsutomuEye.z = Z(g_TsutomuActors.victim) + FRAMING_H(g_TsutomuActors.victim);
+            g_TsutomuTarget.z = g_TsutomuEye.z + (s16)(FRAMING_H(g_TsutomuActors.victim) >> 2);
+        }
     }
-    g_TsutomuEye.speed = ((FRAMING_H(v) * 3 >> 1) * STAGE_SCALE(game)) >> 8;
-    z = Z(v) + FRAMING_H(v);
-    g_TsutomuEye.z = z;
-    g_TsutomuTarget.z = z + (FRAMING_H(v) >> 2);
 }

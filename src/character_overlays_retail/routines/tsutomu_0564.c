@@ -39,7 +39,12 @@ typedef struct {                       /* eye (P1 801D2294) and target (801D22C4
 #define X(a) (*(s32 *)((a) + 0x810))   /* actor world x */
 #define Z(a) (*(s32 *)((a) + 0x818))   /* actor world z */
 
-extern u8 g_MatchSide[2][0x32];        /* 8005FC18 per-side judge record (+0x1E bar length) */
+typedef struct {                       /* per-side judge record, 0x32 bytes */
+    u8 opaque0[0x1E];
+    s16 bar;                           /* +0x1E bar length */
+    u8 opaque20[0x12];
+} MatchSide;
+extern MatchSide g_MatchSide[2];       /* 8005FC18 */
 extern u8 *g_StageObject;              /* 8008A2C8 +0 stage kind, +4 stage scale (s16) */
 void Stage_Event(int code);            /* 801E3C1C stage overlay entry (kind 11: Robo-Z Gold's stage) */
 
@@ -78,58 +83,54 @@ void Tsutomu_GetActors_P2(u8 *chr, TsutomuActors *out);  /* ovl+0x14 (P2) */
 #define Tsutomu_GetActors P2(Tsutomu_GetActors)
 #endif
 
+#define STAGE_KIND(o) ((o)[0])
+#define STAGE_SCALE(o) (*(s16 *)((o) + 4))
+
 #define FRAMING_H(v) Tsutomu_Framing[(v)[4]]   /* retail: re-read at every use */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 206 words, 20 bytes longer. */
 void Tsutomu_AttackCamera_Start(u8 *chr, u32 frames)
 {
-    u8 *v, *p, *game;
-    s32 steps;
-    s16 speed;
+    u16 steps;
+    s32 bar;
 
     Tsutomu_GetActors(chr, &g_TsutomuActors);
     g_TsutomuCamFlags[0] = 1;
     g_TsutomuCamFlags[3] = 0;
-    p = g_TsutomuActors.victim2;
-    if (p != 0 && p[0] == 1)
-        g_TsutomuCamFlags[3] = p[0];
+    if (g_TsutomuActors.victim2 != 0 && g_TsutomuActors.victim2[0] == 1)
+        g_TsutomuCamFlags[3] = 1;
     g_TsutomuCamFlags[2] = 1;
     g_TsutomuCamFlags[1] = 0;
-    steps = (u16)(frames >> 2);
+    steps = frames >> 2;
     g_TsutomuEye.on = 1;
-    v = g_TsutomuActors.victim;
+    g_TsutomuEye.x = X(g_TsutomuActors.victim);
     g_TsutomuSteps = steps;
-    g_TsutomuEye.x = X(v);
+    g_TsutomuEye.z = Z(g_TsutomuActors.victim) + FRAMING_H(g_TsutomuActors.victim);
     g_TsutomuEye.y = 0;
-    g_TsutomuEye.z = Z(v) + FRAMING_H(v);
-    p = g_TsutomuActors.victim2;
-    if (p != 0 && p[0] == 1)
-        g_TsutomuEye.x = (X(v) + X(p)) >> 1;
-    v = g_TsutomuActors.victim;
-    g_TsutomuEye.x16 = (s16)g_TsutomuEye.x;
+    if (g_TsutomuActors.victim2 != 0 && g_TsutomuActors.victim2[0] == 1)
+        g_TsutomuEye.x = (X(g_TsutomuActors.victim) + X(g_TsutomuActors.victim2)) >> 1;
+    g_TsutomuEye.x16 = g_TsutomuEye.x;
+    g_TsutomuEye.dist_a = FRAMING_H(g_TsutomuActors.victim) * 3;
     g_TsutomuEye.dist_b = 0;
-    g_TsutomuEye.dist_a = FRAMING_H(v) * 3;
-    g_TsutomuEye.dist_c = FRAMING_H(v) << 2;
-    g_TsutomuEye.swing = FRAMING_H(v) * 3;
-    g_TsutomuEye.swing_step = (s16)(FRAMING_H(v) * 3) / steps;      /* retail: break 7 when steps == 0 */
-    game = g_StageObject;
-    speed = ((FRAMING_H(v) * 3 >> 1) * *(s16 *)(game + 4)) >> 8;
+    g_TsutomuEye.dist_c = FRAMING_H(g_TsutomuActors.victim) * 4;
+    g_TsutomuEye.swing = FRAMING_H(g_TsutomuActors.victim) * 3;
+    g_TsutomuEye.swing_step = g_TsutomuEye.swing / steps;           /* retail: break 7 when steps == 0 */
+    g_TsutomuEye.speed = (FRAMING_H(g_TsutomuActors.victim) * 3 >> 1) * STAGE_SCALE(g_StageObject) >> 8;
     g_TsutomuEye.steps = steps;
-    g_TsutomuEye.speed = speed;
-    g_TsutomuEye.speed_step = speed / steps;                        /* retail: break 7 when steps == 0 */
+    g_TsutomuEye.speed_step = g_TsutomuEye.speed / steps;           /* retail: break 7 when steps == 0 */
     g_TsutomuEye.angle = 0;
     g_TsutomuTarget.x16 = 1;
     g_TsutomuTarget.x = g_TsutomuEye.x;
     g_TsutomuTarget.y = g_TsutomuEye.y;
-    g_TsutomuTarget.z = g_TsutomuEye.z + (FRAMING_H(v) >> 2);
+    g_TsutomuTarget.z = g_TsutomuEye.z + (s16)(FRAMING_H(g_TsutomuActors.victim) >> 2);
+    g_TsutomuTarget.dist_a = FRAMING_H(g_TsutomuActors.victim) * 3;
     g_TsutomuTarget.dist_b = 0;
-    g_TsutomuTarget.dist_a = FRAMING_H(v) * 3;
+    g_TsutomuTarget.dist_c = FRAMING_H(g_TsutomuActors.victim) * 4;
     g_TsutomuPartA[0x48 / 2] = 0;
     g_TsutomuPartA[0x94 / 2] = 0;
     g_TsutomuCamByte[1] = 0;
     g_TsutomuCamByte[0] = 0;
-    g_TsutomuTarget.dist_c = FRAMING_H(v) << 2;
-    g_TsutomuBar = (*(s16 *)(g_MatchSide[chr[5]] + 0x1E) >> 3) * 6;
-    if (game[0] == 11)                 /* the pointer read before the stores (not re-read) */
+    bar = g_MatchSide[chr[5]].bar >> 3;
+    g_TsutomuBar = bar * 6;
+    if (STAGE_KIND(g_StageObject) == 11)
         Stage_Event(4);
 }

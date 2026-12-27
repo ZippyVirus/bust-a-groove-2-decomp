@@ -59,48 +59,45 @@ extern void *g_OrderingTable;          /* 8006EE88 */
 extern MATRIX g_CameraMatrix;          /* 8005E4D0 */
 extern s16 g_SinTable[];               /* 8004F800 4096-step sine (Likely) */
 extern SVECTOR g_SushiHeadOffset;      /* ovl+0x4638 */
-extern u16 g_SushiAngle;               /* ovl+0x53A6 */
+extern s16 g_SushiAngle;               /* ovl+0x53A6 */
 extern SVECTOR g_SushiHead;            /* ovl+0x53A8 */
 extern Trail g_SushiTrail[6];          /* ovl+0x53B0 */
 
-void ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);   /* 80045D7C */
+SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);   /* 80045D7C */
 void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);        /* 8004572C */
 void SetRotMatrix(MATRIX *m);          /* 80045F4C */
 void SetTransMatrix(MATRIX *m);        /* 80045FDC */
 void Sprite3D_DrawFT4(int r, int g, int b, SVECTOR *pos, int u, int v, int clut, int w, int h, /* 8002DDE4 */
                       int tpage, int scale, int mode, void *ot);
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 58 of 198 words, same size. */
 void SushiBoy_DrawTrail(Actor *a)
 {
+    TexSlot *t = CharTexSlots[a->side][CHAR_SUSHI];
     ModelNode *n = a->nodes;
-    TexSlot *t;
-    u16 ang;
-    int bright, scale, i;
+    u8 bright;
+    int scale, i;
     MATRIX m;
     Trail *p, *q;
 
-    ang = g_SushiAngle + g_FrameStep * 24;
-    g_SushiAngle = ang;
-    t = CharTexSlots[a->side][CHAR_SUSHI];
-    if ((s16)ang >= 0x800)
-        g_SushiAngle = ang - 0x800;
-    bright = (g_SinTable[g_SushiAngle & 0xFFF] >> 5) & 0xFF;
+    g_SushiAngle += g_FrameStep * 24;
+    if (g_SushiAngle >= 0x800)
+        g_SushiAngle -= 0x800;
+    bright = (g_SinTable[g_SushiAngle & 0xFFF] * 0x80) >> 12;
     ApplyMatrixSV(&n->world, &g_SushiHeadOffset, &g_SushiHead);
     g_SushiHead.vx += (u16)n->world.t[0];
     g_SushiHead.vy += (u16)n->world.t[1];
     g_SushiHead.vz += (u16)n->world.t[2];
-    scale = (((a->scale_a * a->scale_b) >> 12) * a->scale_c) >> 12;
-    scale = (scale * 5 << 13) >> 16;
+    scale = (s16)((((((a->scale_a * a->scale_b) >> 12) * a->scale_c) >> 12) * 5) >> 3);
     CompMatrix(&g_CameraMatrix, &a->matrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     Sprite3D_DrawFT4(bright, 0, 0, &g_SushiHead, (u8)(t->u + 0xA0), (u8)(t->v + 0xC0), (u16)(t->clut + 0x280), 0x20,
                      0x20, t->tpage, scale, 2, g_OrderingTable);
-    g_SushiTrail[0].cur.vx = g_SushiTrail[0].prev.vx = g_SushiHead.vx;
-    g_SushiTrail[0].cur.vy = g_SushiTrail[0].prev.vy = g_SushiHead.vy;
-    g_SushiTrail[0].cur.vz = g_SushiTrail[0].prev.vz = g_SushiHead.vz;
-    for (p = g_SushiTrail[0].next; p != 0; p = p->next) {
+    p = g_SushiTrail;
+    p->prev.vx = p->cur.vx = g_SushiHead.vx;
+    p->prev.vy = p->cur.vy = g_SushiHead.vy;
+    p->prev.vz = p->cur.vz = g_SushiHead.vz;
+    for (p = p->next; p != 0; p = p->next) {
         p->prev.vx = p->cur.vx;
         p->prev.vy = p->cur.vy;
         p->prev.vz = p->cur.vz;

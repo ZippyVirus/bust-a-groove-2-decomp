@@ -23,7 +23,7 @@ typedef struct Actor {
 } Actor;
 
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
-#define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
+#define NODE_COPY(n, dst, src) ((n)[dst].word28 = (n)[src].word28, (n)[dst].shape = (n)[src].shape)
 
 /* P1 copy (801CC510) */
 void BiO_Event_P1(Actor *actor, int event);  /* ovl+0x2DE0: switch on the event (0, 3, 0x386, ...) */
@@ -44,7 +44,6 @@ void BiO_ResetFlags_P2(Actor *actor);            /* ovl+0x64 */
 #define BiO_ResetFlags   BiO_ResetFlags_P1
 #endif
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 125 words, 8 bytes shorter. */
 void BiO_Setup(Actor *actor)
 {
     Node *n;

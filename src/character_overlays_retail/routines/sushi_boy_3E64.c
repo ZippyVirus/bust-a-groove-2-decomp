@@ -49,38 +49,81 @@ extern u8 g_SushiRightHand;            /* ovl+0x5471 */
 
 void SushiBoy_Event(Actor *a, unsigned code);
 
-static void face_a(Actor *a, int frame)
-{
-    TexSlot *t = CharTexSlots[a->side][CHAR_SUSHI];
-    RECT r;
+/* the first face area: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define FACE_A(n) \
+    if (g_SushiFaceA != (n)) { \
+        t = CharTexSlots[a->side][CHAR_SUSHI]; \
+        r.x = t->page_x + 0x30; \
+        r.y = t->page_y + (n) * 0x30; \
+        r.w = 8; \
+        r.h = 0x30; \
+        MoveImage(&r, t->page_x + 4, t->page_y); \
+        g_SushiFaceA = (n); \
+    }
 
-    r.x = t->page_x + 0x30;
-    r.w = 8;
-    r.h = 0x30;
-    r.y = t->page_y + 0x30 * frame;
-    MoveImage(&r, t->page_x + 4, t->page_y);
-    g_SushiFaceA = frame;
-}
+/* the second face area: copy cell n of the texture slot onto the displayed one, unless it is there already */
+#define FACE_B(n) \
+    if (g_SushiFaceB != (n)) { \
+        t = CharTexSlots[a->side][CHAR_SUSHI]; \
+        r.x = t->page_x + (n) * 0x14; \
+        r.y = t->page_y + 0xC0; \
+        r.w = 0x14; \
+        r.h = 0x28; \
+        MoveImage(&r, t->page_x + 0xE, t->page_y); \
+        g_SushiFaceB = (n); \
+    }
 
-static void face_b(Actor *a, int frame)
-{
-    TexSlot *t = CharTexSlots[a->side][CHAR_SUSHI];
-    RECT r;
-
-    r.x = t->page_x + 0x14 * frame;
-    r.w = 0x14;
-    r.h = 0x28;
-    r.y = t->page_y + 0xC0;
-    MoveImage(&r, t->page_x + 0xE, t->page_y);
-    g_SushiFaceB = frame;
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 290 words, 396 bytes shorter. */
 void SushiBoy_Event(Actor *a, unsigned code)
 {
     ModelNode *n = a->nodes;
 
+    TexSlot *t;
+    RECT r;
+
     switch (code) {
+    case 1:
+        n[13].child = &n[14];
+        g_SushiLeftHand = a->left_hand = 14;
+        break;
+    case 4:
+        n[16].child = &n[17];
+        g_SushiRightHand = a->right_hand = 17;
+        break;
+    case 0x65:
+        FACE_A(0)
+        break;
+    case 0x66:
+        FACE_A(1)
+        break;
+    case 0x67:
+        FACE_A(2)
+        break;
+    case 0xC9:
+        FACE_B(0)
+        break;
+    case 0xCA:
+        FACE_B(1)
+        break;
+    case 0x385:
+        if (a->view == 0 && (g_GameType == 1 || g_GameType == 2))
+            Dancer_StartVibration(a);
+        break;
+    case 0x386:
+        if (a->view == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76D4(a);
+        break;
+    case 0x387:
+        if (a->view == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76DC(a);
+        break;
+    case 0x8FC:
+        n[16].child = &n[18];
+        g_SushiRightHand = a->right_hand = 18;
+        break;
+    case 0x8FD:
+        n[13].child = &n[20];
+        g_SushiLeftHand = a->left_hand = 20;
+        break;
     case 0:
         g_SushiFaceA = 0xFF;
         g_SushiFaceB = 0xFF;
@@ -88,39 +131,6 @@ void SushiBoy_Event(Actor *a, unsigned code)
         SushiBoy_Event(a, 4);
         SushiBoy_Event(a, 0x65);
         SushiBoy_Event(a, 0xC9);
-        break;
-    case 1:
-        n[13].child = &n[14];
-        a->left_hand = g_SushiLeftHand = 14;
-        break;
-    case 0x8FD:
-        n[13].child = &n[20];
-        a->left_hand = g_SushiLeftHand = 20;
-        break;
-    case 4:
-        n[16].child = &n[17];
-        a->right_hand = g_SushiRightHand = 17;
-        break;
-    case 0x8FC:
-        n[16].child = &n[18];
-        a->right_hand = g_SushiRightHand = 18;
-        break;
-    case 0x65: if (g_SushiFaceA != 0) face_a(a, 0); break;
-    case 0x66: if (g_SushiFaceA != 1) face_a(a, 1); break;
-    case 0x67: if (g_SushiFaceA != 2) face_a(a, 2); break;
-    case 0xC9: if (g_SushiFaceB != 0) face_b(a, 0); break;
-    case 0xCA: if (g_SushiFaceB != 1) face_b(a, 1); break;
-    case 0x385:
-        if (a->view == 0 && (unsigned)(g_GameType - 1) < 2)
-            Dancer_StartVibration(a);
-        break;
-    case 0x386:
-        if (a->view == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76D4(a);
-        break;
-    case 0x387:
-        if (a->view == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76DC(a);
         break;
     }
 }

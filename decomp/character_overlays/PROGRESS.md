@@ -1,0 +1,70 @@
+# Character overlays: progress and source patterns
+
+Byte match: 47 of 50 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+
+| Open function | State | Reason |
+| --- | --- | --- |
+| `Comet_Setup` | 481 of 491 words, equal size | One register pair is swapped: retail holds `Comet_Node3` in `$t9` and `Comet_Node8` in `$t8`. About 230 orders of the stores, copies and links were tried. |
+| `Shorty_DrawDrops` | 263 of 277 words, equal size | Registers `$s6` / `$s8` are swapped, and the doubled angle is shifted in one step instead of two. About 200 equivalent spellings were tried. |
+| `Hiro_PropEvent` | 57 differing rows, 28 bytes longer | Retail copies two 5-word poses with a fixed instruction block, which must have been an assembler macro. With that block in a scratch build, every other instruction matches. The source here stays plain C. |
+
+## How C becomes these bytes
+
+A compiler turns C into instructions in steps: it builds expressions, removes repeated ones, moves constant work out
+of loops, chooses registers, and reorders instructions so that the processor does not wait. Two C texts with the same
+meaning can differ in any of these steps. To match retail, find the text that leads each step to the same choice.
+Each pattern below was confirmed by at least one function that became exact.
+
+### Data declarations
+
+- **Neighbouring bytes can be separate variables.** Retail loads the upper half of the address (`lui`) again for each
+  one. For an array the compiler loads it once and uses offsets. Seen in the node numbers of Shorty, Heat, Strike,
+  Kelly and Comet, and in the "frame shown" bytes of every event handler.
+- **A record often is an element of an array.** `CharTexSlots` points at arrays of 0x30-byte records: offset 0x3E is
+  `tex[1].u` and 0x6E is `tex[2].u`. Shorty's loop reads `tex[i].u` for even `i`, past the three records from `i = 4` on.
+- **Use the real struct instead of a cast.** `a->remap[i]` adds the base first (`addu v0,s0,v0`), and
+  `((u8 *)a + 0x7EA)[i]` adds it last. `g_MatchSide[side].flags` keeps the offset in the load, and pointer arithmetic
+  moves it into the address.
+- **PsyQ's `ApplyMatrixSV` returns `SVECTOR *`.** A returned value occupies `$v0`, so the next temporary goes to
+  `$v1`. Declared `void`, the registers of the following lines swap.
+
+### Statements
+
+- **Fill a `RECT` in the order x, y, w, h.** Every VRAM copy matched that way.
+- **Code repeated in retail is a macro, not a function.** The face-cell copies stand in full in every `case`. Two
+  blocks that end alike are merged from the end backwards ("cross-jumping"), so the shared tail appears once.
+- **`case` blocks keep the source order.** Their addresses give it. The reset (`case 0`) comes last.
+- **The compare tree of a `switch` shows the number of cases.** The compiler tests the middle case first and halves
+  the rest. Strike's root is one place further on than its visible cases explain, so it had codes that do nothing.
+  Cases with equal bodies count separately when each has its own copy.
+- **`x == 1 || x == 2`** becomes `x - 1 < 2` unsigned (`addiu -1; sltiu 2`).
+- **`a = b = value`** stores into `b` first, then into `a`. `old == g_X` and `g_X == old` give different operand orders.
+- **`(v -= step) <= 0`** tests the value just computed. As two statements, the later test of the same variable was
+  folded into the branch.
+- **An empty `do { } while (0)`** makes no instruction, but the scheduler does not move code across it. `Pander_DrawGlow`
+  needs one. The original probably had a debug macro there.
+- **PsyQ's `addPrim`** matches with its bit-field struct (`addr:24, len:8`), and not with hand-written masks.
+
+### Variables and registers
+
+- **A variable used in one block gets its register early; one set in several blocks waits for the global step.** In
+  `Hiro_SmokeAnimate` each arm needs its own `int u` and `int f`. In `ChichiSally_DrawLight` it is the reverse: `size`
+  has to be built up in one variable over several statements.
+- **The type of a temporary shows as shifts.** An `s16` variable costs `sll 16; sra 16`. No shifts means that the
+  expression was written in place. `(s16)(h >> 2)` becomes `lhu; sll 16; sra 18`.
+- **Reading a global directly or through a pointer matters.** The compiler joins repeated addresses inside a
+  straight run of code and forgets them at a join. A pointer variable stays. `Pander_DrawRing` uses both.
+- **Loops:** `for (i = 0; i < 8; i++)` counts down in the output when `i` is not used in the body.
+  `d = &array[i]` at the top of the body gives one moving pointer.
+- **Constants:** `(h << 1) / 14` divides by 14, while `h * 2 / 14` is reduced to `h / 7`. `/ 14` is a multiplication
+  by 0x92492493. `(sin * 0x80) >> 12` is not `sin >> 5`: the first loads a signed halfword and shifts it by 5.
+
+### Byte-exact is not enough by itself
+
+`ChichiSally_DrawLight` with a `short` parameter was byte-exact and still failed its behaviour test. The original
+compiler extends the sign inside the function. The compiler of the test (GCC 12) expects the caller to have done it. The
+source therefore takes an `int` and copies it into an `s16`: the same bytes, and correct with both compilers. Run the
+behaviour units after every change, exact or not.
+
+`Pander_DrawGlow` tests a local variable that is never set, so retail sees whatever the caller left in `$v1`. The
+original compiler reproduces that from plain C. The behaviour build reads the register explicitly (`__GNUC__ > 2`).
