@@ -8,7 +8,7 @@ ShortyBillboard_BaseXY,608,588,3,152,no
 ShortyBillboard_Rolled,1012,1032,5,258,no
 ShortyChain_Follow,152,160,4,40,no
 ShortyChain_Link,136,136,34,34,yes
-ShortyFloor_Draw,8,732,2,183,no
+ShortyFloor_Draw,788,732,22,197,no
 ShortyFloor_Init,360,364,40,91,no
 ShortyFloor_LightRow,104,120,5,30,no
 ShortyFloor_ProjectRow,248,320,3,80,no
@@ -53,7 +53,7 @@ ShortyLift_Update,1140,1072,26,285,no
 ShortyMover_Heading,108,80,0,27,no
 ShortyMover_InitLift,396,364,27,99,no
 ShortyMover_InitPlatform,320,280,15,80,no
-ShortyMover_Step,8,528,2,132,no
+ShortyMover_Step,616,528,15,154,no
 ShortyMover_StepPlatform,152,152,37,38,no
 ShortyPanel_Draw,936,968,14,242,no
 ShortySky_AddSprite,396,424,1,106,no
@@ -67,7 +67,7 @@ ShortyStage_ScrollTextures,516,492,1,129,no
 ShortyStage_SetLightPreset,448,400,15,112,no
 ShortyStage_SetNodeFlags,468,456,11,117,no
 ShortyStage_Setup,340,328,10,85,no
-ShortyStage_SetupNodes,8,640,1,160,no
+ShortyStage_SetupNodes,656,640,10,164,no
 ShortyStage_StepDispatcher,1212,1204,101,303,no
 ShortyStage_Update,168,176,1,44,no
 ShortyStage_UpdateCallback,32,32,8,8,yes
@@ -78,5 +78,5 @@ ShortyTex_Scroll2,336,328,11,84,no
 ShortyTex_Scroll4,576,612,2,153,no
 Shorty_RigInverse,124,124,31,31,yes
 Shorty_StageEventCamera,560,556,22,140,no
-Shorty_ToRigSpace,8,96,2,24,no
+Shorty_ToRigSpace,96,96,24,24,yes
 Stepper,344,320,7,86,no
