@@ -112,10 +112,12 @@ void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, in
     p->clut = clut;
     p->x0 = x0;
     p->y0 = y0;
-    p->x3 = p->x1 = x1;
+    p->x1 = x1;
     p->x2 = x0;
     p->y1 = y0;
-    p->y2 = p->y3 = y1;
+    p->y2 = y1;
+    p->x3 = x1;
+    p->y3 = y1;
     ADD_PRIM(ot, p);
 }
 

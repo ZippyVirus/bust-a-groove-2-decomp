@@ -51,22 +51,23 @@ MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);         /* 8004572C */
  * bytes from +0x18C). map: 30 channel numbers, one per joint, 0xFF = none.
  * Joint 0 keeps the root position, halved; other joints get t[0] = 0.       */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 65 words, same size. */
+typedef struct { s32 data[3]; } ChannelStreams;
+typedef struct { u8 head[0x180]; ChannelStreams streams[51]; } PoseSample;
 void Pose_SampleMatrices(u8 *sample, MATRIX *out, const u8 *map)
 {
-    const u8 *joint;
+        u32 i;
 
     out->t[0] = *(s16 *)(sample + 0x3EC) >> 1;
     out->t[1] = *(s16 *)(sample + 0x3EE) >> 1;
     out->t[2] = *(s16 *)(sample + 0x3F0) >> 1;
-    for (joint = map; joint < map + POSE_JOINTS; joint++, out++) {
-        u32 ch = *joint;
-        if (ch == NO_CHANNEL || *(s32 *)(sample + 0x180 + (ch + 1) * 12) == 0) {
+    for (i = 0; i < POSE_JOINTS; i++, out++) {
+        if (map[i] != NO_CHANNEL && ((PoseSample *)sample)->streams[map[i] + 1].data[0] != 0) {
+            RotMatrixZYX(sample + (map[i] * 8 + 0x3F4), out);
+            if (i != 0)
+                out->t[0] = 0;
+        } else {
             out->t[0] = JOINT_UNSET;
-            continue;
         }
-        RotMatrixZYX(sample + 0x3F4 + ch * 8, out);
-        if (joint != map)
-            out->t[0] = 0;
     }
 }
 

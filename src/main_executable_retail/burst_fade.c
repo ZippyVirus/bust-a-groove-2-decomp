@@ -152,13 +152,15 @@ void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short
 #define STAGE(fx)       (*(s16 *)((fx) + 0x140))
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 169 words, 24 bytes longer. */
+#define SPARK_PHASE     (*(s16 *)(spark + 0x16))
 void Effect_UpdateBurst14(u8 *actor)
 {
     u8 *fx = FX(actor);
     u8 *spark = actor + 0x15E0;
-    s16 *spark_phase = (s16 *)(spark + 0x16);
+    s32 step;
 
-    PHASE(fx) += g_FrameStep << 5;
+    step = g_FrameStep;
+    PHASE(fx) += step << 5;
     if (PHASE(fx) > PHASE_END)
         PHASE(fx) = PHASE_END;
     *(s32 *)(fx + 0x08) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
@@ -170,7 +172,7 @@ void Effect_UpdateBurst14(u8 *actor)
             STAGE(fx)++;
         break;
     case 1:
-        *spark_phase = 0;
+        SPARK_PHASE = 0;
         *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810);
         if (*(unsigned short *)(actor + 4) == 0xA)
             *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810) - 0x80;
@@ -181,24 +183,19 @@ void Effect_UpdateBurst14(u8 *actor)
         break;
     case 2: {
         SVECTOR pos;
-        s32 s, size;
-        u8 bright;
-
-        *spark_phase += g_FrameStep * 48;
-        if (*spark_phase >= 0x800) {
-            *spark_phase = 0x800;
+        
+        SPARK_PHASE += g_FrameStep * 48;
+        if (SPARK_PHASE >= 0x800) {
+            SPARK_PHASE = 0x800;
             STAGE(fx)++;
         }
-        s = g_SinTable[*spark_phase & 0xFFF];
-        *(s16 *)(spark + 0x10) = s >> 5;
-        size = g_SinTable[*spark_phase & 0xFFF] >> 4;
-        *(s16 *)(spark + 0x1A) = size;
         pos.vx = *(unsigned short *)(spark + 0);
+        *(s16 *)(spark + 0x10) = (g_SinTable[SPARK_PHASE & 0xFFF] * 128) >> 12;
+        *(s16 *)(spark + 0x1A) = (g_SinTable[SPARK_PHASE & 0xFFF] * 256) >> 12;
         pos.vy = *(unsigned short *)(spark + 4);
         pos.vz = *(unsigned short *)(actor + 0x818);
-        bright = spark[0x10];
-        Sprite3D_DrawFT4(bright, bright, bright, &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
-                         g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, size, 2,
+                Sprite3D_DrawFT4(spark[0x10], spark[0x10], spark[0x10], &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
+                         g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, *(s16 *)(spark + 0x1A), 2,
                          g_OrderingTable);
         break;
     }
