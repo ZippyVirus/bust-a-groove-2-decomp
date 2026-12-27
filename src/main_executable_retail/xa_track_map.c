@@ -117,28 +117,31 @@ void Xa_SeekFile(int track)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 79 words, 4 bytes longer. */
 void Xa_Update(int resume)
 {
-    int track;
+    int v;
     if (resume == 1)
         Xa_ResumeTrack();
-    track = g_XaTrack;
-    if (track == -1)
-        return;
-    if (g_XaClock / 60 >= g_XaLength[track]) {
-        if (g_XaLoop & 1) {
-            g_XaTrack = -1;
-            Xa_Play(track, 1);
-        } else {
-            Xa_StopNow();
+    if (g_XaTrack != -1) {
+        v = g_XaClock / 60;
+        if (v >= g_XaLength[g_XaTrack]) {
+            if (g_XaLoop & 1) {
+                v = g_XaTrack;
+                g_XaTrack = -1;
+                Xa_Play(v, 1);
+            } else {
+                Xa_StopNow();
+            }
+        }
+        if (g_XaLoop & 2) {
+            if (g_XaFadeLeft == 0) {
+                g_XaFadeTotal = 0;
+                g_XaFadeLeft = 0;
+                Xa_StopNow();
+            } else {
+                g_XaFadeLeft--;
+                v = g_XaFadeLeft;
+                v = (v << 12) * g_XaVolume / g_XaFadeTotal >> 12;
+                Xa_ApplyCdMixVolume(v & 0xFF);
+            }
         }
     }
-    if (!(g_XaLoop & 2))
-        return;
-    if (g_XaFadeLeft == 0) {
-        g_XaFadeTotal = 0;
-        g_XaFadeLeft = 0;
-        Xa_StopNow();
-        return;
-    }
-    g_XaFadeLeft--;
-    Xa_ApplyCdMixVolume((((int)g_XaFadeLeft << 12) * g_XaVolume / (int)g_XaFadeTotal >> 12) & 0xFF);
 }

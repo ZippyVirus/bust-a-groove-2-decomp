@@ -24,7 +24,7 @@ LEDGER = ROOT / 'decomp/main_executable/retail_ledger.csv'
 OUT = ROOT / 'decomp/main_executable/byte_match.csv'
 EXE_BASE = 0x80010000
 # retail address of the jump table a source emits: the code that loads it can only match if it is there
-RODATA = {'actor_core': 0x80010198, 'burst_fade': 0x80010290, 'hit_effects': 0x80010248,
+RODATA = {'actor_core': 0x80010198, 'archive_load': 0x800102B4, 'burst_fade': 0x80010290, 'hit_effects': 0x80010248,
           'scene_load_step': 0x80010DA0}
 
 

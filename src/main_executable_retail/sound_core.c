@@ -191,13 +191,12 @@ int Sound_SetReverb(int type_, int depth_left_, int depth_right_)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 40 words, 36 bytes shorter. */
 int Sound_SetMixLevel(int left_, int right_)
 {
-    s16 left = (s16)left_, right = (s16)right_;
-    int l = (left * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
-    int r = (right * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
+    s16 left = left_, right = right_;
 
+    left = (left * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
+    right = (right * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
     if (g_SoundMode == 1) {
-        r = (s16)(r < l ? l : r);
-        l = r;
+        left = right = right < left ? left : right;
     }
-    return SsSetRVol(l, r);
+    return SsSetRVol(left, right);
 }

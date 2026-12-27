@@ -29,6 +29,16 @@ typedef unsigned int   u32;
 /* ---- PsyQ primitives (libgpu; run as they are in both images) ------------------------------------------------- */
 typedef struct { u32 tag; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; u16 w, h; } SPRT;
 typedef struct { u32 tag; u32 code; } DR_TPAGE;
+typedef struct {
+    u32 tag; u8 r0, g0, b0, code;
+    s16 x0, y0; u8 u0, v0; u16 clut;
+    s16 x1, y1; u8 u1, v1; u16 tpage;
+    s16 x2, y2; u8 u2, v2; u16 pad1;
+    s16 x3, y3; u8 u3, v3; u16 pad2;
+} POLY_FT4;
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+#define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+void SetPolyFT4(void *p);                                    /* 8004AE6C */
 void SetSprt(SPRT *p);                                       /* 8004AECC */
 void SetSemiTrans(void *p, int abe);                         /* 8004AD9C */
 void SetDrawTPage(DR_TPAGE *p, int dfe, int dtd, int tpage); /* 8004AF6C */
@@ -128,8 +138,6 @@ void Scene_BuildP2(u8 *package, u32 size);               /* 80032D34 (Speculativ
 void Scene_ClearMissingSide(void);                       /* 800330B4 (Likely) */
 void Scene_AllocStageWork(void);                         /* 800329B4 (Likely) */
 void Scene_InstallShared(u8 *entry);                     /* 80032FBC (Speculative: the one-sided scene's entry) */
-/* 80033188 Confirmed (sprite_mirrored.c): always flipped left-right; the 12th argument is the blend mode + 1 */
-void Sprite_DrawMirrored(int r, int g, int b, int x, int y, int u, int v, int clut, int w, int h, int tpage, int mirror, u32 *ot); /* 80033188 */
 int  rand(void);                                         /* 8004B5DC */
 
 /* ---- the sprite packet: DR_TPAGE + SPRT, both linked at OT[k] ---------------------------------------------------- */
@@ -166,6 +174,44 @@ int Scene_LoadStep(int step)
 {
     int gt, r;
     u32 p;
+
+    /* 80033188  Sprite_DrawMirrored                     Confirmed
+     * A horizontally flipped textured sprite: one POLY_FT4 covering w x h pixels at (x, y), inclusive corners, whose
+     * texture runs right to left (the left edge samples u + w - 1, the right edge u), which flips the image without
+     * a second copy in VRAM. semi != 0: semi-transparent with blend mode semi - 1. Compare Prim_DrawTexturedQuad
+     * (yesno_box.c), which stretches without flipping. Nested in Scene_LoadStep: retail saves the static chain
+     * (v0) that only a nested function receives, and never uses it. */
+    void Sprite_DrawMirrored(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage,
+                             int semi, u32 *ot)
+    {
+        POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
+        int x1, y1, u1, v1;
+
+        g_PrimNext = (u8 *)(p + 1);
+        SetPolyFT4(p);
+        if (semi) {
+            SetSemiTrans(p, 1);
+            tpage |= (semi - 1) << 5;
+        }
+        p->r0 = r;
+        p->g0 = g;
+        p->b0 = b;
+        p->x0 = x;
+        p->y0 = y;
+        p->u0 = p->u2 = u + w - 1;
+        p->v0 = p->v1 = v;
+        p->clut = clut;
+        p->x1 = x + w - 1;
+        p->y1 = y;
+        p->u1 = p->u3 = u;
+        p->tpage = tpage;
+        p->x2 = x;
+        p->y2 = y + h - 1;
+        p->v2 = p->v3 = v + h - 1;
+        p->x3 = x + w - 1;
+        p->y3 = y + h - 1;
+        ADD_PRIM(ot, p);
+    }
 
     if (step == 0) {
         gt = g_GameType;

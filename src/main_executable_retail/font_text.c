@@ -33,7 +33,7 @@ typedef struct FontGlyphTable {
 } FontGlyphTable;
 
 extern FontGlyphTable *g_FontGlyphTables[3];   /* 8005F7A8 (BSS, moved by the relink) */
-extern TimSprite g_FontSheets[2];              /* 80052048, 80052078 */
+extern TimSprite g_FontSheet;                  /* 80052048, 80052078 */
 extern u32 *g_PrimNext;                        /* 80052E10 */
 extern u32 *g_OrderingTableTop;                /* 8006EE74: 4-entry table, drawn last */
 
@@ -55,60 +55,80 @@ int  strlen(const char *s);                    /* 8004B59C */
  * texture page always comes from g_FontSheets[0] (lhu 0x16 of 80052048).
  * Returns the advance in pixels (font 0 adds one pixel between glyphs).        */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 185 words, 12 bytes longer. */
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+#define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SPRT;
+typedef struct { u32 tag, code[1]; } DR_TPAGE;
+
 int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font,
                   const char *text)
 {
-    const TimSprite *sheet = &g_FontSheets[0];
-    int n, advance = 0;
+    int i, n, advance;
+    const TimSprite *sheet;
 
-    if (palette >= 16) {
-        sheet = &g_FontSheets[1];
+    if (palette < 16) {
+        sheet = &g_FontSheet;
+    } else {
+        sheet = &g_FontSheet;
+        sheet++;
         palette -= 16;
     }
     n = strlen(text);
     if (n > FONT_MAX_CHARS)
         n = FONT_MAX_CHARS;
-    for (; n > 0; n--, text++) {
-        const FontGlyphTable *table = g_FontGlyphTables[font];
-        unsigned c = (u8)*text;
-        const FontGlyph *glyph;
-        u32 *p;
-        u8 *sprt;
-        u16 tpage;
+    advance = 0;
+    for (i = 0; i < n; i++) {
+        const u8 *glyph = (const u8 *)g_FontGlyphTables[font];
+        int c = *(const u8 *)text;
+                const TimSprite *page;
+        DR_TPAGE *tp;
+        SPRT *s;
+        int tpage, height, width;
 
-        if (c - 0x21 >= 0x5F) {                       /* space and non-ASCII */
+        if ((unsigned)(c - 0x21) >= 0x5F) {               /* space and non-ASCII */
             advance += FONT_GAP_ADVANCE;
-            continue;
+            goto next;
         }
-        glyph = &table->glyph[c - 0x20];
-        if (glyph->u == 0xFF) {
+        height = glyph[2];
+        c -= 0x20;
+        glyph += c * 3 + 4;
+        width = glyph[2];
+        if (glyph[0] == 0xFF) {
             advance += FONT_GAP_ADVANCE;
-            continue;
+            goto next;
         }
-        p = g_PrimNext;
-        g_PrimNext = p + 7;
-        sprt = (u8 *)(p + 2);
-        SetSprt(sprt);
-        tpage = g_FontSheets[0].tpage;
+        tp = (DR_TPAGE *)g_PrimNext;
+        s = (SPRT *)(tp + 1);
+        g_PrimNext = (u32 *)(s + 1);
+        SetSprt(s);
+        page = &g_FontSheet;
+        tpage = page->tpage;
         if (semi != 0) {
-            SetSemiTrans(sprt, 1);
-            tpage |= (u16)((semi - 1) << 5);
+            SetSemiTrans(s, 1);
+            tpage |= (semi - 1) << 5;
         }
-        sprt[4] = r; sprt[5] = g; sprt[6] = b;
-        *(s16 *)(sprt + 8)  = x + advance;
-        *(s16 *)(sprt + 10) = y;
-        sprt[12] = glyph->u;
-        sprt[13] = glyph->v;
-        *(u16 *)(sprt + 16) = glyph->width;
-        *(u16 *)(sprt + 18) = table->height;
-        *(u16 *)(sprt + 14) = sheet->clut + palette * 0x40;  /* one CLUT row per palette */
-        SetDrawTPage(p, 1, 1, tpage);
-        /* AddPrim(top, sprite) then AddPrim(top, tpage packet) */
-        p[2] = (p[2] & 0xFF000000) | (*g_OrderingTableTop & 0xFFFFFF);
-        *g_OrderingTableTop = (*g_OrderingTableTop & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        p[0] = (p[0] & 0xFF000000) | (*g_OrderingTableTop & 0xFFFFFF);
-        *g_OrderingTableTop = (*g_OrderingTableTop & 0xFF000000) | ((u32)p & 0xFFFFFF);
-        advance += (font == 0) ? 1 + glyph->width : glyph->width;
+        s->r0 = r;
+        s->g0 = g;
+        s->b0 = b;
+        s->x0 = x + advance;
+        s->y0 = y;
+        s->u0 = glyph[0];
+        s->v0 = glyph[1];
+        s->clut = sheet->clut + palette * 0x40;  /* one CLUT row per palette */
+        s->w = width;
+        s->h = height;
+        SetDrawTPage(tp, 1, 1, tpage);
+        ADD_PRIM(g_OrderingTableTop, s);
+        ADD_PRIM(g_OrderingTableTop, tp);
+        if (font != 0)
+            advance += width;
+        else
+            {
+            int next = advance + 1;
+            advance = next + width;
+        }
+    next:
+        text++;
     }
     return advance;
 }

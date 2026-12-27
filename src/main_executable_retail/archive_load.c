@@ -54,24 +54,21 @@ int  IsDf2Magic(const ArchiveToc *t);       /* 8001F8B4: *(u32 *)t == "DF2_" */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 102 words, 4 bytes longer. */
 u32 Archive_OpenToc(const char *file)
 {
-    char path[80];                          /* sp+0x10 */
+    u8 path[80] = "\\";
     u32 buffer[1024];                       /* sp+0x60: the two sectors read */
     CdlFILE fp;                             /* sp+0x1060 */
     u8 result[8];                           /* sp+0x1078 */
-    char *c;
+    u8 *p = path, c;
     int left;
 
-    path[0] = s_Root[0];                    /* = "\\": the initialiser of a char[80] */
-    path[1] = s_Root[1];
-    memset(path + 2, 0, 0x4E);
-    strcat(path, file);
+    strcat((char *)p, file);
     g_ArchiveToc = (ArchiveToc *)buffer;
-    for (c = path; *c; c++)
-        if ((u32)((u8)*c - 'a') < 26)
-            *c -= 0x20;
-    strcat(path, s_Version);
+    for (; (c = *p) != 0; p++)
+        if (c >= 'a' && c <= 'z')
+            *p = c + 0xE0;
+    strcat((char *)path, ";1");
     do {
-        while ((u32)CdSearchFile(&fp, path) + 1 < 2)   /* NULL or -1: search again */
+        while ((u32)CdSearchFile(&fp, (char *)path) + 1 < 2)   /* NULL or -1: search again */
             ;
         CdControl(2, (const u8 *)&fp.pos, 0);
         CdRead(2, (u32 *)g_ArchiveToc, 0x80);

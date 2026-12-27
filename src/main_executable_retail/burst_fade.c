@@ -153,10 +153,14 @@ void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 169 words, 24 bytes longer. */
 #define SPARK_PHASE     (*(s16 *)(spark + 0x16))
+typedef struct Spark {
+    s32 x, y, unk_08, unk_0C;
+    s16 bright, unk_12, unk_14, phase, unk_18, grow;
+} Spark;
 void Effect_UpdateBurst14(u8 *actor)
 {
     u8 *fx = FX(actor);
-    u8 *spark = actor + 0x15E0;
+    Spark *spark = (Spark *)(actor + 0x15E0);
     s32 step;
 
     step = g_FrameStep;
@@ -172,30 +176,30 @@ void Effect_UpdateBurst14(u8 *actor)
             STAGE(fx)++;
         break;
     case 1:
-        SPARK_PHASE = 0;
-        *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810);
+        spark->phase = 0;
+        spark->x = *(s32 *)(actor + 0x810);
         if (*(unsigned short *)(actor + 4) == 0xA)
-            *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810) - 0x80;
+            spark->x = *(s32 *)(actor + 0x810) - 0x80;
         else if (*(unsigned short *)(actor + 4) == 0x10A)
-            *(s32 *)(spark + 0) = *(s32 *)(actor + 0x810) + 0x80;
-        *(s32 *)(spark + 4) = *(s32 *)(actor + 0x814);
+            spark->x = *(s32 *)(actor + 0x810) + 0x80;
+        spark->y = *(s32 *)(actor + 0x814);
         STAGE(fx)++;
         break;
     case 2: {
         SVECTOR pos;
         
-        SPARK_PHASE += g_FrameStep * 48;
-        if (SPARK_PHASE >= 0x800) {
-            SPARK_PHASE = 0x800;
+        spark->phase += g_FrameStep * 48;
+        if (spark->phase >= 0x800) {
+            spark->phase = 0x800;
             STAGE(fx)++;
         }
-        pos.vx = *(unsigned short *)(spark + 0);
-        *(s16 *)(spark + 0x10) = (g_SinTable[SPARK_PHASE & 0xFFF] * 128) >> 12;
-        *(s16 *)(spark + 0x1A) = (g_SinTable[SPARK_PHASE & 0xFFF] * 256) >> 12;
-        pos.vy = *(unsigned short *)(spark + 4);
+        spark->bright = (g_SinTable[spark->phase & 0xFFF] * 128) >> 12;
+        pos.vx = spark->x;
+        spark->grow = (g_SinTable[spark->phase & 0xFFF] * 256) >> 12;
+        pos.vy = spark->y;
         pos.vz = *(unsigned short *)(actor + 0x818);
-                Sprite3D_DrawFT4(spark[0x10], spark[0x10], spark[0x10], &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
-                         g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, *(s16 *)(spark + 0x1A), 2,
+                Sprite3D_DrawFT4(spark->bright, spark->bright, spark->bright, &pos, g_EffectSheets[0].u + 0x58, g_EffectSheets[0].v + 0x60,
+                         g_EffectSheets[3].clut + 0x180, 0x30, 0x30, g_EffectSheets[0].tpage, spark->grow, 2,
                          g_OrderingTable);
         break;
     }

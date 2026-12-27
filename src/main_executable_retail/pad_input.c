@@ -20,8 +20,8 @@ extern const u16 *g_CommandSeqs[4];     /* 8004F24C modes 0-1: {Jammer, Dodge, o
 extern const u16 *g_CommandSeqsEasy[4]; /* 8004F25C mode 2 */
 extern u8 g_CommandIds[4];              /* 8004F26C {0x6E, 0xAA, offered id, 0} */
 extern u8 g_CommandTolerance[4];        /* 8004F270 {0xFF, 0xFF, 2, 0} */
-extern const u16 **g_CommandTables[][2][2];     /* 8004EDCC [character][mode][side]: commands 1..42 */
-extern const u16 **g_CommandTablesB[][2][2];    /* 8004F00C commands 50..80 */
+extern const u16 **g_CommandTables[][4][2];     /* 8004EDCC [actor[4]][mode][actor[5]]: commands 1..42 */
+extern const u16 **g_CommandTablesB[][4][2];    /* 8004F00C commands 50..80 */
 
 #define ANIM(side) (&g_SideAnim[side])
 #define MODE(side) g_PlayerCommandMode[side]
@@ -75,26 +75,31 @@ void PadJudge_OpenWindow(int delay)
 int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frames,
                               int tolerance,int side,int final_opens,int first_clock)
 {
-    int length=0,matched=0,errors=0,i,index=last-frames+1;
-    const u16 *wanted;
+    int length=0,matched,errors,i,index;
     while(command[length])length++;
+    index=last-frames+1;
     if(index<0)index+=148;                 /* native adds once here */
-    wanted=command+length-1;
+    errors=0;
+    matched=0;
     for(i=0;i<frames;i++) {
-        unsigned expected=0,pressed,wrong;
+        u16 expected,pressed;
         if(first_clock+i<final_opens) {
-            if(matched<length-1)expected=*wanted;
-        } else if(matched==length-1)expected=*command;
-        else if(matched>length-1)errors=tolerance;
-        pressed=*(u16 *)(history+index*8+2)&ENTRY_MASK(side);
+            if(matched<length-1)expected=command[length-1-matched];
+            else expected=0;
+        } else {
+            if(matched<length-1)expected=0;
+            else if(matched==length-1)expected=*command;
+            else {expected=0;errors=tolerance;}
+        }
+        pressed=((PadSample *)history)[index].pressed&ENTRY_MASK(side);
         if(pressed) {
-            wrong=pressed&~expected&0xF0FA;
-            while(wrong) {
-                if((wrong&1) && ++errors>tolerance)return -1;
-                wrong>>=1;
+            int bit,wrong=pressed&~expected&0xF0FA;
+            if(wrong) {
+                for(bit=0;bit<16;bit++,wrong>>=1)
+                    if((wrong&1) && ++errors>tolerance)return -1;
             }
             if(expected && (pressed&expected)==expected) {
-                wanted--;matched++;errors=0;
+                matched++;errors=0;
             }
         }
         if(++index>147)index=0;
@@ -153,27 +158,30 @@ int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 142 words, 40 bytes shorter. */
 u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int side)
 {
-    const u16 **seq=MODE(side)>1?g_CommandSeqsEasy:g_CommandSeqs;
-    u8 *id=g_CommandIds,*tol=g_CommandTolerance;
-    u8 *actor=g_DancerObjects[side][0];
-    unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
+    const u16 **seq=g_CommandSeqs;
+    u8 *id,*tol;
     int i;
-    if((unsigned)(command-1)<42) {
-        seq[2]=(*(const u16 ***)((u8 *)g_CommandTables+table_offset))[command];
-        id[2]=(u8)command;
-    } else if((unsigned)(command-50)<31) {
-        seq[2]=(*(const u16 ***)((u8 *)g_CommandTablesB+table_offset))[command-50];
-        id[2]=(u8)command;
+    if(MODE(side)>=2)seq=g_CommandSeqsEasy;
+    id=g_CommandIds;
+    tol=g_CommandTolerance;
+    if(command>=1 && command<43) {
+        seq[2]=g_CommandTables[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command];
+        id[2]=command;
+    } else if(command>=50 && command<81) {
+        seq[2]=g_CommandTablesB[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command-50];
+        id[2]=command;
     } else {
         seq[2]=0;
         id[2]=0;
     }
-    for(i=0;seq[i];i++) {
+    for(i=0;*seq!=0;seq++,id++,tol++,i++) {
         if(i<2) {
-            if(PadJudge_MatchBackward(history,index,seq[i],frames,tol[i],side)>0)
-                return id[i];
-        } else if((int)ANIM(side)->steps_entered>=(int)MSIDE(side)->command_len)
-            return id[i];
+            if(PadJudge_MatchBackward(history,index,*seq,frames,*tol,side)>0)
+                return *id;
+        } else {
+            if(MSIDE(side)->command_len<=ANIM(side)->steps_entered)
+                return *id;
+        }
     }
     return 0;
 }
@@ -192,28 +200,28 @@ u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int si
 void PadJudge_ReadBar(int side,int command,int final_opens)
 {
     SideAnim *anim=ANIM(side);
-    int step=g_FrameStep,clock=g_XaClock-step+1;
-    int index=g_PadRingIndex-step+1,i;
-    u8 *history=(u8 *)g_PadRing[side];
+    PadSample *ring=g_PadRing[side];
+    int clock,index,i;
     anim->gauge_flash_req=0;
     anim->last_read_clock=g_XaClock;
+    clock=g_XaClock-g_FrameStep+1;
+    index=g_PadRingIndex-g_FrameStep+1;
     while(index<0)index+=148;
-    for(i=0;i<step;i++,clock++) {
-        u16 pressed=*(u16 *)(history+index*8+2);
-        int first_clock=anim->window_open;
-        if(clock>=first_clock && (pressed&ENTRY_MASK(side))) {
-            const u16 *buttons=(const u16 *)0;
-            u8 *actor=g_DancerObjects[side][0];
-            unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
-            if((unsigned)(command-1)<42)
-                buttons=(*(const u16 ***)((u8 *)g_CommandTables+table_offset))[command];
-            else if((unsigned)(command-50)<31)
-                buttons=(*(const u16 ***)((u8 *)g_CommandTablesB+table_offset))[command-50];
-            anim->steps_entered=PadJudge_CountCommandSteps(history,index,buttons,
-                clock-first_clock+1,2,side,final_opens,first_clock);
-            if(pressed&FINAL_MASK(side))
-                anim->input_time=(s16)(clock-(u16)g_BarStartFrame);
+    for(i=0;i<g_FrameStep;i++) {
+        if(clock>=anim->window_open && (ring[index].pressed&ENTRY_MASK(side))) {
+            const u16 *buttons;
+            if(command>=1 && command<43)
+                buttons=g_CommandTables[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command];
+            else if(command>=50 && command<81)
+                buttons=g_CommandTablesB[g_DancerObjects[side][0][4]][MODE(side)][g_DancerObjects[side][0][5]][command-50];
+            else
+                buttons=0;
+            anim->steps_entered=PadJudge_CountCommandSteps((u8 *)g_PadRing[side],index,buttons,
+                clock-anim->window_open+1,2,side,final_opens,anim->window_open);
+            if(ring[index].pressed&FINAL_MASK(side))
+                anim->input_time=clock-g_BarStartFrame;
         }
+        clock++;
         if(++index>147)index=0;
     }
 }
@@ -240,26 +248,26 @@ void PadJudge_ReadBar(int side,int command,int final_opens)
 void PadJudge_FinishBar(int side,int command)
 {
     SideAnim *anim=ANIM(side);
-    s32 clock=g_XaClock;
-    int start=g_BarStartFrame,count,i,index=g_PadRingIndex;
-    u8 *history=(u8 *)g_PadRing[side];
-    anim->gauge_flash_req=0;                       /* just_flash */
-    if(anim->window_open<start)start=anim->window_open;
+    PadSample *ring=g_PadRing[side];
+    int clock=g_XaClock,start=g_BarStartFrame,count,i,index;
     count=clock-start+1;
-    for(i=0;i<count;i++,clock--) {
-        u16 pressed=*(u16 *)(history+index*8+2)&FINAL_MASK(side);
+    anim->gauge_flash_req=0;                       /* just_flash */
+    if(anim->window_open<start)count=clock-anim->window_open+1;
+    index=g_PadRingIndex;
+    for(i=0;i<count;i++) {
+        u16 pressed=ring[index].pressed&FINAL_MASK(side);
         if(pressed) {
-            s16 offset;
             anim->first_mask=pressed;                  /* pressed_final */
-            anim->input_time=(s16)(clock-(u16)g_BarStartFrame);
-            anim->entered_cmd=PadJudge_RecognizeCommand(history,index,count-i,command,side);
-            offset=(s16)(clock-((u16)g_BarStartFrame+(u16)g_BarJudgeOffset));
-            anim->timing_offset=offset;
-            if((offset<0?-offset:offset)<=(s8)g_JudgeWindowPerfect)
+            anim->input_time=clock-g_BarStartFrame;
+            anim->entered_cmd=PadJudge_RecognizeCommand((u8 *)g_PadRing[side],index,count-i,command,side);
+            anim->timing_offset=clock-(g_BarStartFrame+g_BarJudgeOffset);
+            if((anim->timing_offset<0?-anim->timing_offset:anim->timing_offset)<=(s8)g_JudgeWindowPerfect)
                 anim->gauge_flash_req=1;
             return;
         }
-        if(--index<0) while(index<0)index+=148;   /* 8001204C..80012058 */
+        clock--;
+        index--;
+        while(index<0)index+=148;
     }
 }
 

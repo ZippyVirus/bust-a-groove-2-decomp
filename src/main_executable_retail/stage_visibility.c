@@ -48,7 +48,7 @@ void Stage_SetObjectMatrix(void *obj, void *matrix, void *record);   /* 80013430
 int  Stage_DrawNodeList(void *obj, s16 *nodes, u8 *flags);    /* 80029F04 (readable/mesh_draw.c) */
 
 #define OBJ        g_StageObject
-#define PTR(o)     (*(u8 **)(OBJ + (o)))
+#define PTR(o)     (((struct { u8 at[o]; u8 *p; } *)OBJ)->p)
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 48 of 207 words, 20 bytes shorter. */
 void Exe_FrameUpdateB(void)
