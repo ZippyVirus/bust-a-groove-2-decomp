@@ -91,12 +91,15 @@ u32 Archive_OpenToc(const char *file)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 23 of 45 words, same size. */
 int Archive_StartRead(int entry, void *dest)
 {
-    u32 offset = g_ArchiveToc->entry[entry].offset;
-    int size = (int)g_ArchiveToc->entry[entry].size;
+    u32 *row = (u32 *)(entry * 8 + (u32)g_ArchiveToc);
+    u32 offset = row[2], sectors;
+    int size = (int)row[3];
     CdlLOC loc = g_Bust2Loc;
 
-    CdIntToPos(CdPosToInt(&g_Bust2Loc) + (offset >> 11), &loc);
+    offset >>= 11;
+    CdIntToPos(CdPosToInt(&g_Bust2Loc) + offset, &loc);
+    sectors = (u32)(size + 0x7FF) >> 11;
     CdControl(2 /* CdlSetloc */, (u8 *)&loc, 0);
-    CdRead((u32)(size + 0x7FF) >> 11, (u32 *)dest, 0x80 /* CdlModeSpeed, 2048-byte sectors; srl: unsigned */);
+    CdRead(sectors, (u32 *)dest, 0x80 /* CdlModeSpeed, 2048-byte sectors; srl: unsigned */);
     return size;
 }

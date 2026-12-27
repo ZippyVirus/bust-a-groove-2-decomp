@@ -69,27 +69,26 @@ void Shadow_InitCircle(void)
  * old link until the caller splices the chain into an ordering table.
  * *tail = quad 7. Returns buf + 0xC8, the next free byte.                    */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 58 words, 4 bytes longer. */
+#define Q ((POLY_F4 *)buf)
 u8 *Shadow_BuildPrims(u8 *buf, POLY_F4 **tail)
 {
     DR_TPAGE *tp;
-    POLY_F4 *quad;
     int i;
 
     Shadow_InitCircle();                /* recomputed at every load; the table is shared */
     tp = (DR_TPAGE *)buf;
     buf += sizeof(DR_TPAGE);
-    quad = (POLY_F4 *)buf;
     SetDrawTPage(tp, 1, 1, TPAGE_SUBTRACT);
     for (i = 0; i < SHADOW_QUADS; i++) {
-        *(u32 *)&quad[i].r0 = SHADOW_GREY << 16 | SHADOW_GREY << 8 | SHADOW_GREY;
-        SetPolyF4(&quad[i]);
-        SetSemiTrans(&quad[i], 1);
+        *(u32 *)&Q[i].r0 = SHADOW_GREY << 16 | SHADOW_GREY << 8 | SHADOW_GREY;
+        SetPolyF4(&Q[i]);
+        SetSemiTrans(&Q[i], 1);
     }
-    *tail = &quad[SHADOW_QUADS - 1];
-    AddPrim(tp, &quad[0]);
+    *tail = &Q[SHADOW_QUADS - 1];
+    AddPrim(tp, &Q[0]);
     for (i = 0; i < SHADOW_QUADS - 1; i++)
-        AddPrim(&quad[i], &quad[i + 1]);
-    return (u8 *)&quad[SHADOW_QUADS];
+        AddPrim(&Q[i], &Q[i + 1]);
+    return (u8 *)&Q[SHADOW_QUADS];
 }
 
 /* ------------------------------------------------------------------------ */

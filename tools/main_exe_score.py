@@ -39,7 +39,8 @@ def link(source, ledger, work, ovl_base=None):
                  defines=[] if ovl_base is None else [f'OVL_BASE=0x{ovl_base:08X}u'])
     symbols = [line.split() for line in run('nm', str(obj)).splitlines()]
     defined = {p[-1] for p in symbols if len(p) == 3 and p[1] in 'Tt'}
-    here = {name: ledger[name] for name in defined if name in ledger}
+    # a nested function is a local symbol `name.12`
+    here = {name: ledger[name.split('.')[0]] for name in defined if name.split('.')[0] in ledger}
     addresses = main_exe_diff.addresses(main_exe_diff.source_text(source), ovl_base)
     undefined = [p[-1] for p in symbols if len(p) == 2 and p[0] == 'U']
     missing = [u for u in undefined if u not in addresses]
@@ -63,7 +64,7 @@ def link(source, ledger, work, ovl_base=None):
         p = line.split()
         if len(p) >= 7 and p[0].isdigit() and p[1].startswith('.match.'):
             built[p[1][len('.match.'):]] = (int(p[5], 16), int(p[2], 16))
-    functions = [dict(name=n, retail_offset=a - EXE_BASE, retail_size=size, built_offset=built[n][0],
+    functions = [dict(name=n.split('.')[0], retail_offset=a - EXE_BASE, retail_size=size, built_offset=built[n][0],
                       built_size=built[n][1]) for n, (a, size) in here.items()
                  if n in built]   # a routine entered through an asm shim has no section of its own: not scored
     return elf, functions

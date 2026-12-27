@@ -56,15 +56,21 @@ int  Sound_SetMixLevel(int left, int right);
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 39 words, 8 bytes longer. */
 int Sound_OpenBankGroup(const u8 *group, u32 index)
 {
-    const s32 *t = (const s32 *)(group + 8);
     u32 n = ((const u32 *)group)[1] / 3;             /* multu 0xAAAAAAAB, mfhi >> 1 */
+    const s32 *t = (const s32 *)(group + 8);
+    const u8 *vh, *vb, *sedt;
+    s32 at, size;
 
-    if (index < n) {
-        s32 vh = t[index];
-        s32 end = t[index + 1];
-        return (s16)Sound_RegisterBankSfx(group + vh, end - vh, group + t[n + index], group + t[2 * n + index]);
-    }
-    return -1;
+    if (index >= n)
+        return -1;
+    at = t[index];
+    size = t[index + 1] - at;
+    vh = group + at;
+    at = (t + n)[index];
+    vb = group + at;
+    at = (t + n * 2)[index];
+    sedt = group + at;
+    return (s16)Sound_RegisterBankSfx(vh, size, vb, sedt);
 }
 
 /* 8002CE88 Sound_CloseBanksFrom(first), Likely. Stops every SFX voice, then (only when banks first.. are open)
@@ -151,17 +157,16 @@ static int scale_volume(s16 v)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 34 of 53 words, 8 bytes shorter. */
 int Sfx_SetSlotVolume(int slot_, int left_, int right_)
 {
-    s16 slot = (s16)slot_, left = (s16)left_, right = (s16)right_;
-    int l, r;
+    s16 left = (s16)left_, right = (s16)right_, slot = (s16)slot_;
+    s16 l, r;
 
     if (g_SfxSlots[slot][0] == 0xFFFF)
         return -1;
-    l = (s32)((u32)((s32)left * g_SfxMasterVolume) * (u32)(s32)g_SfxOptionVolume) >> 19;
-    r = (s32)((u32)((s32)right * g_SfxMasterVolume) * (u32)(s32)g_SfxOptionVolume) >> 19;
+    l = (left * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
+    r = (right * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
     if (g_SoundMode == 1) {
-        int m = r < l ? l : r;
-
-        r = l = (s16)m;
+        r = (s16)(r < l ? l : r);
+        l = r;
     }
     return SsUtSetVVol(slot, l, r);
 }

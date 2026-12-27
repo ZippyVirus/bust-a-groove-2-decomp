@@ -118,21 +118,31 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
 /* The advance Font_DrawText would produce, except that the overlay accents
  * ^ ~ ` { | } (drawn over the previous glyph) add nothing. No 60-char limit.    */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 57 words, same size. */
-int Font_TextWidth(const char *text, unsigned font)
+int Font_TextWidth(const char *text, unsigned font_)
 {
+    u8 font = font_;
     int width = 0;
     unsigned c;
+    const FontGlyphTable *table;
 
-    font &= 0xFF;
-    while ((c = (u8)*text++) != 0) {
+    c = (u8)*text++;
+    table = g_FontGlyphTables[font];
+    while (c != 0) {
         const FontGlyph *glyph;
-        if (c - 0x21 >= 0x5F || (glyph = &g_FontGlyphTables[font]->glyph[c - 0x20])->u == 0xFF) {
+        int i;
+
+        if (c - 0x21 >= 0x5F || (i = c - 0x20, glyph = &table->glyph[i])->u == 0xFF)
             width += FONT_GAP_ADVANCE;
-            continue;
+        else if (c != '^' && c != '~' && c != '`' && c != '}' && c != '{' && c != '|') {
+            if (font != 0)
+                width += glyph->width;
+            else
+                {
+                width += 1;
+                width += glyph->width;
+            }
         }
-        if (c == '^' || c == '~' || c == '`' || c == '}' || c == '{' || c == '|')
-            continue;
-        width += (font == 0) ? 1 + glyph->width : glyph->width;
+        c = (u8)*text++;
     }
     return width;
 }

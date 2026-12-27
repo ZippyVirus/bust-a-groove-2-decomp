@@ -82,18 +82,20 @@ void Clip_Open(u8 *clip, u32 param, ClipState *s)
 /* 80012654  Clip_Rewind                                 Confirmed           */
 /* Back to frame 0: every decode position and value returns to its start.    */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 31 words, 24 bytes longer. */
+typedef struct { u32 w[3]; } ClipCursor;
+typedef struct { s16 v[4]; } ClipValue;
+
 void Clip_Rewind(ClipState *s)
 {
     u32 k;
 
     for (k = 0; k < CLIP_SLOTS; k++) {
-        s->cur[k][0] = s->start[k][0];
-        s->cur[k][1] = s->start[k][1];
-        s->cur[k][2] = s->start[k][2];
-        s->value[k][0] = s->first[k][0];
-        s->value[k][1] = s->first[k][1];
-        s->value[k][2] = s->first[k][2];
-        s->value[k][3] = s->first[k][3];
+        u32 a = s->start[k][0], b = s->start[k][1], c = s->start[k][2];
+
+        s->cur[k][0] = a;
+        s->cur[k][1] = b;
+        s->cur[k][2] = c;
+        *(ClipValue *)s->value[k] = *(ClipValue *)s->first[k];
     }
     s->frame = 0;
 }

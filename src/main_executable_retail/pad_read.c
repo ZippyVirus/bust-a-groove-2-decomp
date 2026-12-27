@@ -42,18 +42,18 @@ void Pad_Read(PadRecord *pad)
 {
     int side;
     for (side = 0; side < 2; side++, pad++) {
-        PadBuffer *b = &g_PadBuffers[side];
         u16 held;
-        g_PadStatus[side] = b->status + (b->type << 8);
-        if (b->status == 0xFF || ((b->type >> 4) != 4 && (b->type >> 4) != 7)) {
-            b->buttons_hi = 0xFF;         /* nothing (usable) connected: no buttons */
-            b->buttons_lo = 0xFF;
+        g_PadStatus[side] = g_PadBuffers[side].status + (g_PadBuffers[side].type << 8);
+        if (g_PadBuffers[side].status == 0xFF
+            || ((g_PadBuffers[side].type >> 4) != 4 && (g_PadBuffers[side].type >> 4) != 7)) {
+            g_PadBuffers[side].buttons_hi = 0xFF;         /* nothing (usable) connected: no buttons */
+            g_PadBuffers[side].buttons_lo = 0xFF;
         }
-        held = ~(b->buttons_hi << 8 | b->buttons_lo);
+        held = ~(g_PadBuffers[side].buttons_lo | g_PadBuffers[side].buttons_hi << 8);
+        pad->held = held;
         pad->pressed = held & (held ^ pad->previous);
         pad->released = pad->previous & (held ^ pad->previous);
-        pad->held = held;
-        pad->previous = held;
+    pad->previous = held;
     }
 }
 
@@ -82,19 +82,22 @@ static int Pad_Usable(u16 s)       /* a standard (4) or analog (7) pad answered 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 63 words, 4 bytes longer. */
 int Pad_ReadPressedCheckConnected(u32 *pressed)
 {
-    u16 s0, s1;
+    int connected = 0;
+    u16 s0, s1, status;
+
     if (g_GameType == 2) {                /* VS: both pads */
         *pressed = g_Pad[0].pressed | g_Pad[1].pressed;
         s0 = g_PadStatus[0];
-        if (s0 & 0xFF)
-            return 0;
-        s1 = g_PadStatus[1];
-        if (s1 & 0xFF)
-            return 0;
-        if ((s0 >> 12) != 4 && (s0 >> 12) != 7)
-            return 0;
-        return (s1 >> 12) == 4 || (s1 >> 12) == 7;
+        if ((s0 & 0xFF) == 0) {
+            s1 = g_PadStatus[1];
+            if ((s1 & 0xFF) == 0 && ((s0 >> 12) == 4 || (s0 >> 12) == 7) && ((s1 >> 12) == 4 || (s1 >> 12) == 7))
+                connected = 1;
+        }
+    } else {
+        *pressed = g_Pad[g_ActiveSide].pressed;
+        status = g_PadStatus[g_ActiveSide];
+        if ((status & 0xFF) == 0 && ((status >> 12) == 4 || (status >> 12) == 7))
+            connected = 1;
     }
-    *pressed = g_Pad[g_ActiveSide].pressed;
-    return Pad_Usable(g_PadStatus[g_ActiveSide]);
+    return connected;
 }

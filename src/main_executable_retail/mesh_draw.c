@@ -399,67 +399,48 @@ typedef struct Node {
     u32 pad;                    /* +0xA4 */
     u8 *ot[2];                  /* +0xA8 this node's packets per display buffer */
 } Node;
-/* The list handed down is Stage_DrawNodeList's argument home area: +0 unused, +4 the per-node
- * ordering-table bias (entries), +8 the per-node visibility bytes (Exe_FrameUpdateB's per-object lists). */
-typedef struct { s32 seam_sides; s16 *counts; u8 *visible; } StageList;
-#define WORK_INDEX(w)   (*(s32 *)((w) + 0x15040))
-#define WORK_PACKETS(w) (*(u8 **)((w) + 0x15044))
-#define WORK_LIST(w)    (*(StageList **)((w) + 0x15048))
-#define WORK_SAVED_OT(w) (*(u32 **)((w) + 0x1504C))
-
 void SetLightMatrix(const MATRIX *m);           /* 80045F7C */
 void SetRotMatrix(const MATRIX *m);             /* 80045F4C */
 void SetTransMatrix(const MATRIX *m);           /* 80045FDC */
 
-/* 80029DBC Stage_DrawNode (retail C, frame 0x38: 0x10/0x14 outgoing, 0x18 work, 0x1C unused,
- * 0x20-0x34 saved). `work` arrives in v0, a compiler-private convention: the entry below moves it to a1.
- * A node draws when its visibility byte is set and it is type 1 (types 2-4 are skipped here: model_nodes.c). */
-/* NONMATCHING (not scored): the entry is an asm shim, so there is no single C function to compare. */
-__asm__(".text\n\t.globl Stage_DrawNode\n\t.set push\n\t.set noreorder\nStage_DrawNode:\n\tj Stage_DrawNode_c\n\t"
-        "move $5, $2\n\t.set pop");
-void Stage_DrawNode_c(Node *node, u8 *work)
-{
-    StageList *list;
-    Mesh *mesh;
-    u32 *saved_ot;
-    s32 third;
-
-    if (node == 0)
-        return;
-    WORK_INDEX(work)++;
-    WORK_PACKETS(work) = node->ot[g_DisplayBuffer];
-    list = WORK_LIST(work);
-    if (*list->visible++ != 0 && node->type == 1) {
-        mesh = node->mesh;
-        SetLightMatrix(&node->light);
-        SetRotMatrix(&node->screen);
-        SetTransMatrix(&node->screen);
-        third = (s32)&node->world;
-        saved_ot = g_OrderingTable;
-        WORK_SAVED_OT(work) = saved_ot;
-        g_OrderingTable += list->counts[WORK_INDEX(work)];  /* this node's ordering-table bias, in entries */
-        WORK_PACKETS(work) = Mesh_Draw(mesh, WORK_PACKETS(work), third, (u32 *)work, (u16 *)(work + 0x7800),
-                                       (u32 *)(work + 0xB400));
-        g_OrderingTable = WORK_SAVED_OT(work);
-    }
-    Stage_DrawNode_c(node->sibling, work);
-    Stage_DrawNode_c(node->child, work);
-}
-
-/* 80029F04 Stage_DrawNodeList (retail C, frame 0x15068). The list handed to Stage_DrawNode is the caller's argument home area (+4 counts, +8 visible). Nothing
- * writes +0. Called by Exe_FrameUpdateB
- * 8002F4A0 once per visible stage object; returns the number of nodes walked. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 37 words, 16 bytes longer. */
+/* 80029F04 Stage_DrawNodeList (frame 0x15068), called by Exe_FrameUpdateB 8002F4A0 once per visible stage object:
+ * returns the number of nodes walked. counts: the per-node ordering-table bias (entries); visible: the per-node
+ * visibility bytes.
+ * Stage_DrawNode (80029DBC) is a GNU C nested function: it reaches the variables of this one through a pointer to
+ * this frame that the compiler passes in v0. A node draws when its visibility byte is set and it is type 1 (types 2-4
+ * are skipped here: model_nodes.c). */
 int Stage_DrawNodeList(Node *node, s16 *counts, u8 *visible)
 {
-    u8 work[0x15050];
-    Node *root = node;                                      /* the register copy */
-    StageList *list = (StageList *)&node;                   /* the three argument homes */
+    u32 shared_xy[0x1E00];                                  /* shared between the object's meshes */
+    u16 shared_z[0x1E00];
+    u32 lit[10000];                                         /* lit colours, never cleared: see above */
+    int index;
+    u8 *packets;
+    u32 *saved_ot;
 
-    list->counts = counts;
-    list->visible = visible;
-    WORK_LIST(work) = list;
-    WORK_INDEX(work) = -1;
-    Stage_DrawNode_c(root, work);
-    return WORK_INDEX(work) + 1;
+    void Stage_DrawNode(Node *n)                            /* 80029DBC */
+    {
+        Mesh *mesh;
+
+        if (n == 0)
+            return;
+        index++;
+        packets = n->ot[g_DisplayBuffer];
+        if (*visible++ != 0 && n->type == 1) {
+            mesh = n->mesh;
+            SetLightMatrix(&n->light);
+            SetRotMatrix(&n->screen);
+            SetTransMatrix(&n->screen);
+            saved_ot = g_OrderingTable;
+            g_OrderingTable += counts[index];               /* this node's ordering-table bias, in entries */
+            packets = Mesh_Draw(mesh, packets, (s32)&n->world, shared_xy, shared_z, lit);
+            g_OrderingTable = saved_ot;
+        }
+        Stage_DrawNode(n->sibling);
+        Stage_DrawNode(n->child);
+    }
+
+    index = -1;
+    Stage_DrawNode(node);
+    return index + 1;
 }

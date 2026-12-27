@@ -88,12 +88,12 @@ void Frame_Begin(void)
     if (n + 1 == 0)
         g_DisplayFrames = n;
     g_FrameCounterWrapped = 0;
-    if (g_Paused != 0) {
-        g_FrameStep = 0;
-    } else {
+    if (g_Paused == 0) {
         g_MatchTimer += g_FrameStep;
         if (++g_FrameCounter == 0)
             g_FrameCounterWrapped = 1;
+    } else {
+        g_FrameStep = 0;
     }
 }
 

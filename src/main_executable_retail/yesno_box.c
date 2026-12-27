@@ -95,6 +95,9 @@ void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused);
 #define LABEL_PALETTE       12
 #define LABEL_PALETTE_LIT   13
 
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+#define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+
 /* AddPrim: prepend packet p to the list that starts at *ot (the low 24 bits are the link). */
 static void link_prim(u32 *ot, void *p)
 {
@@ -221,13 +224,16 @@ void Prim_FillRect(u8 r, u8 g, u8 b, s16 x, s16 y, s16 w, s16 h, u8 top)
 
     g_PrimNext = (u8 *)(p + 1);
     SetPolyF4(p);
-    p->x0 = x;     p->y0 = y;
-    p->x1 = x + w; p->y1 = y;
-    p->x2 = x;     p->y2 = y + h;
-    p->x3 = x + w; p->y3 = y + h;
-    p->r0 = r; p->g0 = g; p->b0 = b;
+        p->r0 = r; p->g0 = g; p->b0 = b;
+    p->x0 = p->x2 = x;
+    p->x1 = p->x3 = x + w;
+    p->y0 = p->y1 = y;
+    p->y2 = p->y3 = y + h;
     SetSemiTrans(p, 0);
-    link_prim(top ? g_OrderingTableTop : g_OrderingTable, p);
+    if (top == 0)
+        ADD_PRIM(g_OrderingTable, p);
+    else
+        ADD_PRIM(g_OrderingTableTop, p);
 }
 
 /* ------------------------------------------------------------------------ */
