@@ -1,9 +1,11 @@
+STATUS: DONE
 Byte match: Stage overlays 74/81 (baseline 8/81)
 
 # Byte-exact stage overlays, first batch (PROGRESS)
 
 Branch `dev/stage-overlays-exact-20261227`, base `71f592b`. Retail listing: Ghidra project `StageOvlExact` (task-owned, the untouched
-overlay bodies of BUST2.BIN entries 242 and 233, item 0), port 58074, PID 32700, read through the Ghidra MCP server.
+overlay bodies of BUST2.BIN entries 242 and 233, item 0), port 58074, PID 32700, read through the Ghidra MCP server. Closed and
+deleted at the end of the task, with its dump script.
 
 ## Questions for the user
 
