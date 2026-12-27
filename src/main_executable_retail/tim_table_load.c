@@ -38,75 +38,74 @@ int  IsDfsMagic(const void *p);                                /* 8001F86C: *(u3
 void Memcpy_Fast(void *dst, const void *src, int n);           /* 8001F038 */
 int  Records_IndexPointers(u8 *data, u8 **out);                /* 800140EC: length-prefixed records -> pointers */
 void Bpe_Decompress(const void *src, void *dst, int *size);    /* 80035DC4 */
-void LoadImage(RECT *r, const void *data);                     /* 80048234 PsyQ libgpu */
+int  LoadImage(RECT *r, const void *data);                     /* 80048234 PsyQ libgpu */
 u16  GetClut(int x, int y);                                    /* 8004AD3C PsyQ libgpu */
 u16  LoadTPage(const void *pix, int tp, int abr, int x, int y, int w, int h);   /* 8004AB0C PsyQ libgpu */
 int  DrawSync(int mode);                                       /* 80047F88 PsyQ libgpu */
 
 /* 8002FF80 (844 B) TimTable_LoadCore(table, buffer, archive, start): returns start + the records loaded. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 211 words, 160 bytes shorter. */
+typedef struct { u32 mode; RECT *crect; u32 *caddr; RECT *prect; u32 *paddr; } TIM_IMAGE;    /* PsyQ libgpu */
 int TimTable_LoadCore(TimSprite *t, u8 *buffer, void *archive, int index)
 {
     RECT crect, prect;
-    while (t->name[0] != 0) {
-        u8 *tim;
-        u32 flags;
-        int mode, shift;
-        RECT *cr;
-        u16 *clut_words;
-        u8 *pix;
-        int size;
+    TIM_IMAGE im;
+    u8 *tim;
+    int size, mode;
 
+    while (*(signed char *)t->name != 0) {
         Archive_GetChild(archive, index, &tim);
         if (t->compressed == 1) {                      /* 8002FFE0: decompress into the caller's buffer */
             Bpe_Decompress(tim, buffer, &size);
             tim = buffer;
         }
-        flags = *(u32 *)(tim + 4);
-        mode = flags & 7;
-        if (flags & 8) {                               /* 8003001C: a CLUT block at +8 (length, rect, data) */
-            u16 *h = (u16 *)(tim + 0x14);
-            cr = &crect;
-            clut_words = h;
-            crect.x = h[-4]; crect.y = h[-3]; crect.w = h[-2]; crect.h = h[-1];
-            pix = tim + 0x14 + ((*(u32 *)(tim + 8) >> 2) << 2);
+        im.mode = ((u32 *)tim)[1];
+        mode = im.mode & 7;
+        if (im.mode & 8) {
+            im.crect = &crect;
+            im.caddr = (u32 *)tim + 5;
+            im.crect->x = ((u16 *)im.caddr)[-4];
+            im.crect->y = ((u16 *)im.caddr)[-3];
+            im.crect->w = ((u16 *)im.caddr)[-2];
+            im.crect->h = ((u16 *)im.caddr)[-1];
+            im.paddr = im.caddr + (im.caddr[-3] >> 2);
         } else {
-            cr = 0;
-            clut_words = 0;
-            pix = tim + 0x14;
+            im.crect = 0;
+            im.caddr = 0;
+            im.paddr = (u32 *)tim + 5;
         }
-        {                                              /* 800300A0: the pixel block's rect, just before its data */
-            u16 *h = (u16 *)pix;
-            prect.x = h[-4]; prect.y = h[-3]; prect.w = h[-2]; prect.h = h[-1];
-        }
+        im.prect = &prect;
+        im.prect->x = ((u16 *)im.paddr)[-4];
+        im.prect->y = ((u16 *)im.paddr)[-3];
+        im.prect->w = ((u16 *)im.paddr)[-2];
+        im.prect->h = ((u16 *)im.paddr)[-1];
         t->clut_data = 0;
         t->pixel_data = 0;
-        if (t->vram_clut_x >= 0 && (flags & 8)) {      /* the record's own CLUT position */
-            cr->x = t->vram_clut_x;
-            cr->y = t->vram_clut_y;
+        if (t->vram_clut_x >= 0 && (im.mode & 8)) {
+            im.crect->x = t->vram_clut_x;
+            im.crect->y = t->vram_clut_y;
         }
         if (t->vram_pixel_x >= 0) {
-            prect.x = t->vram_pixel_x;
-            prect.y = t->vram_pixel_y;
+            im.prect->x = t->vram_pixel_x;
+            im.prect->y = t->vram_pixel_y;
         }
-        if (flags & 8) {
-            LoadImage(cr, clut_words);
-            t->clut = GetClut(cr->x, cr->y);
-            t->clut_rect = *cr;
+        if (im.mode & 8) {
+            LoadImage(im.crect, im.caddr);
+            t->clut = GetClut(im.crect->x, im.crect->y);
+            t->clut_rect = *im.crect;
         } else {
             t->clut = 0xFFFF;
             t->clut_rect.x = t->clut_rect.y = t->clut_rect.w = t->clut_rect.h = 0;
         }
-        shift = 2 - mode;                              /* 4-bit: x4 texels per VRAM word pair, 8-bit: x2 */
-        t->tpage = LoadTPage(pix, mode, 0, prect.x, prect.y, prect.w << shift, prect.h);
-        t->u = (prect.x << shift) & (0xFF >> mode);
-        t->v = (u8)prect.y;
-        t->w = prect.w << shift;
-        t->h = prect.h;
-        t->pixel_rect = prect;
+        t->tpage = LoadTPage(im.paddr, mode, 0, im.prect->x, im.prect->y, im.prect->w << (2 - mode), im.prect->h);
+        t->u = (im.prect->x << (2 - mode)) & (0xFF >> mode);
+        t->v = im.prect->y;
+        t->w = im.prect->w << (2 - mode);
+        t->h = im.prect->h;
+        t->pixel_rect = *im.prect;
         index++;
-        DrawSync(0);
         t++;
+        DrawSync(0);
     }
     return index;
 }

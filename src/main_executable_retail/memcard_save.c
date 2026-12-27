@@ -33,26 +33,26 @@ typedef struct SaveRecord { u32 word[RECORD_BYTES / 4]; } SaveRecord;
 /* 800239CC MemCard_Save(port), Confirmed: header + two identical records (+0x200, +0x300) with the XOR of their first
  * 63 words in word 63, written and read back to verify. 0, -1, or 1 when the file cannot be created. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 159 words, 84 bytes shorter. */
+typedef struct { u32 words[0x80]; } SaveHeader;
+typedef struct { SaveHeader header; union { SaveRecord record; u32 words[64]; } copy[2]; } SaveFile;
 int MemCard_Save(int port)
 {
     u8 buf[1024], check[1024];
-    u32 sum = 0;
-    int fd, n, k;
+    u32 sum, k;
+    int fd;
 
     if (MemCard_Ready(port))
         return -1;
     for (k = 0; k < 1024; k++)
         buf[k] = 0;
-    for (k = 0; k < 512; k += 4)
-        *(u32 *)(buf + k) = *(const u32 *)(g_SaveHeader + k);
-    for (k = 0; k < RECORD_BYTES; k += 4)
-        *(u32 *)(buf + 0x200 + k) = *(const u32 *)(g_Save + k);
-    for (k = 0; k < RECORD_BYTES; k += 4)
-        *(u32 *)(buf + 0x300 + k) = *(const u32 *)(g_Save + k);
+    ((SaveFile *)buf)->header = *(SaveHeader *)g_SaveHeader;
+    ((SaveFile *)buf)->copy[0].record = *(SaveRecord *)g_Save;
+    ((SaveFile *)buf)->copy[1].record = *(SaveRecord *)g_Save;
+    sum = 0;
     for (k = 0; k < 63; k++)
         sum ^= ((u32 *)(buf + 0x200))[k];
-    *(u32 *)(buf + 0x2FC) = sum;
-    *(u32 *)(buf + 0x3FC) = sum;
+    ((SaveFile *)buf)->copy[0].words[63] = sum;
+    ((SaveFile *)buf)->copy[1].words[63] = sum;
     if (MemCard_Probe(port))
         return -1;
     if (MemCard_FileMissing(port)) {                    /* create with the header's block count */
@@ -64,16 +64,16 @@ int MemCard_Save(int port)
     fd = open(g_SaveName, 2);
     if (fd == -1)
         return -1;
-    n = write(fd, buf, 1024);
+    k = write(fd, buf, 1024);
     close(fd);
-    if (n != 1024)
+    if (k != 1024)
         return -1;
     fd = open(g_SaveName, 1);
     if (fd == -1)
         return -1;
-    n = read(fd, check, 1024);
+    k = read(fd, check, 1024);
     close(fd);
-    if (n != 1024)
+    if (k != 1024)
         return -1;
     for (k = 0; k < 1024; k++)
         if (buf[k] != check[k])

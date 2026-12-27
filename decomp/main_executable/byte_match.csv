@@ -25,7 +25,7 @@ Camera_UpdateAttackTarget,784,800,28,200,no
 CampaignMap_Load,428,428,107,107,yes
 Campaign_InitNewRun,208,208,52,52,yes
 Clip_NextKey,144,144,36,36,yes
-Clip_Open,368,412,0,103,no
+Clip_Open,368,364,44,92,no
 Clip_Rewind,100,100,25,25,yes
 Clip_RootOffset,272,272,68,68,yes
 Clip_SeekFrame,532,528,3,133,no
@@ -59,7 +59,7 @@ Effect_UpdateHitB,2100,1980,18,525,no
 Exe_8004BD18,120,108,8,30,no
 Exe_FrameUpdateA,2100,1888,51,525,no
 Exe_FrameUpdateB,828,828,207,207,yes
-Fever_LoadStep,768,752,15,192,no
+Fever_LoadStep,768,768,192,192,yes
 FlatMesh_BuildPrims,200,200,50,50,yes
 FlatMesh_Draw,144,144,36,36,yes
 Font_DrawNumber,248,248,62,62,yes
@@ -79,7 +79,7 @@ MemCard_ClearHwEvents,88,88,22,22,yes
 MemCard_Format,140,140,35,35,yes
 MemCard_Load,256,256,64,64,yes
 MemCard_ProbeRetry,88,88,22,22,yes
-MemCard_Save,636,552,2,159,no
+MemCard_Save,636,636,159,159,yes
 MemCard_SaveRetry,84,84,21,21,yes
 MemCard_WaitHwEvent,156,156,39,39,yes
 MeshPrim_Type0,224,292,0,73,no
@@ -184,8 +184,8 @@ Stage_DrawNode,328,328,82,82,yes
 Stage_DrawNodeList,132,132,33,33,yes
 Tile_AddRect,284,284,71,71,yes
 TimTable_DecompressUpload,68,68,17,17,yes
-TimTable_LoadCore,844,684,2,211,no
-TimTable_Resolve,752,588,2,188,no
+TimTable_LoadCore,844,844,211,211,yes
+TimTable_Resolve,752,752,188,188,yes
 Vec_ScaleToShort,108,160,0,40,no
 Xa_ApplyCdMixVolume,88,88,22,22,yes
 Xa_ApplyTrackVolume,104,104,26,26,yes
