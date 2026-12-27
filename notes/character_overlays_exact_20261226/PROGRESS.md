@@ -1,6 +1,6 @@
 # Byte-exact character overlays, first batch (PROGRESS)
 
-Byte match: Character overlays 46/50 (2026-12-26; baseline 7/50 at base 3e9a275)
+Byte match: Character overlays 47/50 (2026-12-26; baseline 7/50 at base 3e9a275)
 
 Branch `dev/character-overlays-exact-20261226`. Retail listing: Ghidra project `CharOvlExact` (task-owned, 19 untouched overlay
 bodies from BUST2.BIN, port 64985, PID 13908), read through the Ghidra MCP server.
@@ -9,7 +9,33 @@ The chat helper server named in the brief is not available in this session.
 
 ## Questions for the user
 
-None.
+- May a retail assembler macro be written as inline assembly in the source? `Hiro_PropEvent` copies two 5-word poses with a fixed
+  block through `$t0`-`$t3`, which no plain C gives. With that block in a scratch build, every other instruction matched. The brief
+  forbids inline assembly to force a match, so the source keeps plain C and the function stays `NONMATCHING`.
+
+## Result
+
+40 more functions are byte-exact, all 19 event handlers among them: 47 of 50, 16.1 % of the overlay code bytes (was 0.5 %).
+The patterns are in `decomp/character_overlays/PROGRESS.md`.
+
+| Open function | State | What was tried |
+| --- | --- | --- |
+| `Comet_Setup` | 481/491 words, 10 rows | About 230 orders of stores, copies and links; the `$t8` / `$t9` swap stayed |
+| `Shorty_DrawDrops` | 263/277 words, 14 rows | About 200 spellings of the angle choice, the loops and the locals; the `$s6` / `$s8` swap stayed |
+| `Hiro_PropEvent` | 57 rows, 28 bytes longer | Struct assignment, `memcpy`, other struct layouts for the pose copy (see the question) |
+
+Checks on the final sources:
+
+- `tools/overlay_score.py character_overlays`: 47 of 50 exact, 0 not scored.
+- `tools/overlay_copies_diff.py`: 199 of 199 units pass at 1,000 states each.
+- `pytest tests tools`: 90 pass, 15 subtests pass.
+- `tools/bag2_decomp.py build game_flow_retail`: reproduces the verified build. The character overlays have no program of their own
+  to build; the scorer links each function at its retail address.
+- No shared header was changed, so no other component needed a new score.
+
+The 4 % budget could not be measured from inside this session.
+
+Next step: a later pass on the first two open functions; the third waits for the answer above. Then the stage overlays (8 of 81).
 
 ## Baseline scores, smallest first
 
