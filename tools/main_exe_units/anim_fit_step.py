@@ -77,5 +77,5 @@ def fit_state(rng):
 
 UNITS = [
     dict(name='Clip_NextKey', entry=0x8002A9CC, source=SRC, ret=32, state=next_state),
-    dict(name='Anim_FitStep', entry=0x8002AA5C, source=SRC, ret=32, state=fit_state),
+    dict(name='Anim_FitStep', entry=0x8002AA5C, source=SRC, ret=0, state=fit_state),
 ]

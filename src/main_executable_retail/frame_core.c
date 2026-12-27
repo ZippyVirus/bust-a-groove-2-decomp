@@ -75,20 +75,17 @@ void Frame_Begin(void)
         g_FrameStep = 0;
     else
         g_FrameStep = g_VBlanksPerFrame;
-    switch (g_GlobalState) {
-    case 11: case 15: case 19: case 23: case 25:
+    if (g_GlobalState == 11 || g_GlobalState == 15 || g_GlobalState == 19 || g_GlobalState == 23
+        || g_GlobalState == 25) {
         if (g_DisplayFrames == 3)
             SetDispMask(1);
-        break;
-    default:
+    } else {
         if (g_DisplayFrames == 2)
             SetDispMask(1);
-        break;
     }
     n = g_DisplayFrames;
-    if (n + 1 != 0)
-        g_DisplayFrames = n + 1;
-    else
+    g_DisplayFrames = n + 1;
+    if (n + 1 == 0)
         g_DisplayFrames = n;
     g_FrameCounterWrapped = 0;
     if (g_Paused != 0) {
@@ -105,12 +102,9 @@ void Frame_Begin(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 19 of 21 words, same size. */
 int Frame_EndCleanup(void)
 {
-    s32 p;
-
     SetDispMask(0);
-    p = g_FrameParity;
-    g_DrawOTHead[p] = 0;
-    g_DrawTopHead[p] = 0;
+    g_DrawOTHead[g_FrameParity] = 0;
+    g_DrawTopHead[g_FrameParity] = 0;
     return DrawSync(0);
 }
 

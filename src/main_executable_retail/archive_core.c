@@ -68,7 +68,7 @@ int IsBpeMagic(const void *p)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 9 words, same size. */
 u32 Archive_GetChild(u8 *archive, int index, u8 **child)
 {
-    u32 *row = (u32 *)(archive + index * 8);
+    u32 *row = (u32 *)(index * 8 + (u32)archive);
 
     *child = archive + row[2];
     return row[3];

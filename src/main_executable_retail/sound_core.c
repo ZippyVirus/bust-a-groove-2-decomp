@@ -85,15 +85,11 @@ void Sound_CloseBanksFrom(int first_)
     do
         SsVabClose((s16)i);
     while (++i < g_SoundBankCount);
-    if (g_SfxTable[0].vab >= first) {
-        g_SfxTableCount = 0;
-    } else {
-        for (i = 1; i < 0x6E; i++)
-            if (g_SfxTable[i].vab >= first) {
-                g_SfxTableCount = i;
-                break;
-            }
-    }
+    for (i = 0; i < 0x6E; i++)
+        if (g_SfxTable[i].vab >= first) {
+            g_SfxTableCount = i;
+            break;
+        }
     g_SoundBankCount = first;
 }
 
@@ -104,7 +100,7 @@ void Sfx_StopAll(void)
     int i;
 
     SsUtAllKeyOff(0);
-    for (i = 23; i >= 0; i--)
+    for (i = 0; i < 24; i++)
         g_SfxSlots[i][0] = 0xFFFF;
 }
 
@@ -114,16 +110,13 @@ void Sfx_StopAll(void)
 void Sound_UpdateVoiceSlots(void)
 {
     int i;
-    u16 *slot = &g_SfxSlots[0][0];
 
     SpuGetAllKeysStatus(g_SpuVoiceStatus);
-    for (i = 0; i < 24; i++, slot += 4) {
-        s8 st = g_SpuVoiceStatus[i];
-
-        if (st == 0 || st == 3)
-            *slot = 0xFFFF;
+    for (i = 0; i < 24; i++) {
+        if (g_SpuVoiceStatus[i] == 0 || g_SpuVoiceStatus[i] == 3)
+            g_SfxSlots[i][0] = 0xFFFF;
         else
-            *slot &= 0x7FFF;
+            g_SfxSlots[i][0] &= 0x7FFF;
     }
 }
 
@@ -134,14 +127,13 @@ void Sound_UpdateVoiceSlots(void)
 int Sfx_StopVoice(int slot_)
 {
     s16 slot = (s16)slot_;
-    u16 *s = &g_SfxSlots[slot][0];
     int r;
 
-    if (*s == 0xFFFF)
+    if (g_SfxSlots[slot][0] == 0xFFFF)
         return -1;
     r = SsUtKeyOffV(slot);
     if (r == 0)
-        *s = 0xFFFF;
+        g_SfxSlots[slot][0] = 0xFFFF;
     return r;
 }
 
@@ -194,12 +186,13 @@ int Sound_SetReverb(int type_, int depth_left_, int depth_right_)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 40 words, 36 bytes shorter. */
 int Sound_SetMixLevel(int left_, int right_)
 {
-    int l = scale_volume((s16)left_), r = scale_volume((s16)right_);
+    s16 left = (s16)left_, right = (s16)right_;
+    int l = (left * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
+    int r = (right * g_SfxMasterVolume * g_SfxOptionVolume) >> 19;
 
     if (g_SoundMode == 1) {
-        int m = r < l ? l : r;
-
-        r = l = (s16)m;
+        r = (s16)(r < l ? l : r);
+        l = r;
     }
     return SsSetRVol(l, r);
 }

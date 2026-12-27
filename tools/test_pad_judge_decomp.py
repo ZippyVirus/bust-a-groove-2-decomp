@@ -13,6 +13,7 @@ from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
 import unicorn.mips_const as R
 
 from bag2_decomp import project_file, toolchain
+from main_exe_diff import addresses
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = project_file('extracted/USA/SLUS_011.59')
@@ -45,10 +46,12 @@ def build():
     with tempfile.TemporaryDirectory(prefix='padjudge_') as directory:
         out = Path(directory)
         elf = out / 'pad.elf'
+        externs = [f'-Wl,--defsym={n}=0x{a:08X}' for n, a in addresses(SRC.read_text(encoding='utf-8')).items()
+                   if n not in RETAIL]
         subprocess.run([str(TOOLS['gcc']), '-O2', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
                         '-mno-abicalls', '-fno-pic', '-ffreestanding', '-fno-builtin', '-nostdlib',
                         '-std=gnu99', '-I', str(ROOT / 'include'), '-w', f'-Wl,-Ttext=0x{BLOB:08X}', '-Wl,-e,0', '-o', str(elf),
-                        str(SRC)], check=True)
+                        *externs, str(SRC)], check=True)
         subprocess.run([str(TOOLS['objcopy']), '-O', 'binary', '-j', '.text', str(elf), str(out / 'pad.bin')],
                        check=True)
         syms = {}

@@ -93,10 +93,10 @@ void Camera_InitMatch(void)
     g_CamShotTimerA = 0;
     g_CamShotTimerB = 0;
     g_CamHalfE424 = 0;
-    g_CamAttackOwner = 0;
-    g_CamByteE44C = 0;
-    g_CamByteE426 = 0;
+        g_CamByteE44C = 0;
+g_CamAttackOwner = 0;
     g_CamPathRunning = 0;
+    g_CamByteE426 = 0;
     g_CamHalfE49C = 0x100;
     r = Random();
     Camera_Seed(r * (s32)GetRCnt(0xF2000002));

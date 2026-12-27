@@ -77,9 +77,9 @@ void Pose_CopyValidMatrices(MATRIX *src, MATRIX *dst)
 {
     u32 i;
 
-    for (i = 0; i < POSE_JOINTS; i++, src++, dst++)
-        if (src->t[0] != JOINT_UNSET)
-            Copy32Bytes(dst, src);
+    for (i = 0; i < POSE_JOINTS; i++)
+        if (src[i].t[0] != JOINT_UNSET)
+            Copy32Bytes(&dst[i], &src[i]);
 }
 
 /* ------------------------------------------------------------------------ */

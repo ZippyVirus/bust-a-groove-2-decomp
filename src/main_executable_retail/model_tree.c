@@ -88,15 +88,16 @@ s32 *Model_LinkNodes(s32 *file, Node *nodes)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 35 words, 4 bytes longer. */
 MATRIX *ModelNode_InitMatrices(Node *node, MATRIX *m)
 {
-    if (node == 0)
-        return m;
-    node->matrix = m;
-    RotMatrixZYX(node, m);
-    node->matrix->t[0] = node->trans[0];
-    node->matrix->t[1] = node->trans[1];
-    node->matrix->t[2] = node->trans[2];
-    m = ModelNode_InitMatrices(node->sibling, m + 1);
-    return ModelNode_InitMatrices(node->child, m);
+    if (node != 0) {
+        node->matrix = m;
+        RotMatrixZYX(node, m);
+        node->matrix->t[0] = node->trans[0];
+        node->matrix->t[1] = node->trans[1];
+        node->matrix->t[2] = node->trans[2];
+        m = ModelNode_InitMatrices(node->sibling, m + 1);
+        m = ModelNode_InitMatrices(node->child, m);
+    }
+    return m;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -108,15 +109,17 @@ u8 *FlatMesh_BuildPrims(u8 *mesh, u8 *p)
 {
     s32 i;
 
-    for (i = 0; i < *(s16 *)(mesh + 0x14); i++, p += 0x14) {
+    for (i = 0; i < *(s16 *)(mesh + 0x14); i++)  {
         *(u32 *)(p + 4) = FLAT_GREY;
         SetPolyF3(p);
         SetSemiTrans(p, 1);
+        p += 0x14;
     }
-    for (i = 0; i < *(s16 *)(mesh + 0x16); i++, p += 0x18) {
+    for (i = 0; i < *(s16 *)(mesh + 0x16); i++)  {
         *(u32 *)(p + 4) = FLAT_GREY;
         SetPolyF4(p);
         SetSemiTrans(p, 1);
+        p += 0x18;
     }
     return p;
 }

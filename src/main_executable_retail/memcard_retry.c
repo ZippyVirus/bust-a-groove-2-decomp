@@ -33,13 +33,15 @@ int MemCard_ProbeRetry(int port)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 22 words, 4 bytes longer. */
 int MemCard_SaveRetry(int port)
 {
-    int tries = 1, r;
+    int tries, r;
 
-    for (;;) {
+    for (tries = 1; ; ) {
         r = MemCard_Save(port);
-        if (r == 0)
-            return 0;
-        if (!(tries++ < 6))
+        if (r != 0) {
+            if (tries++ < 6)
+                continue;
             return r;
+        }
+        return 0;
     }
 }

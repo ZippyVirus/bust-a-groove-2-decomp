@@ -39,8 +39,8 @@ int Xa_Stop(void)
     Xa_StopNow();
     g_XaTrack = -1;
     g_XaLoop = 0;
-    g_XaChannel = 0;
     g_XaClock = 0;
+    g_XaChannel = 0;
     g_XaSector = -1;
     g_XaStartSector = -1;
     return CdControl(0x0B, 0, 0);
@@ -49,22 +49,21 @@ int Xa_Stop(void)
 /* 800359A0 Xa_ApplyCdMixVolume(volume), Confirmed: the CD-to-SPU attenuation (CdlATV order: L->L, L->R, R->R, R->L).
  * Stereo: level on L->L and R->R. Mono: half the (byte) level on all four. Returns CdMix's result. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 14 of 22 words, same size. */
-int Xa_ApplyCdMixVolume(unsigned volume)
+int Xa_ApplyCdMixVolume(unsigned volume_)
 {
+    u8 volume = (u8)volume_;
     u8 atv[4];
-    u8 level = (u8)volume;
 
     if (g_SoundMode == 0) {
-        atv[0] = level;
+        atv[0] = volume;
         atv[1] = 0;
-        atv[2] = level;
+        atv[2] = volume;
         atv[3] = 0;
     } else {
-        level >>= 1;
-        atv[0] = level;
-        atv[1] = level;
-        atv[2] = level;
-        atv[3] = level;
+        atv[0] = volume >> 1;
+        atv[1] = volume >> 1;
+        atv[2] = volume >> 1;
+        atv[3] = volume >> 1;
     }
     return CdMix(atv);
 }

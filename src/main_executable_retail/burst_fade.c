@@ -97,8 +97,9 @@ void Effect_UpdateBurst13(u8 *actor)
 {
     u8 *fx = FX(actor);
     s16 stage;
+    s32 step = g_FrameStep;
 
-    PHASE(fx) += g_FrameStep << 5;
+    PHASE(fx) += step << 5;
     if (PHASE(fx) > PHASE_END)
         PHASE(fx) = PHASE_END;
     stage = *(s16 *)(fx + 0x140);

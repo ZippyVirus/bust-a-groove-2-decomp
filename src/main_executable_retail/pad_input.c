@@ -1,10 +1,32 @@
 /* Retail USA input judgement, 0x80011700..0x800120BC. See decomp/main_executable/coverage.md. */
 #include "../game_flow_retail/game_flow.h"
-#define V(type,address) (*(volatile type *)(address))
-#define ANIM(side) ((SideAnim *)(0x8005E2E8u+(side)*36))
-#define MODE(side) V(u8,0x8005FBBCu+(side))
-#define ENTRY_MASK(side) V(u16,0x8004EDB4u+MODE(side)*2)
-#define FINAL_MASK(side) V(u16,0x8004EDACu+MODE(side)*2)
+
+typedef struct PadSample { u16 held, pressed, released, pad; } PadSample;
+
+extern u8 g_PlayerCommandMode[2];       /* 8005FBBC */
+extern u16 g_FinalMask[4];              /* 8004EDAC per command mode */
+extern u16 g_EntryMask[4];              /* 8004EDB4 */
+extern SideAnim g_SideAnim[2];          /* 8005E2E8 */
+extern MatchSide g_MatchSide[2];        /* 8005FC18 */
+extern PadSample g_PadRing[2][148];     /* 8005FDB8 */
+extern volatile s32 g_PadRingIndex;     /* 800606F8 */
+extern volatile s32 g_XaClock;          /* 8008A354 */
+extern s32 g_FrameStep;                 /* 8006EE8C */
+extern s16 g_BarStartFrame;             /* 8005FC0E */
+extern s16 g_BarJudgeOffset;            /* 8005F7CA */
+extern u8 g_JudgeWindowPerfect;         /* 8005FB4B */
+extern u8 *g_DancerObjects[2][2];       /* 80060E30 {actor, companion} per side */
+extern const u16 *g_CommandSeqs[4];     /* 8004F24C modes 0-1: {Jammer, Dodge, offered, 0} */
+extern const u16 *g_CommandSeqsEasy[4]; /* 8004F25C mode 2 */
+extern u8 g_CommandIds[4];              /* 8004F26C {0x6E, 0xAA, offered id, 0} */
+extern u8 g_CommandTolerance[4];        /* 8004F270 {0xFF, 0xFF, 2, 0} */
+extern const u16 **g_CommandTables[][2][2];     /* 8004EDCC [character][mode][side]: commands 1..42 */
+extern const u16 **g_CommandTablesB[][2][2];    /* 8004F00C commands 50..80 */
+
+#define ANIM(side) (&g_SideAnim[side])
+#define MODE(side) g_PlayerCommandMode[side]
+#define ENTRY_MASK(side) g_EntryMask[MODE(side)]
+#define FINAL_MASK(side) g_FinalMask[MODE(side)]
 
 /* Command modes (g_PlayerCommandMode 8005FBBC+side; names from the Move Studio):
  *   mode       FINAL_MASK 8004EDAC   ENTRY_MASK 8004EDB4   Jammer   Dodge
@@ -39,7 +61,7 @@ void PadJudge_OpenWindow(int delay)
         anim->entered_cmd=-1;
         anim->steps_entered=0;
         anim->last_read_clock=0;                       /* last_read_clock */
-        anim->window_open=V(s32,0x8008A354)+delay; /* window_open clock */
+        anim->window_open=g_XaClock+delay; /* window_open clock */
     }
 }
 
@@ -80,7 +102,7 @@ int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frame
     return matched;
 }
 
-#define MSIDE(side) ((MatchSide *)(0x8005FC18u+(side)*0x32))
+#define MSIDE(side) (&g_MatchSide[side])
 
 /* 800118F4 PadJudge_MatchBackward, Confirmed (2026-11-06, Studio pseudocode;
  * only caller PadJudge_RecognizeCommand 80011BBC).
@@ -131,16 +153,16 @@ int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 142 words, 40 bytes shorter. */
 u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int side)
 {
-    const u16 **seq=(const u16 **)(MODE(side)>1?0x8004F25Cu:0x8004F24Cu);
-    u8 *id=(u8 *)0x8004F26Cu,*tol=(u8 *)0x8004F270u;
-    u8 *actor=V(u8 *,0x80060E30u+side*8);
+    const u16 **seq=MODE(side)>1?g_CommandSeqsEasy:g_CommandSeqs;
+    u8 *id=g_CommandIds,*tol=g_CommandTolerance;
+    u8 *actor=g_DancerObjects[side][0];
     unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
     int i;
     if((unsigned)(command-1)<42) {
-        seq[2]=V(const u16 **,0x8004EDCCu+table_offset)[command];
+        seq[2]=(*(const u16 ***)((u8 *)g_CommandTables+table_offset))[command];
         id[2]=(u8)command;
     } else if((unsigned)(command-50)<31) {
-        seq[2]=V(const u16 **,0x8004F00Cu+table_offset)[command-50];
+        seq[2]=(*(const u16 ***)((u8 *)g_CommandTablesB+table_offset))[command-50];
         id[2]=(u8)command;
     } else {
         seq[2]=0;
@@ -170,27 +192,27 @@ u8 PadJudge_RecognizeCommand(u8 *history,int index,int frames,int command,int si
 void PadJudge_ReadBar(int side,int command,int final_opens)
 {
     SideAnim *anim=ANIM(side);
-    int step=V(s32,0x8006EE8C),clock=V(s32,0x8008A354)-step+1;
-    int index=V(s32,0x800606F8)-step+1,i;
-    u8 *history=(u8 *)(0x8005FDB8u+side*0x4A0);
+    int step=g_FrameStep,clock=g_XaClock-step+1;
+    int index=g_PadRingIndex-step+1,i;
+    u8 *history=(u8 *)g_PadRing[side];
     anim->gauge_flash_req=0;
-    anim->last_read_clock=V(s32,0x8008A354);
+    anim->last_read_clock=g_XaClock;
     while(index<0)index+=148;
     for(i=0;i<step;i++,clock++) {
         u16 pressed=*(u16 *)(history+index*8+2);
         int first_clock=anim->window_open;
         if(clock>=first_clock && (pressed&ENTRY_MASK(side))) {
             const u16 *buttons=(const u16 *)0;
-            u8 *actor=V(u8 *,0x80060E30u+side*8);
+            u8 *actor=g_DancerObjects[side][0];
             unsigned table_offset=actor[5]*4+MODE(side)*8+actor[4]*32;
             if((unsigned)(command-1)<42)
-                buttons=V(const u16 **,0x8004EDCCu+table_offset)[command];
+                buttons=(*(const u16 ***)((u8 *)g_CommandTables+table_offset))[command];
             else if((unsigned)(command-50)<31)
-                buttons=V(const u16 **,0x8004F00Cu+table_offset)[command-50];
+                buttons=(*(const u16 ***)((u8 *)g_CommandTablesB+table_offset))[command-50];
             anim->steps_entered=PadJudge_CountCommandSteps(history,index,buttons,
                 clock-first_clock+1,2,side,final_opens,first_clock);
             if(pressed&FINAL_MASK(side))
-                anim->input_time=(s16)(clock-V(u16,0x8005FC0E));
+                anim->input_time=(s16)(clock-(u16)g_BarStartFrame);
         }
         if(++index>147)index=0;
     }
@@ -218,9 +240,9 @@ void PadJudge_ReadBar(int side,int command,int final_opens)
 void PadJudge_FinishBar(int side,int command)
 {
     SideAnim *anim=ANIM(side);
-    s32 clock=V(s32,0x8008A354);
-    int start=V(s16,0x8005FC0E),count,i,index=V(s32,0x800606F8);
-    u8 *history=(u8 *)(0x8005FDB8u+side*0x4A0);
+    s32 clock=g_XaClock;
+    int start=g_BarStartFrame,count,i,index=g_PadRingIndex;
+    u8 *history=(u8 *)g_PadRing[side];
     anim->gauge_flash_req=0;                       /* just_flash */
     if(anim->window_open<start)start=anim->window_open;
     count=clock-start+1;
@@ -229,11 +251,11 @@ void PadJudge_FinishBar(int side,int command)
         if(pressed) {
             s16 offset;
             anim->first_mask=pressed;                  /* pressed_final */
-            anim->input_time=(s16)(clock-V(u16,0x8005FC0E));
+            anim->input_time=(s16)(clock-(u16)g_BarStartFrame);
             anim->entered_cmd=PadJudge_RecognizeCommand(history,index,count-i,command,side);
-            offset=(s16)(clock-(V(u16,0x8005FC0E)+V(u16,0x8005F7CA)));
+            offset=(s16)(clock-((u16)g_BarStartFrame+(u16)g_BarJudgeOffset));
             anim->timing_offset=offset;
-            if((offset<0?-offset:offset)<=V(s8,0x8005FB4B))
+            if((offset<0?-offset:offset)<=(s8)g_JudgeWindowPerfect)
                 anim->gauge_flash_req=1;
             return;
         }

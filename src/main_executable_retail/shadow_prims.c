@@ -71,15 +71,17 @@ void Shadow_InitCircle(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 58 words, 4 bytes longer. */
 u8 *Shadow_BuildPrims(u8 *buf, POLY_F4 **tail)
 {
-    DR_TPAGE *tp = (DR_TPAGE *)buf;
-    POLY_F4 *quad = (POLY_F4 *)(buf + sizeof(DR_TPAGE));
+    DR_TPAGE *tp;
+    POLY_F4 *quad;
     int i;
 
     Shadow_InitCircle();                /* recomputed at every load; the table is shared */
+    tp = (DR_TPAGE *)buf;
+    buf += sizeof(DR_TPAGE);
+    quad = (POLY_F4 *)buf;
     SetDrawTPage(tp, 1, 1, TPAGE_SUBTRACT);
     for (i = 0; i < SHADOW_QUADS; i++) {
-        quad[i].r0 = quad[i].g0 = quad[i].b0 = SHADOW_GREY;
-        quad[i].code = 0;
+        *(u32 *)&quad[i].r0 = SHADOW_GREY << 16 | SHADOW_GREY << 8 | SHADOW_GREY;
         SetPolyF4(&quad[i]);
         SetSemiTrans(&quad[i], 1);
     }

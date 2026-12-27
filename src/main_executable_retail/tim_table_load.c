@@ -116,7 +116,7 @@ int TimTable_LoadCore(TimSprite *t, u8 *buffer, void *archive, int index)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 17 words, same size. */
 int TimTable_DecompressUpload(TimSprite *t, void *archive, int index)
 {
-    u8 buffer[0x15048];
+    u8 buffer[0x15040];
     return TimTable_LoadCore(t, buffer, archive, index);
 }
 
@@ -130,17 +130,20 @@ int SharedArchive_LoadEntry8(u8 *dst, u32 **out, u8 *buf)
     u8 *child;
     int size;
     u32 *header;
-    u8 **index;
+    u8 *p;
     do
         Archive_LoadEntry(8, buf);
     while (!IsDfsMagic(buf));
     size = Archive_GetChild(buf, 0, &child);
     Memcpy_Fast(dst, child, size);
-    header = (u32 *)(((u32)(dst + size) + 3) & ~3u);
-    index = (u8 **)(((u32)header + 0xB) & ~3u);
-    header[1] = (u32)index;
-    header[0] = Records_IndexPointers(dst, index);
+    p = dst + size;
+    p = (u8 *)(((u32)p + 3) & ~3u);
+    header = (u32 *)p;
+    p = (u8 *)(((u32)(header + 2) + 3) & ~3u);
+    header[1] = (u32)p;
+    header[0] = Records_IndexPointers(dst, (u8 **)p);
+    p += header[0] * 4;
     TimTable_DecompressUpload(g_HudSprites, buf, 1);
     *out = header;
-    return (u8 *)(index + header[0]) - dst;
+    return p - dst;
 }

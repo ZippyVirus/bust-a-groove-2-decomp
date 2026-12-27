@@ -28,6 +28,7 @@ extern const char g_SaveName[];                         /* 80052848 "bu00:BASLUS
 extern const u8 g_SaveHeader[512];                      /* 8005285C card header and icon; byte 3 = block count */
 extern u8 g_Save[];                                     /* 8004F650 */
 #define RECORD_BYTES 0x84                               /* 33 words */
+typedef struct SaveRecord { u32 word[RECORD_BYTES / 4]; } SaveRecord;
 
 /* 800239CC MemCard_Save(port), Confirmed: header + two identical records (+0x200, +0x300) with the XOR of their first
  * 63 words in word 63, written and read back to verify. 0, -1, or 1 when the file cannot be created. */
@@ -103,11 +104,7 @@ int MemCard_Load(int port)
         if (SaveRecord_Bad(use))
             return -1;
     }
-    {
-        int k;
-        for (k = 0; k < RECORD_BYTES; k += 4)
-            *(u32 *)(g_Save + k) = *(const u32 *)(use + k);
-    }
+    *(SaveRecord *)g_Save = *(const SaveRecord *)use;
     return 0;
 }
 

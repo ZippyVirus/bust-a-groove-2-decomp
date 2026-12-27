@@ -36,7 +36,7 @@ extern u8  g_RouteTable[4][17];       /* 800526AC Confirmed: 4 routes x 17 nodes
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 49 of 52 words, same size. */
 void Campaign_InitNewRun(void)
 {
-    int r, k;
+    int r; unsigned k;
     g_TotalScore = 0;
     g_CampaignFlag61 = 0;
     r = rand();
@@ -47,8 +47,8 @@ void Campaign_InitNewRun(void)
     for (k = 1; k < 17; k++)
         g_NodeCleared[k] = 0;
     g_CampaignFlagC7C = 0;
-    g_CampaignFlagBE = 0;
     g_CampaignFlagD8 = 0;
+    g_CampaignFlagBE = 0;
     g_CampaignWords[0] = 0;
     g_CampaignFlagBC[0] = 0;
     g_CampaignWords[1] = 2;

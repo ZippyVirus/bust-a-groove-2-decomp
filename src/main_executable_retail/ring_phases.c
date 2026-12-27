@@ -85,9 +85,9 @@ s32 Effect_RingPhaseConstant(u8 *actor)
 {
     u8 *fx = FX(actor);
     s32 r;
-
+    s32 k = ((g_FrameCounter8006EE78 & 4) >> 2) + 9;
     SCALE(fx) = 0x1900;
-    Effect_DrawRingSprite(fx, ((g_FrameCounter8006EE78 & 4) >> 2) + 9);
+    Effect_DrawRingSprite(fx, k);
     r = RADIUS(fx);
     if ((r >> 2) + (r >> 3) + (r >> 1) < LIMIT(actor))
         fx[0xD4]++;
@@ -107,7 +107,7 @@ s32 Effect_RingPhaseScaled(u8 *actor)
     SCALE(fx) = (((0x1900 / half) * gap) << 2) + 0x2000;
     Effect_DrawRingSprite(fx, 12);
     r = RADIUS(fx);
-    if ((r >> 4) + (r >> 2) + (r >> 3) + (r >> 1) < LIMIT(actor))
+    if ((r >> 4) + ((r >> 2) + (r >> 3) + (r >> 1)) < LIMIT(actor))
         fx[0xD4]++;
     return 1;
 }

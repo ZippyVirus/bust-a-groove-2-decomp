@@ -92,7 +92,10 @@ void Sound_SetCdReverb(s32 on)
 {
     SpuCommonAttr attr;
 
-    attr.cd_reverb = (on == 1) ? on : 0;
+    if (on == 1)
+        attr.cd_reverb = on;
+    else
+        attr.cd_reverb = 0;
     attr.mask = SPU_COMMON_CDREV;
     SpuSetCommonAttr(&attr);
 }

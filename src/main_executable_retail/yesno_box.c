@@ -108,8 +108,8 @@ static void link_prim(u32 *ot, void *p)
 void Dialog_OpenYesNo(void)
 {
     g_DialogResult = -1;
-    g_DialogBox.state = 1;
     g_DialogCursor = 1;                     /* NO is the default answer */
+    g_DialogBox.state = 1;
     g_DialogBox.x = 0x164;
     g_DialogBox.y = 0xA6;
     g_DialogBox.target_w = 0x2E;
