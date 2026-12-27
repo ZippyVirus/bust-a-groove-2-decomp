@@ -1,3 +1,5 @@
+STATUS: DONE
+
 # Byte-exact main program, first batch (PROGRESS)
 
 Byte match: Main program 115/197 (baseline 22/197, 2026-12-26, `main` 15bd51a)
