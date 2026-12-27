@@ -1,6 +1,6 @@
 # Byte-exact character overlays, first batch (PROGRESS)
 
-Byte match: Character overlays 7/50 (baseline, 2026-12-26, branch base 3e9a275)
+Byte match: Character overlays 41/50 (2026-12-26; baseline 7/50 at base 3e9a275)
 
 Branch `dev/character-overlays-exact-20261226`. Retail listing: Ghidra project `CharOvlExact` (task-owned, 19 untouched overlay
 bodies from BUST2.BIN, port 64985, PID 13908), read through the Ghidra MCP server.

@@ -44,31 +44,163 @@ extern u8 g_EndingRightHand;           /* ovl+0x57DE node linked under node 17 *
 
 void EndingHost_Event(Actor *a, unsigned code);
 
-static void cell(TexSlot *t, int sx, int sy, int h, int dx, int dy)
-{
-    RECT r;
+/* face A: copy the cell at (sx, sy) onto the displayed place, unless frame n is shown already */
+#define FACE_A(n, sx, sy) \
+    if (g_EndingFaceA != (n)) { \
+        t = CharTexSlots[a->side][ENDING_ROW]; \
+        r.x = t->sx; \
+        r.y = t->sy; \
+        r.w = 0x10; \
+        r.h = 0x45; \
+        MoveImage(&r, t->page_x, t->page_y + 8); \
+        g_EndingFaceA = (n); \
+    }
 
-    r.x = sx;
-    r.w = 0x10;
-    r.h = h;
-    r.y = sy;
-    MoveImage(&r, t->page_x + dx, t->page_y + dy);
-}
+/* face B: copy the cell at (sx, sy) onto the displayed place, unless frame n is shown already */
+#define FACE_B(n, sx, sy) \
+    if (g_EndingFaceB != (n)) { \
+        t = CharTexSlots[a->side][ENDING_ROW]; \
+        r.x = t->sx; \
+        r.y = t->sy; \
+        r.w = 0x10; \
+        r.h = 0x45; \
+        MoveImage(&r, t->page_x, t->page_y + 0x50); \
+        g_EndingFaceB = (n); \
+    }
 
-#define SLOT() CharTexSlots[a->side][ENDING_ROW]
-/* face A / B: a strip cell (strip x, strip y) to page + (0, 8) / (0, 0x50) */
-#define FACE_A(frame, x, y) if (g_EndingFaceA != (frame)) { TexSlot *t = SLOT(); \
-        cell(t, t->src_x + (x), t->src_y + (y), 0x45, 0, 8); g_EndingFaceA = (frame); } break
-#define FACE_B(frame, x, y) if (g_EndingFaceB != (frame)) { TexSlot *t = SLOT(); \
-        cell(t, t->src_x + (x), t->src_y + (y), 0x45, 0, 0x50); g_EndingFaceB = (frame); } break
+/* face C: copy the cell at (sx, sy) onto the displayed place, unless frame n is shown already */
+#define FACE_C(n, sx, sy) \
+    if (g_EndingFaceC != (n)) { \
+        t = CharTexSlots[a->side][ENDING_ROW]; \
+        r.x = t->sx; \
+        r.y = t->sy; \
+        r.w = 0x10; \
+        r.h = 0x40; \
+        MoveImage(&r, t->page_x + 0x30, t->page_y); \
+        g_EndingFaceC = (n); \
+    }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 27 of 655 words, 220 bytes shorter. */
 void EndingHost_Event(Actor *a, unsigned code)
 {
     ModelNode *n = a->nodes;
     TexSlot *t;
 
+    RECT r;
+
     switch (code) {
+    case 1:
+        n[14].child = &n[15];
+        g_EndingLeftHand = 15;
+        break;
+    case 2:
+        n[14].child = &n[19];
+        g_EndingLeftHand = 19;
+        break;
+    case 3:
+        n[14].child = &n[20];
+        g_EndingLeftHand = 20;
+        break;
+    case 4:
+        n[17].child = &n[18];
+        g_EndingRightHand = 18;
+        break;
+    case 5:
+        n[17].child = &n[21];
+        g_EndingRightHand = 21;
+        break;
+    case 6:
+        n[17].child = &n[22];
+        g_EndingRightHand = 22;
+        break;
+    case 0x65:
+        FACE_A(0, src_x, src_y)
+        break;
+    case 0x66:
+        FACE_A(1, src_x + 0x10, src_y)
+        break;
+    case 0x67:
+        FACE_A(2, src_x + 0x20, src_y)
+        break;
+    case 0x68:
+        FACE_B(0, src_x, src_y)
+        break;
+    case 0x69:
+        FACE_B(1, src_x + 0x10, src_y)
+        break;
+    case 0x6A:
+        FACE_B(2, src_x + 0x20, src_y)
+        break;
+    case 0x712:
+        FACE_A(3, src_x + 0x30, src_y)
+        break;
+    case 0x713:
+        FACE_A(4, src_x, src_y + 0x48)
+        break;
+    case 0x714:
+        FACE_B(3, src_x + 0x30, src_y)
+        break;
+    case 0x715:
+        FACE_B(4, src_x, src_y + 0x48)
+        break;
+    case 0x716:
+        FACE_A(5, src_x + 0x30, src_y + 0x88)
+        break;
+    case 0x717:
+        FACE_B(5, src_x + 0x30, src_y + 0x88)
+        break;
+    case 0xC9:
+        FACE_C(0, src_x + 0x10, src_y + 0x48)
+        break;
+    case 0xCA:
+        FACE_C(1, src_x + 0x30, src_y + 0x48)
+        break;
+    case 0x71C:
+        FACE_C(2, page_x + 0x30, page_y + 0x40)
+        break;
+    case 0x71D:
+        FACE_C(3, src_x + 0x20, src_y + 0x48)
+        break;
+    case 0x71E:
+        FACE_C(4, page_x + 0x20, page_y + 0x40)
+        break;
+    case 0x708:
+        n[11].child = &n[23];
+        break;
+    case 0x709:
+        Memcpy_Fast(&n[0], &n[23], sizeof(ModelNode));
+        break;
+    case 0x70A:
+        n[11].child = &n[23];
+        break;
+    case 0x70B:
+        n[11].child = &n[23];
+        break;
+    case 0x70C:
+        n[11].child = &n[23];
+        break;
+    case 0x70D:
+        n[11].child = &n[23];
+        break;
+    case 0x70E:
+        n[11].child = &n[23];
+        n[17].child = &n[24];
+        g_EndingRightHand = 24;
+        break;
+    case 0x70F:
+        n[11].child = &n[23];
+        break;
+    case 0x12D:
+        g_EndingHostFlag = 0;
+        break;
+    case 0x12E:
+        g_EndingHostFlag = 1;
+        break;
+    case 0x12F:
+        EndingHost_Ovl2248(a, 2);
+        break;
+    case 0x130:
+        EndingHost_Ovl2248(a, 3);
+        break;
     case 0:
         g_EndingFaceA = 0xFF;
         g_EndingFaceB = 0xFF;
@@ -77,74 +209,6 @@ void EndingHost_Event(Actor *a, unsigned code)
         EndingHost_Event(a, 0x65);
         EndingHost_Event(a, 0x68);
         EndingHost_Event(a, 0x12D);
-        break;
-    case 1: n[14].child = &n[15]; g_EndingLeftHand = 15; break;
-    case 2: n[14].child = &n[19]; g_EndingLeftHand = 19; break;
-    case 3: n[14].child = &n[20]; g_EndingLeftHand = 20; break;
-    case 4: n[17].child = &n[18]; g_EndingRightHand = 18; break;
-    case 5: n[17].child = &n[21]; g_EndingRightHand = 21; break;
-    case 6: n[17].child = &n[22]; g_EndingRightHand = 22; break;
-    case 0x65:  FACE_A(0, 0, 0);
-    case 0x66:  FACE_A(1, 0x10, 0);
-    case 0x67:  FACE_A(2, 0x20, 0);
-    case 0x712: FACE_A(3, 0x30, 0);
-    case 0x713: FACE_A(4, 0, 0x48);
-    case 0x716: FACE_A(5, 0x30, 0x88);
-    case 0x68:  FACE_B(0, 0, 0);
-    case 0x69:  FACE_B(1, 0x10, 0);
-    case 0x6A:  FACE_B(2, 0x20, 0);
-    case 0x714: FACE_B(3, 0x30, 0);
-    case 0x715: FACE_B(4, 0, 0x48);
-    case 0x717: FACE_B(5, 0x30, 0x88);
-    case 0xC9:
-        if (g_EndingFaceC != 0) {
-            t = SLOT();
-            cell(t, t->src_x + 0x10, t->src_y + 0x48, 0x40, 0x30, 0);
-            g_EndingFaceC = 0;
-        }
-        break;
-    case 0xCA:
-        if (g_EndingFaceC != 1) {
-            t = SLOT();
-            cell(t, t->src_x + 0x30, t->src_y + 0x48, 0x40, 0x30, 0);
-            g_EndingFaceC = 1;
-        }
-        break;
-    case 0x71C:                                  /* source on the page itself */
-        if (g_EndingFaceC != 2) {
-            t = SLOT();
-            cell(t, t->page_x + 0x30, t->page_y + 0x40, 0x40, 0x30, 0);
-            g_EndingFaceC = 2;
-        }
-        break;
-    case 0x71D:
-        if (g_EndingFaceC != 3) {
-            t = SLOT();
-            cell(t, t->src_x + 0x20, t->src_y + 0x48, 0x40, 0x30, 0);
-            g_EndingFaceC = 3;
-        }
-        break;
-    case 0x71E:
-        if (g_EndingFaceC != 4) {
-            t = SLOT();
-            cell(t, t->page_x + 0x20, t->page_y + 0x40, 0x40, 0x30, 0);
-            g_EndingFaceC = 4;
-        }
-        break;
-    case 0x12D: g_EndingHostFlag = 0; break;
-    case 0x12E: g_EndingHostFlag = 1; break;
-    case 0x12F: EndingHost_Ovl2248(a, 2); break;
-    case 0x130: EndingHost_Ovl2248(a, 3); break;
-    case 0x708: case 0x70A: case 0x70B: case 0x70C: case 0x70D: case 0x70F:
-        n[11].child = &n[23];
-        break;
-    case 0x709:
-        Memcpy_Fast(&n[0], &n[23], sizeof(ModelNode));
-        break;
-    case 0x70E:
-        n[11].child = &n[23];
-        n[17].child = &n[24];
-        g_EndingRightHand = 24;
         break;
     }
 }

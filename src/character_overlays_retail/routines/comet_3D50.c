@@ -36,8 +36,9 @@ typedef struct Actor {
     u8 viewer;                         /* +0x07 nonzero in Dance View */
     u8 opaque8[0x20];
     Node *nodes;                       /* +0x28 */
+    u8 opaque2C[0x7BE];
+    u8 remap[0x20];                    /* +0x7EA node shown per part, indexed by node number - the first one; length Likely */
 } Actor;
-#define NODE_REMAP(a) ((u8 *)(a) + 0x7EA)   /* actor bytes indexed by node number - m[10] */
 
 #define CHAR_ROWS 19
 extern TexSlot *CharTexSlots[2][CHAR_ROWS];  /* 800548CC [side][character] */
@@ -53,49 +54,153 @@ extern u8 Comet_FrameA;                /* ovl+0x60B4 frame shown, 0xFF = none (B
 extern u8 Comet_FrameB;                /* ovl+0x60B5 */
 extern u8 Comet_FrameC;                /* ovl+0x60B6 */
 extern u8 Comet_Flag;                  /* ovl+0x60BA */
-extern u8 Comet_Shown[2];              /* ovl+0x60BB node shown by each slot */
-extern u8 Comet_NodeMap[13];           /* ovl+0x60BD */
+extern u8 Comet_ShownA;                /* ovl+0x60BB node shown by each slot */
+extern u8 Comet_ShownB;                /* ovl+0x60BC */
+extern u8 Comet_Node0;             /* ovl+0x60BD */
+extern u8 Comet_Node1;             /* ovl+0x60BE */
+extern u8 Comet_Node2;             /* ovl+0x60BF */
+extern u8 Comet_Node3;             /* ovl+0x60C0 */
+extern u8 Comet_Node4;             /* ovl+0x60C1 */
+extern u8 Comet_Node5;             /* ovl+0x60C2 */
+extern u8 Comet_Node6;             /* ovl+0x60C3 */
+extern u8 Comet_Node7;             /* ovl+0x60C4 */
+extern u8 Comet_Node8;             /* ovl+0x60C5 */
+extern u8 Comet_Node9;             /* ovl+0x60C6 */
+extern u8 Comet_Node10;            /* ovl+0x60C7 */
+extern u8 Comet_Node11;            /* ovl+0x60C8 */
+extern u8 Comet_Node12;            /* ovl+0x60C9 */
 
 #define COMET 2
-#define M Comet_NodeMap
 
-/* node M[s] draws node M[d]; the remap byte of node M[r] takes M[d] (retail re-reads every byte) */
-#define SHOW(s, d, r) \
-    (nodes[M[s]].shape = &nodes[M[d]], NODE_REMAP(a)[M[r] - M[10]] = M[d])
+/* node s draws node d; the remap byte of node r takes d (every byte is read again) */
+#define SHOW(shown, s, d, r) \
+    nodes[Comet_Node##s].shape = &nodes[Comet_Node##d]; \
+    a->remap[Comet_Node##r - Comet_Node10] = Comet_Node##d; \
+    shown = Comet_Node##d;
 
-static void strip(Actor *a, int x, int dx)
-{
-    TexSlot *t = CharTexSlots[a->side][COMET];
-    RECT r;
+/* strip A: copy frame n onto the displayed place, unless it is there already */
+#define STRIP_A(n) \
+    if (Comet_FrameA != (n)) { \
+        t = CharTexSlots[a->side][COMET]; \
+        r.x = t->src_x + 4 + (n) * 0x12; \
+        r.y = t->src_y + 0xCC; \
+        r.w = 0xA; \
+        r.h = 0x31; \
+        MoveImage(&r, t->page_x + 0x32, t->page_y + 0x24); \
+        Comet_FrameA = (n); \
+    }
 
-    r.x = t->src_x + x;
-    r.y = t->src_y + 0xCC;
-    r.w = 0xA;
-    r.h = 0x31;
-    MoveImage(&r, t->page_x + dx, t->page_y + 0x24);
-}
+/* strip B: copy frame n onto the displayed place, unless it is there already */
+#define STRIP_B(n) \
+    if (Comet_FrameB != (n)) { \
+        t = CharTexSlots[a->side][COMET]; \
+        r.x = t->src_x + 4 + (n) * 0x12; \
+        r.y = t->src_y + 0xCC; \
+        r.w = 0xA; \
+        r.h = 0x31; \
+        MoveImage(&r, t->page_x + 0x20, t->page_y + 0x24); \
+        Comet_FrameB = (n); \
+    }
 
-static void strip_c(Actor *a, int y)
-{
-    TexSlot *t = CharTexSlots[a->side][COMET];
-    RECT r;
+/* strip C: its place depends on the costume */
+#define STRIP_C(n) \
+    if (Comet_FrameC != (n)) { \
+        t = CharTexSlots[a->side][COMET]; \
+        if (a->costume == 0) { \
+            r.x = t->src_x + 0x19; \
+        } else { \
+            r.x = t->src_x + 0x2E; \
+        } \
+        r.y = t->src_y + 0x28 + (n) * 0x28; \
+        r.w = 0x12; \
+        r.h = 0x34; \
+        if (a->costume == 0) \
+            MoveImage(&r, t->src_x + 0x19, t->src_y); \
+        else \
+            MoveImage(&r, t->src_x + 0x2E, t->src_y); \
+        Comet_FrameC = (n); \
+    }
 
-    r.x = t->src_x + (a->costume == 0 ? 0x19 : 0x2E);
-    r.y = t->src_y + y;
-    r.w = 0x12;
-    r.h = 0x34;
-    if (a->costume == 0)               /* retail reads the costume byte twice */
-        MoveImage(&r, t->src_x + 0x19, t->src_y);
-    else
-        MoveImage(&r, t->src_x + 0x2E, t->src_y);
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 51 of 669 words, 820 bytes shorter. */
 void Comet_Event(Actor *a, unsigned code)
 {
     Node *nodes = a->nodes;
 
+    TexSlot *t;
+    RECT r;
+
     switch (code) {
+    case 1:
+        SHOW(Comet_ShownA, 0, 1, 11)
+        break;
+    case 2:
+        SHOW(Comet_ShownA, 0, 2, 11)
+        break;
+    case 3:
+        SHOW(Comet_ShownA, 0, 3, 11)
+        break;
+    case 4:
+        SHOW(Comet_ShownB, 4, 5, 12)
+        break;
+    case 5:
+        SHOW(Comet_ShownB, 4, 6, 12)
+        break;
+    case 6:
+        SHOW(Comet_ShownB, 4, 7, 12)
+        break;
+    case 0x4B0:
+        SHOW(Comet_ShownA, 0, 8, 11)
+        break;
+    case 0x4B1:
+        SHOW(Comet_ShownB, 4, 9, 12)
+        break;
+    case 0x65:
+        STRIP_A(0)
+        break;
+    case 0x66:
+        STRIP_A(1)
+        break;
+    case 0x67:
+        STRIP_A(2)
+        break;
+    case 0x68:
+        STRIP_B(0)
+        break;
+    case 0x69:
+        STRIP_B(1)
+        break;
+    case 0x6A:
+        STRIP_B(2)
+        break;
+    case 0xC9:
+        STRIP_C(0)
+        break;
+    case 0xCA:
+        STRIP_C(1)
+        break;
+    case 0x12D:
+        Comet_Flag = 0;
+        break;
+    case 0x12E:
+        Comet_Flag = 1;
+        break;
+    case 0x12F:
+        Comet_InitProps(a, 2);
+        break;
+    case 0x130:
+        Comet_InitProps(a, 3);
+        break;
+    case 0x385:
+        if (a->viewer == 0 && (g_GameType == 1 || g_GameType == 2))
+            Dancer_StartVibration(a);
+        break;
+    case 0x386:
+        if (a->viewer == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76D4(a);
+        break;
+    case 0x387:
+        if (a->viewer == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76DC(a);
+        break;
     case 0:
         Comet_FrameA = 0xFF;
         Comet_FrameB = 0xFF;
@@ -106,54 +211,6 @@ void Comet_Event(Actor *a, unsigned code)
         Comet_Event(a, 0x68);
         Comet_Event(a, 0xC9);
         Comet_Event(a, 0x12D);
-        break;
-    case 1: SHOW(0, 1, 11); Comet_Shown[0] = M[1]; break;
-    case 2: SHOW(0, 2, 11); Comet_Shown[0] = M[2]; break;
-    case 3: SHOW(0, 3, 11); Comet_Shown[0] = M[3]; break;
-    case 0x4B0: SHOW(0, 8, 11); Comet_Shown[0] = M[8]; break;
-    case 4: SHOW(4, 5, 12); Comet_Shown[1] = M[5]; break;
-    case 5: SHOW(4, 6, 12); Comet_Shown[1] = M[6]; break;
-    case 6: SHOW(4, 7, 12); Comet_Shown[1] = M[7]; break;
-    case 0x4B1: SHOW(4, 9, 12); Comet_Shown[1] = M[9]; break;
-    case 0x65:
-        if (Comet_FrameA != 0) { strip(a, 4, 0x32); Comet_FrameA = 0; }
-        break;
-    case 0x66:
-        if (Comet_FrameA != 1) { strip(a, 0x16, 0x32); Comet_FrameA = 1; }
-        break;
-    case 0x67:
-        if (Comet_FrameA != 2) { strip(a, 0x28, 0x32); Comet_FrameA = 2; }
-        break;
-    case 0x68:
-        if (Comet_FrameB != 0) { strip(a, 4, 0x20); Comet_FrameB = 0; }
-        break;
-    case 0x69:
-        if (Comet_FrameB != 1) { strip(a, 0x16, 0x20); Comet_FrameB = 1; }
-        break;
-    case 0x6A:
-        if (Comet_FrameB != 2) { strip(a, 0x28, 0x20); Comet_FrameB = 2; }
-        break;
-    case 0xC9:
-        if (Comet_FrameC != 0) { strip_c(a, 0x28); Comet_FrameC = 0; }
-        break;
-    case 0xCA:
-        if (Comet_FrameC != 1) { strip_c(a, 0x50); Comet_FrameC = 1; }
-        break;
-    case 0x12D: Comet_Flag = 0; break;
-    case 0x12E: Comet_Flag = 1; break;
-    case 0x12F: Comet_InitProps(a, 2); break;
-    case 0x130: Comet_InitProps(a, 3); break;
-    case 0x385:
-        if (a->viewer == 0 && (unsigned)(g_GameType - 1) < 2)
-            Dancer_StartVibration(a);
-        break;
-    case 0x386:
-        if (a->viewer == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76D4(a);
-        break;
-    case 0x387:
-        if (a->viewer == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76DC(a);
         break;
     }
 }

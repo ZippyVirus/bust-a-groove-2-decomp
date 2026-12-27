@@ -32,8 +32,9 @@ typedef struct Actor {
     u8 cpu;                                      /* +0x07 nonzero: no vibration */
     u8 opaque8[0x20];
     ModelNode *nodes;                            /* +0x28 */
+    u8 opaque2C[0x7BE];
+    u8 part[0x20];                     /* +0x7EA node shown per part, indexed by node number - the first one; length Likely */
 } Actor;
-#define ACTOR_PART(a) ((u8 *)(a) + 0x7EA)        /* per-part model selection bytes */
 typedef struct TexSlot {
     u8 opaque0[0x58];
     s16 x, y;                                    /* +0x58 VRAM position of the face cells */
@@ -41,11 +42,23 @@ typedef struct TexSlot {
 
 extern TexSlot *CharTexSlots[2][CHAR_ROWS];      /* 800548CC [side][character] */
 extern u16 g_GameType;                           /* 8005E6A4 */
-extern u8 Heat_CellState[3];                     /* ovl+0x4E40 */
+extern u8 Heat_CellA;                            /* ovl+0x4E40 face cell shown, 0xFF = none */
+extern u8 Heat_CellB;                            /* ovl+0x4E41 */
+extern u8 Heat_CellC;                            /* ovl+0x4E42 */
 extern u8 Heat_Ovl4E46;                          /* ovl+0x4E46 */
 extern u8 Heat_LeftShown;                        /* ovl+0x4E47 */
 extern u8 Heat_RightShown;                       /* ovl+0x4E48 */
-extern u8 Heat_HandNode[11];                     /* ovl+0x4E49 node numbers (heat_setup.c) */
+extern u8 Heat_HandNode0;          /* ovl+0x4E49 */
+extern u8 Heat_HandNode1;          /* ovl+0x4E4A */
+extern u8 Heat_HandNode2;          /* ovl+0x4E4B */
+extern u8 Heat_HandNode3;          /* ovl+0x4E4C */
+extern u8 Heat_HandNode4;          /* ovl+0x4E4D */
+extern u8 Heat_HandNode5;          /* ovl+0x4E4E */
+extern u8 Heat_HandNode6;          /* ovl+0x4E4F */
+extern u8 Heat_HandNode7;          /* ovl+0x4E50 */
+extern u8 Heat_HandNode8;          /* ovl+0x4E51 */
+extern u8 Heat_HandNode9;          /* ovl+0x4E52 */
+extern u8 Heat_HandNode10;         /* ovl+0x4E53 */
 
 void MoveImage(RECT *r, int x, int y);           /* 800482F4 */
 void Dancer_StartVibration(Actor *actor);        /* 800976AC (Game Flow) */
@@ -54,96 +67,96 @@ void GameFlow_Event387(Actor *actor);            /* 800976DC (Game Flow, empty i
 void Heat_Ovl38FC(Actor *actor, int arg);        /* ovl+0x38FC */
 void Heat_Ovl2784(Actor *actor, int event);      /* ovl+0x2784 */
 
-/* MoveImage of the w x h cell at (+sx, +sy) of the slot's area to (+dx, +dy) */
-static void copy_cell(TexSlot *t, int sx, int sy, int w, int h, int dx, int dy)
-{
-    RECT r;
-    r.x = t->x + sx;
-    r.y = t->y + sy;
-    r.w = w;
-    r.h = h;
-    MoveImage(&r, t->x + dx, t->y + dy);
-}
+/* node s draws node d; the part byte of node r takes d (every byte is read again) */
+#define SHOW(shown, s, d, r) \
+    n[Heat_HandNode##s].link = &n[Heat_HandNode##d]; \
+    actor->part[Heat_HandNode##r - Heat_HandNode8] = Heat_HandNode##d; \
+    shown = Heat_HandNode##d;
 
-/* hand `slot` shows node `alt`: link, part byte (selected by `sel` - [8]), returns the shown node number */
-static u8 show_hand(Actor *actor, int slot, int alt, int sel)
-{
-    ModelNode *n = actor->nodes;
-    n[Heat_HandNode[slot]].link = &n[Heat_HandNode[alt]];
-    ACTOR_PART(actor)[Heat_HandNode[sel] - Heat_HandNode[8]] = Heat_HandNode[alt];
-    return Heat_HandNode[alt];
-}
+/* face cell A: copy cell n onto the displayed one, unless it is there already */
+#define CELL_A(n) \
+    if (Heat_CellA != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_HEAT]; \
+        r.x = t->x + 0x0C + (n) * 12; \
+        r.y = t->y; \
+        r.w = 12; \
+        r.h = 24; \
+        MoveImage(&r, t->x, t->y + 0x20); \
+        Heat_CellA = (n); \
+    }
 
-#define TEX(a) CharTexSlots[(a)->side][CHAR_HEAT]
+/* face cell B: copy cell n onto the displayed one, unless it is there already */
+#define CELL_B(n) \
+    if (Heat_CellB != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_HEAT]; \
+        r.x = t->x + 0x0C + (n) * 12; \
+        r.y = t->y + 0x18; \
+        r.w = 12; \
+        r.h = 0x1C; \
+        MoveImage(&r, t->x, t->y + 0x5C); \
+        Heat_CellB = (n); \
+    }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 574 words, 896 bytes shorter. */
+/* face cell C: copy cell n onto the displayed one, unless it is there already */
+#define CELL_C(n) \
+    if (Heat_CellC != (n)) { \
+        t = CharTexSlots[actor->side][CHAR_HEAT]; \
+        r.x = t->x + 0x0C + (n) * 10; \
+        r.y = t->y + 0x34; \
+        r.w = 10; \
+        r.h = 0x14; \
+        MoveImage(&r, t->x + 2, t->y + 0x94); \
+        Heat_CellC = (n); \
+    }
+
 void Heat_Event(Actor *actor, u32 event)
 {
+    ModelNode *n = actor->nodes;
+    TexSlot *t;
+    RECT r;
+
     switch (event) {
-    case 0:
-        Heat_CellState[0] = 0xFF;
-        Heat_CellState[1] = 0xFF;
-        Heat_CellState[2] = 0xFF;
-        Heat_Event(actor, 1);
-        Heat_Event(actor, 4);
-        Heat_Event(actor, 0x65);
-        Heat_Event(actor, 0x68);
-        Heat_Event(actor, 0xC9);
-        Heat_Event(actor, 0x12D);
+    case 1:
+        SHOW(Heat_LeftShown, 0, 1, 9)
         break;
-    case 1: case 2: case 3:
-        Heat_LeftShown = show_hand(actor, 0, event, 9);
+    case 2:
+        SHOW(Heat_LeftShown, 0, 2, 9)
         break;
-    case 4: case 5: case 6:
-        Heat_RightShown = show_hand(actor, 4, event + 1, 10);
+    case 3:
+        SHOW(Heat_LeftShown, 0, 3, 9)
+        break;
+    case 4:
+        SHOW(Heat_RightShown, 4, 5, 10)
+        break;
+    case 5:
+        SHOW(Heat_RightShown, 4, 6, 10)
+        break;
+    case 6:
+        SHOW(Heat_RightShown, 4, 7, 10)
         break;
     case 0x65:
-        if (Heat_CellState[0] != 0) {
-            copy_cell(TEX(actor), 0x0C, 0, 12, 24, 0, 0x20);
-            Heat_CellState[0] = 0;
-        }
+        CELL_A(0)
         break;
     case 0x66:
-        if (Heat_CellState[0] != 1) {
-            copy_cell(TEX(actor), 0x18, 0, 12, 24, 0, 0x20);
-            Heat_CellState[0] = 1;
-        }
+        CELL_A(1)
         break;
     case 0x67:
-        if (Heat_CellState[0] != 2) {
-            copy_cell(TEX(actor), 0x24, 0, 12, 24, 0, 0x20);
-            Heat_CellState[0] = 2;
-        }
+        CELL_A(2)
         break;
     case 0x68:
-        if (Heat_CellState[1] != 0) {
-            copy_cell(TEX(actor), 0x0C, 0x18, 12, 0x1C, 0, 0x5C);
-            Heat_CellState[1] = 0;
-        }
+        CELL_B(0)
         break;
     case 0x69:
-        if (Heat_CellState[1] != 1) {
-            copy_cell(TEX(actor), 0x18, 0x18, 12, 0x1C, 0, 0x5C);
-            Heat_CellState[1] = 1;
-        }
+        CELL_B(1)
         break;
     case 0x6A:
-        if (Heat_CellState[1] != 2) {
-            copy_cell(TEX(actor), 0x24, 0x18, 12, 0x1C, 0, 0x5C);
-            Heat_CellState[1] = 2;
-        }
+        CELL_B(2)
         break;
     case 0xC9:
-        if (Heat_CellState[2] != 0) {
-            copy_cell(TEX(actor), 0x0C, 0x34, 10, 0x14, 2, 0x94);
-            Heat_CellState[2] = 0;
-        }
+        CELL_C(0)
         break;
     case 0xCA:
-        if (Heat_CellState[2] != 1) {
-            copy_cell(TEX(actor), 0x16, 0x34, 10, 0x14, 2, 0x94);
-            Heat_CellState[2] = 1;
-        }
+        CELL_C(1)
         break;
     case 0x12D:
         Heat_Ovl4E46 = 0;
@@ -158,19 +171,31 @@ void Heat_Event(Actor *actor, u32 event)
         Heat_Ovl38FC(actor, 3);
         break;
     case 0x385:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             Dancer_StartVibration(actor);
         break;
     case 0x386:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event386(actor);
         break;
     case 0x387:
-        if (actor->cpu == 0 && (u32)(g_GameType - 1) < 2)
+        if (actor->cpu == 0 && (g_GameType == 1 || g_GameType == 2))
             GameFlow_Event387(actor);
         break;
-    case 0x3E8: case 0x3E9:
+    case 0x3E8:
+    case 0x3E9:
         Heat_Ovl2784(actor, (s16)event);
+        break;
+    case 0:
+        Heat_CellA = 0xFF;
+        Heat_CellB = 0xFF;
+        Heat_CellC = 0xFF;
+        Heat_Event(actor, 1);
+        Heat_Event(actor, 4);
+        Heat_Event(actor, 0x65);
+        Heat_Event(actor, 0x68);
+        Heat_Event(actor, 0xC9);
+        Heat_Event(actor, 0x12D);
         break;
     }
 }
