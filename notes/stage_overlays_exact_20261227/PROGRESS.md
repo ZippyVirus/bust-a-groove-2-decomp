@@ -1,4 +1,4 @@
-Byte match: Stage overlays 59/81 (baseline 8/81)
+Byte match: Stage overlays 74/81 (baseline 8/81)
 
 # Byte-exact stage overlays, first batch (PROGRESS)
 
@@ -8,6 +8,39 @@ overlay bodies of BUST2.BIN entries 242 and 233, item 0), port 58074, PID 32700,
 ## Questions for the user
 
 None.
+
+## Result
+
+66 more functions are exact, in steps of 26, 38, 51, 59 and 74 of 81. The open seven, with score and reason, the source patterns and
+the errors found in the old C are in `decomp/stage_overlays/PROGRESS.md`.
+
+Checks on the final source:
+
+- `python tools/overlay_score.py stage_overlays`: 74 of 81.
+- Behaviour: Shorty's 77 routines and Comet's four pass, and the four deliberately broken versions are caught. File comments changed
+  after this run; the code did not.
+- `python -m pytest tests`: 27 pass. The seven `tools/test_*.py` files pass.
+- `python tools/bag2_decomp.py build game_flow_retail`: reproduces the verified build.
+
+Changed besides the functions:
+
+- `shorty_billboard_body.h` and `comet_billboard_body.h` are gone. Each had one user, which now holds the code.
+- Two of the four broken versions in `tools/shorty_stage_diff.py` edit a source line that was rewritten. They now make the same mistake
+  in the new line (a wrong width divisor, an ordering-table slot off by one).
+- `tools/main_exe_score.py` knows the retail address of the jump table in `shorty_stage_core.c`.
+
+## Tried without success
+
+- `ShortyFx_FeverFx`: about 590 spellings of the scale pulse, the loop and the `switch`. Only the register numbers differ.
+- `ShortySprite_Draw`: 48 orders of the preamble, all at 18 rows or more.
+- `ShortyStage_SetLightPreset`: index, pointer and cast forms of the preset address.
+- `ShortyFloor_Draw`: 32 forms with the scratchpad as a struct, from 123 differing rows to 60.
+- The two floor helpers and `ShortyStage_Update` contain assembler code in retail, and inline assembly is not used here.
+
+## Next step
+
+Review and merge the branch. For another pass, start with `ShortyStage_SetLightPreset` (2 rows). The "deleted work still counts"
+patterns are the most promising for `ShortyFx_FeverFx`.
 
 ## Baseline
 

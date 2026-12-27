@@ -9,7 +9,6 @@ typedef short s16;
 typedef int s32;
 
 /* Shorty 801DEB10 / Comet 801E220C */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 86 words, 24 bytes shorter. */
 s32 Stepper(s16 x, s16 y, s16 tx, s16 ty, s16 *out, s16 n)
 {
     s16 px, py, dx, dy, sx, sy, err, k;

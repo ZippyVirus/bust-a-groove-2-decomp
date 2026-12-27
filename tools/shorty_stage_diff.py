@@ -644,9 +644,9 @@ UNITS += [
 MUTANTS = [
     ('shorty_stage_core.c', 'g_ShortyAnimDelay = 0x28A;', 'g_ShortyAnimDelay = 0x28B;', 'ShortyStage_Setup'),
     ('shorty_stage_movers.c', 'm->turn = (d << 27) >> 27;', 'm->turn = (d << 26) >> 26;', 'ShortyMover_Step'),
-    ('shorty_stage_panels.c', '#define BILLBOARD_X(n) (((n) << 5) / 5)', '#define BILLBOARD_X(n) (((n) << 5) / 4)',
+    ('shorty_stage_panels.c', 'ax = ax * 32 / 5 / otz;', 'ax = ax * 32 / 4 / otz;',
      'ShortyBillboard_Rolled'),
-    ('shorty_stage_fx.c', 'ot_link(g_OrderingTable + depth, p);', 'ot_link(g_OrderingTable + depth + 1, p);',
+    ('shorty_stage_fx.c', 'addPrim(&g_OrderingTable[otz], p);', 'addPrim(&g_OrderingTable[otz + 1], p);',
      'ShortyStrip_DrawWorld'),
 ]
 

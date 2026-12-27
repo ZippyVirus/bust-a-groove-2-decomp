@@ -170,7 +170,6 @@ void ShortyStage_PostDrawBody(void)
 
 /* ============================================================================================================ */
 /* 801DB234 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 85 words, 12 bytes shorter. */
 void ShortyStage_Setup(StageRecordHead *stage)
 {
     s32 i;
@@ -213,7 +212,7 @@ void ShortyStage_Setup(StageRecordHead *stage)
 
 /* 801DB388: the dancers and the camera ride on root object 0 (the platform), turned 180 degrees about y and
  * raised 0x82 units */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 44 words, 8 bytes longer. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 44 words, 8 bytes longer; the fixed $t0-$t3 five-word rotation copy is an assembler macro in retail; plain C here. */
 void ShortyStage_Update(StageRecordHead *stage)
 {
     MATRIX m;
@@ -235,7 +234,6 @@ void ShortyStage_Update(StageRecordHead *stage)
 
 /* ============================================================================================================ */
 /* 801DB430: the per-frame script (pre-draw) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 101 of 303 words, 8 bytes shorter. */
 void ShortyStage_StepDispatcher(void)
 {
     Shorty_StageEventCamera();
@@ -343,7 +341,6 @@ void ShortyStage_StepDispatcher(void)
 /* 801DB8F4: per-node set-up at load. Every node but 20 and 21 (the locators) gets OT bias 0x200 (node 0: 0x200 -
  * 0x16C, node 31: 0x200 - 200) and, but node 0, its local matrix rebuilt and scaled by 0x1018/0x1000 (+0.6 %);
  * node 39 is scaled once more by (0x107C, 0x107C, 0x1018). Nodes 6, 10 and 11 get fixed rotations. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 160 words, 632 bytes longer. */
 void ShortyStage_SetupNodes(StageRecordHead *stage)
 {
     VECTOR scale;
@@ -393,7 +390,6 @@ void ShortyStage_SetupNodes(StageRecordHead *stage)
 
 /* 801E0A7C: the node draw flags. tunnel == 0: every node but the locators 20 and 21 drawn, node 31 hidden;
  * tunnel == 1: only the eleven nodes of g_ShortyTunnelNodes. Dance View (game type 4) hides nodes 1..5. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 117 words, 12 bytes shorter. */
 void ShortyStage_SetNodeFlags(s8 tunnel)
 {
     s16 i, j, k;
@@ -425,7 +421,7 @@ void ShortyStage_SetNodeFlags(s8 tunnel)
 }
 
 /* 801E0F74: start a blend of the executable's three lights to preset `preset` over `frames` frames */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 112 words, 48 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 110 of 112 words, same size; two address additions have their operands in the other order. */
 void ShortyStage_SetLightPreset(s8 preset, s32 frames)
 {
     s32 i;
@@ -447,7 +443,6 @@ void ShortyStage_SetLightPreset(s8 preset, s32 frames)
 
 /* 801E0D70: the two scrolling texture strips (MoveImage copies of a 16 x 1 texel row inside VRAM), with the row
  * walking 0..13 at step 9..10 and back at the finale */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 129 words, 24 bytes shorter. */
 void ShortyStage_ScrollTextures(s8 on)
 {
     RECT r;
@@ -499,7 +494,6 @@ void ShortyStage_ScrollTextures(s8 on)
  * shot; a stage cue (8005FB46: 0, 1, 2) picks the event shot type 0 with slot 15, 16 or 17 for 8, 8 or 4 beats
  * (0x800 / 0x400); cue 0 also turns on the look-target override and feeds it the lift's position in rig space,
  * cue 1 turns the stage rig off for Camera_BuildView. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 22 of 140 words, 4 bytes shorter. */
 void Shorty_StageEventCamera(void)
 {
     MATRIX inv;
@@ -569,7 +563,6 @@ void Shorty_RigInverse(MATRIX *m)
 }
 
 /* 801E2770 (entry: loads g_StageObject into a3, then falls into 801E2778): out = m * (v - rig translation) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 24 words, 88 bytes longer. */
 void Shorty_ToRigSpace(MATRIX *m, VECTOR *v, VECTOR *out)
 {
     VECTOR d;

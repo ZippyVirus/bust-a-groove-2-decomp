@@ -54,8 +54,8 @@ extern s8  g_ShortyLampSway;            /* 801E41C6 (data): a signed byte, +-swa
 extern u16 g_ShortyLiftToggle;          /* 801E437C (data) */
 
 extern s8  g_ShortyFeverBoost;          /* 801E6643 */
-extern u8  g_ShortyFeverLift;           /* 801E6644 */
-extern u8  g_ShortyPlatformMoving;      /* 801E6645 */
+extern s8  g_ShortyFeverLift;           /* 801E6644 */
+extern s8  g_ShortyPlatformMoving;      /* 801E6645 */
 typedef struct { s16 pad[2]; s16 tilt, phase, delay, state; } ShortyLiftLamp;    /* the lit lamps of the lift */
 extern ShortyLiftLamp g_ShortyLiftLamp; /* 801E5BE4 */
 
@@ -70,8 +70,6 @@ void ShortyFx_SpawnFirefly(void);                           /* 801DE41C */
 void ShortyFx_DrawFireflies(void);                          /* 801DE514 */
 void ShortyFx_LiftBob(StageRecordHead *st);                 /* 801DE65C */
 
-#define SIN(a) g_SinTable[(a) & 0xFFF]
-#define COS(a) g_SinTable[((a) & 0xFFF) + 0x400]
 #define LOC20 (g_StageObject->node[20].mesh->v)
 
 /* ============================================================================================================ */
@@ -86,7 +84,6 @@ void ShortyFx_Signs(void)
 }
 
 /* 801DD110: three swinging lantern quads between locator 20's vertices 9 and 10, semi-transparent, OT bias 0x180 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 188 words, 4 bytes shorter. */
 void ShortyFx_Lanterns(void)
 {
     SVECTOR base, p[4];
@@ -133,7 +130,6 @@ void ShortyFx_Lanterns(void)
 }
 
 /* 801DD5F0: the heading from one point to another, 0x400 - ratan2(dz, dx) (4096 to the turn) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 27 words, 28 bytes shorter. */
 s16 ShortyMover_Heading(SVECTOR *from, SVECTOR *to)
 {
     SVECTOR d;
@@ -145,7 +141,6 @@ s16 ShortyMover_Heading(SVECTOR *from, SVECTOR *to)
 }
 
 /* 801DD65C: rotate a block of a texture inside VRAM by |s| texel rows (mode 0) or columns (mode 1) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 84 words, 8 bytes shorter. */
 void ShortyTex_Scroll2(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 s, s32 mode)
 {
     RECT a, b;
@@ -181,7 +176,6 @@ void ShortyTex_Scroll2(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 s, s32 mo
 }
 
 /* 801DD7AC: rotate four column blocks of a texture by a, b, c, d texel rows (the flowing signs) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 153 words, 36 bytes longer. */
 void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 a, s32 b, s32 c, s32 d)
 {
     RECT r[8];
@@ -235,7 +229,6 @@ void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 a, s32 b,
 }
 
 /* 801DD9EC: the two sign quads' corners, locator 20's vertices 5..8 and 7..10 (model units, no >> 2) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 86 words, 144 bytes shorter. */
 void ShortyFx_InitSigns(void)
 {
     ShortySign *s = g_ShortySigns;
@@ -260,7 +253,6 @@ void ShortyFx_InitSigns(void)
 }
 
 /* 801DDB44: the two sign quads (texture upside down: v0 at the rectangle's bottom), OT bias 0x200 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 133 words, 12 bytes longer. */
 void ShortyFx_SignQuads(void)
 {
     ShortySign *s = g_ShortySigns;
@@ -290,7 +282,6 @@ void ShortyFx_SignQuads(void)
 }
 
 /* 801DDD4C: one step of the platform: move, carry root object 0 (x, z) and turn node 0 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 37 of 38 words, same size. */
 void ShortyMover_StepPlatform(void)
 {
     StageRecordHead *st;
@@ -308,7 +299,6 @@ void ShortyMover_StepPlatform(void)
 }
 
 /* 801DDDE4: the platform at locator 20's vertex 11, facing waypoint 0 (vertex 12) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 80 words, 40 bytes shorter. */
 void ShortyMover_InitPlatform(ShortyMover *m)
 {
     StageRecordHead *st = g_StageObject;
@@ -334,7 +324,6 @@ void ShortyMover_InitPlatform(ShortyMover *m)
 }
 
 /* 801DDF24 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 16 words, 8 bytes longer. */
 void ShortyFx_InitFireflies(StageRecordHead *stage)      /* unused: retail's caller passes it */
 {
     g_ShortyLiftLamp.tilt = 0;
@@ -346,56 +335,56 @@ void ShortyFx_InitFireflies(StageRecordHead *stage)      /* unused: retail's cal
 
 /* 801DDF5C: the lift: its path, the Fever lamp sequence (state 0 wait + sparks, 1 rise + sparks, 2 bob), the lamp
  * nodes' draw flags, its matrix (root object 1, node 1) and the swaying lamp nodes 3, 4, 5 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 26 of 285 words, 68 bytes shorter. */
 void ShortyLift_Update(void)
 {
-    StageRecordHead *st;
+    ShortyLiftLamp *l = &g_ShortyLiftLamp;
+    ShortyMover *m = &g_ShortyPlatform;
     StageNode *n;
-    s32 k;
+    s16 i;
 
-    if (g_ShortyPlatform.waypoint == 1)
+    if (m->waypoint == 1)
         g_ShortyPlatformMoving = 1;
     if (g_ShortyPlatformMoving == 1)
         ShortyMover_Step(&g_ShortyLift);
-    st = g_StageObject;
     if (g_ShortyFeverBoost == 1)
-        g_ShortyLift.speed = g_ShortyPlatform.speed;
+        g_ShortyLift.speed = m->speed;
     if (g_ShortyFeverLift == 1) {
-        if (g_ShortyLiftLamp.state == 1) {
-            st->ot_bias[1] = st->ot_bias[0];
-            st->ot_bias[2] = st->ot_bias[0];
-            st->ot_bias[3] = st->ot_bias[0];
-            st->ot_bias[4] = st->ot_bias[0];
+        switch (l->state) {
+        case 0:
             g_ShortyLiftToggle = (g_ShortyLiftToggle + 1) & 1;
-            st->ot_bias[5] = st->ot_bias[0];
-            if (g_ShortyLiftToggle == 0)
-                for (k = 0; k < 2; k++)
+            if (g_ShortyLiftToggle == 0) {
+                for (i = 0; i < 2; i++)
                     ShortyFx_SpawnFirefly();
-            st = g_StageObject;
+            }
+            l->delay -= g_FrameStep;
+            if (l->delay < 1)
+                l->state = 1;
+            break;
+        case 1:
+            g_StageObject->ot_bias[1] = g_StageObject->ot_bias[0];
+            g_StageObject->ot_bias[2] = g_StageObject->ot_bias[0];
+            g_StageObject->ot_bias[3] = g_StageObject->ot_bias[0];
+            g_StageObject->ot_bias[4] = g_StageObject->ot_bias[0];
+            g_StageObject->ot_bias[5] = g_StageObject->ot_bias[0];
+            g_ShortyLiftToggle = (g_ShortyLiftToggle + 1) & 1;
+            if (g_ShortyLiftToggle == 0) {
+                for (i = 0; i < 2; i++)
+                    ShortyFx_SpawnFirefly();
+            }
             g_ShortyLift.y += 3;
             if (g_ShortyLift.y > 0x1E) {
-                st->ot_bias[1] = 0x180;
-                st->ot_bias[2] = 0x180;
-                st->ot_bias[3] = 0x180;
-                st->ot_bias[4] = 0x180;
-                st->ot_bias[5] = 0x180;
+                g_StageObject->ot_bias[1] = 0x180;
+                g_StageObject->ot_bias[2] = 0x180;
+                g_StageObject->ot_bias[3] = 0x180;
+                g_StageObject->ot_bias[4] = 0x180;
+                g_StageObject->ot_bias[5] = 0x180;
                 g_ShortyLift.y = 0x1E;
-                g_ShortyLiftLamp.state = 2;
+                l->state = 2;
             }
-        } else if (g_ShortyLiftLamp.state < 2) {
-            if (g_ShortyLiftLamp.state == 0) {
-                s16 d;
-                g_ShortyLiftToggle = (g_ShortyLiftToggle + 1) & 1;
-                if (g_ShortyLiftToggle == 0)
-                    for (k = 0; k < 2; k++)
-                        ShortyFx_SpawnFirefly();
-                d = g_ShortyLiftLamp.delay - (u16)g_FrameStep;
-                g_ShortyLiftLamp.delay = d;
-                if (d < 1)
-                    g_ShortyLiftLamp.state = 1;
-            }
-        } else if (g_ShortyLiftLamp.state == 2) {
+            break;
+        case 2:
             ShortyFx_LiftBob(g_StageObject);
+            break;
         }
     }
     ShortyFx_DrawFireflies();
@@ -406,18 +395,17 @@ void ShortyLift_Update(void)
         g_StageObject->draw[4] = 0;
         g_StageObject->draw[5] = 0;
     }
-    if (g_ShortyLiftLamp.state > 0) {
+    if (l->state > 0) {
         g_StageObject->draw[1] = 1;
         g_StageObject->draw[2] = 1;
         g_StageObject->draw[3] = 1;
         g_StageObject->draw[4] = 1;
         g_StageObject->draw[5] = 1;
     }
-    st = g_StageObject;
-    st->object[1].t[0] = g_ShortyLift.x;
-    st->object[1].t[1] = g_ShortyLift.y;
-    st->object[1].t[2] = g_ShortyLift.z;
-    n = &st->node[1];
+    g_StageObject->object[1].t[0] = g_ShortyLift.x;
+    g_StageObject->object[1].t[1] = g_ShortyLift.y;
+    g_StageObject->object[1].t[2] = g_ShortyLift.z;
+    n = &g_StageObject->node[1];
     Node_RotMatrix(&n->rot, n->local);
     RotMatrixY(g_ShortyLift.heading, n->local);
     n = &g_StageObject->node[5];
@@ -429,11 +417,10 @@ void ShortyLift_Update(void)
     n = &g_StageObject->node[3];
     Node_RotMatrix(&n->rot, n->local);
     RotMatrixX(g_ShortyLampSway, n->local);
-    g_ShortyLampSway = -g_ShortyLampSway;
+    g_ShortyLampSway *= -1;
 }
 
 /* 801DE3D0 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 19 words, same size. */
 void ShortyFx_ResetFireflies(void)
 {
     ShortyFirefly *f = g_ShortyFireflies;
@@ -451,7 +438,6 @@ void ShortyFx_ResetFireflies(void)
 }
 
 /* 801DE41C: start one free firefly within +-256 units (x, z) of node 2, 70..197 units up */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 62 words, 4 bytes shorter. */
 void ShortyFx_SpawnFirefly(void)
 {
     ShortyFirefly *f = g_ShortyFireflies;
@@ -473,7 +459,6 @@ void ShortyFx_SpawnFirefly(void)
 }
 
 /* 801DE514: the fireflies rise 5 units a frame, grow and fade by 6 (additive sprites, OT entry 0x100) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 85 words, 12 bytes longer. */
 void ShortyFx_DrawFireflies(void)
 {
     ShortyFirefly *f = g_ShortyFireflies;
@@ -500,7 +485,6 @@ void ShortyFx_DrawFireflies(void)
 }
 
 /* 801DE65C: the lit lamps bob: node 2 tilts by 25/512 cos(phase) - 0x5A, phase += 20 g_FrameStep */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 22 of 48 words, same size. */
 void ShortyFx_LiftBob(StageRecordHead *st)
 {
     StageNode *n;
@@ -515,7 +499,6 @@ void ShortyFx_LiftBob(StageRecordHead *st)
 }
 
 /* 801DE71C: the lift at locator 20's vertex 11, height -300, facing waypoint 0; lamp nodes hidden */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 27 of 99 words, 32 bytes shorter. */
 void ShortyMover_InitLift(ShortyMover *m)
 {
     u16 speed = g_ShortyPlatform.speed;
@@ -547,7 +530,6 @@ void ShortyMover_InitLift(ShortyMover *m)
 }
 
 /* 801DE8A8 (entry: loads g_StageObject, then 801DE8B0): one step along the waypoint path (see the top comment) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 132 words, 520 bytes longer. */
 void ShortyMover_Step(ShortyMover *m)
 {
     SVECTOR cur, wp, next, mid;

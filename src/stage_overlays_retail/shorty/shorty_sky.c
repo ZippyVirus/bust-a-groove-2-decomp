@@ -5,9 +5,7 @@
  * identical rectangle, colour and slot. Both copies sit next to each other in ot[0xFFF] (the sprites use ot[0xFFB +
  * pass]), the copy added second is drawn first and the first pass's copy repaints the same pixels. The panorama's
  * rate: one panorama pixel per camera yaw unit (the window is yaw & 0x3FF +-0x100), matched by the developers to
- * the 4:3 view. ShortySky_AddSprite maps both x edges x' = 256 + (x - 342) * 3 / 4 (y, h, UVs unchanged). Without
- * it the mountains and trees behind the fence ran ahead of the scenery as the camera turned ("the trees follow the
- * camera", user, 2026-11-16). WIDESCREEN off: the same memory as retail (ShortySkyWidescreen). */
+ * the 4:3 view. */
 
 #include "shorty_stage.h"
 
@@ -27,7 +25,6 @@ void Tile_AddRect(RECT *rect, u8 *rgb, u32 *ot);                                
 VECTOR *Gte_ApplyRotMatrixLV(VECTOR *v, VECTOR *out);  /* 8004540C: v by the loaded GTE rotation */
 
 /* 801E17D8 (retail; called only from 801E1704). semi: 0 = opaque, else the blend mode + 1. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 106 words, 28 bytes longer. */
 void ShortySky_AddSprite(u8 r, u8 g, u8 b, s32 x, s32 y, s32 w, s32 h, u16 u, u16 v, u16 clut,
                          s16 du, s16 dv, u16 tpage, s32 semi, u32 *ot)
 {
@@ -67,7 +64,6 @@ void ShortySky_AddSprite(u8 r, u8 g, u8 b, s32 x, s32 y, s32 w, s32 h, u16 u, u1
  * yaw step) seen through a 0x200-wide window centred on -yaw (& 0x3FF), tested here and one turn (0x400) either
  * side. Two passes: list 0 into ot[0xFFB], list 1 into ot[0xFFC], each followed by the backdrop TILE (from the
  * horizon to the bottom, 512 wide) at ot[0xFFF]: the back of the ordering table, so all 3D scenery covers them. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 273 words, 144 bytes shorter. */
 void ShortySky_Draw(void)
 {
     SkyLists lists = g_ShortySkyLists;

@@ -7,20 +7,7 @@
 
 #include "shorty_stage.h"
 
-typedef struct {                /* 801E4F34, 0x60 bytes */
-    s16 x, y, z;                /* +0x00 position */
-    u8 pad06[2];
-    SVECTOR upper[2];           /* +0x08 the swinging pair */
-    SVECTOR lower[4];           /* +0x18 (lower[0].vy at +0x1A is the hinge height) */
-    SVECTOR rot;                /* +0x38 */
-    SVECTOR swing;              /* +0x40 */
-    u8 pad48[0x18];
-} ShortyPanel;
-
-extern ShortyPanel g_ShortyPanels[];    /* 801E4F34 */
-
 /* 801DF8D4 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 14 of 242 words, 32 bytes longer. */
 void ShortyPanel_Draw(s16 index)
 {
     s32 sxy[8];                 /* sp+0x10: [0..1] upper pair, [2..5] lower four */
@@ -36,9 +23,9 @@ void ShortyPanel_Draw(s16 index)
     body = g_IdentityMatrix;
     swing = g_IdentityMatrix;
     view = g_CameraView;
-    body.t[0] = s->x;
-    body.t[1] = s->y;
-    body.t[2] = s->z;
+    body.t[0] = s->pos.vx;
+    body.t[1] = s->pos.vy;
+    body.t[2] = s->pos.vz;
     Node_RotMatrix(&s->rot, &body);
     CompMatrix(&view, &body, &body);
     SetRotMatrix(&body);

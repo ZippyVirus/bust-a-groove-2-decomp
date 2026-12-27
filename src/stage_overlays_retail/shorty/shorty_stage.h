@@ -40,6 +40,25 @@ typedef struct {
     s16 x3, y3; u8 u3, v3; u16 pad2;
 } POLY_FT4;
 
+typedef struct {
+    SVECTOR pt[2][32];          /* +0x000 the two rows */
+    s16 shade[2][32];           /* +0x200 */
+    s16 phase[32];              /* +0x280 */
+} ShortyTrail;
+extern ShortyTrail g_ShortyTrail;       /* 801E4AD4 the floor trail */
+
+typedef struct {                /* 801E4F34, 0x60 bytes: a hinged two-quad panel */
+    SVECTOR pos;                /* +0x00 */
+    SVECTOR upper[2];           /* +0x08 the swinging pair */
+    SVECTOR lower[4];           /* +0x18 (lower[0].vy is the hinge height) */
+    SVECTOR rot;                /* +0x38 */
+    SVECTOR swing;              /* +0x40 */
+    VECTOR scale;               /* +0x48 */
+    s16 phase;                  /* +0x58 */
+    u8 pad5a[6];
+} ShortyPanel;
+extern ShortyPanel g_ShortyPanels[14];  /* 801E4F34 */
+
 typedef struct {                /* 801E4394, a sprite of the flock, 0x38 bytes */
     POLY_FT4 *prim;             /* +0x00 this frame's packet (read by the next sprite) */
     SVECTOR base;               /* +0x04 start position */
@@ -126,6 +145,7 @@ extern ShortyRect g_ShortyRects[];          /* 801E4084 */
 MATRIX *Node_RotMatrix(SVECTOR *r, MATRIX *m);                    /* 8001EEF8 */
 MATRIX *RotMatrixX(s32 r, MATRIX *m);                             /* 80046AEC */
 MATRIX *RotMatrixY(s32 r, MATRIX *m);                             /* 80046C8C */
+MATRIX *RotMatrixZ(s32 r, MATRIX *m);                             /* 80046E2C */
 MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);                        /* 80045E0C */
 VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *r);           /* 8004588C */
 MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *r);              /* 8004572C */
@@ -162,6 +182,10 @@ void Sprite3D_DrawFT4Base(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E2E4 */
 #define VEC_SET(type, vec, x, y, z) { type *vec_ = (vec); vec_->vx = (x); vec_->vy = (y); vec_->vz = (z); }
 
 #define setVector(v, _x, _y, _z) (v)->vx = _x, (v)->vy = _y, (v)->vz = _z      /* PsyQ libgte.h */
+
+/* angles are 4096 to the turn; the table holds a sine period and a quarter */
+#define SIN(a) g_SinTable[(a) & 0xFFF]
+#define COS(a) g_SinTable[((a) & 0xFFF) + 0x400]
 
 /* take the next packet from the allocator: a post-increment through a pointer to the packet type */
 #define NEXT_PRIM(type) ((*(type **)&g_PrimNext)++)

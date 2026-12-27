@@ -95,12 +95,9 @@ void ShortyStrip_DrawWorld(ShortyStrip *s);                 /* 801E0718 */
 void ShortyChain_Link(ShortyLink *c, SVECTOR *start, s16 n);/* 801E0C50 */
 void ShortyChain_Follow(SVECTOR *lead, ShortyLink *c);      /* 801E0CD8 */
 
-#define SIN(a) g_SinTable[(a) & 0xFFF]
-#define COS(a) g_SinTable[((a) & 0xFFF) + 0x400]
 
 /* ============================================================================================================ */
 /* 801DBB84: the curtain at rest, hanging from locator 20's vertex 0 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 81 words, 60 bytes shorter. */
 void ShortyFx_InitCurtain(void)
 {
     ShortyStrip *c = &g_ShortyCurtain;
@@ -131,7 +128,6 @@ void ShortyFx_InitCurtain(void)
 
 /* 801DBCC8: the curtain drops 15 units a frame to its rest height, waits `timer` vblanks, rises back to 0x956 and
  * resets; meanwhile rows 1..7 wave sideways (x = +-100 + sin(phase + 0x300 k) / 64) and the bottom rows copy row 6 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 111 words, 24 bytes shorter. */
 void ShortyFx_Curtain(void)
 {
     ShortyStrip *c = &g_ShortyCurtain;
@@ -174,7 +170,6 @@ void ShortyFx_Curtain(void)
 
 /* 801DBE84: three ribbons above the platform, 4 rows each (x +-150, rows 200 apart), random wave phase, and their
  * three chains */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 33 of 109 words, 4 bytes longer. */
 void ShortyFx_InitRibbons(void)
 {
     ShortyStrip *r = g_ShortyRibbon;
@@ -210,7 +205,6 @@ void ShortyFx_InitRibbons(void)
 /* 801DC034: state 0 fades the ribbons in (shade +2 to 0x40), 1 flies them round the platform, 2 fades them out.
  * Retail quirk kept: at the finale the "stop" store goes to a fourth ribbon that does not exist (801E58CE, inside
  * chain 1), so the fade-out state is never entered from here. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 186 words, 4 bytes shorter. */
 s32 ShortyFx_Ribbons(void)
 {
     ShortyStrip *r = g_ShortyRibbon;
@@ -266,7 +260,6 @@ s32 ShortyFx_Ribbons(void)
 }
 
 /* 801DC31C: the balloon starts at locator 20's vertex 4 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 36 words, 16 bytes shorter. */
 void ShortyFx_InitBalloon(void)
 {
     ShortyStrip *b = &g_ShortyBalloon;
@@ -285,7 +278,6 @@ void ShortyFx_InitBalloon(void)
 
 /* 801DC3AC: the balloon walks (Stepper, 10 steps a frame) toward locator 20's vertex 2 (z - 600), bobbing, drawn as
  * two camera-facing sprites (balloon and basket); on arrival it resets and switches itself off */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 163 words, 20 bytes shorter. */
 void ShortyFx_Balloon(void)
 {
     ShortyStrip *b = &g_ShortyBalloon;
@@ -320,7 +312,6 @@ void ShortyFx_Balloon(void)
 }
 
 /* 801DC638: two beacons at locator 20's vertices 1 and 2, and an 8-link chain behind the second */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 51 words, 32 bytes shorter. */
 void ShortyFx_InitBeacons(void)
 {
     StageMesh *m = g_StageObject->node[20].mesh;
@@ -342,7 +333,6 @@ void ShortyFx_InitBeacons(void)
 }
 
 /* 801DC704: the two beacons, animated sprites (8 frames) with a swaying first beacon, colour pulsing */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 12 of 130 words, 20 bytes shorter. */
 s32 ShortyFx_Beacons(void)
 {
     SVECTOR *b = &g_ShortyBeacon[0][0];
@@ -366,7 +356,6 @@ s32 ShortyFx_Beacons(void)
 /* 801DC90C: the flock of 32 sprites. State 0: the fan nodes sway (node 8: x/y tilt from a slow sine); 1: each
  * sprite is reset once, then flies toward a goal 6000 units left of and in front of root object 2; 3: all sprites
  * cleared and the flock idles. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 135 words, 52 bytes shorter. */
 void ShortyFx_Flock(void)
 {
     s32 i;
@@ -409,7 +398,6 @@ void ShortyFx_Flock(void)
 }
 
 /* 801DCB28: the two fans (nodes 9 and 7) turn back and forth, opposite ways: angle = 125/2048 cos(phase) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 53 of 58 words, same size. */
 void ShortyFx_Fans(void)
 {
     s32 step = g_FrameStep;
@@ -425,7 +413,6 @@ void ShortyFx_Fans(void)
 }
 
 /* 801DCC10: flock sprite i starts at node 8's point (0, -1400, 1600), small, with a delay of 8 i frames */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 29 of 76 words, same size. */
 void ShortyFx_ResetFlock(s32 i)
 {
     VECTOR p = g_ShortyFlockOrigin;         /* (0, -1400, 1600) in node 8's space */
@@ -457,7 +444,6 @@ void ShortyFx_ResetFlock(s32 i)
 /* 801DCD40: after its delay a flock sprite walks 60 steps a frame toward the goal (x/z), climbs by its rising speed
  * (+0x16 grows 4 g_FrameStep), spins (+0x2C) and grows (+0x1C..+0x24 by 125 g_FrameStep); once its height falls to
  * 0 or below it stops (the last one, 31, ends the flight: state 3) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 28 of 80 words, 8 bytes longer. */
 void ShortyFx_FlockMove(s16 i, s16 *goal)
 {
     ShortySprite *f = &g_ShortyFlock[i];
@@ -483,7 +469,6 @@ void ShortyFx_FlockMove(s16 i, s16 *goal)
 }
 
 /* 801DCE78 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 16 words, 16 bytes longer. */
 void ShortyFx_InitGateSwing(void)
 {
     g_ShortyGate.phase = 0xC00;
@@ -495,7 +480,6 @@ void ShortyFx_InitGateSwing(void)
 }
 
 /* 801DCEA8: the gate's three leaves (nodes 11, 12, 13) swing open once: sound 0x5500 at the start of each swing */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 133 words, 40 bytes longer. */
 void ShortyFx_GateSwing(void)
 {
     ShortyGate *g = &g_ShortyGate;
@@ -537,7 +521,6 @@ void ShortyFx_GateSwing(void)
 }
 
 /* 801DD400 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 9 words, 8 bytes longer. */
 void ShortyFx_InitDoors(void)
 {
     g_ShortyDoor.angle = 0;
@@ -548,7 +531,6 @@ void ShortyFx_InitDoors(void)
 
 /* 801DD41C: the finale doors (nodes 29 and 24) open to sin(phase)/4 (phase 0 -> 0x400: a quarter turn), hold 500
  * vblanks, close (phase 0x400 -> 0x800), then the finale ends */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 121 words, 16 bytes longer. */
 void ShortyFx_Doors(void)
 {
     ShortyDoor *d = &g_ShortyDoor;
@@ -592,14 +574,15 @@ void ShortyFx_Doors(void)
 
 /* ============================================================================================================ */
 /* 801E02E8: draw a strip under its own matrix: RotMatrixYXZ(rot), scale, position, composed onto the camera */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 76 of 268 words, 148 bytes shorter. */
 void ShortyStrip_DrawRigged(ShortyStrip *s)
 {
     s32 sxy[18], sz[18];
     MATRIX view, m;
-    s16 i;
+    POLY_FT4 *p;
+    s32 otz;
+    s16 dv, i;
 
-    m = g_IdentityMatrix;                   /* the copy covers the 3x3 part (+0x00..+0x13) */
+    m = g_IdentityMatrix;
     view = g_CameraView;
     m.t[0] = s->pos.vx;
     m.t[1] = s->pos.vy;
@@ -611,81 +594,77 @@ void ShortyStrip_DrawRigged(ShortyStrip *s)
     SetTransMatrix(&view);
     PointList_Project(s->pt, sxy, sz, 18);
     for (i = 0; i < s->rows; i++) {
-        POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-        ShortyRect *r;
-        s32 dv = (s16)(i * s->vstep);
-        u32 depth;
-
+        dv = i * s->vstep;
         if (i == s->rows - 1)
-            dv = (s16)(i * s->vstep - 1);
-        g_PrimNext += sizeof(POLY_FT4);
+            dv = i * s->vstep - 1;
+        p = NEXT_PRIM(POLY_FT4);
         SetPolyFT4(p);
-        p->r0 = p->g0 = p->b0 = 0x80;
+        p->r0 = 0x80;
+        p->g0 = 0x80;
+        p->b0 = 0x80;
         p->clut = g_StageSheets[1].clut + s->clut * 0x40;
         p->tpage = g_StageSheets[1].tpage;
-        r = &g_ShortyRects[s->rect];
-        p->u0 = g_StageSheets[1].u + (u8)r->u;
-        p->v0 = g_StageSheets[1].v + (u8)r->v + dv;
-        p->u1 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
-        p->v1 = g_StageSheets[1].v + (u8)r->v + dv;
-        p->u2 = g_StageSheets[1].u + (u8)r->u;
-        p->v2 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
-        p->u3 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
-        p->v3 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
-        depth = ((sz[2 * i] + sz[2 * i + 3]) >> 3) - 0x60;
-        if (depth < 0x1000) {
-            *(s32 *)&p->x0 = sxy[2 * i];
-            *(s32 *)&p->x1 = sxy[2 * i + 1];
-            *(s32 *)&p->x2 = sxy[2 * i + 2];
-            *(s32 *)&p->x3 = sxy[2 * i + 3];
-            ot_link(g_OrderingTable + depth + g_StageObject->ot_bias[0], p);
+        p->u0 = g_StageSheets[1].u + g_ShortyRects[s->rect].u;
+        p->v0 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv;
+        p->u1 = g_StageSheets[1].u + g_ShortyRects[s->rect].u + g_ShortyRects[s->rect].w - 1;
+        p->v1 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv;
+        p->u2 = g_StageSheets[1].u + g_ShortyRects[s->rect].u;
+        p->v2 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv + s->vstep;
+        p->u3 = g_StageSheets[1].u + g_ShortyRects[s->rect].u + g_ShortyRects[s->rect].w - 1;
+        p->v3 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv + s->vstep;
+        otz = ((sz[i * 2] + sz[i * 2 + 3]) >> 3) - 0x60;
+        if (otz >= 0 && otz < 0x1000) {
+            s32 *c = (s32 *)(i * 8 + (u32)sxy);
+
+            *(s32 *)&p->x0 = c[0];
+            *(s32 *)&p->x1 = c[1];
+            *(s32 *)&p->x2 = c[2];
+            *(s32 *)&p->x3 = c[3];
+            addPrim(g_OrderingTable + otz + g_StageObject->ot_bias[0], p);
         }
     }
 }
 
 /* 801E0718: draw a strip in world space (the camera matrix), semi-transparent, shaded by +0xCA */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 21 of 217 words, 132 bytes shorter. */
 void ShortyStrip_DrawWorld(ShortyStrip *s)
 {
     s32 sxy[18], sz[18];
-    s16 i;
+    POLY_FT4 *p;
+    s32 otz;
+    s16 dv, i;
 
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
     PointList_Project(s->pt, sxy, sz, 18);
     for (i = 0; i < s->rows; i++) {
-        POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-        ShortyRect *r;
-        s32 dv = (s16)(i * s->vstep);
-        u32 depth;
-        u8 c = *(u8 *)&s->shade;
-
+        dv = i * s->vstep;
         if (i == s->rows - 1)
-            dv = (s16)(i * s->vstep - 1);
-        g_PrimNext += sizeof(POLY_FT4);
+            dv = i * s->vstep - 1;
+        p = NEXT_PRIM(POLY_FT4);
         SetPolyFT4(p);
         SetSemiTrans(p, 1);
-        p->r0 = c;
-        p->g0 = c;
-        p->b0 = c;
+        p->r0 = s->shade;
+        p->g0 = s->shade;
+        p->b0 = s->shade;
         p->clut = g_StageSheets[1].clut + s->clut * 0x40;
         p->tpage = g_StageSheets[1].tpage | 0x20;
-        r = &g_ShortyRects[s->rect];
-        p->u0 = g_StageSheets[1].u + (u8)r->u;
-        p->v0 = g_StageSheets[1].v + (u8)r->v + dv;
-        p->u1 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
-        p->v1 = g_StageSheets[1].v + (u8)r->v + dv;
-        p->u2 = g_StageSheets[1].u + (u8)r->u;
-        p->v2 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
-        p->u3 = (u8)r->w + g_StageSheets[1].u + (u8)r->u - 1;
-        p->v3 = (u8)s->vstep + g_StageSheets[1].v + (u8)r->v + dv;
-        depth = ((sz[2 * i] + sz[2 * i + 3]) >> 3) - 0x60;
-        if (depth < 0x1000) {
-            *(s32 *)&p->x0 = sxy[2 * i];
-            *(s32 *)&p->x1 = sxy[2 * i + 1];
-            *(s32 *)&p->x2 = sxy[2 * i + 2];
-            *(s32 *)&p->x3 = sxy[2 * i + 3];
-            ot_link(g_OrderingTable + depth, p);
+        p->u0 = g_StageSheets[1].u + g_ShortyRects[s->rect].u;
+        p->v0 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv;
+        p->u1 = g_StageSheets[1].u + g_ShortyRects[s->rect].u + g_ShortyRects[s->rect].w - 1;
+        p->v1 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv;
+        p->u2 = g_StageSheets[1].u + g_ShortyRects[s->rect].u;
+        p->v2 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv + s->vstep;
+        p->u3 = g_StageSheets[1].u + g_ShortyRects[s->rect].u + g_ShortyRects[s->rect].w - 1;
+        p->v3 = g_StageSheets[1].v + g_ShortyRects[s->rect].v + dv + s->vstep;
+        otz = ((sz[i * 2] + sz[i * 2 + 3]) >> 3) - 0x60;
+        if (otz >= 0 && otz < 0x1000) {
+            s32 *c = (s32 *)(i * 8 + (u32)sxy);
+
+            *(s32 *)&p->x0 = c[0];
+            *(s32 *)&p->x1 = c[1];
+            *(s32 *)&p->x2 = c[2];
+            *(s32 *)&p->x3 = c[3];
+            addPrim(&g_OrderingTable[otz], p);
         }
     }
 }
@@ -707,7 +686,6 @@ void ShortyChain_Link(ShortyLink *c, SVECTOR *start, s16 n)
 
 /* 801E0CD8: the head takes the leader's position; every following link takes the previous frame's position of the
  * link in front of it (one frame of delay per link) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 40 words, 8 bytes longer. */
 void ShortyChain_Follow(SVECTOR *lead, ShortyLink *c)
 {
     ShortyLink *f;
