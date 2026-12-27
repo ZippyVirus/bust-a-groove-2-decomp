@@ -29,8 +29,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 extern MATRIX g_CameraView;                         /* 8005E4D0 */
 extern s32 g_GeomScreenH;                           /* 8006EE84 */
 extern u8 *g_PrimNext;                              /* 80052E10 */
-extern s16 g_SinTable[];                            /* 8004F800 */
-extern s16 g_CosTable[];                            /* 80050000: g_SinTable + 0x400 */
+extern s16 g_SinTable[];                            /* 8004F800: sin, then cos at +0x400 */
 void SetRotMatrix(const MATRIX *m);                 /* 80045F4C */
 void SetTransMatrix(const MATRIX *m);               /* 80045FDC */
 s32 RotTransPers(const SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);   /* 800460AC */
@@ -144,11 +143,12 @@ void Sprite3D_DrawFT4Base(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u3
  * others: x through / 5 << 8 / d, y << 10 / d). */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 251 words, 40 bytes shorter. */
 void Sprite3D_DrawFT4Rotated(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
-                             u32 tpage_, s32 scale, u32 angle, s32 semi, u32 *ot)
+                             u32 tpage_, s32 scale, u32 angle_, s32 semi, u32 *ot)
 {
     SPRITE3D_ARGS;
+    u16 angle = (u16)angle_;
     SVECTOR sxy;
-    s32 depth, flag, otz, d, ax, ay, cx, cy;
+    s32 depth, flag, otz, d, cs, sn, ax, ay, cx, cy;
     POLY_FT4 *p;
 
     SetRotMatrix(&g_CameraView);
@@ -159,10 +159,16 @@ void Sprite3D_DrawFT4Rotated(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_,
     if (flag < 0)
         return;
     d = (otz * 3 << 15) / g_GeomScreenH;
-    ax = (((g_CosTable[angle & 0xFFF] * w - g_SinTable[angle & 0xFFF] * h) * scale >> 12) * 32 / 5 << 8) / d;
-    ay = (((g_SinTable[angle & 0xFFF] * w + g_CosTable[angle & 0xFFF] * h) * scale >> 12) << 10) / d;
-    cx = (((g_CosTable[angle & 0xFFF] * -w - g_SinTable[angle & 0xFFF] * h) * scale >> 12) * 32 / 5 << 8) / d;
-    cy = (((g_SinTable[angle & 0xFFF] * -w + g_CosTable[angle & 0xFFF] * h) * scale >> 12) << 10) / d;
+    cs = g_SinTable[(angle & 0xFFF) + 0x400];
+    sn = g_SinTable[angle & 0xFFF];
+    ax = (cs * w - sn * h) * scale >> 12;
+    ay = (sn * w + cs * h) * scale >> 12;
+    cx = (cs * -w - sn * h) * scale >> 12;
+    cy = (sn * -w + cs * h) * scale >> 12;
+    ax = (ax * 32 / 5 << 8) / d;
+    ay = (ay << 10) / d;
+    cx = (cx * 32 / 5 << 8) / d;
+    cy = (cy << 10) / d;
     p = (POLY_FT4 *)g_PrimNext;
     g_PrimNext = (u8 *)(p + 1);
     SetPolyFT4(p);

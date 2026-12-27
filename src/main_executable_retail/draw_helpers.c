@@ -91,11 +91,11 @@ void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, in
     p = (POLY_FT4 *)g_PrimNext;
     g_PrimNext = (u32 *)(p + 1);
     width = scale * w >> 12;
-    height = scale * h >> 12;
     x0 = cx - width / 2;
-    y0 = cy - height / 2;
     x1 = x0 + width;
-    y1 = y0 + height;
+    width = scale * h >> 12;
+    y0 = cy - width / 2;
+    y1 = y0 + width;
     SetPolyFT4(p);
     if (semi) {
         SetSemiTrans(p, 1);
@@ -106,18 +106,16 @@ void PolyFT4_DrawScaledCentered_Exe(int r_, int g_, int b_, int cx_, int cy_, in
     p->b0 = b;
     p->u0 = p->u2 = u;
     p->v0 = p->v1 = v;
-    p->clut = clut;
     p->u1 = p->u3 = u + w;
-    p->tpage = tpage;
     p->v2 = p->v3 = v + h;
+    p->tpage = tpage;
+    p->clut = clut;
     p->x0 = x0;
     p->y0 = y0;
-    p->x1 = x1;
-    p->y1 = y0;
+    p->x3 = p->x1 = x1;
     p->x2 = x0;
-    p->y2 = y1;
-    p->x3 = x1;
-    p->y3 = y1;
+    p->y1 = y0;
+    p->y2 = p->y3 = y1;
     ADD_PRIM(ot, p);
 }
 
@@ -141,12 +139,14 @@ void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
     ADD_PRIM(ot, p);
     g_PrimNext = (u32 *)((u8 *)g_PrimNext + 0x10);
     if (colour[3] != 0xFF) {
+        u32 mode = 0xE1000600;
         
 
         p[7] |= 2;
         
         g_PrimNext[0] = 0x01000000;
-        g_PrimNext[1] = (u32)colour[3] << 5 | 0xE1000600u;
+        mode |= colour[3] << 5;
+        g_PrimNext[1] = mode;
         ADD_PRIM(ot, g_PrimNext);
         g_PrimNext += 2;
     }
