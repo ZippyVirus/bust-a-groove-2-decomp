@@ -10,6 +10,7 @@ import csv
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -23,15 +24,16 @@ LEDGER = ROOT / 'decomp/main_executable/retail_ledger.csv'
 OUT = ROOT / 'decomp/main_executable/byte_match.csv'
 EXE_BASE = 0x80010000
 # retail address of the jump table a source emits: the code that loads it can only match if it is there
-RODATA = {'burst_fade': 0x80010290}
+RODATA = {'actor_core': 0x80010198, 'burst_fade': 0x80010290, 'hit_effects': 0x80010248,
+          'scene_load_step': 0x80010DA0}
 
 
 def run(tool, *args):
     return subprocess.run([str(toolchain()[tool]), *args], capture_output=True, text=True, check=True).stdout
 
 
-def score(source, ledger, work, ovl_base=None):
-    """Rows for the ledger functions that `source` defines."""
+def link(source, ledger, work, ovl_base=None):
+    """(ELF path, report rows' input) for the ledger functions that `source` defines, each at its retail address."""
     obj, elf, ld = work / f'{source.stem}.o', work / f'{source.stem}.elf', work / f'{source.stem}.ld'
     compile_psyq(source, obj, includes=[ROOT / 'include', source.parent], function_sections=True,
                  defines=[] if ovl_base is None else [f'OVL_BASE=0x{ovl_base:08X}u'])
@@ -45,7 +47,11 @@ def score(source, ledger, work, ovl_base=None):
         raise SystemExit(f'{source.name}: no address for {missing}')
     script = [f'{u} = 0x{addresses[u]:08X};' for u in undefined] + ['SECTIONS {']
     script += [f'  .match.{n} 0x{a:08X} : {{ *(.text.{n}) }}' for n, (a, _size) in here.items()]
-    # everything retail keeps elsewhere (file-local helpers, tables): out of the way, inside jal range
+    # a nested or static helper with an address comment: a call to it can only match if it is there
+    for n in defined - here.keys():
+        if n.split('.')[0] in addresses:
+            script.append(f'  .helper.{n} 0x{addresses[n.split(".")[0]]:08X} : {{ *(.text.{n}) }}')
+    # everything else (helpers retail inlined, tables): out of the way, inside jal range
     if source.stem in RODATA:
         script += [f'  .table 0x{RODATA[source.stem]:08X} : {{ *(.rodata .rodata.*) }}']
     script += ['  .rest 0x80200000 : { *(.text .text.* .rodata .rodata.* .data .bss COMMON) }',
@@ -60,6 +66,12 @@ def score(source, ledger, work, ovl_base=None):
     functions = [dict(name=n, retail_offset=a - EXE_BASE, retail_size=size, built_offset=built[n][0],
                       built_size=built[n][1]) for n, (a, size) in here.items()
                  if n in built]   # a routine entered through an asm shim has no section of its own: not scored
+    return elf, functions
+
+
+def score(source, ledger, work, ovl_base=None):
+    """Rows for the ledger functions that `source` defines."""
+    elf, functions = link(source, ledger, work, ovl_base)
     return match_report.compare(main_exe_diff.executable(), elf.read_bytes(), functions)
 
 
@@ -67,10 +79,12 @@ def main():
     with LEDGER.open(encoding='utf-8', newline='') as f:
         ledger = {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
     rows, failed = [], []
-    with tempfile.TemporaryDirectory(prefix='main_exe_score_') as work:
-        for source in sorted(main_exe_diff.SRC.glob('*.c')):
+    with tempfile.TemporaryDirectory(prefix='main_exe_score_') as work, ThreadPoolExecutor(8) as pool:
+        jobs = [(source, pool.submit(score, source, ledger, Path(work)))
+                for source in sorted(main_exe_diff.SRC.glob('*.c'))]
+        for source, job in jobs:
             try:
-                rows += score(source, ledger, Path(work))
+                rows += job.result()
             except (SystemExit, subprocess.CalledProcessError) as ex:
                 failed.append(f'{source.name}: {str(ex)[:600]}')
     OUT.write_bytes(match_report.format_csv(rows).encode('utf-8'))

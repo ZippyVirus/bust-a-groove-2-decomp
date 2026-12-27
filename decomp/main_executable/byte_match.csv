@@ -9,7 +9,7 @@ Actor_PoseAndDraw,516,2324,24,581,no
 Actor_RequestClip,796,5720,1,1430,no
 Actor_SendClipEvent,80,80,20,20,yes
 Actor_SendEvent,180,180,45,45,yes
-Actor_StartEffect,196,196,47,49,no
+Actor_StartEffect,196,196,49,49,yes
 Anim_FitStep,332,336,74,84,no
 Archive_GetChild,36,36,8,9,no
 Archive_LoadEntry,96,96,24,24,yes
@@ -125,8 +125,8 @@ ModelTree_ComposeRoot,644,600,5,161,no
 ModelTree_ComposeWorld,372,308,11,93,no
 ModelTree_FinishWorld,264,196,10,66,no
 ModelTree_ScaleY,164,164,41,41,yes
-Model_BuildPackets,44,44,10,11,no
-Model_CountNodes,40,40,9,10,no
+Model_BuildPackets,44,44,11,11,yes
+Model_CountNodes,40,40,10,10,yes
 Model_DrawReflection,596,460,3,149,no
 Model_LinkNodes,288,164,0,72,no
 Model_ScreenMatrices,96,80,2,24,no
