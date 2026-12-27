@@ -28,7 +28,7 @@ Clip_NextKey,144,144,36,36,yes
 Clip_Open,368,412,0,103,no
 Clip_Rewind,100,100,25,25,yes
 Clip_RootOffset,272,272,68,68,yes
-Clip_SeekFrame,532,500,2,133,no
+Clip_SeekFrame,532,528,3,133,no
 CompMatrix,352,252,0,88,no
 Copy32Bytes,72,68,0,18,no
 Dialog_DrawFrame,1788,1788,447,447,yes
@@ -65,7 +65,7 @@ FlatMesh_Draw,144,144,36,36,yes
 Font_DrawNumber,248,248,62,62,yes
 Font_DrawText,728,728,151,182,no
 Font_Init,128,128,32,32,yes
-Font_TextWidth,228,228,53,57,no
+Font_TextWidth,228,228,57,57,yes
 Frame_Begin,476,476,119,119,yes
 Frame_EndCleanup,84,84,21,21,yes
 Frame_ResetGraphics,124,124,31,31,yes

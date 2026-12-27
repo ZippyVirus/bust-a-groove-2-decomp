@@ -192,7 +192,8 @@ class Machine:
         uc.mem_write(self.slot[key] & 0x1FFFFFFF, struct.pack('<I', value & 0xFFFFFFFF))
         for r, v in zip(SCRATCH, self.clobber):    # a real callee leaves caller-saved registers undefined
             uc.reg_write(r, v)
-        self.calls.append((name, *args))
+        if not name.startswith('_'):              # '_name': a library call one compiler expands in place, not compared
+            self.calls.append((name, *args))
 
     def run(self, state):
         uc = self.uc

@@ -158,8 +158,8 @@ int Font_TextWidth(const char *text, unsigned font_)
                 width += glyph->width;
             else
                 {
-                width += 1;
-                width += glyph->width;
+                int next = width + 1;
+                width = next + glyph->width;
             }
         }
         c = (u8)*text++;

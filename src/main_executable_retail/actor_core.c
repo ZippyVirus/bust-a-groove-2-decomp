@@ -173,37 +173,35 @@ void Clip_Bind(u8 *clip, u32 arg, u8 *block);              /* 800124E4 */
 void Clip_Rewind(u8 *block);                               /* 80012654 */
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 133 words, 32 bytes shorter. */
-void Clip_SeekFrame(u8 *block, u32 arg, u8 *clip, u32 frame)
+typedef struct { u8 *clip; u16 unk_04, frames; u32 frame; u8 rest[0x174]; u8 *stream[31][3]; u8 gap[0x3EC - 0x180 - 31 * 12]; struct { s16 v[3], pad; } pose[31]; } ClipState;
+void Clip_SeekFrame(ClipState *block, u32 arg, u8 *clip, u32 frame)
 {
-    u32 count, step, ch, k;
+    u32 ch, k, i;
+    u8 step;
 
-    if (clip != *(u8 **)block)
-        Clip_Bind(clip, arg & 0xFFFF, block);
+    if (clip != block->clip)
+        Clip_Bind(clip, arg & 0xFFFF, (u8 *)block);
     step = clip[6];
-    count = *(u16 *)(block + 6);
     if (step >= 2) {
-        if (frame == count - 1)
-            frame = (s32)(count - 2) / (s32)step + 1;
+        if (frame == block->frames - 1)
+            frame = (block->frames - 2) / step + 1;
         else
             frame = frame / step;
     }
-    if (!(frame < count))
-        frame = count - 1;
-    if (frame == *(u32 *)(block + 8))
+    if (frame >= block->frames)
+        frame = block->frames - 1;
+    if (frame == block->frame)
         return;
-    if (frame < *(u32 *)(block + 8))
-        Clip_Rewind(block);
+    if (frame < block->frame)
+        Clip_Rewind((u8 *)block);
     for (ch = 0; ch < 31; ch++) {
-        u8 **streams = (u8 **)(block + 0x180) + ch * 3;
-
-        if (streams[0] == 0)
+        if (block->stream[ch][0] == 0)
             continue;
         for (k = 0; k < 3; k++) {
-            u8 *p = streams[k];
+            u8 *p = block->stream[ch][k];
             s32 sum = 0;
-            u32 n = frame - *(u32 *)(block + 8), i;
 
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < frame - block->frame; i++) {
                 u32 b = *p++;
                 s32 v;
 
@@ -221,11 +219,11 @@ void Clip_SeekFrame(u8 *block, u32 arg, u8 *clip, u32 frame)
                 }
                 sum += v;
             }
-            *(u16 *)(block + 0x3EC + ch * 8 + k * 2) += sum;
-            streams[k] = p;
+            *(s16 *)((u8 *)block + ch * 8 + k * 2 + 0x3EC) += sum;
+            block->stream[ch][k] = p;
         }
     }
-    *(u32 *)(block + 8) = frame;
+    block->frame = frame;
 }
 
 void Copy32Bytes(void *dst, const void *src);              /* 8001F0C8 */
