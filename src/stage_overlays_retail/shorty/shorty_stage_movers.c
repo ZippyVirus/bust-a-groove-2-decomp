@@ -222,17 +222,23 @@ void ShortyTex_Scroll4(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s16 a, s16 b,
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 86 words, 144 bytes shorter. */
 void ShortyFx_InitSigns(void)
 {
-    StageMesh *m = g_StageObject->node[20].mesh;
     ShortySign *s = g_ShortySigns;
+    StageMesh *m = g_StageObject->node[20].mesh;
     s16 i;
 
     for (i = 0; i < 2; i++) {
-        SVECTOR *q = &m->v[5 + 2 * i];
-        s->pt[0].vx = q[0].vx; s->pt[0].vy = q[0].vy; s->pt[0].vz = q[0].vz;
-        s->pt[1].vx = q[1].vx; s->pt[1].vy = q[1].vy; s->pt[1].vz = q[1].vz;
-        s->pt[2].vx = q[2].vx; s->pt[2].vy = q[2].vy; s->pt[2].vz = q[2].vz;
-        s->pt[3].vx = q[3].vx; s->pt[3].vy = q[3].vy;
-        s->pt[3].vz = q[3].vz;
+        s->pt[0].vx = m->v[i * 2 + 5].vx;
+        s->pt[0].vy = m->v[i * 2 + 5].vy;
+        s->pt[0].vz = m->v[i * 2 + 5].vz;
+        s->pt[1].vx = m->v[i * 2 + 6].vx;
+        s->pt[1].vy = m->v[i * 2 + 6].vy;
+        s->pt[1].vz = m->v[i * 2 + 6].vz;
+        s->pt[2].vx = m->v[i * 2 + 7].vx;
+        s->pt[2].vy = m->v[i * 2 + 7].vy;
+        s->pt[2].vz = m->v[i * 2 + 7].vz;
+        s->pt[3].vx = m->v[i * 2 + 8].vx;
+        s->pt[3].vy = m->v[i * 2 + 8].vy;
+        s->pt[3].vz = m->v[i * 2 + 8].vz;
         s++;
     }
 }
@@ -503,12 +509,13 @@ void ShortyFx_LiftBob(StageRecordHead *st)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 27 of 99 words, 32 bytes shorter. */
 void ShortyMover_InitLift(ShortyMover *m)
 {
+    u16 speed = g_ShortyPlatform.speed;
     StageRecordHead *st = g_StageObject;
     StageMesh *mesh;
     StageNode *n;
     SVECTOR t;
 
-    m->speed = g_ShortyPlatform.speed;
+    m->speed = speed;
     m->turn = 0;
     m->pad0e = 0;
     m->waypoint = 0;

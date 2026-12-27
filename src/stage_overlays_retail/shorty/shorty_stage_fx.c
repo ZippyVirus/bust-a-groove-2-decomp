@@ -66,8 +66,8 @@ extern ShortyLink g_ShortyBeaconChain[8];   /* 801E5AB4 */
 typedef struct { s16 x, y, z; } XYZ;
 extern XYZ g_ShortyPlatformPos;         /* 801E4A94 */
 
-/* the 32-sprite flock: records of 0x38 bytes from 801E4394 (layout in readable/shorty_sprite.c) */
-extern u8 g_ShortyFlock[32][0x38];      /* 801E4394 */
+/* the 32-sprite flock */
+extern ShortySprite g_ShortyFlock[32];  /* 801E4394 */
 extern s16 g_ShortyFlockGoal[3];        /* 801E4374 (data) */
 extern VECTOR g_ShortyFlockOrigin;       /* 801DB1F8 (data) */
 
@@ -105,36 +105,27 @@ void ShortyFx_InitCurtain(void)
 {
     ShortyStrip *c = &g_ShortyCurtain;
     StageMesh *m = g_StageObject->node[20].mesh;
-    s32 i;
-    s16 y;
+    s16 i;
 
     c->origin.vx = m->v[0].vx >> 2;
     c->origin.vy = m->v[0].vy >> 2;
+    c->origin.vz = m->v[0].vz >> 2;
+    c->pos.vx = c->origin.vx;
     c->pos.vy = 0x956;
+    c->pos.vz = c->origin.vz;
     c->rect = 0x11;
     c->clut = 1;
     c->rows = 8;
-    c->origin.vz = m->v[0].vz >> 2;
+    c->vstep = 0x90 / c->rows;
     c->timer = 100;
     c->pad_c2 = 5;
-    c->vstep = 0x12;
     c->state = 0;
-    c->scale.vx = 0x1000;
-    c->scale.vy = 0x1000;
-    c->scale.vz = 0x1000;
-    c->rot.vx = 0;
-    c->rot.vy = 0x400;
-    c->rot.vz = 0;
+    VEC_SET(VECTOR, &c->scale, 0x1000, 0x1000, 0x1000)
+    VEC_SET(SVECTOR, &c->rot, 0, 0x400, 0)
     c->phase = 0;
-    c->pos.vx = c->origin.vx;
-    c->pos.vz = c->origin.vz;
-    for (i = 0, y = 0; i < 9; i++, y -= 100) {
-        c->pt[2 * i].vx = -100;
-        c->pt[2 * i].vy = y;
-        c->pt[2 * i].vz = 0;
-        c->pt[2 * i + 1].vx = 100;
-        c->pt[2 * i + 1].vy = y;
-        c->pt[2 * i + 1].vz = 0;
+    for (i = 0; i < 9; i++) {
+        setVector(&c->pt[i * 2], -100, i * -100, 0);
+        setVector(&c->pt[i * 2 + 1], 100, i * -100, 0);
     }
 }
 
@@ -192,42 +183,27 @@ void ShortyFx_Curtain(void)
 void ShortyFx_InitRibbons(void)
 {
     ShortyStrip *r = g_ShortyRibbon;
-    s32 k;
-    s16 i;
-    s16 y;
+    s16 i, k;
 
     for (i = 0; i < 3; i++) {
-        s16 x = g_ShortyPlatformPos.x;
-        s16 yy = g_ShortyPlatformPos.y + 1000;
-        s16 z;
-
-        r->origin.vx = x;
-        r->origin.vy = yy;
-        z = g_ShortyPlatformPos.z;
-        r->pos.vx = x;
-        r->pos.vy = yy;
+        r->origin.vx = g_ShortyPlatformPos.x;
+        r->origin.vy = g_ShortyPlatformPos.y + 1000;
+        r->origin.vz = g_ShortyPlatformPos.z;
+        r->pos.vx = r->origin.vx;
+        r->pos.vy = r->origin.vy;
+        r->pos.vz = r->origin.vz;
         r->rect = 0x12;
         r->clut = 2;
         r->rows = 3;
-        r->origin.vz = z;
-        r->pos.vz = z;
         r->phase = rand() & 0xFFF;
         r->pad_c4 = 0;
         r->vstep = 0x90 / r->rows;
         r->shade = 0;
-        r->scale.vx = 0x1000;
-        r->scale.vy = 0x1000;
-        r->scale.vz = 0x1000;
-        r->rot.vx = 0;
-        r->rot.vy = 0;
-        r->rot.vz = 0;
-        for (k = 0, y = 0; k < 4; k++, y -= 200) {
-            r->pt[2 * k].vx = -150;
-            r->pt[2 * k].vy = y;
-            r->pt[2 * k].vz = 0;
-            r->pt[2 * k + 1].vx = 150;
-            r->pt[2 * k + 1].vy = y;
-            r->pt[2 * k + 1].vz = 0;
+        VEC_SET(VECTOR, &r->scale, 0x1000, 0x1000, 0x1000)
+        VEC_SET(SVECTOR, &r->rot, 0, 0, 0)
+        for (k = 0; k < 4; k++) {
+            setVector(&r->pt[k * 2], -150, k * -200, 0);
+            setVector(&r->pt[k * 2 + 1], 150, k * -200, 0);
         }
         r++;
     }
@@ -407,37 +383,40 @@ void ShortyFx_Flock(void)
 {
     s32 i;
 
-    if (g_ShortyFlockState == 1) {
-        u8 *f = g_ShortyFlock[0];
-        for (i = 0; i < 32; i++, f += 0x38) {
-            s16 *st = (s16 *)(f + 0x36);
-            if (*st == 0) {
+    switch ((s8)g_ShortyFlockState) {
+    case 0: {
+        StageNode *n;
+        g_ShortyFanSwayX = SIN(g_ShortyFanPhase) * 0x19 >> 9;
+        g_ShortyFanSwayY = COS(g_ShortyFanPhase) * 0x19 >> 9;
+        g_ShortyFanPhase = (g_ShortyFanPhase + g_FrameStep * 8) & 0xFFF;
+        n = &g_StageObject->node[8];
+        Node_RotMatrix(&n->rot, n->local);
+        RotMatrixX(g_ShortyFanSwayX, n->local);
+        RotMatrixY(g_ShortyFanSwayY, n->local);
+        break;
+    }
+    case 1:
+        for (i = 0; i < 32; i++) {
+            switch (g_ShortyFlock[i].state) {
+            case 0:
                 ShortyFx_ResetFlock(i);
-                *st = 1;
-            } else if (*st == 1) {
-                MATRIX *o = g_StageObject->object;
-                g_ShortyFlockGoal[0] = *(s16 *)((u8 *)o + 0x54) - 6000;
-                g_ShortyFlockGoal[1] = *(s16 *)((u8 *)o + 0x58);
-                g_ShortyFlockGoal[2] = *(s16 *)((u8 *)o + 0x5C) + 6000;
-                ShortyFx_FlockMove((s16)i, g_ShortyFlockGoal);
+                g_ShortyFlock[i].state = 1;
+                break;
+            case 1:
+                g_ShortyFlockGoal[0] = g_StageObject->object[2].t[0] - 6000;
+                g_ShortyFlockGoal[1] = g_StageObject->object[2].t[1];
+                g_ShortyFlockGoal[2] = g_StageObject->object[2].t[2] + 6000;
+                ShortyFx_FlockMove(i, g_ShortyFlockGoal);
                 ShortySprite_Draw(i);
+                break;
             }
         }
-    } else if ((s8)g_ShortyFlockState < 2) {
-        if (g_ShortyFlockState == 0) {
-            StageNode *n = &g_StageObject->node[8];
-            g_ShortyFanSwayX = SIN(g_ShortyFanPhase) * 0x19 >> 9;
-            g_ShortyFanSwayY = COS(g_ShortyFanPhase) * 0x19 >> 9;
-            g_ShortyFanPhase = (g_ShortyFanPhase + g_FrameStep * 8) & 0xFFF;
-            Node_RotMatrix(&n->rot, n->local);
-            RotMatrixX(g_ShortyFanSwayX, n->local);
-            RotMatrixY(g_ShortyFanSwayY, n->local);
-        }
-    } else if (g_ShortyFlockState == 3) {
-        s16 *st = (s16 *)(g_ShortyFlock[31] + 0x36);
-        for (i = 31; i >= 0; i--, st -= 0x1C)
-            *st = 0;
+        break;
+    case 3:
+        for (i = 0; i < 32; i++)
+            g_ShortyFlock[i].state = 0;
         g_ShortyFlockState = 0;
+        break;
     }
 }
 
@@ -445,10 +424,11 @@ void ShortyFx_Flock(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 53 of 58 words, same size. */
 void ShortyFx_Fans(void)
 {
+    s32 step = g_FrameStep;
     StageNode *n = &g_StageObject->node[9];
 
     g_ShortyFanTurn = COS(g_ShortyFanPhase2) * 0x7D >> 11;
-    g_ShortyFanPhase2 = (g_ShortyFanPhase2 + g_FrameStep * 10) & 0xFFF;
+    g_ShortyFanPhase2 = (g_ShortyFanPhase2 + step * 10) & 0xFFF;
     Node_RotMatrix(&n->rot, n->local);
     RotMatrixY(g_ShortyFanTurn, n->local);
     n = &g_StageObject->node[7];
@@ -462,31 +442,28 @@ void ShortyFx_ResetFlock(s32 i)
 {
     VECTOR p = g_ShortyFlockOrigin;         /* (0, -1400, 1600) in node 8's space */
     VECTOR w;
-    u8 *f = g_ShortyFlock[i];
+    ShortySprite *f = &g_ShortyFlock[i];
     StageNode *n = &g_StageObject->node[8];
 
     ApplyMatrixLV(&n->world, &p, &w);
-    w.vx += (s16)n->world.t[0];
-    w.vy += (s16)n->world.t[1];
-    *(s16 *)(f + 0x14) = -0x46;
-    *(s16 *)(f + 0x18) = 0x1E;
-    *(s16 *)(f + 0x2E) = 0;
-    *(s16 *)(f + 0x0C) = w.vx;
-    *(s16 *)(f + 0x04) = w.vx;
-    *(s16 *)(f + 0x16) = -0xBE;
-    *(s16 *)(f + 0x2C) = 0x400;
-    *(s32 *)(f + 0x1C) = 0x1000;
-    *(s32 *)(f + 0x20) = 0x1000;
-    *(s32 *)(f + 0x24) = 0x1000;
-    w.vz += (s16)n->world.t[2];
-    *(s16 *)(f + 0x34) = (s16)i * 8;
-    *(s16 *)(f + 0x30) = 0x78;
-    *(s16 *)(f + 0x32) = 0;
-    f[0x36] = 0;
-    *(s16 *)(f + 0x0E) = w.vy;
-    *(s16 *)(f + 0x06) = w.vy;
-    *(s16 *)(f + 0x10) = w.vz;
-    *(s16 *)(f + 0x08) = w.vz;
+    w.vx += n->world.t[0];
+    w.vy += n->world.t[1];
+    w.vz += n->world.t[2];
+    f->base.vx = f->pos.vx = w.vx;
+    f->base.vy = f->pos.vy = w.vy;
+    f->base.vz = f->pos.vz = w.vz;
+    f->vel.vx = -0x46;
+    f->vel.vy = -0xBE;
+    f->vel.vz = 0x1E;
+    f->rot.vx = 0x400;
+    f->rot.vy = 0;
+    f->scale.vx = 0x1000;
+    f->scale.vy = 0x1000;
+    f->scale.vz = 0x1000;
+    f->rot.vz = 0x78;
+    f->rot.pad = 0;
+    f->state = 0;
+    f->timer = i * 8;
 }
 
 /* 801DCD40: after its delay a flock sprite walks 60 steps a frame toward the goal (x/z), climbs by its rising speed
@@ -495,30 +472,22 @@ void ShortyFx_ResetFlock(s32 i)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 28 of 80 words, 8 bytes longer. */
 void ShortyFx_FlockMove(s16 i, s16 *goal)
 {
-    u8 *f = g_ShortyFlock[i];
-    s16 t = *(u16 *)(f + 0x34) - (g_FrameStep & 0xFFFF);
+    ShortySprite *f = &g_ShortyFlock[i];
 
-    *(s16 *)(f + 0x34) = t;
-    if (t < 1) {
-        u32 step;
-        s32 y;
-        s16 k;
-
-        Stepper(*(s16 *)(f + 0x0C), *(s16 *)(f + 0x10), goal[0], goal[2], (s16 *)(f + 0x0C), 60);
-        step = g_FrameStep;
-        y = (u32) * (u16 *)(f + 0x0E) - (u32) * (u16 *)(f + 0x16);
-        k = (s16)g_FrameStep;
-        *(s16 *)(f + 0x0E) = (s16)y;
-        *(u16 *)(f + 0x16) += k * 4;
-        *(s16 *)(f + 0x2C) += k * 0x2D;
-        *(s32 *)(f + 0x1C) += step * 0x7D;
-        *(s32 *)(f + 0x24) += step * 0x7D;
-        *(s32 *)(f + 0x20) += step * 0x7D;
-        if ((s16)y < 1) {
-            *(s16 *)(f + 0x14) = 0;
-            *(s16 *)(f + 0x16) = 0;
-            *(s16 *)(f + 0x18) = 0;
-            *(s16 *)(f + 0x32) = 1;
+    f->timer -= g_FrameStep;
+    if (f->timer <= 0) {
+        Stepper(f->pos.vx, f->pos.vz, goal[0], goal[2], &f->pos.vx, 60);
+        f->pos.vy -= f->vel.vy;
+        f->vel.vy += g_FrameStep * 4;
+        f->rot.vx += g_FrameStep * 0x2D;
+        f->scale.vx += g_FrameStep * 0x7D;
+        f->scale.vz += g_FrameStep * 0x7D;
+        f->scale.vy += g_FrameStep * 0x7D;
+        if (f->pos.vy <= 0) {
+            f->vel.vx = 0;
+            f->vel.vy = 0;
+            f->vel.vz = 0;
+            f->rot.pad = 1;
             if (i == 31)
                 g_ShortyFlockState = 3;
         }
@@ -759,21 +728,18 @@ void ShortyChain_Link(ShortyLink *c, SVECTOR *start, s16 n)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 40 words, 8 bytes longer. */
 void ShortyChain_Follow(SVECTOR *lead, ShortyLink *c)
 {
-    ShortyLink *l;
+    ShortyLink *f;
 
-    c->pos.vx = lead->vx;
-    c->prev.vx = lead->vx;
-    c->pos.vy = lead->vy;
-    c->prev.vy = lead->vy;
-    c->pos.vz = lead->vz;
-    c->prev.vz = lead->vz;
-    for (l = c->back; l; l = l->back) {
-        ShortyLink *f = l->front;
-        l->prev.vx = l->pos.vx;
-        l->prev.vy = l->pos.vy;
-        l->prev.vz = l->pos.vz;
-        l->pos.vx = f->prev.vx;
-        l->pos.vy = f->prev.vy;
-        l->pos.vz = f->prev.vz;
+    c->prev.vx = c->pos.vx = lead->vx;
+    c->prev.vy = c->pos.vy = lead->vy;
+    c->prev.vz = c->pos.vz = lead->vz;
+    for (c = c->back; c; c = c->back) {
+        c->prev.vx = c->pos.vx;
+        c->prev.vy = c->pos.vy;
+        c->prev.vz = c->pos.vz;
+        f = c->front;
+        c->pos.vx = f->prev.vx;
+        c->pos.vy = f->prev.vy;
+        c->pos.vz = f->prev.vz;
     }
 }

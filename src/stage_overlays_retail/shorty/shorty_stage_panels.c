@@ -67,9 +67,12 @@ extern s16 g_ShortyBirdFrames[2];       /* 801DB228 (data): rectangles 0x19, 0x1
 extern ShortyPost g_ShortyPosts[19];    /* 801E4E04 */
 extern u8 g_ShortyPanels[14][0x60];     /* 801E4F34 (layout: readable/shorty_panel.c) */
 extern ShortyBird g_ShortyBirds[4];     /* 801E5474 */
-extern SVECTOR g_ShortyTrail[2][32];    /* 801E4AD4 the floor trail's two rows */
-extern s16 g_ShortyTrailShade[2][32];   /* 801E4CD4 */
-extern u16 g_ShortyTrailPhase[32];      /* 801E4D54 */
+typedef struct {
+    SVECTOR pt[2][32];          /* +0x000 the two rows */
+    s16 shade[2][32];           /* +0x200 */
+    s16 phase[32];              /* +0x280 */
+} ShortyTrail;
+extern ShortyTrail g_ShortyTrail;       /* 801E4AD4 the floor trail */
 typedef struct { VECTOR scale; s16 angle, timer, speed, state; } ShortyPulse;
 extern ShortyPulse g_ShortyPulse;       /* 801E5C04 node 31's scale and its clock */
 extern s16 g_ShortyPulseJitter;         /* 801E4354 (data) */
@@ -283,37 +286,31 @@ void ShortyFx_Panels(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 9 of 180 words, 164 bytes shorter. */
 void ShortyFx_InitTrails(void)
 {
-    StageMesh *m = g_StageObject->node[20].mesh;
     s16 i;
-    s16 ph;
+    ShortyTrail *t = &g_ShortyTrail;
+    StageMesh *m = g_StageObject->node[20].mesh;
 
     for (i = 0; i < 32; i++) {
         if (i < 31) {
-            g_ShortyTrail[0][i].vx = m->v[30 + i].vx >> 2;
-            g_ShortyTrail[0][i].vy = m->v[30 + i].vy >> 2;
-            g_ShortyTrail[0][i].vz = m->v[30 + i].vz >> 2;
-            g_ShortyTrail[0][i + 1].vx = m->v[31 + i].vx >> 2;
-            g_ShortyTrail[0][i + 1].vy = m->v[31 + i].vy >> 2;
-            g_ShortyTrail[0][i + 1].vz = m->v[31 + i].vz >> 2;
-            g_ShortyTrail[1][i].vx = m->v[62 + i].vx >> 2;
-            g_ShortyTrail[1][i].vy = m->v[62 + i].vy >> 2;
-            g_ShortyTrail[1][i].vz = m->v[62 + i].vz >> 2;
-            g_ShortyTrail[1][i + 1].vx = m->v[63 + i].vx >> 2;
-            g_ShortyTrail[1][i + 1].vy = m->v[63 + i].vy >> 2;
-            g_ShortyTrail[1][i + 1].vz = m->v[63 + i].vz >> 2;
+            VEC_SET(SVECTOR, &t->pt[0][i], m->v[i + 30].vx >> 2, m->v[i + 30].vy >> 2, m->v[i + 30].vz >> 2)
+            VEC_SET(SVECTOR, &t->pt[0][i + 1], m->v[i + 31].vx >> 2, m->v[i + 31].vy >> 2, m->v[i + 31].vz >> 2)
+            VEC_SET(SVECTOR, &t->pt[1][i], m->v[i + 62].vx >> 2, m->v[i + 62].vy >> 2, m->v[i + 62].vz >> 2)
+            VEC_SET(SVECTOR, &t->pt[1][i + 1], m->v[i + 63].vx >> 2, m->v[i + 63].vy >> 2, m->v[i + 63].vz >> 2)
         } else if (i == 31) {
-            g_ShortyTrail[1][31].vx = m->v[62].vx >> 2;
-            g_ShortyTrail[1][31].vy = m->v[62].vy >> 2;
-            g_ShortyTrail[1][31].vz = m->v[62].vz >> 2;
-            g_ShortyTrail[0][31].vx = m->v[30].vx >> 2;
-            g_ShortyTrail[0][31].vy = m->v[30].vy >> 2;
-            g_ShortyTrail[0][31].vz = m->v[30].vz >> 2;
+            SVECTOR *c = &t->pt[0][31];
+            SVECTOR *a = &t->pt[1][31];
+            a->vx = m->v[62].vx >> 2;
+            a->vy = m->v[62].vy >> 2;
+            a->vz = m->v[62].vz >> 2;
+            c->vx = m->v[30].vx >> 2;
+            c->vy = m->v[30].vy >> 2;
+            c->vz = m->v[30].vz >> 2;
         }
     }
-    for (i = 0, ph = 0x3000; i < 32; i++, ph -= 0x1D7) {
-        g_ShortyTrailPhase[i] = ph;
+    for (i = 0; i < 32; i++) {
+        t->phase[i] = 0x3000 - i * 0x1D7;
         if (i == 31)
-            g_ShortyTrailPhase[31] = 0x3000;
+            t->phase[31] = 0x3000;
     }
 }
 
@@ -327,18 +324,18 @@ void ShortyFx_Trails(void)
 
     ShortyTex_Scroll2(&g_StageSheets[1], 0xB8, 0, 0x40, 0x40, 2, 0);
     for (i = 0; i < 32; i++) {
-        u16 *ph = &g_ShortyTrailPhase[i];
+        s16 *ph = &g_ShortyTrail.phase[i];
         s16 y = (s16)(SIN(*ph) * 0x19 >> 11) + 0x46;
         s16 c;
 
-        g_ShortyTrail[1][i].vy = y;
-        g_ShortyTrail[0][i].vy = y;
+        g_ShortyTrail.pt[1][i].vy = y;
+        g_ShortyTrail.pt[0][i].vy = y;
         c = (s16)(SIN(*ph) * 0x19 >> 11) + 0x32;
-        g_ShortyTrailShade[1][i] = c;
-        g_ShortyTrailShade[0][i] = c;
+        g_ShortyTrail.shade[1][i] = c;
+        g_ShortyTrail.shade[0][i] = c;
         if ((u32)(i - 22) < 9) {
-            g_ShortyTrailShade[1][i] = -0x3C;
-            g_ShortyTrailShade[0][i] = -0x3C;
+            g_ShortyTrail.shade[1][i] = -0x3C;
+            g_ShortyTrail.shade[0][i] = -0x3C;
         }
         *ph = (*ph + step * 16) & 0xFFF;
     }
@@ -483,18 +480,19 @@ void ShortyFx_InitConfetti(void)
     s16 i;
 
     for (i = 0; i < 30; i++) {
-        u32 r;
+        s16 a;
 
         c->origin.vx = m->v[15].vx >> 2;
         c->origin.vy = m->v[15].vy >> 2;
         c->origin.vz = m->v[15].vz >> 2;
-        r = rand();
+        a = rand();
         c->vy = -150;
         c->pad1a = 0;
         c->pad1e = 0;
-        c->vx = (s16)(g_SinTable[(r & 0xFFF) + 0x400] * 0xF >> 10);
-        c->vz = (s16)(g_SinTable[r & 0xFFF] * 0xF >> 10);
-        c->scale = rand() % 32 + 0x40;
+        c->vx = (g_SinTable[(a & 0xFFF) + 0x400] * 0xF >> 10);
+        c->vz = (g_SinTable[a & 0xFFF] * 0xF >> 10);
+        c->scale = rand() % 32;
+        c->scale += 0x40;
         c->active = 0;
         c++;
     }
@@ -622,8 +620,8 @@ void ShortyFx_DrawSparks(void)
             s->pos.vx += s->vx;
             s->pos.vy += s->vy;
             s->pos.vz += s->vz;
-            s->vx -= g_FrameStep;
             s->vy -= 7;
+            s->vx -= g_FrameStep;
             if (s->vy < 1)
                 s->vy = 0;
             s->alpha -= 3;

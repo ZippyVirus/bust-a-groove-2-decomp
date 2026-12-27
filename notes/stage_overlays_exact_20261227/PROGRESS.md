@@ -1,4 +1,4 @@
-Byte match: Stage overlays 9/81 (baseline 8/81; one more by a ledger correction)
+Byte match: Stage overlays 38/81 (baseline 8/81)
 
 # Byte-exact stage overlays, first batch (PROGRESS)
 

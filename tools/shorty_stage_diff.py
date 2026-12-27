@@ -10,7 +10,8 @@ registers and the ordered hardware calls (Sfx_Play, MoveImage with its RECT, ran
 compiled on its own, so a routine's calls into routines of another file reach the retail bytes: every routine is
 compared with retail around it.
 
-    python tools/shorty_stage_diff.py            (BAG2_STAGE_STATES=n states per unit, default 60)
+    python tools/shorty_stage_diff.py            (BAG2_STAGE_STATES=n states per unit, default 60;
+                                                  BAG2_STAGE_SLICE=k/n runs every n-th state from k, for n processes)
 """
 import atexit
 import os
@@ -27,6 +28,7 @@ import stage_decomp_harness as H  # noqa: E402
 
 SRC = H.ROOT / 'src/stage_overlays_retail/shorty'
 STATES = int(os.environ.get('BAG2_STAGE_STATES', '60'))
+SLICE, SLICES = map(int, os.environ.get('BAG2_STAGE_SLICE', '0/1').split('/'))
 WORK = Path(tempfile.mkdtemp(prefix='shorty_stage_'))
 atexit.register(shutil.rmtree, WORK, True)
 
@@ -165,6 +167,8 @@ def run_unit(u, seed=20261209):
             gte = look_at(rng, ram, gte, [c + rng.randrange(-300, 300) for c in p])
         args = u.args(rng, ram)
         rseed = rng.randrange(1 << 30)
+        if i % SLICES != SLICE:             # another process runs it; every random draw is made above
+            continue
         if u.clear_stack:
             lo = H.STACK[0] & 0x1FFFFF
             ram[lo:lo + (H.STACK[1] - H.STACK[0])] = bytes(H.STACK[1] - H.STACK[0])

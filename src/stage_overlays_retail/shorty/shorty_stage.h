@@ -40,6 +40,17 @@ typedef struct {
     s16 x3, y3; u8 u3, v3; u16 pad2;
 } POLY_FT4;
 
+typedef struct {                /* 801E4394, a sprite of the flock, 0x38 bytes */
+    POLY_FT4 *prim;             /* +0x00 this frame's packet (read by the next sprite) */
+    SVECTOR base;               /* +0x04 start position */
+    SVECTOR pos;                /* +0x0C */
+    SVECTOR vel;                /* +0x14 */
+    VECTOR scale;               /* +0x1C */
+    SVECTOR rot;                /* +0x2C (vx is the y rotation) */
+    s16 timer;                  /* +0x34 delay before the flight */
+    s16 state;                  /* +0x36 */
+} ShortySprite;
+
 /* A stage model node (0xB0 bytes; Stage_BuildModel 80031740 builds the array at StageRecord.node). */
 typedef struct {
     SVECTOR rot;                /* +0x00 local rotation (the overlay animates it, then 8001EEF8 rebuilds the matrix) */
@@ -146,6 +157,11 @@ void Sprite3D_DrawFT4Cam(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002DB48 */
      u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage, s32 scale, s32 semi, u32 *ot);
 void Sprite3D_DrawFT4Base(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E2E4 */
      u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage, s32 scale, s32 semi, u32 *ot);
+
+/* Set a vector through a pointer of its own: retail forms the vector's address once and stores y and z through it. */
+#define VEC_SET(type, vec, x, y, z) { type *vec_ = (vec); vec_->vx = (x); vec_->vy = (y); vec_->vz = (z); }
+
+#define setVector(v, _x, _y, _z) (v)->vx = _x, (v)->vy = _y, (v)->vz = _z      /* PsyQ libgte.h */
 
 /* addPrim: link packet p in front of the ordering-table entry *slot (24-bit pointers, PsyQ's macro) */
 static inline void ot_link(u32 *slot, void *p)
