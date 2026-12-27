@@ -60,19 +60,20 @@ void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, unsigned short
 s32 Effect_DrawRingSprite(u8 *fx, s32 mode)
 {
     MATRIX m;
+    u8 *c = fx + 0xC0;
     s32 size = SCALE(fx) >> 6;
-    u32 frame = g_FrameCounter8006EE78;
-    s32 second = (frame & 4) != 0;
+    s32 bit = g_FrameCounter8006EE78 & 4;
+    s32 second = bit != 0;
 
-    if (frame & 2)
+    if (g_FrameCounter8006EE78 & 2)
         size = -size;
-    fx[0xC0] = 0x80;
-    fx[0xC1] = 0x80;
-    fx[0xC2] = 0x80;
+    c[0] = 0x80;
+    c[1] = 0x80;
+    c[2] = 0x80;
     CompMatrix(&g_CameraView, (MATRIX *)(g_StageObject + 0x34), &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    Sprite3D_DrawFT4(fx[0xC0], fx[0xC1], fx[0xC2], (SVECTOR *)(fx + 0xC8), second * 0x30 + 0x58, 0xB0,
+    Sprite3D_DrawFT4(c[0], c[1], c[2], (SVECTOR *)(fx + 0xC8), second * 0x30 + 0x58, 0xB0,
                      g_EffectSheets[3].clut + (mode << 6), 0x30, 0x30, g_EffectSheets[0].tpage, size, 2,
                      g_OrderingTable);
     return 1;

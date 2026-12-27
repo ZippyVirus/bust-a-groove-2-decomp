@@ -29,197 +29,163 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 extern MATRIX g_CameraView;                         /* 8005E4D0 */
 extern s32 g_GeomScreenH;                           /* 8006EE84 */
 extern u8 *g_PrimNext;                              /* 80052E10 */
-extern s16 g_SinTable[];                            /* 8004F800: sin, then cos at +0x400 */
+extern s16 g_SinTable[];                            /* 8004F800 */
+extern s16 g_CosTable[];                            /* 80050000: g_SinTable + 0x400 */
 void SetRotMatrix(const MATRIX *m);                 /* 80045F4C */
 void SetTransMatrix(const MATRIX *m);               /* 80045FDC */
 s32 RotTransPers(const SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);   /* 800460AC */
 void SetPolyFT4(void *p);                           /* 8004AE6C */
 void SetSemiTrans(void *p, s32 abe);                /* 8004AD9C */
 
-/* x / 5 the way the five routines divide: high word of x * magic, >> 1, minus the sign */
-static inline s32 Billboard_Div5(s32 x)
-{
-    s32 magic = 0x66666667;
-    return ((s32)(((long long)x * magic) >> 32) >> 1) - (x >> 31);
-}
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+#define addPrim(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+typedef struct {
+    u32 tag; u8 r0, g0, b0, code;
+    s16 x0, y0; u8 u0, v0; u16 clut;
+    s16 x1, y1; u8 u1, v1; u16 tpage;
+    s16 x2, y2; u8 u2, v2; u16 pad1;
+    s16 x3, y3; u8 u3, v3; u16 pad2;
+} POLY_FT4;                             /* 0x28 */
 
-enum { PLAIN, CAM, MIRROR, BASE };
+/* The parameters at the widths the routine uses. */
+#define SPRITE3D_ARGS \
+    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_, u = (u8)u_, v = (u8)v_; \
+    u16 clut = (u16)clut_; \
+    s16 w = (s16)w_, h = (s16)h_; \
+    u16 tpage = (u16)tpage_
 
-/* The four axis-aligned routines share this body; `kind` is a constant in each entry. */
-static inline __attribute__((always_inline))
-void Sprite3D_Quad(int kind, u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
-                   u32 tpage_, s32 scale, s32 semi, u32 *ot)
-{
-    u32 cr = r & 0xFF, cg = g & 0xFF, cb = b & 0xFF, u = u_ & 0xFF, v = v_ & 0xFF, clut = clut_ & 0xFFFF;
-    u32 tpage = tpage_ & 0xFFFF;
-    s32 w = (s16)w_, h = (s16)h_;
-    s32 sxy, depth, flag, otz, d, hw, hh;
-    u8 *p;
-    u32 *slot;
-
-    if (kind == CAM || kind == BASE) {
-        SetRotMatrix(&g_CameraView);
-        SetTransMatrix(&g_CameraView);
-    }
-    otz = RotTransPers(pos, &sxy, &depth, &flag);
-    if ((u32)(otz - 0x60) >= 0x1000)
-        return;
-    if (flag < 0)
-        return;
-    d = (otz * 3 << 15) / g_GeomScreenH;
-    hw = (Billboard_Div5(w * scale << 5) << 8) / d;
-    hh = (h * scale << 10) / d;
-    p = g_PrimNext;
-    g_PrimNext = p + 0x28;
-    SetPolyFT4(p);
-    if (semi) {
-        SetSemiTrans(p, 1);
-        tpage = (tpage | (semi - 1) << 5) & 0xFFFF;
-    }
-    p[4] = cr;
-    p[5] = cg;
-    if (kind == MIRROR) {
-        p[0x24] = u;
-        p[0x14] = u;
-    } else {
-        p[0x1C] = u;
-        p[0x0C] = u;
-    }
-    p[0x15] = v;
-    p[0x0D] = v;
-    p[6] = cb;
-    if (kind == MIRROR) {
-        p[0x1C] = u + w - 1;
-        p[0x0C] = u + w - 1;
-    } else {
-        p[0x24] = u + w - 1;
-        p[0x14] = u + w - 1;
-    }
-    *(u16 *)(p + 0x16) = tpage;
-    p[0x25] = v + h - 1;
-    p[0x1D] = v + h - 1;
-    *(u16 *)(p + 0x0E) = clut;
-    {
-        u32 sx = (u16)sxy, sy = (u16)(sxy >> 16);
-
-        *(u16 *)(p + 0x18) = sx - hw;
-        *(u16 *)(p + 0x08) = sx - hw;
-        *(u16 *)(p + 0x20) = sx + hw;
-        *(u16 *)(p + 0x10) = sx + hw;
-        if (kind == BASE) {
-            *(u16 *)(p + 0x12) = sy - (hh << 1);
-            *(u16 *)(p + 0x0A) = sy - (hh << 1);
-            *(u16 *)(p + 0x22) = sy;
-            *(u16 *)(p + 0x1A) = sy;
-        } else {
-            *(u16 *)(p + 0x12) = sy - hh;
-            *(u16 *)(p + 0x0A) = sy - hh;
-            *(u16 *)(p + 0x22) = sy + hh;
-            *(u16 *)(p + 0x1A) = sy + hh;
-        }
-    }
-    slot = (u32 *)((u8 *)ot + otz * 4 - 0x180);
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*slot & 0xFFFFFF);
-    *slot = (*slot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-}
+/* The four axis-aligned routines repeat this code. ul / ur: the texture's left and right column in that routine;
+ * ytop, ybot: the y offsets of the upper and lower corners. */
+#define SPRITE3D_QUAD(ua, ub, uc, ud, ytop, ybot) \
+    otz = RotTransPers(pos, (s32 *)&sxy, &depth, &flag); \
+    if ((u32)(otz - 0x60) >= 0x1000) \
+        return; \
+    if (flag < 0) \
+        return; \
+    d = (otz * 3 << 15) / g_GeomScreenH; \
+    hw = (w * scale * 32 / 5 << 8) / d; \
+    hh = (h * scale << 10) / d; \
+    p = (POLY_FT4 *)g_PrimNext; \
+    g_PrimNext = (u8 *)(p + 1); \
+    SetPolyFT4(p); \
+    if (semi) { \
+        SetSemiTrans(p, 1); \
+        tpage |= (semi - 1) << 5; \
+    } \
+    p->r0 = r; \
+    p->g0 = g; \
+    p->b0 = b; \
+    p->ua = p->ub = u; \
+    p->v0 = p->v1 = v; \
+    p->clut = clut; \
+    p->uc = p->ud = u + w - 1; \
+    p->tpage = tpage; \
+    p->v2 = p->v3 = v + h - 1; \
+    p->x0 = p->x2 = sxy.vx - hw; \
+    p->x1 = p->x3 = sxy.vx + hw; \
+    p->y0 = p->y1 = ytop; \
+    p->y2 = p->y3 = ybot; \
+    addPrim(ot + otz - 0x60, p)
 
 /* 8002DDE4 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 54 of 160 words, same size. */
-void Sprite3D_DrawFT4(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage,
-                      s32 scale, s32 semi, u32 *ot)
+void Sprite3D_DrawFT4(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
+                      u32 tpage_, s32 scale, s32 semi, u32 *ot)
 {
-    Sprite3D_Quad(PLAIN, r, g, b, pos, u, v, clut, w, h, tpage, scale, semi, ot);
+    SPRITE3D_ARGS;
+    SVECTOR sxy;
+    s32 depth, flag, otz, d, hw, hh;
+    POLY_FT4 *p;
+
+    SPRITE3D_QUAD(u0, u2, u1, u3, sxy.vy - hh, sxy.vy + hh);
 }
 
 /* 8002DB48 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 66 of 167 words, same size. */
-void Sprite3D_DrawFT4Cam(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage,
-                         s32 scale, s32 semi, u32 *ot)
+void Sprite3D_DrawFT4Cam(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
+                         u32 tpage_, s32 scale, s32 semi, u32 *ot)
 {
-    Sprite3D_Quad(CAM, r, g, b, pos, u, v, clut, w, h, tpage, scale, semi, ot);
+    SPRITE3D_ARGS;
+    SVECTOR sxy;
+    s32 depth, flag, otz, d, hw, hh;
+    POLY_FT4 *p;
+
+    SetRotMatrix(&g_CameraView);
+    SetTransMatrix(&g_CameraView);
+    SPRITE3D_QUAD(u0, u2, u1, u3, sxy.vy - hh, sxy.vy + hh);
 }
 
 /* 8002E064 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 54 of 160 words, same size. */
-void Sprite3D_DrawFT4Mirror(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h,
-                            u32 tpage, s32 scale, s32 semi, u32 *ot)
+void Sprite3D_DrawFT4Mirror(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
+                            u32 tpage_, s32 scale, s32 semi, u32 *ot)
 {
-    Sprite3D_Quad(MIRROR, r, g, b, pos, u, v, clut, w, h, tpage, scale, semi, ot);
+    SPRITE3D_ARGS;
+    SVECTOR sxy;
+    s32 depth, flag, otz, d, hw, hh;
+    POLY_FT4 *p;
+
+    SPRITE3D_QUAD(u1, u3, u0, u2, sxy.vy - hh, sxy.vy + hh);
 }
 
 /* 8002E2E4 */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 63 of 167 words, same size. */
-void Sprite3D_DrawFT4Base(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage,
-                          s32 scale, s32 semi, u32 *ot)
+void Sprite3D_DrawFT4Base(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
+                          u32 tpage_, s32 scale, s32 semi, u32 *ot)
 {
-    Sprite3D_Quad(BASE, r, g, b, pos, u, v, clut, w, h, tpage, scale, semi, ot);
+    SPRITE3D_ARGS;
+    SVECTOR sxy;
+    s32 depth, flag, otz, d, hw, hh;
+    POLY_FT4 *p;
+
+    SetRotMatrix(&g_CameraView);
+    SetTransMatrix(&g_CameraView);
+    SPRITE3D_QUAD(u0, u2, u1, u3, sxy.vy - hh * 2, sxy.vy);
 }
 
 /* 8002E580: the half extents turned by the angle (an extra argument before semi). Corners: xy0 = s - a,
  * xy1 = s - c, xy2 = s + c, xy3 = s + a, with a = R(w, h), c = R(-w, h) (R = rotate by angle, then scaled like the
  * others: x through / 5 << 8 / d, y << 10 / d). */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 251 words, 40 bytes shorter. */
-void Sprite3D_DrawFT4Rotated(u32 r, u32 g, u32 b, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
+void Sprite3D_DrawFT4Rotated(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
                              u32 tpage_, s32 scale, u32 angle, s32 semi, u32 *ot)
 {
-    u32 cr = r & 0xFF, cg = g & 0xFF, cb = b & 0xFF, u = u_ & 0xFF, v = v_ & 0xFF, clut = clut_ & 0xFFFF;
-    u32 tpage = tpage_ & 0xFFFF;
-    s32 w = (s16)w_, h = (s16)h_;
-    s32 sxy, depth, flag, otz, d, ax, ay, cx, cy, cs, sn, sh_, cw;
-    u32 i;
-    u8 *p;
-    u32 *slot;
+    SPRITE3D_ARGS;
+    SVECTOR sxy;
+    s32 depth, flag, otz, d, ax, ay, cx, cy;
+    POLY_FT4 *p;
 
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
-    otz = RotTransPers(pos, &sxy, &depth, &flag);
+    otz = RotTransPers(pos, (s32 *)&sxy, &depth, &flag);
     if ((u32)(otz - 0x60) >= 0x1000)
         return;
     if (flag < 0)
         return;
     d = (otz * 3 << 15) / g_GeomScreenH;
-    i = angle & 0xFFF;
-    cs = g_SinTable[i + 0x400];
-    sn = g_SinTable[i];
-    sh_ = sn * h;
-    ax = (Billboard_Div5((cs * w - sh_) * scale >> 12 << 5) << 8) / d;
-    cw = cs * h;
-    ay = (((sn * w + cw) * scale >> 12) << 10) / d;
-    cx = (Billboard_Div5((cs * -w - sh_) * scale >> 12 << 5) << 8) / d;
-    cy = (((sn * -w + cw) * scale >> 12) << 10) / d;
-    p = g_PrimNext;
-    g_PrimNext = p + 0x28;
+    ax = (((g_CosTable[angle & 0xFFF] * w - g_SinTable[angle & 0xFFF] * h) * scale >> 12) * 32 / 5 << 8) / d;
+    ay = (((g_SinTable[angle & 0xFFF] * w + g_CosTable[angle & 0xFFF] * h) * scale >> 12) << 10) / d;
+    cx = (((g_CosTable[angle & 0xFFF] * -w - g_SinTable[angle & 0xFFF] * h) * scale >> 12) * 32 / 5 << 8) / d;
+    cy = (((g_SinTable[angle & 0xFFF] * -w + g_CosTable[angle & 0xFFF] * h) * scale >> 12) << 10) / d;
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyFT4(p);
     if (semi) {
         SetSemiTrans(p, 1);
-        tpage = (tpage | (semi - 1) << 5) & 0xFFFF;
+        tpage |= (semi - 1) << 5;
     }
-    p[4] = cr;
-    p[5] = cg;
-    p[0x1C] = u;
-    p[0x0C] = u;
-    p[0x15] = v;
-    p[0x0D] = v;
-    p[6] = cb;
-    p[0x24] = u + w - 1;
-    p[0x14] = u + w - 1;
-    *(u16 *)(p + 0x16) = tpage;
-    *(u16 *)(p + 0x0E) = clut;
-    p[0x25] = v + h - 1;
-    p[0x1D] = v + h - 1;
-    {
-        u32 sx = (u16)sxy, sy = (u16)(sxy >> 16);
-
-        *(u16 *)(p + 0x08) = sx - ax;
-        *(u16 *)(p + 0x0A) = sy - ay;
-        *(u16 *)(p + 0x10) = sx - cx;
-        *(u16 *)(p + 0x12) = sy - cy;
-        *(u16 *)(p + 0x18) = sx + cx;
-        *(u16 *)(p + 0x1A) = sy + cy;
-        *(u16 *)(p + 0x20) = sx + ax;
-        *(u16 *)(p + 0x22) = sy + ay;
-    }
-    slot = (u32 *)((u8 *)ot + otz * 4 - 0x180);
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*slot & 0xFFFFFF);
-    *slot = (*slot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->clut = clut;
+    p->u1 = p->u3 = u + w - 1;
+    p->tpage = tpage;
+    p->v2 = p->v3 = v + h - 1;
+    p->x0 = sxy.vx - ax;
+    p->y0 = sxy.vy - ay;
+    p->x1 = sxy.vx - cx;
+    p->y1 = sxy.vy - cy;
+    p->x2 = sxy.vx + cx;
+    p->y2 = sxy.vy + cy;
+    p->x3 = sxy.vx + ax;
+    p->y3 = sxy.vy + ay;
+    addPrim(ot + otz - 0x60, p);
 }
