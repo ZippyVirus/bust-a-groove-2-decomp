@@ -65,7 +65,7 @@ extern Actor *g_PanderObjB;            /* ovl+0x4644 */
 extern u8 g_PanderGlowFrame;           /* ovl+0x4648 */
 extern s16 g_PanderGlowScale;          /* ovl+0x464A */
 
-void ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);   /* 80045D7C */
+SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);   /* 80045D7C */
 void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);        /* 8004572C */
 void SetRotMatrix(MATRIX *m);          /* 80045F4C */
 void SetTransMatrix(MATRIX *m);        /* 80045FDC */
@@ -76,16 +76,18 @@ void Pander_Ovl2BB0(int r, int g, int b, SVECTOR *pos, int u, int v, int clut, i
 
 #define LIVE(o) (((o)->kind & 0xFFFFFF) == 0x10101)
 
-static int glow_scale(Actor *o)
-{
-    int s = (((o->scale_a * o->scale_b) >> 12) * o->scale_c) >> 12;
+/* the glow follows a node of dancer object o: pos = the offset in the node's frame, scale = the dancer's * mul / 16 */
+#define TRACK(o, node, offset, mul) \
+    n = &(o)->nodes[node]; \
+    ApplyMatrixSV(&n->world, &(offset), &pos); \
+    pos.vx += (u16)n->world.t[0]; \
+    pos.vy += (u16)n->world.t[1]; \
+    pos.vz += (u16)n->world.t[2]; \
+    scale = (((o)->scale_a * (o)->scale_b >> 12) * (o)->scale_c) >> 12; \
+    if ((o)->scale_b != 0x1000) \
+        scale = ((o)->scale_a * (o)->scale_c) >> 11; \
+    g_PanderGlowScale = (scale * (mul)) >> 4;
 
-    if (o->scale_b != 0x1000)
-        s = (o->scale_a * o->scale_c) >> 11;
-    return s;
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 17 of 228 words, 132 bytes shorter. */
 void Pander_DrawGlow(Actor *a)
 {
     int phase;
@@ -93,40 +95,35 @@ void Pander_DrawGlow(Actor *a)
     SVECTOR pos;
     MATRIX m;
     ModelNode *n;
-    int f;
+    int scale;
 
-    __asm__ volatile ("move %0, $3" : "=r"(phase));   /* QUIRK: the caller's v1 (uninitialised local) */
-    if (phase < 4 && phase >= 2) {
+#if __GNUC__ > 2
+    __asm__ volatile ("move %0, $3" : "=r"(phase));   /* QUIRK: phase is never set; retail tests the caller's v1 */
+#endif
+    do { } while (0);                  /* no code; a statement like it (Likely an empty debug macro) fixes the schedule */
+    switch (phase) {
+    case 2:
+    case 3:
         Pander_Ovl2670(a);
         Pander_Ovl27B4(a);
+        break;
     }
-    g_PanderGlowFrame = (g_MatchTimer >> 3) & 3;
     t = CharTexSlots[a->side][CHAR_PANDER];
+    g_PanderGlowFrame = (g_MatchTimer >> 3) & 3;
     if (a->costume != 1)
         return;
     if (LIVE(g_PanderObjA)) {
-        n = &g_PanderObjA->nodes[a->glow_node];
-        ApplyMatrixSV(&n->world, &g_PanderGlowOffsetA, &pos);
-        pos.vx += (u16)n->world.t[0];
-        pos.vy += (u16)n->world.t[1];
-        pos.vz += (u16)n->world.t[2];
-        g_PanderGlowScale = (glow_scale(g_PanderObjA) * 3) >> 4;
+        TRACK(g_PanderObjA, a->glow_node, g_PanderGlowOffsetA, 3)
     }
     if (LIVE(g_PanderObjB)) {
-        n = g_PanderObjB->nodes;
-        ApplyMatrixSV(&n->world, &g_PanderGlowOffsetB, &pos);
-        pos.vx += (u16)n->world.t[0];
-        pos.vy += (u16)n->world.t[1];
-        pos.vz += (u16)n->world.t[2];
-        g_PanderGlowScale = (glow_scale(g_PanderObjB) * 5) >> 4;
+        TRACK(g_PanderObjB, 0, g_PanderGlowOffsetB, 5)
     }
     if (!LIVE(g_PanderObjA) && !LIVE(g_PanderObjB))
         return;
     CompMatrix(&g_CameraMatrix, &a->matrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    f = g_PanderGlowFrame;
-    Pander_Ovl2BB0(0x80, 0x80, 0x80, &pos, (u8)(t->u + g_PanderGlowCell[f][0]),
+    Pander_Ovl2BB0(0x80, 0x80, 0x80, &pos, (u8)(t->u + g_PanderGlowCell[g_PanderGlowFrame][0]),
                    (u8)(t->v + g_PanderGlowCell[g_PanderGlowFrame][1]), (u16)(t->h74 + 0x40), 0x38,
                    g_PanderGlowCell[g_PanderGlowFrame][3], t->h76, g_PanderGlowScale, 0, g_OrderingTable - 0x78);
 }

@@ -65,17 +65,21 @@ int RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, void *sxy0
 void SetPolyGT4(POLY_GT4 *p);          /* 8004AEAC PsyQ libgpu */
 void SetSemiTrans(void *p, int abe);   /* 8004AD9C */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 255 words, 36 bytes shorter. */
+/* PsyQ addPrim with its P_TAG bit fields */
+typedef struct { unsigned addr:24, len:8; } P_TAG;
+#define ADD_PRIM(ot, p) \
+    ((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr; \
+    ((P_TAG *)(ot))->addr = (u32)(p);
+
 void Pander_DrawRing(Actor *a)
 {
     PanderRing *s = &g_PanderRing;
-    TexSlot *t;
-    MATRIX m;
     SVECTOR q[8][4];
-    int p, flag, otz, i, j;
-    s16 top, x0, z0, x1, z1;
+    MATRIX m;
+    int p, flag, otz, i;
+    s16 top;
+    TexSlot *t;
     POLY_GT4 *g;
-    u32 *e;
 
     if (s->on != 1)
         return;
@@ -84,37 +88,50 @@ void Pander_DrawRing(Actor *a)
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     top = s->y + 0x400;
-    for (i = 0; i < 8; i++) {
-        j = (i + 1) & 7;
-        x0 = s->pt[i].x + s->x;
-        z0 = s->pt[i].z + s->z;
-        x1 = s->pt[j].x + s->x;
-        z1 = s->pt[j].z + s->z;
-        q[i][0].vx = x0; q[i][0].vy = top;  q[i][0].vz = z0;
-        q[i][1].vx = x1; q[i][1].vy = top;  q[i][1].vz = z1;
-        q[i][2].vx = x0; q[i][2].vy = s->y; q[i][2].vz = z0;
-        q[i][3].vx = x1; q[i][3].vy = s->y; q[i][3].vz = z1;
+    for (i = 0; i < 7; i++) {
+        q[i][0].vx = s->pt[i].x + s->x;
+        q[i][0].vy = top;
+        q[i][0].vz = s->pt[i].z + s->z;
+        q[i][1].vx = s->pt[i + 1].x + s->x;
+        q[i][1].vy = top;
+        q[i][1].vz = s->pt[i + 1].z + s->z;
+        q[i][2].vx = s->pt[i].x + s->x;
+        q[i][2].vy = s->y;
+        q[i][2].vz = s->pt[i].z + s->z;
+        q[i][3].vx = s->pt[i + 1].x + s->x;
+        q[i][3].vy = s->y;
+        q[i][3].vz = s->pt[i + 1].z + s->z;
     }
+    q[7][0].vx = s->pt[7].x + s->x;
+    q[7][0].vy = top;
+    q[7][0].vz = s->pt[7].z + s->z;
+    q[7][1].vx = s->pt[0].x + s->x;
+    q[7][1].vy = top;
+    q[7][1].vz = s->pt[0].z + s->z;
+    q[7][2].vx = s->pt[7].x + s->x;
+    q[7][2].vy = s->y;
+    q[7][2].vz = s->pt[7].z + s->z;
+    q[7][3].vx = s->pt[0].x + s->x;
+    q[7][3].vy = s->y;
+    q[7][3].vz = s->pt[0].z + s->z;
     for (i = 0; i < 8; i++) {
         g = g_PrimNext;
         otz = RotTransPers4(&q[i][0], &q[i][1], &q[i][2], &q[i][3], &g->x0, &g->x1, &g->x2, &g->x3, &p, &flag);
-        if ((unsigned)(otz - 0x60) >= 0x1000 || flag < 0)
-            continue;
-        g_PrimNext = (POLY_GT4 *)((u8 *)g_PrimNext + sizeof(POLY_GT4));
-        *(u32 *)&g->r0 = 0;
-        *(u32 *)&g->r1 = 0;
-        SetPolyGT4(g);
-        SetSemiTrans(g, 1);
-        g->b2 = g->g2 = g->r2 = s->bright;
-        g->b3 = g->g3 = g->r3 = s->bright;
-        g->u2 = g->u0 = t->u + 0xA0;
-        g->u3 = g->u1 = t->u - 0x59;
-        g->v1 = g->v0 = t->v + 0x80;
-        g->v3 = g->v2 = t->v - 0x19;
-        g->tpage = t->tpage | 0x40;
-        g->clut = t->clut + 0x100;
-        e = g_OrderingTable + otz - 0x60;
-        g->tag = (g->tag & 0xFF000000) | (*e & 0xFFFFFF);
-        *e = (*e & 0xFF000000) | ((u32)g & 0xFFFFFF);
+        if ((unsigned)(otz - 0x60) < 0x1000 && flag >= 0) {
+            g_PrimNext++;
+            *(u32 *)&g->r0 = 0;
+            *(u32 *)&g->r1 = 0;
+            SetPolyGT4(g);
+            SetSemiTrans(g, 1);
+            g->r2 = g->g2 = g->b2 = g_PanderRing.bright;
+            g->r3 = g->g3 = g->b3 = g_PanderRing.bright;
+            g->u0 = g->u2 = t->u + 0xA0;
+            g->u1 = g->u3 = t->u - 0x59;
+            g->v0 = g->v1 = t->v + 0x80;
+            g->v2 = g->v3 = t->v - 0x19;
+            g->tpage = t->tpage | 0x40;
+            g->clut = t->clut + 0x100;
+            ADD_PRIM(g_OrderingTable + otz - 0x60, g)
+        }
     }
 }
