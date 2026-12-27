@@ -110,11 +110,11 @@ extern TimSprite g_EffectSheets[];          /* 80055FCC the shared effect sheets
 
 extern u8 g_StageEventCueChanged;           /* 8005FB64 */
 extern s8 g_StageEventCue;                  /* 8005FB46 */
-extern u8 g_StageEventShotType;             /* 8005FBA0 */
+extern u8 g_StageEventShotType;             /* 8005FBA8 */
 extern u8 g_StageEventShotSlot;             /* 8005FBA1 */
 extern s16 g_StageEventShotLen;             /* 8005FBAA */
-extern s16 g_StageLookTarget[3];            /* 8005FBE0 */
-extern s16 g_StageLookTargetOn;             /* 8005FBE6 */
+typedef struct { s16 x, y, z, on; } StageLook;
+extern StageLook g_StageLookTarget;         /* 8005FBE0, "on" is 8005FBE6 */
 extern s16 g_8005FB6E;                      /* 8005FB6E */
 extern u8 g_StageRigOff;                    /* 8005FC14 */
 
@@ -163,11 +163,12 @@ void Sprite3D_DrawFT4Base(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E2E4 */
 
 #define setVector(v, _x, _y, _z) (v)->vx = _x, (v)->vy = _y, (v)->vz = _z      /* PsyQ libgte.h */
 
-/* addPrim: link packet p in front of the ordering-table entry *slot (24-bit pointers, PsyQ's macro) */
-static inline void ot_link(u32 *slot, void *p)
-{
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*slot & 0x00FFFFFF);
-    *slot = (*slot & 0xFF000000) | ((u32)p & 0x00FFFFFF);
-}
+/* PsyQ libgpu.h: link packet p in front of the ordering-table entry *ot. The 24-bit addresses are bit fields, which
+ * decides the order of the masks in the machine code. */
+typedef struct { u32 addr : 24, len : 8; } P_TAG;
+#define setaddr(p, a) (((P_TAG *)(p))->addr = (u32)(a))
+#define getaddr(p) ((u32)((P_TAG *)(p))->addr)
+#define addPrim(ot, p) (setaddr(p, getaddr(ot)), setaddr(ot, p))
+#define ot_link(ot, p) addPrim(ot, p)
 
 #endif

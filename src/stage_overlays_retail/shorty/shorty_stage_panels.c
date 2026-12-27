@@ -80,7 +80,7 @@ extern u16 g_ShortyConfettiTick;        /* 801E438C (data) */
 extern u16 g_ShortySparkTick;           /* 801E438E (data) */
 extern ShortyConfetti g_ShortyConfetti[30];   /* 801E5C24 */
 extern ShortySpark g_ShortySparks[15];  /* 801E5FE4 */
-extern u8 g_ShortyFeverFx;              /* 801E6642 */
+extern s8 g_ShortyFeverFx;              /* 801E6642 */
 
 void ShortyPanel_Draw(s16 index);                                           /* 801DF8D4 */
 void ShortyStrip_Draw(void);                                                /* 801E33F8 */
@@ -319,25 +319,22 @@ void ShortyFx_InitTrails(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 13 of 82 words, 24 bytes shorter. */
 void ShortyFx_Trails(void)
 {
+    ShortyTrail *t = &g_ShortyTrail;
     s16 i;
-    s16 step = (s16)g_FrameStep;
 
     ShortyTex_Scroll2(&g_StageSheets[1], 0xB8, 0, 0x40, 0x40, 2, 0);
     for (i = 0; i < 32; i++) {
-        s16 *ph = &g_ShortyTrail.phase[i];
-        s16 y = (s16)(SIN(*ph) * 0x19 >> 11) + 0x46;
-        s16 c;
-
-        g_ShortyTrail.pt[1][i].vy = y;
-        g_ShortyTrail.pt[0][i].vy = y;
-        c = (s16)(SIN(*ph) * 0x19 >> 11) + 0x32;
-        g_ShortyTrail.shade[1][i] = c;
-        g_ShortyTrail.shade[0][i] = c;
-        if ((u32)(i - 22) < 9) {
-            g_ShortyTrail.shade[1][i] = -0x3C;
-            g_ShortyTrail.shade[0][i] = -0x3C;
-        }
-        *ph = (*ph + step * 16) & 0xFFF;
+        s16 *c = &t->shade[0][i];
+        s16 *e = &t->shade[1][i];
+        SVECTOR *a = &t->pt[0][i];
+        SVECTOR *b = &t->pt[1][i];
+        b->vy = (SIN(t->phase[i]) * 0x19 >> 11) + 0x46;
+        a->vy = b->vy;
+        *e = (SIN(t->phase[i]) * 0x19 >> 11) + 0x32;
+        *c = *e;
+        if (i >= 22 && i <= 30)
+            *c = *e = -0x3C;
+        t->phase[i] = (t->phase[i] + g_FrameStep * 16) & 0xFFF;
     }
     ShortyStrip_Draw();
 }
@@ -409,27 +406,30 @@ void ShortyFx_InitFeverFx(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 216 words, 44 bytes shorter. */
 void ShortyFx_FeverFx(void)
 {
-    s32 k;
+    StageNode *n;
+    s16 i;
+    s16 j;
+    s32 a, w;
 
-    if (g_ShortyPulse.state == 1) {
-        s16 t = g_ShortyPulse.timer - (u16)g_FrameStep;
-        g_ShortyPulse.timer = t;
-        if (t < 1)
-            g_ShortyPulse.state = 2;
-    } else if (g_ShortyPulse.state < 2) {
-        if (g_ShortyPulse.state == 0) {
-            g_ShortyPulse.angle += 0x40;
-            if (g_ShortyPulse.angle > 0x400) {
-                g_ShortyPulse.angle = 0x400;
-                g_ShortyPulse.state = 1;
-            }
+    switch (g_ShortyPulse.state) {
+    case 0:
+        g_ShortyPulse.angle += 0x40;
+        if (g_ShortyPulse.angle > 0x400) {
+            g_ShortyPulse.angle = 0x400;
+            g_ShortyPulse.state = 1;
         }
-    } else if (g_ShortyPulse.state == 2) {
+        break;
+    case 1:
+        g_ShortyPulse.timer -= g_FrameStep;
+        if (g_ShortyPulse.timer < 1)
+            g_ShortyPulse.state = 2;
+        break;
+    case 2:
         g_ShortyConfettiTick = (g_ShortyConfettiTick + 1) & 1;
         if (g_ShortyConfettiTick == 0) {
-            for (k = 0; k < 5; k++)
+            for (i = 0; i < 5; i++)
                 ShortyFx_SpawnConfetti();
-            for (k = 0; k < 5; k++)
+            for (i = 0; i < 5; i++)
                 ShortyFx_SpawnSpark();
         }
         g_ShortyPulse.angle += g_ShortyPulse.speed;
@@ -440,25 +440,28 @@ void ShortyFx_FeverFx(void)
             g_ShortyPulse.angle = 0x1000;
             g_ShortyPulse.state = 3;
         }
-    } else if (g_ShortyPulse.state == 3) {
+        break;
+    case 3:
         g_ShortyPulse.angle += g_ShortyPulse.speed;
         g_ShortyPulse.speed -= 2;
         if (g_ShortyPulse.speed < 1)
             g_ShortyPulse.speed = 0;
+        break;
     }
-    g_ShortyPulse.scale.vx = (SIN(g_ShortyPulse.angle) >> 2) + g_ShortyPulseJitter + 0x1000;
-    g_ShortyPulse.scale.vy = 0x1000 - (SIN(g_ShortyPulse.angle) >> 2);
-    {
-        StageNode *n = g_StageObject->node;
-        g_ShortyPulseJitter = -g_ShortyPulseJitter;
-        g_ShortyPulse.scale.vz = g_ShortyPulse.scale.vx;
-        Copy32Bytes(n[31].local, &g_IdentityMatrix);
-        ScaleMatrix(n[31].local, &g_ShortyPulse.scale);
-    }
+    a = (SIN(g_ShortyPulse.angle) * 0x400 >> 12);
+    j = g_ShortyPulseJitter;
+    w = j + 0x1000;
+    g_ShortyPulse.scale.vx = a + w;
+    g_ShortyPulse.scale.vy = -(SIN(g_ShortyPulse.angle) * 0x400 >> 12) + 0x1000;
+    g_ShortyPulse.scale.vz = g_ShortyPulse.scale.vx;
+    g_ShortyPulseJitter = -j;
+    n = &g_StageObject->node[31];
+    Copy32Bytes(n->local, &g_IdentityMatrix);
+    ScaleMatrix(n->local, &g_ShortyPulse.scale);
     ShortyFx_DrawConfetti();
     g_ShortySparkTick = (g_ShortySparkTick + 1) & 3;
     if (g_ShortySparkTick == 0)
-        for (k = 0; k < 2; k++)
+        for (i = 0; i < 2; i++)
             ShortyFx_SpawnSpark();
     ShortyFx_DrawSparks();
     if (g_ShortyFeverFx == 1) {

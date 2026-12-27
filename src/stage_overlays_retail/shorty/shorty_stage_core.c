@@ -21,7 +21,7 @@
 #include "shorty_stage.h"
 
 /* ---- overlay state (BSS unless noted; names ours) ---------------------------------------------------------- */
-extern u8  g_ShortyFinaleOn;            /* 801E663C step 15: doors open, lights to the finale preset */
+extern s8  g_ShortyFinaleOn;            /* 801E663C step 15: doors open, lights to the finale preset */
 extern u8  g_ShortyGateSwingOn;         /* 801E663D step 5: the gate leaves swing (ShortyGate_Swing) */
 extern u8  g_ShortyFlockState;          /* 801E663E step 6: 0 idle, 1 the 32 sprites fly, 3 reset */
 extern u8  g_ShortyCurtainOn;           /* 801E663F step 10: the dropping curtain */
@@ -33,12 +33,12 @@ extern u8  g_ShortyFeverLift;           /* 801E6644 Fever cue 0: the lift's lamp
 extern u8  g_ShortyPlatformMoving;      /* 801E6645 */
 extern s16 g_ShortyAnimDelay;           /* 801E6646 frames before the platform starts */
 extern u8  g_ShortySkyOn;               /* 801E6648 */
-extern u8  g_ShortyTunnelPhase;         /* 801E67D8 read by Exe_FrameUpdateB 8002F3D8 */
+extern s8  g_ShortyTunnelPhase;         /* 801E67D8 read by Exe_FrameUpdateB 8002F3D8 */
 extern u8  g_ShortyStep;                /* 801E4365 (data) */
 extern u8  g_ShortyBellDone;            /* 801E4364 (data) step 8: the one-shot sound 0x5502 */
 extern s16 g_ShortyTunnelLightTick;     /* 801E4366 (data) */
 extern u8  g_ShortyTunnelLightAlt;      /* 801E4368 (data) */
-extern u8  g_ShortyFinaleLightsSet;     /* 801E4382 (data) */
+extern s8  g_ShortyFinaleLightsSet;     /* 801E4382 (data) */
 extern u16 g_ShortyScrollTick;          /* 801E4380 (data) */
 extern s16 g_ShortyScrollRow;           /* 801E437E (data) */
 
@@ -59,18 +59,22 @@ extern ShortyMover g_ShortyLift;        /* 801E4AB4 */
 extern u8 g_ShortyLightColours[];       /* 801E3F10 3 x 4 bytes */
 extern u8 g_ShortyLightMatrices[];      /* 801E3F1C 3 MATRIX */
 extern u8 g_ShortyLightParams[];        /* 801E3F7C 9 x 8 bytes */
-extern void *g_ShortyLightPresetColour[];   /* 801E426C [4] */
-extern void *g_ShortyLightPresetMatrix[];   /* 801E427C [4] */
-extern void *g_ShortyLightPresetParam[];    /* 801E428C [4] */
+/* light blocks as byte structures: retail copies them with lwl/lwr */
+typedef struct { u8 b[8]; } LightWord2;
+typedef struct { LightWord2 a, b, c; } LightParam;
+typedef struct { u8 r, g, b, cd; } LightColour;
+extern LightColour *g_ShortyLightPresetColour[];  /* 801E426C [4] */
+extern MATRIX *g_ShortyLightPresetMatrix[];  /* 801E427C [4] */
+extern LightParam *g_ShortyLightPresetParam[];   /* 801E428C [4] */
 extern s16 g_ShortyTunnelNodes[11];     /* 801E4254 the nodes drawn in the tunnel phase */
 extern VECTOR g_ShortyNodeScale;        /* 801DB1E8 (data) 0x1018 x 3: +0.6 % */
 
 /* the executable's light blend state (80060710..800608DF, Light_Update 80022D48 reads it) */
-extern u32 g_LightTargetParam[];        /* 80060710 3 x 0x18 bytes */
+extern LightParam g_LightTargetParam[];        /* 80060710 3 x 0x18 bytes */
 extern MATRIX g_LightTargetMatrix[];    /* 80060758 */
 extern s32 g_LightTimeA[3];             /* 800607B8 */
 extern s32 g_LightTimeB[3];             /* 800607C8 */
-extern u32 g_LightTargetColour[3];      /* 800607D8 */
+extern LightColour g_LightTargetColour[3];      /* 800607D8 */
 extern s32 g_LightTimeC[3];             /* 800607E8 */
 extern s32 g_LightElapsedA[3];          /* 800608A0 */
 extern s32 g_LightElapsedB[3];          /* 800608B0 */
@@ -86,12 +90,11 @@ extern s8 g_HypeShotLevel;              /* 8005FBBF */
 extern s8 g_HypeLevel;                  /* 8005FB70 */
 extern u8 g_8005FCA0;                   /* 8005FCA0 */
 extern u8 g_8005FBC4;                   /* 8005FBC4 */
-extern s16 g_RenderSeed;                /* 80051000 */
 
 /* other routines of this overlay */
 void ShortyFx_ResetFlock(s32 i);                /* 801DCC10 */
 void ShortyFx_InitTrails(void);                 /* 801DFC7C */
-void ShortyFx_InitFireflies(void);              /* 801DDF24 */
+void ShortyFx_InitFireflies(StageRecordHead *stage); /* 801DDF24 */
 void ShortyFx_InitPanels(void);                 /* 801DEC68 */
 void ShortyFx_InitCurtain(void);                /* 801DBB84 */
 void ShortyFx_InitRibbons(void);                /* 801DBE84 */
@@ -119,11 +122,11 @@ void ShortyFx_FeverFx(void);                    /* 801E1998 */
 void ShortyFx_Trails(void);                     /* 801DFF4C */
 void ShortyMover_StepPlatform(void);            /* 801DDD4C */
 void ShortyLift_Update(void);        /* 801DDF5C */
-void ShortyStage_SetNodeFlags(s32 tunnel);      /* 801E0A7C */
-void ShortyStage_ScrollTextures(s32 on);        /* 801E0D70 */
-void ShortyStage_SetLightPreset(s32 preset, s32 frames);   /* 801E0F74 */
+void ShortyStage_SetNodeFlags(s8 tunnel);      /* 801E0A7C */
+void ShortyStage_ScrollTextures(s8 on);        /* 801E0D70 */
+void ShortyStage_SetLightPreset(s8 preset, s32 frames);   /* 801E0F74 */
 void ShortyStage_PostDrawBody(void);            /* 801DB8EC */
-void ShortyStage_SetupNodes(void);              /* 801DB8F4 */
+void ShortyStage_SetupNodes(StageRecordHead *stage); /* 801DB8F4 */
 void ShortyFx_InitSigns(void);         /* 801DD9EC */
 void Shorty_StageEventCamera(void);             /* 801E24C4 */
 void Shorty_RigInverse(MATRIX *m);              /* 801E26F4 */
@@ -181,17 +184,17 @@ void ShortyStage_Setup(StageRecordHead *stage)
     g_ShortyFeverFx = 0;
     g_ShortyFeverBoost = 0;
     g_ShortyFeverLift = 0;
-    g_ShortySkyOn = 1;
     g_ShortyPlatformMoving = 0;
+    g_ShortySkyOn = 1;
     g_ShortyAnimDelay = 0x28A;
     g_ShortyTunnelPhase = 0;
     ShortyStage_SetNodeFlags(0);
-    ShortyStage_SetupNodes();
+    ShortyStage_SetupNodes(stage);
     ShortyFx_InitSigns();
     for (i = 0; i < 32; i++)
         ShortyFx_ResetFlock(i);
     ShortyFx_InitTrails();
-    ShortyFx_InitFireflies();
+    ShortyFx_InitFireflies(stage);
     ShortyFx_InitPanels();
     ShortyFx_InitCurtain();
     ShortyFx_InitRibbons();
@@ -336,30 +339,29 @@ void ShortyStage_StepDispatcher(void)
  * 0x16C, node 31: 0x200 - 200) and, but node 0, its local matrix rebuilt and scaled by 0x1018/0x1000 (+0.6 %);
  * node 39 is scaled once more by (0x107C, 0x107C, 0x1018). Nodes 6, 10 and 11 get fixed rotations. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 160 words, 632 bytes longer. */
-void ShortyStage_SetupNodes(void)
+void ShortyStage_SetupNodes(StageRecordHead *stage)
 {
-    StageRecordHead *st = g_StageObject;
     VECTOR scale;
+    StageNode *n;
     s16 i;
 
-    for (i = 0; i < st->nodes; i++) {
+    for (i = 0; i < g_StageObject->nodes; i++) {
         if ((u32)(i - 20) >= 2) {
-            st->ot_bias[i] = 0x200;
+            g_StageObject->ot_bias[i] = 0x200;
             if (i == 0)
-                st->ot_bias[0] -= 0x16C;
+                g_StageObject->ot_bias[i] -= 0x16C;
         }
         if (i == 31)
-            st->ot_bias[31] -= 200;
+            g_StageObject->ot_bias[31] -= 200;
     }
     scale = g_ShortyNodeScale;
     for (i = 0; i < g_StageObject->nodes; i++) {
         if ((u32)(i - 20) >= 2 && i != 0) {
-            StageNode *n = &g_StageObject->node[i];
+            n = &g_StageObject->node[i];
             Node_RotMatrix(&n->rot, n->local);
             ScaleMatrix(n->local, &scale);
         }
         if (i == 39) {
-            StageNode *n;
             scale.vx += 100;
             scale.vy += 100;
             n = &g_StageObject->node[39];
@@ -368,42 +370,45 @@ void ShortyStage_SetupNodes(void)
         }
     }
     {
-        StageNode *n = &g_StageObject->node[6];
+        n = &g_StageObject->node[6];
         Node_RotMatrix(&n->rot, n->local);
         RotMatrixY(-0x200, n->local);
     }
     {
-        StageNode *n = &g_StageObject->node[10];
+        n = &g_StageObject->node[10];
         Node_RotMatrix(&n->rot, n->local);
         RotMatrixY(0x400, n->local);
     }
     {
-        StageNode *n = &g_StageObject->node[11];
+        n = &g_StageObject->node[11];
         Node_RotMatrix(&n->rot, n->local);
-        RotMatrixX((g_RenderSeed * 0x4B >> 10) + 0x180, n->local);
+        RotMatrixX((g_SinTable[0xC00] * 0x4B >> 10) + 0x180, n->local);
     }
 }
 
 /* 801E0A7C: the node draw flags. tunnel == 0: every node but the locators 20 and 21 drawn, node 31 hidden;
  * tunnel == 1: only the eleven nodes of g_ShortyTunnelNodes. Dance View (game type 4) hides nodes 1..5. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 117 words, 12 bytes shorter. */
-void ShortyStage_SetNodeFlags(s32 tunnel)
+void ShortyStage_SetNodeFlags(s8 tunnel)
 {
-    s16 i;
+    s16 i, j, k;
 
-    if ((s8)tunnel == 0) {
+    switch (tunnel) {
+    case 0:
         for (i = 0; i <= g_StageObject->nodes; i++) {
             if ((u32)(i - 20) >= 2)
                 g_StageObject->draw[i] = 1;
             if (i == 31)
-                g_StageObject->draw[31] = 0;
-        }
-    } else if ((s8)tunnel == 1) {
-        for (i = 0; i <= g_StageObject->nodes; i++)
-            if ((u32)(i - 20) >= 2)
                 g_StageObject->draw[i] = 0;
-        for (i = 0; i < 11; i++)
-            g_StageObject->draw[g_ShortyTunnelNodes[i]] = 1;
+        }
+        break;
+    case 1:
+        for (j = 0; j <= g_StageObject->nodes; j++)
+            if ((u32)(j - 20) >= 2)
+                g_StageObject->draw[j] = 0;
+        for (k = 0; k < 11; k++)
+            g_StageObject->draw[g_ShortyTunnelNodes[k]] = 1;
+        break;
     }
     if (g_GameType == 4) {
         g_StageObject->draw[1] = 0;
@@ -416,21 +421,16 @@ void ShortyStage_SetNodeFlags(s32 tunnel)
 
 /* 801E0F74: start a blend of the executable's three lights to preset `preset` over `frames` frames */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 15 of 112 words, 48 bytes shorter. */
-void ShortyStage_SetLightPreset(s32 preset, s32 frames)
+void ShortyStage_SetLightPreset(s8 preset, s32 frames)
 {
-    s32 p = (s8)preset;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        u32 *src;
-        u32 *dst = &g_LightTargetParam[i * 6];
-
-        Copy32Bytes(&g_LightTargetMatrix[i], (u8 *)g_ShortyLightPresetMatrix[p] + i * 0x20);
-        src = (u32 *)((u8 *)g_ShortyLightPresetParam[p] + i * 0x18);
-        dst[0] = src[0]; dst[1] = src[1];
-        dst[2] = src[2]; dst[3] = src[3];
-        dst[4] = src[4]; dst[5] = src[5];
-        g_LightTargetColour[i] = ((u32 *)g_ShortyLightPresetColour[p])[i];
+        Copy32Bytes(&g_LightTargetMatrix[i], &g_ShortyLightPresetMatrix[preset][i]);
+        g_LightTargetParam[i].a = g_ShortyLightPresetParam[preset][i].a;
+        g_LightTargetParam[i].b = g_ShortyLightPresetParam[preset][i].b;
+        g_LightTargetParam[i].c = g_ShortyLightPresetParam[preset][i].c;
+        g_LightTargetColour[i] = g_ShortyLightPresetColour[preset][i];
         g_LightElapsedC[i] = 0;
         g_LightTimeC[i] = frames;
         g_LightElapsedA[i] = 0;
@@ -443,9 +443,13 @@ void ShortyStage_SetLightPreset(s32 preset, s32 frames)
 /* 801E0D70: the two scrolling texture strips (MoveImage copies of a 16 x 1 texel row inside VRAM), with the row
  * walking 0..13 at step 9..10 and back at the finale */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 129 words, 24 bytes shorter. */
-void ShortyStage_ScrollTextures(s32 on)
+void ShortyStage_ScrollTextures(s8 on)
 {
     RECT r;
+    TimSprite *s6 = &g_StageSheets[6];
+    TimSprite *s2 = &g_StageSheets[2];
+    TimSprite *s7 = &g_StageSheets[7];
+    TimSprite *s3 = &g_StageSheets[3];
 
     if (g_ShortyPlatform.waypoint == 9) {
         ShortyStage_SetLightPreset(1, 30);
@@ -453,7 +457,7 @@ void ShortyStage_ScrollTextures(s32 on)
     }
     if (g_ShortyFinaleOn == 1 && g_ShortyFinaleLightsSet == 0) {
         ShortyStage_SetLightPreset(0, 30);
-        g_ShortyFinaleLightsSet = g_ShortyFinaleOn;
+        g_ShortyFinaleLightsSet = 1;
     }
     if (g_ShortyPlatform.waypoint == 10) {
         g_ShortyScrollTick = (g_ShortyScrollTick + 1) & 3;
@@ -471,18 +475,18 @@ void ShortyStage_ScrollTextures(s32 on)
                 g_ShortyScrollRow = 0;
         }
     }
-    if ((s8)on == 0)
+    if (on == 0)
         g_ShortyScrollRow = 0;
-    r.x = g_StageSheets[6].clut_rect.x;                       /* 80055384 */
-    r.y = g_StageSheets[6].clut_rect.y + g_ShortyScrollRow;
+    r.x = s6->clut_rect.x;                       /* 80055384 */
+    r.y = s6->clut_rect.y + g_ShortyScrollRow;
     r.w = 16;
     r.h = 1;
-    MoveImage(&r, g_StageSheets[2].clut_rect.x, g_StageSheets[2].clut_rect.y + 6);
-    r.x = g_StageSheets[7].clut_rect.x;                    /* 800553B4 */
-    r.y = g_StageSheets[7].clut_rect.y + g_ShortyScrollRow;
+    MoveImage(&r, s2->clut_rect.x, s2->clut_rect.y + 6);
+    r.x = s7->clut_rect.x;                    /* 800553B4 */
+    r.y = s7->clut_rect.y + g_ShortyScrollRow;
     r.w = 16;
     r.h = 1;
-    MoveImage(&r, g_StageSheets[3].clut_rect.x, g_StageSheets[3].clut_rect.y + 5);
+    MoveImage(&r, s3->clut_rect.x, s3->clut_rect.y + 5);
 }
 
 /* ============================================================================================================ */
@@ -499,7 +503,8 @@ void Shorty_StageEventCamera(void)
     if (g_HypeLevelUpTick == 1 && g_HypeLevel != 2) {
         g_HypeShotRequest = g_HypeLevelUpTick;
         g_HypeShotLevel = g_HypeLevel;
-    } else if (g_HypeLevel == 2 && g_ShortyTunnelPhase == 0 && g_HypeShotLevel < 2) {
+    }
+    if (g_HypeLevel == 2 && g_ShortyTunnelPhase == 0 && g_HypeShotLevel < 2) {
         g_HypeShotRequest = 1;
         g_HypeShotLevel = g_HypeLevel;
     }
@@ -513,7 +518,7 @@ void Shorty_StageEventCamera(void)
             g_StageEventShotType = 0;
             g_StageEventShotLen = 0x800;
             g_StageEventShotSlot = 15;
-            g_StageLookTargetOn = 1;
+            g_StageLookTarget.on = 1;
             g_8005FB6E = 0;
             g_StageRigOff = 0;
             break;
@@ -521,7 +526,7 @@ void Shorty_StageEventCamera(void)
             g_StageEventShotType = 0;
             g_StageEventShotLen = 0x800;
             g_StageEventShotSlot = 16;
-            g_StageLookTargetOn = 0;
+            g_StageLookTarget.on = 0;
             g_8005FB6E = 0;
             g_StageRigOff = 1;
             break;
@@ -529,7 +534,7 @@ void Shorty_StageEventCamera(void)
             g_StageEventShotType = 0;
             g_StageEventShotLen = 0x400;
             g_StageEventShotSlot = 17;
-            g_StageLookTargetOn = 0;
+            g_StageLookTarget.on = 0;
             g_8005FB6E = 0;
             g_StageRigOff = 0;
             break;
@@ -540,10 +545,10 @@ void Shorty_StageEventCamera(void)
     v.vz = g_ShortyLift.z;
     Shorty_RigInverse(&inv);
     Shorty_ToRigSpace(&inv, &v, &v);
-    if (g_StageLookTargetOn == 1 && g_StageEventCue == 0) {
-        g_StageLookTarget[0] = v.vx;
-        g_StageLookTarget[1] = v.vy;
-        g_StageLookTarget[2] = v.vz;
+    if (g_StageLookTarget.on == 1 && g_StageEventCue == 0) {
+        g_StageLookTarget.x = v.vx;
+        g_StageLookTarget.y = v.vy;
+        g_StageLookTarget.z = v.vz;
     }
 }
 

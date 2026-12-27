@@ -12,37 +12,51 @@ typedef int s32;
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 7 of 86 words, 24 bytes shorter. */
 s32 Stepper(s16 x, s16 y, s16 tx, s16 ty, s16 *out, s16 n)
 {
-    s16 dx = tx - x, dy = ty - y;
-    s16 sx = 1, sy = 1;
-    s16 err = 0;
-    s32 k = 0;                  /* iterations run; retail keeps (k + 1) << 16 in t1 */
+    s16 px, py, dx, dy, sx, sy, err, k;
 
-    if (dx < 0) { sx = -1; dx = -dx; }      /* (s16): -32768 stays -32768 */
-    if (dy < 0) { sy = -1; dy = -dy; }
-
-    if (n > 0) {
-        do {
-            if (dx < dy) {                  /* y is the major axis: dy + 1 steps at most */
-                if (!(dy < k)) {
-                    y += sy;
-                    err += dx;
-                    if (!(err < dy)) { x += sx; err -= dy; }
-                }
-            } else {                        /* x major (also dx == dy) */
-                if (!(dx < k)) {
-                    x += sx;
-                    err += dy;
-                    if (!(err < dx)) { y += sy; err -= dx; }
+    px = x;
+    dx = tx - px;
+    py = y;
+    dy = ty - py;
+    sx = 1;
+    if (dx < 0) {
+        sx = -1;
+        dx = -dx;                           /* s16: -32768 stays -32768 */
+    }
+    sy = 1;
+    if (dy < 0) {
+        sy = -1;
+        dy = -dy;
+    }
+    err = 0;
+    for (k = 0; k < n; k++) {
+        if (dx >= dy) {                     /* px is the major axis: dx + 1 steps at most */
+            if (k <= dx) {
+                px += sx;
+                err += dy;
+                if (err >= dx) {
+                    py += sy;
+                    err -= dx;
                 }
             }
-            k++;
-        } while (k < n);
+        } else {
+            if (k <= dy) {
+                py += sy;
+                err += dx;
+                if (err >= dy) {
+                    px += sx;
+                    err -= dy;
+                }
+            }
+        }
     }
-    out[0] = x;                 /* sh at +0 and +4: the x and z of a 32-bit vector */
-    out[2] = y;
+    out[0] = px;                             /* sh at +0 and +4: the px and z of a 32-bit vector */
+    out[2] = py;
 #ifdef COMET
-    return k >= dy && k >= dx;  /* Comet 801E2340: both distances covered */
+    if (k >= dy && k >= dx)                 /* Comet 801E2340: both distances covered */
 #else
-    return k >= dy || k >= dx;  /* Shorty 801DEC3C: either distance covered */
+    if (k >= dy || k >= dx)                 /* Shorty 801DEC3C: either distance covered */
 #endif
+        return 1;
+    return 0;
 }

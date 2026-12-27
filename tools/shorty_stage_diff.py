@@ -124,9 +124,11 @@ def look_at(rng, ram, gte, target):
 
 class Unit:
     def __init__(self, name, entry, src, mutate=None, args=None, states=None, ret=0, stubs=None, target=None,
-                 draws=False, rets=None, clear_stack=False):
+                 draws=False, rets=None, clear_stack=False, s8_arg0=False):
         self.rets = rets or {}
         self.clear_stack = clear_stack      # zero the stack first: the routine reads stack it never wrote
+        # first parameter is an s8: retail narrows it itself, the modern compiler expects its caller to have done so
+        self.s8_arg0 = s8_arg0
         self.name, self.entry, self.src, self.ret = name, entry, src, ret
         self.stubs = {**H.FRAME_STUBS, **(stubs or {})}
         self.target, self.draws = target, draws    # target(ram) -> a world point to aim the camera at
@@ -175,7 +177,8 @@ def run_unit(u, seed=20261209):
         x = ref.run(bytes(ram), u.entry, args, gte=gte, rets={'rand': H.RandSeq(rseed), **u.rets})
         cram = bytearray(ram)
         cram[H.BLOB & 0x1FFFFF:(H.BLOB & 0x1FFFFF) + len(blob)] = blob
-        y = cm.run(bytes(cram), syms[u.name], args, gte=gte, rets={'rand': H.RandSeq(rseed), **u.rets})
+        cargs = ((args[0] + 0x80 & 0xFF) - 0x80, *args[1:]) if u.s8_arg0 else args
+        y = cm.run(bytes(cram), syms[u.name], cargs, gte=gte, rets={'rand': H.RandSeq(rseed), **u.rets})
         problem = H.compare(x, y, mask, u.ret)
         if problem:
             return f'{u.name} {u.entry:08X} state {i}: {problem}'
@@ -210,6 +213,8 @@ def cam(rng, ram):
     w8(ram, 0x8005FB64, rng.choice([0, 1, 1, 2]))
     w8(ram, 0x8005FB46, rng.choice([0, 1, 2, 3, 0xFF]))
     w16(ram, 0x8005FBE6, rng.choice([0, 1, 2]))
+    for a in (0x8005FBA8, 0x8005FBA1, 0x8005FB6E, 0x8005FC14, 0x8005FC93, 0x8005FCA0, 0x8005FBC4):
+        w8(ram, a, rng.randrange(1, 256))       # targets of the cue's writes: a store to a wrong address must show
     for k in range(3):
         w16(ram, LIFT + 2 * k, rng.randrange(-3000, 3000))
 
@@ -231,13 +236,14 @@ UNITS = [
     Unit('ShortyStage_StepDispatcher', 0x801DB430, CORE, m_dispatch, states=max(10, STATES // 2),
          target=pos_at(PLATFORM), draws=True),
     Unit('ShortyStage_SetupNodes', 0x801DB8F4, CORE),
-    Unit('ShortyStage_SetNodeFlags', 0x801E0A7C, CORE, args=lambda rng, ram: (rng.choice([0, 1, 2, 0x100, 0x101]),)),
+    Unit('ShortyStage_SetNodeFlags', 0x801E0A7C, CORE, args=lambda rng, ram: (rng.choice([0, 1, 2, 0x100, 0x101]),),
+         s8_arg0=True),
     Unit('ShortyStage_SetLightPreset', 0x801E0F74, CORE,
-         args=lambda rng, ram: (rng.choice([0, 1, 2, 3, 0x102]), rng.choice([1, 5, 6, 30]))),
+         args=lambda rng, ram: (rng.choice([0, 1, 2, 3, 0x102]), rng.choice([1, 5, 6, 30])), s8_arg0=True),
     Unit('ShortyStage_ScrollTextures', 0x801E0D70, CORE,
          lambda rng, ram: (w16(ram, 0x801E4380, rng.randrange(8)), w16(ram, 0x801E437E, rng.randrange(-2, 16)),
                            w8(ram, 0x801E4382, rng.choice([0, 1]))),
-         args=lambda rng, ram: (rng.choice([0, 1, 0x100]),)),
+         args=lambda rng, ram: (rng.choice([0, 1, 0x100]),), s8_arg0=True),
     Unit('Shorty_StageEventCamera', 0x801E24C4, CORE, cam),
     Unit('Shorty_RigInverse', 0x801E26F4, CORE, args=lambda rng, ram: (0x801D0000,)),
     Unit('Shorty_ToRigSpace', 0x801E2770, CORE,

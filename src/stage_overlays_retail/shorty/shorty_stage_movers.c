@@ -89,49 +89,48 @@ void ShortyFx_Signs(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 188 words, 4 bytes shorter. */
 void ShortyFx_Lanterns(void)
 {
-    SVECTOR p0, p1, p2, p3;
+    SVECTOR base, p[4];
+    SVECTOR *q0 = &p[0], *q1 = &p[1], *q2 = &p[2], *q3 = &p[3];
     s32 dummy, flag;
-    SVECTOR *v = LOC20;
-    s16 cx = (v[9].vx + v[10].vx) >> 1;
-    s16 cy = v[9].vy + 0x1E;
-    s16 cz = v[9].vz + 0x1E;
+    StageMesh *m = g_StageObject->node[20].mesh;
+    POLY_FT4 *f;
+    s32 otz;
     s16 i;
 
+    base.vx = (m->v[9].vx + m->v[10].vx) >> 1;
+    base.vy = m->v[9].vy + 0x1E;
+    base.vz = m->v[9].vz + 0x1E;
     for (i = 0; i < 3; i++) {
-        POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-        u32 ph;
-        s32 otz;
-
+        f = (POLY_FT4 *)g_PrimNext;
         g_PrimNext += sizeof(POLY_FT4);
-        SetPolyFT4(p);
-        SetSemiTrans(p, 1);
-        p->r0 = 0x96;
-        p->g0 = 0x96;
-        p->b0 = 0xAA;
-        p->u2 = p->u0 = g_StageSheets[3].u + (u8)g_ShortyRects[27].u;
-        p->v1 = p->v0 = g_StageSheets[3].v + (u8)g_ShortyRects[27].v;
-        p->clut = g_StageSheets[3].clut + 0x180;
-        p->u3 = p->u1 = (u8)g_ShortyRects[27].w + g_StageSheets[3].u + (u8)g_ShortyRects[27].u - 1;
-        p->tpage = g_StageSheets[3].tpage;
-        p->v3 = p->v2 = (u8)g_ShortyRects[27].h + g_StageSheets[3].v + (u8)g_ShortyRects[27].v - 1;
-        ph = g_ShortyLanternPhase[i];
-        p0.vx = cx - 0x154;
-        p0.vz = cz + (s16)i * 0x40;
-        p0.vy = cy + (s16)((u32)(SIN(ph) * 5) >> 8) + 300 + (s16)i * -0x20;
-        p1.vx = cx + 0x154;
-        p2.vx = cx - 0x136;
-        p3.vx = cx + 0x136;
-        g_ShortyLanternPhase[i] = (ph + 0x280) & 0xFFF;
-        p1.vy = p0.vy;
-        p1.vz = p0.vz;
-        p2.vy = cy;
-        p2.vz = cz;
-        p3.vy = cy;
-        p3.vz = cz;
-        otz = RotTransPers4(&p0, &p1, &p2, &p3, (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3,
-                            &dummy, &flag);
-        if ((u32)(otz - 0x60) < 0x1000)
-            ot_link(g_OrderingTable + (otz - 0x60) + 0x180, p);
+        SetPolyFT4(f);
+        SetSemiTrans(f, 1);
+        f->r0 = 0x96;
+        f->g0 = 0x96;
+        f->b0 = 0xAA;
+        f->u0 = f->u2 = g_StageSheets[3].u + g_ShortyRects[27].u;
+        f->v0 = f->v1 = g_StageSheets[3].v + g_ShortyRects[27].v;
+        f->clut = g_StageSheets[3].clut + 0x180;
+        f->u1 = f->u3 = g_StageSheets[3].u + g_ShortyRects[27].u + g_ShortyRects[27].w - 1;
+        f->tpage = g_StageSheets[3].tpage;
+        f->v2 = f->v3 = g_StageSheets[3].v + g_ShortyRects[27].v + g_ShortyRects[27].h - 1;
+        p[0].vx = base.vx - 0x154;
+        p[0].vy = base.vy + ((SIN(g_ShortyLanternPhase[i]) * 5 >> 8) + 300) - i * 0x20;
+        p[0].vz = base.vz + i * 0x40;
+        p[1].vx = base.vx + 0x154;
+        p[1].vy = p[0].vy;
+        p[1].vz = p[0].vz;
+        p[2].vx = base.vx - 0x136;
+        p[2].vy = base.vy;
+        p[2].vz = base.vz;
+        p[3].vx = base.vx + 0x136;
+        p[3].vy = base.vy;
+        p[3].vz = base.vz;
+        g_ShortyLanternPhase[i] = (g_ShortyLanternPhase[i] + 0x280) & 0xFFF;
+        otz = RotTransPers4(q0, q1, q2, q3, (s32 *)&f->x0, (s32 *)&f->x1, (s32 *)&f->x2, (s32 *)&f->x3, &dummy, &flag);
+        otz -= 0x60;
+        if (otz >= 0 && otz < 0x1000)
+            addPrim(&g_OrderingTable[otz + 0x180], f);
     }
 }
 
@@ -157,8 +156,7 @@ void ShortyTex_Scroll2(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 s, s32 mo
         s = -s;
     switch (mode) {
     case 0:
-        x >>= 2;
-        a.x = row->pixel_rect.x + x;
+        a.x = row->pixel_rect.x + (x >> 2);
         a.y = row->pixel_rect.y + y;
         a.w = w >> 2;
         a.h = s;
@@ -166,8 +164,8 @@ void ShortyTex_Scroll2(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 s, s32 mo
         b.y = a.y + s;
         b.w = a.w;
         b.h = h;
-        MoveImage(&a, row->pixel_rect.x + x, row->pixel_rect.y + y + h);
-        MoveImage(&b, row->pixel_rect.x + x, row->pixel_rect.y + y);
+        MoveImage(&a, row->pixel_rect.x + (x >> 2), row->pixel_rect.y + y + h);
+        MoveImage(&b, row->pixel_rect.x + (x >> 2), row->pixel_rect.y + y);
         break;
     case 1:
         a.x = row->pixel_rect.x + x;
@@ -249,33 +247,27 @@ void ShortyFx_SignQuads(void)
 {
     ShortySign *s = g_ShortySigns;
     s32 dummy, flag;
+    s32 otz;
     s16 i;
 
     for (i = 0; i < 2; i++) {
-        POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
-        s32 otz;
-
-        s->prim = p;
+        s->prim = (POLY_FT4 *)g_PrimNext;
         g_PrimNext += sizeof(POLY_FT4);
-        SetPolyFT4(p);
+        SetPolyFT4(s->prim);
         s->prim->r0 = 0x82;
         s->prim->g0 = 0x82;
         s->prim->b0 = 0xBE;
-        p = s->prim;
-        p->u2 = p->u0 = g_StageSheets[1].u + (u8)g_ShortyRects[5].u;
-        p = s->prim;
-        p->v1 = p->v0 = (u8)g_ShortyRects[5].h + g_StageSheets[1].v + (u8)g_ShortyRects[5].v - 3;
+        s->prim->u0 = s->prim->u2 = g_StageSheets[1].u + g_ShortyRects[5].u;
+        s->prim->v0 = s->prim->v1 = g_StageSheets[1].v + g_ShortyRects[5].v + g_ShortyRects[5].h - 3;
         s->prim->clut = g_StageSheets[1].clut + 0xC0;
-        p = s->prim;
-        p->u3 = p->u1 = (u8)g_ShortyRects[5].w + g_StageSheets[1].u + (u8)g_ShortyRects[5].u - 1;
+        s->prim->u1 = s->prim->u3 = g_StageSheets[1].u + g_ShortyRects[5].u + g_ShortyRects[5].w - 1;
         s->prim->tpage = g_StageSheets[1].tpage;
-        p = s->prim;
-        p->v3 = p->v2 = g_StageSheets[1].v + (u8)g_ShortyRects[5].v;
-        p = s->prim;
-        otz = RotTransPers4(&s->pt[0], &s->pt[1], &s->pt[2], &s->pt[3], (s32 *)&p->x0, (s32 *)&p->x1,
-                            (s32 *)&p->x2, (s32 *)&p->x3, &dummy, &flag);
-        if ((u32)(otz - 0x60) < 0x1000)
-            ot_link(g_OrderingTable + (otz - 0x60) + 0x200, s->prim);
+        s->prim->v2 = s->prim->v3 = g_StageSheets[1].v + g_ShortyRects[5].v;
+        otz = RotTransPers4(&s->pt[0], &s->pt[1], &s->pt[2], &s->pt[3], (s32 *)&s->prim->x0, (s32 *)&s->prim->x1,
+                            (s32 *)&s->prim->x2, (s32 *)&s->prim->x3, &dummy, &flag);
+        otz -= 0x60;
+        if (otz >= 0 && otz < 0x1000)
+            addPrim(&g_OrderingTable[otz + 0x200], s->prim);
         s++;
     }
 }
@@ -326,7 +318,7 @@ void ShortyMover_InitPlatform(ShortyMover *m)
 
 /* 801DDF24 */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 16 words, 8 bytes longer. */
-void ShortyFx_InitFireflies(void)
+void ShortyFx_InitFireflies(StageRecordHead *stage)      /* unused: retail's caller passes it */
 {
     g_ShortyLiftLamp.tilt = 0;
     g_ShortyLiftLamp.phase = 0;
@@ -542,26 +534,26 @@ void ShortyMover_InitLift(ShortyMover *m)
 void ShortyMover_Step(ShortyMover *m)
 {
     SVECTOR cur, wp, next, mid;
-    SVECTOR *v = LOC20;
-    s32 i = m->waypoint;
     s32 d;
+    s32 h;
+    StageMesh *mesh = g_StageObject->node[20].mesh;
 
     cur.vx = m->x;
     cur.vy = m->y;
     cur.vz = m->z;
-    wp.vx = v[12 + i].vx >> 2;
-    wp.vy = v[12 + i].vy >> 2;
-    wp.vz = v[12 + i].vz >> 2;
-    if (i < 17) {
-        next.vx = v[13 + i].vx >> 2;
-        next.vy = v[13 + i].vy >> 2;
-        next.vz = v[13 + i].vz >> 2;
-    } else if (i == 17) {
-        next.vx = v[12].vx >> 2;
-        next.vy = v[12].vy >> 2;
-        next.vz = v[12].vz >> 2;
+    wp.vx = mesh->v[m->waypoint + 12].vx >> 2;
+    wp.vy = mesh->v[m->waypoint + 12].vy >> 2;
+    wp.vz = mesh->v[m->waypoint + 12].vz >> 2;
+    if (m->waypoint < 17) {
+        next.vx = mesh->v[m->waypoint + 13].vx >> 2;
+        next.vy = mesh->v[m->waypoint + 13].vy >> 2;
+        next.vz = mesh->v[m->waypoint + 13].vz >> 2;
+    } else if (m->waypoint == 17) {
+        next.vx = mesh->v[12].vx >> 2;
+        next.vy = mesh->v[12].vy >> 2;
+        next.vz = mesh->v[12].vz >> 2;
     }                                   /* waypoint > 17 never happens: retail would read stale stack words */
-    if (Stepper(cur.vx, cur.vz, wp.vx, wp.vz, &m->x, (s16)(m->speed * (s16)g_FrameStep)) == 1)
+    if (Stepper(cur.vx, cur.vz, wp.vx, wp.vz, &m->x, m->speed * g_FrameStep) == 1)
         m->waypoint++;
     if (m->waypoint == 18) {
         m->waypoint = 0;
@@ -570,7 +562,8 @@ void ShortyMover_Step(ShortyMover *m)
     mid.vx = (wp.vx + next.vx) >> 1;
     mid.vy = (wp.vy + next.vy) >> 1;
     mid.vz = (wp.vz + next.vz) >> 1;
-    d = (ShortyMover_Heading(&cur, &mid) - m->heading) >> 5;
+    h = ShortyMover_Heading(&cur, &mid);
+    d = ((s16)h - m->heading) >> 5;
     m->turn = d;
     if (d < 0)
         m->turn = (d << 27) >> 27;
