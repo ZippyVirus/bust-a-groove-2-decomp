@@ -72,11 +72,14 @@ s32 *Model_LinkNodes(s32 *file, Node *nodes)
     s32 k;
 
     for (k = 0; k < count; k++) {
-        nodes[k].parent    = node_at(nodes, file[0]);
-        nodes[k].sibling   = node_at(nodes, file[1]);
-        nodes[k].child     = node_at(nodes, file[2]);
-        nodes[k].next_root = node_at(nodes, file[3]);
-        file += 4;
+        nodes[k].parent = *file < 0 ? 0 : &nodes[*file];
+        file++;
+        nodes[k].sibling = *file < 0 ? 0 : &nodes[*file];
+        file++;
+        nodes[k].child = *file < 0 ? 0 : &nodes[*file];
+        file++;
+        nodes[k].next_root = *file < 0 ? 0 : &nodes[*file];
+        file++;
     }
     return file;
 }

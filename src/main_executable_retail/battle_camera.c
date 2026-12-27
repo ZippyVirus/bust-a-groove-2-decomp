@@ -15,11 +15,11 @@ typedef int s32;
 typedef struct { s16 x, y, z, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
-#define B(p, o)   (*(volatile u8  *)((u8 *)(p) + (o)))
-#define H(p, o)   (*(volatile s16 *)((u8 *)(p) + (o)))
-#define UH(p, o)  (*(volatile u16 *)((u8 *)(p) + (o)))
-#define W(p, o)   (*(volatile s32 *)((u8 *)(p) + (o)))
-#define UW(p, o)  (*(volatile u32 *)((u8 *)(p) + (o)))
+#define B(p, o)   (*(u8  *)((u8 *)(p) + (o)))
+#define H(p, o)   (*(s16 *)((u8 *)(p) + (o)))
+#define UH(p, o)  (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o)   (*(s32 *)((u8 *)(p) + (o)))
+#define UW(p, o)  (*(u32 *)((u8 *)(p) + (o)))
 
 extern u8 *g_StageObject;              /* 8008A2C8 stage object: +0 kind */
 extern s8 g_Stage11Side;               /* 801EA08C BAG2 Robo-Z Gold's stage: the giant side */

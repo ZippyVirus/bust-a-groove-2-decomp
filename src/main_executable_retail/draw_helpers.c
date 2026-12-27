@@ -31,28 +31,33 @@ void SetSemiTrans(void *p, int on);           /* 8004AD9C */
  * would return 0 without drawing; no int has one), and -0x80000000 stays negative, so its single "digit" is
  * (u8)(-8) + '0' = '(' after the '-'. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 65 words, 12 bytes longer. */
-int Font_DrawNumber(int r, int g, int b, int x, int y, int palette, int semi, int font, int value)
+int Font_DrawNumber(int r_, int g_, int b_, int x_, int y_, int palette_, int semi, int font_, int value)
 {
+    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_;
+    s16 x = (s16)x_, y = (s16)y_, font = (s16)font_;
+    u16 palette = (u16)palette_;
     char text[12];
-    int negative = 0, i = 10;
+    int negative = 0, i;
+    s16 width = 0;
 
     if (value < 0) {
         negative = 1;
-        value = -value;
+        value = value < 0 ? -value : value;
     }
     text[11] = 0;
-    do {
-        int q = value / 10;
+    for (i = 10; i > 0; i--) {
+        u8 d = value % 10;
 
-        text[i] = (u8)(value - q * 10) + '0';
-        value = q;
+        text[i] = d + '0';
+        value /= 10;
         if (value <= 0) {
             if (negative)
                 text[--i] = '-';
-            return (s16)Font_DrawText((u8)r, (u8)g, (u8)b, (s16)x, (s16)y, (u16)palette, semi, (s16)font, &text[i]);
+            width = Font_DrawText(r, g, b, x, y, palette, semi, font, &text[i]);
+            break;
         }
-    } while (--i > 0);
-    return 0;
+    }
+    return width;
 }
 
 /* 8002D68C PolyFT4_DrawScaledCentered_Exe, Confirmed: a textured quad of w x h texels at scale / 4096 centred on

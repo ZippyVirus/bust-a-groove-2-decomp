@@ -57,15 +57,14 @@ enum { CdlMute = 0x0B, CdlDemute = 0x0C, CdlSetfilter = 0x0D, CdlSetmode = 0x0E,
 int Xa_Init(void)
 {
     CdlFILE fp;
-    CdlLOC *pos = g_XaFilePos;
-    const char **name = g_XaFileNamesRetail;
-    int left;
+    int i;
     while (!CdInit())
         ;
-    for (left = XA_FILES - 1; left >= 0; left--, name++, pos++) {
-        while ((u32)((int)CdSearchFile(&fp, *name) + 1) < 2)
-            ;
-        *pos = fp.pos;
+    for (i = 0; i < XA_FILES; i++) {
+    retry:
+        if ((u32)((int)CdSearchFile(&fp, g_XaFileNamesRetail[i]) + 1) < 2)
+            goto retry;
+        g_XaFilePos[i] = fp.pos;
     }
     Xa_Stop();
     g_XaMasterVolume = 0x7F;
@@ -78,9 +77,9 @@ int Xa_Init(void)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 90 words, 36 bytes shorter. */
 int Xa_Play(int track, int flag)
 {
-    u8 filter[2], mode[1];
+    u8 filter[2], mode;
     unsigned physical;
-    const CdlLOC *loc;
+    
     if (track >= XA_TRACKS || g_XaTrack != -1)
         return -1;
     CdControl(CdlMute, 0, 0);
@@ -89,17 +88,16 @@ int Xa_Play(int track, int flag)
     filter[1] = physical & 7;
     g_XaChannel = filter[1];
     CdControlB(CdlSetfilter, filter, 0);
-    mode[0] = 0xC8;                   /* double speed, XA-ADPCM, filter */
-    CdControlB(CdlSetmode, mode, 0);
-    do {
-        loc = &g_XaFilePos[XA_PHYSICAL(track) / 8];
-    } while (!CdControlB(CdlReadS, (const u8 *)loc, 0));
+    mode = 0xC8;                   /* double speed, XA-ADPCM, filter */
+    CdControlB(CdlSetmode, &mode, 0);
+    while (!CdControlB(CdlReadS, (const u8 *)&g_XaFilePos[track / 8], 0))
+        ;
     CdControl(CdlDemute, 0, 0);
     g_XaTrack = track;                /* the logical track: Xa_Update, the length and level tables keep using it */
     g_XaLoop = flag & 1;
-    g_XaSector = (loc->second << 8) + loc->sector;
+    g_XaSector = g_XaFilePos[track / 8].sector + (g_XaFilePos[track / 8].second << 8);
+        g_XaSector += g_XaFilePos[track / 8].minute << 16;
     g_XaClock = 0;
-    g_XaSector += loc->minute << 16;
     g_XaStartSector = g_XaSector;
     return 0;
 }

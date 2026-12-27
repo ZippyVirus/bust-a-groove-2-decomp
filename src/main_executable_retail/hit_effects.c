@@ -34,13 +34,13 @@ typedef int s32;
 typedef struct { s16 x, y, z, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
-/* memory views (volatile: these records are read and written through several widths) */
-#define B(p, o)   (*(volatile u8  *)((u8 *)(p) + (o)))
-#define SB8(p, o) (*(volatile s8  *)((u8 *)(p) + (o)))
-#define H(p, o)   (*(volatile s16 *)((u8 *)(p) + (o)))
-#define UH(p, o)  (*(volatile u16 *)((u8 *)(p) + (o)))
-#define W(p, o)   (*(volatile s32 *)((u8 *)(p) + (o)))
-#define UW(p, o)  (*(volatile u32 *)((u8 *)(p) + (o)))
+/* memory views */
+#define B(p, o)   (*(u8  *)((u8 *)(p) + (o)))
+#define SB8(p, o) (*(s8  *)((u8 *)(p) + (o)))
+#define H(p, o)   (*(s16 *)((u8 *)(p) + (o)))
+#define UH(p, o)  (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o)   (*(s32 *)((u8 *)(p) + (o)))
+#define UW(p, o)  (*(u32 *)((u8 *)(p) + (o)))
 #define MUL(a, b) ((s32)((u32)(s32)(a) * (u32)(s32)(b)))     /* mult / mflo: the low word */
 
 extern u8 *g_StageObject;              /* 8008A2C8 stage object: +0 kind, +4 scale (s16) */
@@ -285,30 +285,31 @@ int rand(void);                        /* 8004B5DC */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 64 words, 20 bytes longer. */
 void Effect_StartHitB(u8 *actor)
 {
-    u8 *fx = FX(actor), *p = fx;
-    s16 delay = 0;
+    u8 *fx = FX(actor), *p;
     int i, r;
     if (B(fx, 0x182) == 0)
         B(fx, 0x183) = 0;
-    for (i = 7; i >= 0; i--) {
+    for (i = 0; i < 8; i++) {
+        p = fx + i * 0x30;
         W(p, 4) = W(actor, 0x14BC) - W(actor, 0x14DC);
         W(p, 0) = W(actor, 0x810);
-        H(p, 0x24) = 0;
+        W(p, 8) = W(actor, 0x818);
+                H(p, 0x24) = 0;
         H(p, 0x20) = 0x80;
         H(p, 0x28) = 4;
         B(p, 0x2D) = 0;
-        W(p, 8) = W(actor, 0x818);
         r = rand();
-        H(p, 0x26) = delay;
-        delay += 6;
+        H(p, 0x26) = i * 6;
         B(p, 0x2C) = r >> 12;
         H(p, 0x22) = 0;
         B(p, 0x2F) = 1;
         B(p, 0x2E) = 0;
         H(p, 0x2A) = 1;
-        p += 0x30;
     }
-    H(fx, 0x2A) = W(actor, 0x154C) == 0x5D ? 0 : 1;
+    if (W(actor, 0x154C) != 0x5D)
+        H(fx, 0x2A) = 1;
+    else
+        H(fx, 0x2A) = 0;
 }
 
 /* 80019E0C Effect_UpdateHitB (Likely; effect ids 2 and 3 per frame): phase 0 waits out the particle's delay, then

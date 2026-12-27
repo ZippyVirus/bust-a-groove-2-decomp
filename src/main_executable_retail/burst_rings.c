@@ -35,40 +35,93 @@ void Effect_DrawBurstRing(u8 *actor, u8 *ring);     /* 8001D408 */
 #define RING_TARGET(r)  (*(s16 *)((r) + 0x1E))
 #define RING_W(r, o)    (*(s32 *)((r) + (o)))
 
-static void update_rings(u8 *actor, int id)
+/* Steps 1 and 2 of ring k; the five routines repeat them. */
+#define RING_ADVANCE(fx, ring) \
+    step = g_FrameStep; \
+    RING_PHASE(ring) += step << 6; \
+    if (RING_PHASE(ring) > 0x800) { \
+        RING_PHASE(ring) = 0x800; \
+        *(s16 *)((fx) + 0x184) = 0; \
+    } \
+    if (RING_PHASE(ring) <= 0x400) \
+        RING_SIZE(ring) = (g_SinTable[RING_PHASE(ring) & 0xFFF] * RING_TARGET(ring)) >> 12
+#define RING_SIN(ring)  g_SinTable[RING_PHASE(ring) & 0xFFF]
+
+/* 8001CAAC */
+void Effect_UpdateBurst15(u8 *actor)
 {
     u8 *fx = actor + 0x15A0;
-    u8 *ring = fx;
-    s32 k;
+    u8 *ring;
+    s32 k, step;
 
-    for (k = 0; k < fx[0x142]; k++, ring += 0x20) {
-        s32 s;
-        RING_PHASE(ring) += g_FrameStep << 6;
-        if (RING_PHASE(ring) > 0x800) {
-            RING_PHASE(ring) = 0x800;
-            *(s16 *)(fx + 0x184) = 0;
-        }
-        if (RING_PHASE(ring) <= 0x400)
-            RING_SIZE(ring) = (g_SinTable[RING_PHASE(ring) & 0xFFF] * RING_TARGET(ring)) >> 12;
-        s = g_SinTable[RING_PHASE(ring) & 0xFFF];
-        switch (id) {
-        case 15: RING_W(ring, 0x08) = s >> 6; RING_W(ring, 0x10) = s >> 10; break;
-        case 16: RING_W(ring, 0x08) = s >> 6; RING_W(ring, 0x10) = s >> 6;  break;
-        case 17: RING_W(ring, 0x0C) = s >> 8; RING_W(ring, 0x10) = s >> 6;  break;
-        case 18: RING_W(ring, 0x0C) = s >> 6;                               break;
-        case 19: RING_W(ring, 0x08) = s >> 6; RING_W(ring, 0x0C) = s >> 6;  break;
-        }
+    for (k = 0; k < fx[0x142]; k++) {
+        ring = fx + k * 0x20;
+        RING_ADVANCE(fx, ring);
+        RING_W(ring, 0x08) = (RING_SIN(ring) * 64) >> 12;
+        RING_W(ring, 0x10) = (RING_SIN(ring) * 4) >> 12;
         Effect_DrawBurstRing(actor, ring);
     }
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
-/* 8001CAAC */ void Effect_UpdateBurst15(u8 *actor) { update_rings(actor, 15); }
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
-/* 8001CBC8 */ void Effect_UpdateBurst16(u8 *actor) { update_rings(actor, 16); }
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
-/* 8001CCE4 */ void Effect_UpdateBurst17(u8 *actor) { update_rings(actor, 17); }
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 67 words, 236 bytes shorter. */
-/* 8001CE00 */ void Effect_UpdateBurst18(u8 *actor) { update_rings(actor, 18); }
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 71 words, 252 bytes shorter. */
-/* 8001CF0C */ void Effect_UpdateBurst19(u8 *actor) { update_rings(actor, 19); }
+/* 8001CBC8 */
+void Effect_UpdateBurst16(u8 *actor)
+{
+    u8 *fx = actor + 0x15A0;
+    u8 *ring;
+    s32 k, step;
+
+    for (k = 0; k < fx[0x142]; k++) {
+        ring = fx + k * 0x20;
+        RING_ADVANCE(fx, ring);
+        RING_W(ring, 0x08) = (RING_SIN(ring) * 64) >> 12;
+        RING_W(ring, 0x10) = (RING_SIN(ring) * 64) >> 12;
+        Effect_DrawBurstRing(actor, ring);
+    }
+}
+
+/* 8001CCE4 */
+void Effect_UpdateBurst17(u8 *actor)
+{
+    u8 *fx = actor + 0x15A0;
+    u8 *ring;
+    s32 k, step;
+
+    for (k = 0; k < fx[0x142]; k++) {
+        ring = fx + k * 0x20;
+        RING_ADVANCE(fx, ring);
+        RING_W(ring, 0x0C) = (RING_SIN(ring) * 16) >> 12;
+        RING_W(ring, 0x10) = (RING_SIN(ring) * 64) >> 12;
+        Effect_DrawBurstRing(actor, ring);
+    }
+}
+
+/* 8001CE00 */
+void Effect_UpdateBurst18(u8 *actor)
+{
+    u8 *fx = actor + 0x15A0;
+    u8 *ring;
+    s32 k, step;
+
+    for (k = 0; k < fx[0x142]; k++) {
+        ring = fx + k * 0x20;
+        RING_ADVANCE(fx, ring);
+        RING_W(ring, 0x0C) = (RING_SIN(ring) * 64) >> 12;
+        Effect_DrawBurstRing(actor, ring);
+    }
+}
+
+/* 8001CF0C */
+void Effect_UpdateBurst19(u8 *actor)
+{
+    u8 *fx = actor + 0x15A0;
+    u8 *ring;
+    s32 k, step;
+
+    for (k = 0; k < fx[0x142]; k++) {
+        ring = fx + k * 0x20;
+        RING_ADVANCE(fx, ring);
+        RING_W(ring, 0x08) = (RING_SIN(ring) * 64) >> 12;
+        RING_W(ring, 0x0C) = (RING_SIN(ring) * 64) >> 12;
+        Effect_DrawBurstRing(actor, ring);
+    }
+}

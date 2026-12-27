@@ -107,7 +107,7 @@ def compile_unit(src, work, cflags=(), ovl_base=None):
     work.mkdir(parents=True, exist_ok=True)
     obj, elf, ld = work / 'u.o', work / 'u.elf', work / 'u.ld'
     tools = toolchain()
-    subprocess.run([str(tools['gcc']), '-O2', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
+    subprocess.run([str(tools['gcc']), '-O2', '-fwrapv', '-G0', '-march=r3000', '-mabi=32', '-EL', '-msoft-float',
                     '-mno-abicalls', '-fno-pic', '-ffreestanding',
                     *([] if ovl_base is None else [f'-DOVL_BASE=0x{ovl_base:08X}u']), '-fno-builtin', '-nostdlib', '-std=gnu99', '-w',
                     '-fno-zero-initialized-in-bss', '-mno-check-zero-division', '-I', str(ROOT / 'include'), *cflags,

@@ -52,7 +52,7 @@ def _M_clamp_state(rng):
                 clobber=[_M_rand(rng, 4) for _ in range(12)])
 
 UNITS = [
-    dict(name='Actor_ClampRootTravel', entry=0x8002A858, source=READABLE / 'actor_root_clamp.c', ret=32,
+    dict(name='Actor_ClampRootTravel', entry=0x8002A858, source=READABLE / 'actor_root_clamp.c', ret=0,
          state=_M_clamp_state,
          stubs={'IntegerSqrt': (0x800452DC, (32,)), 'NormalizeVector12': (0x8004540C, (('mem', 12), ('mem', 12)), _M_norm), 'Bag1Actor_SoftClamp': (0x800403E0, (32, 32, 32, 32))}),
 ]

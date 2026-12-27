@@ -179,15 +179,17 @@ void Clip_SampleRoot(u8 *block, u32 frame, s32 arg, u32 length);   /* 800126B8 *
 
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 68 words, 24 bytes shorter. */
-void Clip_RootOffset(u8 *actor, u32 frame, s32 arg, s32 *out, u32 length)
+void Clip_RootOffset(u8 *actor, unsigned frame_, s32 arg, s32 *out, u32 length)
 {
+    u16 frame = frame_;
     u8 *clip = (*(u8 ***)(actor + 0x824))[*(s32 *)(actor + 0x154C)];
     u32 step = clip[6];
-    s32 x, y, z;
+    s16 x, y, z;
 
     if (step >= 2)
-        length = (length + step - 1) / step * step;
-    Clip_SampleRoot(actor + 0x830, frame & 0xFFFF, arg, length);
+        Clip_SampleRoot(actor + 0x830, frame, arg, (length + step - 1) / step * step);
+    else
+        Clip_SampleRoot(actor + 0x830, frame, arg, length);
     x = *(s16 *)(actor + 0xC1C) >> 1;
     out[0] = x;
     y = *(s16 *)(actor + 0xC1E) >> 1;
@@ -195,8 +197,8 @@ void Clip_RootOffset(u8 *actor, u32 frame, s32 arg, s32 *out, u32 length)
     z = *(s16 *)(actor + 0xC20) >> 1;
     out[2] = z;
     if (g_StageObject[0] == 11 && actor[7] == 0) {
-        out[0] = (s32)(x << 16) >> 0x13;
-        out[1] = (s32)(y << 16) >> 0x13;
-        out[2] = (s32)(z << 16) >> 0x13;
+        out[0] = x >> 3;
+        out[1] = y >> 3;
+        out[2] = z >> 3;
     }
 }

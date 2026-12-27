@@ -55,20 +55,18 @@ MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);         /* 8004572C  m2 
 void    Matrix_ScaleByVector(MATRIX *m, s32 *scale);            /* 8001337C */
 
 /* the scale a node passes to its children: parent scale x own scale (4096 = 1.0) */
-static void child_scale(s32 *out, const s32 *parent, const Node *node)
-{
-    out[0] = (parent[0] * node->scale[0]) >> 12;
-    out[1] = (parent[1] * node->scale[1]) >> 12;
-    out[2] = (parent[2] * node->scale[2]) >> 12;
-}
+#define child_scale(out, parent, node) \
+    out[0] = (parent[0] * node->scale[0]) >> 12; \
+    out[1] = (parent[1] * node->scale[1]) >> 12; \
+    out[2] = (parent[2] * node->scale[2]) >> 12
 
 /* ------------------------------------------------------------------------ */
 /* 80013208  ModelTree_ComposeWorld                      Confirmed           */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 11 of 93 words, 64 bytes shorter. */
 void ModelTree_ComposeWorld(Node *node, MATRIX *parent_world, s32 *parent_scale)
 {
-    MATRIX world;                       /* unscaled, handed to the children */
     s32 scale[3];
+    MATRIX world;                       /* unscaled, handed to the children */
 
     if (node == 0)
         return;
@@ -99,8 +97,9 @@ void Pose_BlendMatrix(MATRIX *a, MATRIX *b, MATRIX *out, s32 t, s32 count);  /* 
 void ModelTree_ComposeRoot(Node *node, MATRIX *parent_world, s32 *parent_scale, MATRIX *root, s32 blend,
                            s32 *pos)
 {
+    s32 scale[3];
     MATRIX world;
-    s32 scale[3], target[3];
+    s32 target[3];
 
     child_scale(scale, parent_scale, node);
     node->local->t[0] = (node->local->t[0] * parent_scale[0]) >> 7;
@@ -138,8 +137,8 @@ void ModelTree_ComposeRoot(Node *node, MATRIX *parent_world, s32 *parent_scale, 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 66 words, 68 bytes shorter. */
 void ModelTree_FinishWorld(Node *node, MATRIX *parent_world, s32 *parent_scale)
 {
-    MATRIX world;
     s32 scale[3];
+    MATRIX world;
 
     if (node == 0)
         return;
@@ -175,19 +174,19 @@ void ModelTree_ScaleY(Node *node, s32 k)
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 95 words, 52 bytes shorter. */
 void Object_BuildMatrices(Node *node, MATRIX *parent_world, s32 *parent_scale)
 {
-    MATRIX world;
     s32 scale[3];
-    int i;
+    MATRIX world;
 
     if (node == 0)
         return;
     child_scale(scale, parent_scale, node);
     Copy32Bytes(&node->world, node->local);
-    for (i = 0; i < 3; i++)
-        node->world.t[i] = (node->local->t[i] * parent_scale[i]) >> 12;
+    node->world.t[0] = (node->local->t[0] * parent_scale[0]) >> 12;
+    node->world.t[1] = (node->local->t[1] * parent_scale[1]) >> 12;
+    node->world.t[2] = (node->local->t[2] * parent_scale[2]) >> 12;
     CompMatrix(parent_world, &node->world, &world);
     Copy32Bytes(&node->world, &world);
-    MulMatrix0(g_LightSource, &node->world, &node->light);
+    MulMatrix0(g_LightSource, &world, &node->light);
     Matrix_ScaleByVector(&node->world, scale);
     CompMatrix(&g_CameraView, &node->world, &node->screen);
     Object_BuildMatrices(node->sibling, parent_world, parent_scale);

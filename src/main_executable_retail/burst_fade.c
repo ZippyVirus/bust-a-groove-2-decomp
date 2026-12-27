@@ -61,10 +61,12 @@ void Effect_UpdateBurst10(u8 *actor)
 void Effect_UpdateBurst11(u8 *actor)
 {
     u8 *fx = FX(actor);
-    s32 s = advance(fx, 48);
-
-    *(s32 *)(fx + 0x08) = (s * 255) >> 12;
-    *(s32 *)(fx + 0x10) = (s * 255) >> 12;
+    
+    PHASE(fx) += g_FrameStep * 48;
+    if (PHASE(fx) > PHASE_END)
+        PHASE(fx) = PHASE_END;
+    *(s32 *)(fx + 0x08) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
+    *(s32 *)(fx + 0x10) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
     Effect_BurstPartsA(actor, 5);
     if (fx[0xDC] == 2)
         DONE(fx) = 0;
@@ -76,10 +78,12 @@ void Effect_UpdateBurst11(u8 *actor)
 void Effect_UpdateBurst12(u8 *actor)
 {
     u8 *fx = FX(actor);
-    s32 s = advance(fx, 48);
-
-    *(s32 *)(fx + 0x0C) = s >> 6;
-    *(s32 *)(fx + 0x10) = (s * 255) >> 12;
+    
+    PHASE(fx) += g_FrameStep * 48;
+    if (PHASE(fx) > PHASE_END)
+        PHASE(fx) = PHASE_END;
+    *(s32 *)(fx + 0x0C) = (g_SinTable[PHASE(fx) & 0xFFF] * 64) >> 12;
+    *(s32 *)(fx + 0x10) = (g_SinTable[PHASE(fx) & 0xFFF] * 255) >> 12;
     Effect_BurstPartsB(actor, 4);
     if (fx[0xBC] == 2)
         DONE(fx) = 0;
