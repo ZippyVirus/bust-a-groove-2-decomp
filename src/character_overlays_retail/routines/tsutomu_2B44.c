@@ -33,17 +33,20 @@ void Dancer_StartVibration(u8 *actor); /* 800976AC Game Flow */
 void GameFlow_Empty76D4(u8 *actor);    /* 800976D4 Game Flow, empty (jr ra) */
 void GameFlow_Empty76DC(u8 *actor);    /* 800976DC Game Flow, empty (jr ra) */
 
-extern u8 g_TsutomuFace[2];            /* 801D2274 (P1) [0] face A frame, [1] face B frame (0xFF = none) */
+extern u8 g_TsutomuFaceA;              /* 801D2274 (P1) frame shown (0xFF = none) */
+extern u8 g_TsutomuFaceB;              /* 801D2275 (P1) */
 extern u8 g_TsutomuHandA;              /* 801D2279 (P1) */
 extern u8 g_TsutomuHandB;              /* 801D227A (P1) */
 void Tsutomu_Ovl2A28(int arg);         /* ovl+0x2A28 (P1) */
-extern u8 g_TsutomuFace_P2[2];         /* 801D7BF0 (P2) */
+extern u8 g_TsutomuFaceA_P2;           /* 801D7BF0 (P2) */
+extern u8 g_TsutomuFaceB_P2;           /* 801D7BF1 (P2) */
 extern u8 g_TsutomuHandA_P2;           /* 801D7BF5 (P2) */
 extern u8 g_TsutomuHandB_P2;           /* 801D7BF6 (P2) */
 void Tsutomu_Ovl2A28_P2(int arg);      /* ovl+0x2620 (P2) */
 #if OVL_BASE == 0x801D3B64u
 #define P2(x) x##_P2
-#define g_TsutomuFace P2(g_TsutomuFace)
+#define g_TsutomuFaceA P2(g_TsutomuFaceA)
+#define g_TsutomuFaceB P2(g_TsutomuFaceB)
 #define g_TsutomuHandA P2(g_TsutomuHandA)
 #define g_TsutomuHandB P2(g_TsutomuHandB)
 #define Tsutomu_Ovl2A28 P2(Tsutomu_Ovl2A28)
@@ -53,55 +56,90 @@ void Tsutomu_Ovl2A28_P2(int arg);      /* ovl+0x2620 (P2) */
 #define ATTACH(n, k) (*(u8 **)(NODE(n, k) + 0x98))     /* node k's attachment */
 #define TSUTOMU 3
 
-static void face_move(u8 *chr, int dx, int dy, int w, int h, int to_x, int to_y)
-{
-    TexSlot *t = CharTexSlots[chr[5]][TSUTOMU];
-    RECT r;
+/* the first face area: copy the cell at (sx, sy) of the strip onto it, unless frame n is shown already */
+#define FACE_A(n, sx, sy) \
+    if (g_TsutomuFaceA != (n)) { \
+        t = CharTexSlots[chr[5]][TSUTOMU]; \
+        r.x = t->src_x + (sx); \
+        r.y = t->src_y + (sy); \
+        r.w = 14; \
+        r.h = 0x60; \
+        MoveImage(&r, t->page_x + 2, t->page_y + 8); \
+        g_TsutomuFaceA = (n); \
+    }
 
-    r.x = t->src_x + dx;
-    r.w = w;
-    r.h = h;
-    r.y = t->src_y + dy;
-    MoveImage(&r, t->page_x + to_x, t->page_y + to_y);
-}
+/* the second face area: copy the cell at (sx, sy) of the strip onto it, unless frame n is shown already */
+#define FACE_B(n, sx, sy) \
+    if (g_TsutomuFaceB != (n)) { \
+        t = CharTexSlots[chr[5]][TSUTOMU]; \
+        r.x = t->src_x + (sx); \
+        r.y = t->src_y + (sy); \
+        r.w = 0x12; \
+        r.h = 0x40; \
+        MoveImage(&r, t->page_x + 0x12, t->page_y); \
+        g_TsutomuFaceB = (n); \
+    }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 338 words, 208 bytes shorter. */
 void Tsutomu_Event(u8 *chr, unsigned code)
 {
     u8 *n = *(u8 **)(chr + 0x28);      /* the model's node list */
-    int r;
+    TexSlot *t;
+    RECT r;
 
     switch (code) {
-    case 0:
-        g_TsutomuFace[0] = 0xFF;
-        g_TsutomuFace[1] = 0xFF;
-        Tsutomu_Event(chr, 1);
-        Tsutomu_Event(chr, 4);
-        Tsutomu_Event(chr, 0x65);
-        Tsutomu_Event(chr, 0xC9);
-        break;
     case 1:
+        ATTACH(n, 17) = NODE(n, 18);
+        g_TsutomuHandA = chr[0x7F8] = 18;
+        break;
     case 2:
-    case 0x514: {
-        int k = code == 1 ? 18 : code == 2 ? 22 : 26;
-        ATTACH(n, 17) = NODE(n, k);
-        chr[0x7F8] = k;
-        g_TsutomuHandA = k;
-        if (code == 2)
-            ATTACH(n, 22) = 0;
+        ATTACH(n, 17) = NODE(n, 22);
+        g_TsutomuHandA = chr[0x7F8] = 22;
+        ATTACH(n, 22) = 0;
         break;
-    }
     case 4:
-    case 5:
-    case 0x515: {
-        int k = code == 4 ? 21 : code == 5 ? 23 : 27;
-        ATTACH(n, 20) = NODE(n, k);
-        chr[0x7F6] = k;
-        g_TsutomuHandB = k;
-        if (code == 5)
-            ATTACH(n, 23) = 0;
+        ATTACH(n, 20) = NODE(n, 21);
+        g_TsutomuHandB = chr[0x7F6] = 21;
         break;
-    }
+    case 5:
+        ATTACH(n, 20) = NODE(n, 23);
+        g_TsutomuHandB = chr[0x7F6] = 23;
+        ATTACH(n, 23) = 0;
+        break;
+    case 0x65:
+        FACE_A(0, 0, 0)
+        break;
+    case 0x66:
+        FACE_A(1, 14, 0)
+        break;
+    case 0x67:
+        FACE_A(2, 0x1C, 0)
+        break;
+    case 0xC9:
+        FACE_B(0, 0x2A, 0)
+        break;
+    case 0xCA:
+        FACE_B(1, 0x2A, 0x40)
+        break;
+    case 0x385:
+        if (chr[7] == 0 && (g_GameType == 1 || g_GameType == 2))
+            Dancer_StartVibration(chr);
+        break;
+    case 0x386:
+        if (chr[7] == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76D4(chr);
+        break;
+    case 0x387:
+        if (chr[7] == 0 && (g_GameType == 1 || g_GameType == 2))
+            GameFlow_Empty76DC(chr);
+        break;
+    case 0x514:
+        ATTACH(n, 17) = NODE(n, 26);
+        g_TsutomuHandA = chr[0x7F8] = 26;
+        break;
+    case 0x515:
+        ATTACH(n, 20) = NODE(n, 27);
+        g_TsutomuHandB = chr[0x7F6] = 27;
+        break;
     case 0x516:
         Tsutomu_Event(chr, 2);
         ATTACH(n, 22) = NODE(n, 24);
@@ -110,54 +148,19 @@ void Tsutomu_Event(u8 *chr, unsigned code)
         Tsutomu_Event(chr, 5);
         ATTACH(n, 23) = NODE(n, 25);
         break;
-    case 0x65:
-        if (g_TsutomuFace[0] == 0)
-            break;
-        face_move(chr, 0, 0, 14, 0x60, 2, 8);
-        g_TsutomuFace[0] = 0;
-        break;
-    case 0x66:
-        if (g_TsutomuFace[0] == 1)
-            break;
-        face_move(chr, 14, 0, 14, 0x60, 2, 8);
-        g_TsutomuFace[0] = 1;
-        break;
-    case 0x67:
-        if (g_TsutomuFace[0] == 2)
-            break;
-        face_move(chr, 0x1C, 0, 14, 0x60, 2, 8);
-        g_TsutomuFace[0] = 2;
-        break;
-    case 0xC9:
-        if (g_TsutomuFace[1] == 0)
-            break;
-        face_move(chr, 0x2A, 0, 0x12, 0x40, 0x12, 0);
-        g_TsutomuFace[1] = 0;
-        break;
-    case 0xCA:
-        if (g_TsutomuFace[1] == 1)
-            break;
-        face_move(chr, 0x2A, 0x40, 0x12, 0x40, 0x12, 0);
-        g_TsutomuFace[1] = 1;
-        break;
-    case 0x385:
-        if (chr[7] == 0 && (unsigned)(g_GameType - 1) < 2)
-            Dancer_StartVibration(chr);
-        break;
-    case 0x386:
-        if (chr[7] == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76D4(chr);
-        break;
-    case 0x387:
-        if (chr[7] == 0 && (unsigned)(g_GameType - 1) < 2)
-            GameFlow_Empty76DC(chr);
-        break;
     case 0x51E:
-        r = rand();
-        Tsutomu_Ovl2A28(r % 8 + 1);
+        Tsutomu_Ovl2A28(rand() % 8 + 1);
         break;
     case 0x51F:
         Tsutomu_Ovl2A28(-1);
+        break;
+    case 0:
+        g_TsutomuFaceA = 0xFF;
+        g_TsutomuFaceB = 0xFF;
+        Tsutomu_Event(chr, 1);
+        Tsutomu_Event(chr, 4);
+        Tsutomu_Event(chr, 0x65);
+        Tsutomu_Event(chr, 0xC9);
         break;
     }
 }
