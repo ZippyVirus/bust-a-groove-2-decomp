@@ -14,6 +14,8 @@ typedef unsigned int u32;
 
 typedef struct { s16 m[3][3]; s16 pad; int t[3]; } MATRIX;          /* PsyQ libgte */
 typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
+typedef struct { s16 vx, vy; } DVECTOR;
+typedef struct { int vx, vy, vz, pad; } VECTOR;
 
 typedef struct {                    /* PsyQ libgpu POLY_GT4, 0x34 bytes */
     u32 tag;
@@ -80,7 +82,7 @@ extern u32 *g_OrderingTable;                      /* 8006EE88 this frame's order
 extern SVECTOR Hiro_SmokeOffset;                  /* ovl+0x5088 data: the origin offset in the node's frame */
 extern Smoke Hiro_Smoke;                          /* ovl+0x5128 */
 
-void ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);           /* 80045D7C PsyQ libgte */
+SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);           /* 80045D7C PsyQ libgte */
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);            /* 8004572C */
 void SetRotMatrix(MATRIX *m);                                      /* 80045F4C */
 void SetTransMatrix(MATRIX *m);                                    /* 80045FDC */
@@ -90,44 +92,58 @@ void SetSemiTrans(void *p, int abe);                               /* 8004AD9C *
 
 #define HIRO 8
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 388 words, 100 bytes shorter. */
+/* PsyQ addPrim with its P_TAG bit fields */
+typedef struct { unsigned addr:24, len:8; } P_TAG;
+#define ADD_PRIM(ot, p) \
+    ((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr; \
+    ((P_TAG *)(ot))->addr = (u32)(p);
+
+/* the two top corners of the packet in one grey */
+#define TOP_GREY(p, c) \
+    (p)->r0 = (c); \
+    (p)->g0 = (c); \
+    (p)->b0 = (c); \
+    (p)->r1 = (c); \
+    (p)->g1 = (c); \
+    (p)->b1 = (c);
+
 void Hiro_SmokeAnimate(Actor *actor)
 {
     CharTexSlot *tex = CharTexSlots[actor->side][HIRO];
-    Smoke *s = &Hiro_Smoke;
+    DVECTOR sxy;
     MATRIX m;
-    s16 sxy[2];
-    int p, flag, otz, sx, sy, half_w, h, f;
-    int sz[3];
+    VECTOR scale, size;
+    int p, flag, otz, half_w, h;
+    int v;
+    ModelNode *n;
     POLY_GT4 *prim;
-    u32 *ot;
 
-    if (s->timer >= 4 && g_Paused == 0) {
-        s->timer = 0;
-        s->frame++;
+    if (Hiro_Smoke.timer >= 4 && g_Paused == 0) {
+        Hiro_Smoke.timer = 0;
+        Hiro_Smoke.frame++;
     }
-    if (s->frame == 0x15) {                       /* a puff ended */
-        s->frame = 1;
-        s->timer = 0;
-        if (++s->count < 2) {
-            ModelNode *n = &actor->nodes[actor->node_80A];
-            ApplyMatrixSV(&n->world, &Hiro_SmokeOffset, &s->pos);
-            s->pos.vx += n->world.t[0];
-            s->pos.vy += n->world.t[1];
-            s->pos.vz += n->world.t[2];
+    if (Hiro_Smoke.frame == 0x15) {               /* a puff ended */
+        Hiro_Smoke.frame = 1;
+        Hiro_Smoke.timer = 0;
+        if (++Hiro_Smoke.count < 2) {
+            n = &actor->nodes[actor->node_80A];
+            ApplyMatrixSV(&n->world, &Hiro_SmokeOffset, &Hiro_Smoke.pos);
+            Hiro_Smoke.pos.vx += n->world.t[0];
+            Hiro_Smoke.pos.vy += n->world.t[1];
+            Hiro_Smoke.pos.vz += n->world.t[2];
         } else {
-            s->state = 0;
+            Hiro_Smoke.state = 0;
         }
     }
-    s->timer += g_FrameStep;
-    if (s->state != 1)
+    Hiro_Smoke.timer += g_FrameStep;
+    if (Hiro_Smoke.state != 1)
         return;
 
     CompMatrix(&g_CameraView, &actor->draw_matrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     prim = (POLY_GT4 *)g_PrimNext;
-    otz = RotTransPers(&s->pos, (int *)sxy, &p, &flag);
+    otz = RotTransPers(&Hiro_Smoke.pos, (int *)&sxy, &p, &flag);
     if ((u32)(otz - 0x60) >= 0x1000 || flag < 0)
         return;
     g_PrimNext += sizeof(POLY_GT4);
@@ -135,51 +151,58 @@ void Hiro_SmokeAnimate(Actor *actor)
     *(u32 *)&prim->r3 = 0;
 
     if (actor->scale_b[1] == 0x1000) {
-        sz[0] = ((actor->scale_a[0] * actor->scale_b[0]) >> 12) * actor->scale_c[0] >> 12;
-        sz[1] = ((actor->scale_a[1] * actor->scale_b[1]) >> 12) * actor->scale_c[1] >> 12;
+        scale.vx = (actor->scale_a[0] * actor->scale_b[0] >> 12) * actor->scale_c[0] >> 12;
+        scale.vy = (actor->scale_a[1] * actor->scale_b[1] >> 12) * actor->scale_c[1] >> 12;
     } else {
-        sz[0] = actor->scale_a[0] * actor->scale_c[0] >> 12;
-        sz[1] = actor->scale_a[1] * actor->scale_c[1] >> 12;
+        scale.vx = actor->scale_a[0] * actor->scale_c[0] >> 12;
+        scale.vy = actor->scale_a[1] * actor->scale_c[1] >> 12;
     }
-    half_w = (((sz[0] >> 2) << 10) / 5) / otz;
-    f = s->frame < 0xB ? s->frame : s->frame - 10;
-    h = (sz[1] * (f * 10) << 2) / otz;
-    if (s->frame == 0xB)
-        h = sz[1] * 400 / otz;
+    size.vx = scale.vx >> 2;
+    size.vy = scale.vy;
+    half_w = (size.vx << 10) / 5 / otz;
+    if (Hiro_Smoke.frame < 0xB) {
+        int f = Hiro_Smoke.frame * 10;
+        h = (size.vy * f << 2) / otz;
+    } else {
+        int f = (Hiro_Smoke.frame - 10) * 10;
+        h = (size.vy * f << 2) / otz;
+    }
+    if (Hiro_Smoke.frame == 0xB)
+        h = size.vy * 400 / otz;
 
     SetPolyGT4(prim);
     SetSemiTrans(prim, 1);
-    sx = sxy[0];
-    sy = sxy[1];
-    prim->x2 = prim->x0 = sx - half_w;
-    prim->x3 = prim->x1 = sx + half_w;
-    if (s->frame < 0xB) {                         /* growing: bottom at the point */
-        prim->y1 = prim->y0 = sy - 2 * h;
-        prim->y3 = prim->y2 = sy;
+    prim->x0 = prim->x2 = sxy.vx - half_w;
+    prim->x1 = prim->x3 = sxy.vx + half_w;
+    if (Hiro_Smoke.frame < 0xB) {                 /* growing: bottom at the point */
+        prim->y0 = prim->y1 = sxy.vy - h * 2;
+        prim->y2 = prim->y3 = sxy.vy;
     } else {                                      /* rising */
-        prim->y1 = prim->y0 = sy - 2 * (actor->rest_scale[1] * 400 / otz);
-        prim->y3 = prim->y2 = sy - h;
+        prim->y0 = prim->y1 = sxy.vy - actor->rest_scale[1] * 400 / otz * 2;
+        prim->y2 = prim->y3 = sxy.vy - h;
     }
-    if (s->frame == 0xB) {
-        prim->y1 = prim->y0 = sy - 2 * (actor->rest_scale[1] * 400 / otz);
-        prim->y3 = prim->y2 = sy;
+    if (Hiro_Smoke.frame == 0xB) {
+        prim->y0 = prim->y1 = sxy.vy - actor->rest_scale[1] * 400 / otz * 2;
+        prim->y2 = prim->y3 = sxy.vy;
     }
-    if (s->frame < 0xB) {
-        prim->r0 = prim->g0 = prim->b0 = 0xC0;
-        prim->r1 = prim->g1 = prim->b1 = 0xC0;
+    if (Hiro_Smoke.frame < 0xB) {
+        TOP_GREY(prim, 0xC0)
     } else {                                      /* fade: 0xC0 - 19 per frame after 10 */
-        u8 c = -0x40 - (s->frame - 10) * 19;
-        prim->r0 = prim->g0 = prim->b0 = c;
-        prim->r1 = prim->g1 = prim->b1 = c;
+        prim->b1 = prim->g1 = prim->r1 = prim->b0 = prim->g0 = prim->r0 = -0x40 - (Hiro_Smoke.frame - 10) * 19;
     }
-    f = s->frame < 0xB ? s->frame - 1 : s->frame - 0xB;
-    prim->u2 = prim->u0 = tex->smoke_u + f * 24;
-    prim->u3 = prim->u1 = tex->smoke_u + f * 24 + 0x17;
-    prim->v1 = prim->v0 = tex->smoke_v;
-    prim->v3 = prim->v2 = tex->smoke_v + 0x7F;
+    if (Hiro_Smoke.frame < 0xB) {
+        int u = tex->smoke_u + (Hiro_Smoke.frame - 1) * 24;
+        prim->u0 = prim->u2 = u;
+        prim->u1 = prim->u3 = u + 0x17;
+    } else {
+        int u = tex->smoke_u + (Hiro_Smoke.frame - 0xB) * 24;
+        prim->u0 = prim->u2 = u;
+        prim->u1 = prim->u3 = u + 0x17;
+    }
+    v = tex->smoke_v;
+    prim->v0 = prim->v1 = v;
+    prim->v2 = prim->v3 = v + 0x7F;
     prim->clut = tex->smoke_clut;
     prim->tpage = tex->smoke_tpage | 0x20;
-    ot = &g_OrderingTable[otz - 0x80];            /* addPrim(ot + otz - 0x80, prim) */
-    prim->tag = (prim->tag & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+    ADD_PRIM(g_OrderingTable + otz - 0x80, prim)
 }

@@ -47,7 +47,9 @@ void Comet_InitA4(Actor *actor);                /* ovl+0xA4 */
 
 #define COPY_POSE(n, d, s) ((n)[d].pose_28 = (n)[s].pose_28, (n)[d].pose = (n)[s].pose)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 491 words, 160 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 481 of 491 words, equal size. The only difference is one swapped register pair:
+ * retail holds Comet_Node3 in $t9 and Comet_Node8 in $t8. About 230 orders of the stores, copies and links did not
+ * change it. */
 void Comet_Setup(Actor *actor)
 {
     ModelNode *n;

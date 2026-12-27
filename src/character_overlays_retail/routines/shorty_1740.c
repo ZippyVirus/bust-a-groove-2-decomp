@@ -30,12 +30,13 @@ typedef struct Actor {
     u8 opaque6[0x14C4 - 6];
     MATRIX matrix;                               /* +0x14C4 the dancer's root matrix */
 } Actor;
-typedef struct TexSlot {
-    u8 opaque0[0x3E];
-    u8 u, v;                                     /* +0x3E, +0x3F */
-    u8 opaque40[4];
-    u16 h44;                                     /* +0x44 */
-    u16 h46;                                     /* +0x46 */
+typedef struct TexSlot {                         /* 0x30 bytes; CharTexSlots points at an array of them */
+    u8 opaque0[0xE];
+    u8 u, v;                                     /* +0x0E, +0x0F */
+    u8 opaque10[4];
+    u16 clut;                                    /* +0x14 */
+    u16 tpage;                                   /* +0x16 */
+    u8 opaque18[0x18];
 } TexSlot;
 typedef struct Drop {                            /* 0x14 bytes */
     s16 x, y, z;                                 /* +0x00 */
@@ -52,6 +53,7 @@ extern TexSlot *CharTexSlots[2][CHAR_ROWS];      /* 800548CC [side][character] *
 extern u8 g_PauseByte;                           /* 8005E7C4 */
 extern s16 g_SinTable[];                         /* 8004F800 */
 extern int g_FrameStep;                          /* 8006EE8C */
+#define SIN(a) g_SinTable[(a) & 0xFFF]
 extern u8 *g_OrderingTable;                      /* 8006EE88 */
 extern u8 *g_StageObject;                        /* 8008A2C8 */
 extern MATRIX g_CameraMatrix;                    /* 8005E4D0 */
@@ -69,68 +71,68 @@ void SetTransMatrix(MATRIX *m);                  /* 80045FDC */
 void Shorty_Ovl1DC8(int r, int g, int b, Drop *d, /* ovl+0x1DC8 the drop sprite */
                     int u, int v, int h44, int w, int h, int h46, int a554A, int hC, int zero, void *ot);
 
-static void follow(ModelNode *at)
-{
-    u16 y = Shorty_DropY;
-    Drop *d = Shorty_Drops;
-    int i;
-    for (i = 7; i >= 0; i--, d++) {
-        d->x = (u16)at->t[0] + d->ox;
-        d->z = (u16)at->t[2] + d->oz;
-        d->y = (u16)at->t[1] + y;
+/* every drop follows the node, Shorty_DropY above it */
+#define FOLLOW() \
+    for (i = 0; i < 8; i++) { \
+        d = &Shorty_Drops[i]; \
+        d->x = (u16)at->t[0] + d->ox; \
+        d->z = (u16)at->t[2] + d->oz; \
+        d->y = (u16)at->t[1] + Shorty_DropY; \
     }
-}
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 277 words, 160 bytes shorter. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 263 of 277 words, equal size. Only register choice and the order it causes are left:
+ * retail keeps g_StageObject's upper half in $s6 and g_OrderingTable's in $s8 (swapped here), and shifts the doubled
+ * angle in two steps, before the 0x1000 - angle form. About 200 equivalent spellings did not change it. */
 void Shorty_DrawDrops(Actor *actor, ModelNode *at)
 {
     TexSlot *tex = CharTexSlots[actor->side][CHAR_SHORTY];
     MATRIX m;
-    Drop *d;
     int i;
+    Drop *d;
+    u16 a;
+    s16 angle;
 
     if (g_PauseByte == 0) {
         switch (Shorty_DropPhase) {
         case 1:
-        case 3:
-            follow(at);
+            FOLLOW()
             break;
-        case 2: {
-            u16 a, y;
-            int s;
+        case 2:
             Shorty_DropAngle += g_FrameStep * 42;
             if ((s16)Shorty_DropAngle > 0x800) {
                 Shorty_DropAngle = 0x800;
                 Shorty_DropPhase++;
             }
             a = Shorty_DropAngle;
-            y = Shorty_DropY;
-            s = g_SinTable[a & 0xFFF];
-            for (i = 7, d = Shorty_Drops; i >= 0; i--, d++) {
+            for (i = 0; i < 8; i++) {
+                d = &Shorty_Drops[i];
                 d->x = (u16)at->t[0] + d->ox;
                 d->z = (u16)at->t[2] + d->oz;
-                d->y = (u16)at->t[1] + y + ((s * d->bob) >> 12);
-                d->hC = (g_SinTable[(d->down ? 0x1000 - a * 2 : a * 2) & 0xFFE] * d->hE) >> 12;
+                d->y = (u16)at->t[1] + Shorty_DropY + ((SIN(a) * d->bob) >> 12);
+                angle = d->down ? 0x1000 - a * 2 : a * 2;
+                d->hC = (SIN(angle) * d->hE) >> 12;
             }
             break;
-        }
+        case 3:
+            FOLLOW()
+            break;
         }
     }
-    if (Shorty_Ovl53BC[0x4B] == 10)
-        CompMatrix(&g_CameraMatrix, &Shorty_Dancer[0]->matrix, &m);
-    else
+    if (Shorty_Ovl53BC[0x4B] != 10)
         CompMatrix(&g_CameraMatrix, &Shorty_Dancer[2]->matrix, &m);
+    else
+        CompMatrix(&g_CameraMatrix, &Shorty_Dancer[0]->matrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    for (i = 0, d = Shorty_Drops; i < 8; i++, d++) {
-        u8 *st = g_StageObject;
+    for (i = 0; i < 8; i++) {
+        d = &Shorty_Drops[i];
         if (i & 1)
-            Shorty_Ovl1DC8(st[0x9C], st[0x9D], st[0x9E], d, (u8)(tex->u + 0xB4), (u8)(tex->v + 0x70),
-                           (u16)(tex->h44 + 0xC0), 0x30, 0x40, tex->h46, Shorty_Ovl554A, (u16)d->hC, 0,
-                           g_OrderingTable - 0xF0);
-        else
-            Shorty_Ovl1DC8(st[0x9C], st[0x9D], st[0x9E], d, (u8)(((u8 *)tex)[0x0E + 0x30 * i] + 0x80),
-                           (u8)(tex->v + 0x70), (u16)(tex->h44 + 0x100), 0x34, 0x40, tex->h46, Shorty_Ovl554A,
-                           (u16)d->hC, 0, g_OrderingTable - 0x78);
+            Shorty_Ovl1DC8(g_StageObject[0x9C], g_StageObject[0x9D], g_StageObject[0x9E], d,
+                           (u8)(tex[1].u + 0xB4), (u8)(tex[1].v + 0x70), (u16)(tex[1].clut + 0xC0), 0x30, 0x40,
+                           tex[1].tpage, Shorty_Ovl554A, (u16)d->hC, 0, g_OrderingTable - 0xF0);
+        else                                     /* QUIRK: tex[i] reads past the slot's three records from i = 4 */
+            Shorty_Ovl1DC8(g_StageObject[0x9C], g_StageObject[0x9D], g_StageObject[0x9E], d,
+                           (u8)(tex[i].u + 0x80), (u8)(tex[1].v + 0x70), (u16)(tex[1].clut + 0x100), 0x34, 0x40,
+                           tex[1].tpage, Shorty_Ovl554A, (u16)d->hC, 0, g_OrderingTable - 0x78);
     }
 }
