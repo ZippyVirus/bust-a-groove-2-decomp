@@ -1,0 +1,89 @@
+# Stage overlays: progress and source patterns
+
+Byte match: 74 of 81 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+
+| Open function | State | Reason |
+| --- | --- | --- |
+| `ShortyStage_SetLightPreset` | 110 of 112 words, equal size | Two address additions have their operands in the other order. Index, pointer and cast forms were tried. |
+| `ShortySprite_Draw` | 337 of 357 words, equal size | Only the preamble differs: retail adds the base and the offset of the record after the matrix loads. The order of corners, matrix copy and pointer was varied without effect. |
+| `ShortyFx_FeverFx` | 187 of 216 words, equal size | Same instructions; four address halves held through the loop sit in other saved registers. About 590 spellings were tried. |
+| `ShortyFloor_Draw` | 60 differing rows, 8 bytes longer | Dead code. The scratchpad addresses are formed in another order, which moves the saved registers. |
+| `ShortyFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, hand-written assembly in retail (`$t` registers, a wait loop on `$at`). |
+| `ShortyFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, hand-written assembly like `LightRow`. |
+| `ShortyStage_Update` | 40 differing rows, 8 bytes longer | Retail copies a rotation as five words through `$t0`-`$t3`, an assembler macro. The source here stays plain C. |
+
+## How C becomes these bytes
+
+The compiler builds expressions, removes repeated ones, moves constant work out of loops, chooses registers and
+reorders instructions. `decomp/character_overlays/PROGRESS.md` explains these steps and lists the patterns found
+there. The ones below were confirmed by at least one stage function that became exact.
+
+### Work that is deleted still counts
+
+The compiler makes some decisions before it removes useless instructions, so C that leaves no trace in the output can
+still change it. This solved the last large functions.
+
+- **A field updated in two steps.** `phase += x; phase &= 0xFFF;` stores twice. The first store is removed, but its
+  instructions made the loop longer when the compiler decided what to move out of it (`ShortyFx_Trails`).
+- **Locals set in a loop that does not use them.** The second loop of `ShortyFx_Panels` reads `x`, `y` and `z` like the
+  first and never uses them. No load remains, but without them the loop is compiled differently.
+- **The same assignment repeated.** The mirrored branch of `ShortyBillboard_Rolled` sets the whole texture block again.
+  The extra stores vanish, and the register priorities change.
+
+### Loops
+
+- **Counters are `s16`.** Two loops may use one counter or two, which decides whether it shares a parameter's register.
+- **The record pointer steps in the last statement of the body**, with `i++` in the header.
+- **The number of instructions in a loop** decides whether an address is computed before it and whether `i * size`
+  becomes a moving pointer. A loop that differs only in this usually has a statement too many or too few.
+- **Flat pointers:** `s16 *c = trail.shade[0]` with `c[i + 32]` differs from `shade[1][i]` (`ShortyStrip_Draw`).
+- **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
+
+### Data
+
+- **The state of an effect is one struct**, reached through one base address, usually a local pointer set at the top.
+- **Where that pointer is set matters.** `ShortyFloor_Init` became exact when `s = &g_StageSheets[0]` moved below the
+  first store.
+- **The sheets are one table, `g_StageSheets[]`.** `ShortyStage_ScrollTextures` takes four row pointers at its top.
+- **Keep the mesh pointer** (`StageMesh *m = node->mesh`) and read `m->v[n]` each time.
+- **An address used three times is formed once.** `VEC_SET(type, &p->lower[3], x, y, z)` takes a pointer, and the
+  corners in `ShortyFx_InitPanels` then share one moving base.
+- **Flags are `s8`** (`lb`). `x *= -1` loads with `lb`, and `x = -x` loads with `lbu`.
+- **`u16` locals give `lhu`** where the same code with `s16` gives `lh` (`ShortyFx_Panels`).
+- **`ot_bias[i] -= x` and `ot_bias[0] -= x`** give the compiler different knowledge about what else a store may change.
+
+### Statements
+
+- **Packets come from a post-increment:** `p = (*(POLY_FT4 **)&g_PrimNext)++` (`NEXT_PRIM` in `shorty_stage.h`). It
+  keeps the old value in `$v0` and copies it.
+- **`addPrim` uses PsyQ's bit fields** (24-bit address, 8-bit length), not masks written by hand.
+- **`a = b = value`** stores into `b` first.
+- **Change the field, then test the field:** `f -= x; if (f < 1)`.
+- **`-x + C` is not `C - x`.** The first makes a negation and an addition.
+- **`sin * 0x400 >> 12` is not `sin >> 2`.** The first loads a signed halfword and shifts once. The second makes a
+  pair of shifts.
+- **The order of a sum** decides which operand is loaded first: `sz[b] + ((sz[a] + sz[c]) >> 1)`.
+- **A chain of `if` on a state is a `switch`.** Its jump table has to be linked at the retail address before the code
+  that loads it can match (`RODATA` in `tools/main_exe_score.py`).
+- **Rotated billboards:** first the four products `>> 12`, then the four divisions. The main program's
+  `Sprite3D_DrawFT4Rotated` has the same form.
+
+### Functions and parameters
+
+- **Billboards take** `u8 r, g, b, u, v`, `u16 clut, tpage`, `s16 w, h` and `s32 scale, semi`. A wrong width shows as
+  extra or missing shifts at the top.
+- **A narrow parameter is cut down by the called function**, so an `s8` parameter costs shifts there.
+- **The return type counts even when the result is unused**, because it occupies `$v0`.
+- **A changed copy gets its own variable.** `bw = w >> 4` leaves `w` in its register (`ShortyTex_Scroll4`).
+
+## Errors this work found
+
+The behaviour tests had passed because their states did not show the difference. They now use random sheet rows and
+camera bytes.
+
+- The fireflies and sparks read their CLUT from `80056074`; retail reads `80056070`, a different sheet row.
+- `g_StageEventShotType` was declared at `8005FBA0`; it is at `8005FBA8`.
+- `g_ShortyTunnelLightAlt` is an `s16`, not a byte. `g_ShortyFeverLift` and `g_ShortyPlatformMoving` are signed bytes.
+- `ShortySprite_Draw` turns its sprite with `RotMatrixZ` (`80046E2C`), not `RotMatrixY`.
+- A supposed variable `g_RenderSeed` was `g_SinTable[0xC00]`.
+- Four sizes in `retail_ledger.csv` covered only the first two instructions of the function.

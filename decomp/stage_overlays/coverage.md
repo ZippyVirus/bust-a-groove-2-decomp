@@ -11,9 +11,9 @@ python tools/overlay_score.py stage_overlays            # byte comparison with C
 python -m unittest shorty_stage_diff                    # (from tools/) the units plus four mutants that must fail
 ```
 
-- **Behaviour:** Shorty's 77 pass (60 states each) and Comet's 4 (300 states each). The retail executable installs and runs the stage first, so states are
+- **Behaviour:** Shorty's 77 pass (60 states each) and Comet's 4 (150 states each). The retail executable installs and runs the stage first, so states are
   variations of a real scene, not captured play.
-- **Byte-exact:** see `byte_match.csv` and the progress table.
+- **Byte-exact:** 74 of 81 (`byte_match.csv`). `PROGRESS.md` lists the open seven and the source patterns.
 - **Ledger:** `retail_ledger.csv`.
 - **Not in C / not counted:** the camera routine (BAG2CE's `shorty_camera_retail.c` has no proof unit), the other
   stages' readable files (no retail proof), and `robo_z_gold/`, older work with its own evidence and README.

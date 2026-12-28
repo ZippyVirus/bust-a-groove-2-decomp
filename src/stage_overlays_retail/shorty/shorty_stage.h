@@ -15,6 +15,21 @@ typedef struct { s32 vx, vy, vz, pad; } VECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;            /* PsyQ, 0x20 bytes */
 typedef struct { s16 x, y, w, h; } RECT;
 
+/* a TIM table row (0x30 bytes), as in main_executable_retail/tim_table_load.c */
+typedef struct {
+    char *name;
+    s16 compressed;             /* +0x04 */
+    s16 clut_x, clut_y;         /* +0x06 */
+    s16 pixel_x, pixel_y;       /* +0x0A */
+    u8 u, v;                    /* +0x0E texture-page origin */
+    s16 w, h;                   /* +0x10 */
+    u16 clut, tpage;            /* +0x14 */
+    void *clut_data, *pixel_data;
+    RECT clut_rect, pixel_rect; /* +0x20, +0x28 where the blocks went in VRAM */
+} TimSprite;
+
+typedef struct { s16 u, v, w, h; } ShortyRect;      /* a sprite rectangle inside a sheet */
+
 /* PsyQ POLY_FT4 (0x28 bytes) */
 typedef struct {
     u32 tag;
@@ -24,6 +39,36 @@ typedef struct {
     s16 x2, y2; u8 u2, v2; u16 pad1;
     s16 x3, y3; u8 u3, v3; u16 pad2;
 } POLY_FT4;
+
+typedef struct {
+    SVECTOR pt[2][32];          /* +0x000 the two rows */
+    s16 shade[2][32];           /* +0x200 */
+    s16 phase[32];              /* +0x280 */
+} ShortyTrail;
+extern ShortyTrail g_ShortyTrail;       /* 801E4AD4 the floor trail */
+
+typedef struct {                /* 801E4F34, 0x60 bytes: a hinged two-quad panel */
+    SVECTOR pos;                /* +0x00 */
+    SVECTOR upper[2];           /* +0x08 the swinging pair */
+    SVECTOR lower[4];           /* +0x18 (lower[0].vy is the hinge height) */
+    SVECTOR rot;                /* +0x38 */
+    SVECTOR swing;              /* +0x40 */
+    VECTOR scale;               /* +0x48 */
+    s16 phase;                  /* +0x58 */
+    u8 pad5a[6];
+} ShortyPanel;
+extern ShortyPanel g_ShortyPanels[14];  /* 801E4F34 */
+
+typedef struct {                /* 801E4394, a sprite of the flock, 0x38 bytes */
+    POLY_FT4 *prim;             /* +0x00 this frame's packet (read by the next sprite) */
+    SVECTOR base;               /* +0x04 start position */
+    SVECTOR pos;                /* +0x0C */
+    SVECTOR vel;                /* +0x14 */
+    VECTOR scale;               /* +0x1C */
+    SVECTOR rot;                /* +0x2C (vx is the y rotation) */
+    s16 timer;                  /* +0x34 delay before the flight */
+    s16 state;                  /* +0x36 */
+} ShortySprite;
 
 /* A stage model node (0xB0 bytes; Stage_BuildModel 80031740 builds the array at StageRecord.node). */
 typedef struct {
@@ -79,25 +124,28 @@ extern s32 g_CameraRoll;                    /* 8005E560 */
 extern u8 g_CameraDistQuarter;              /* 8005E4C4 */
 extern s32 g_StageObjectsReset;             /* 8005E6B4 (set 1 by Stage_ResetObjects and by the tunnel) */
 extern MATRIX g_IdentityMatrix;             /* 80052000 */
-extern u8 g_TexFloor[];                     /* 80055244: the stage TIM table rows the overlay textures from */
-extern u8 g_Tex55274[];                     /* 80055274 */
-extern u8 g_TexPage55FDA[];                 /* 80055FCC (+0x0E/+0x0F u/v, +0x16 tpage; shared effect sheet) */
-extern u16 g_Clut56070;                     /* 80056070 */
+extern TimSprite g_StageSheets[];           /* 80055244 the stage's texture sheets (TIM table rows) */
+extern TimSprite g_EffectSheets[];          /* 80055FCC the shared effect sheets */
 
 extern u8 g_StageEventCueChanged;           /* 8005FB64 */
 extern s8 g_StageEventCue;                  /* 8005FB46 */
-extern u8 g_StageEventShotType;             /* 8005FBA0 */
+extern u8 g_StageEventShotType;             /* 8005FBA8 */
 extern u8 g_StageEventShotSlot;             /* 8005FBA1 */
 extern s16 g_StageEventShotLen;             /* 8005FBAA */
-extern s16 g_StageLookTarget[3];            /* 8005FBE0 */
-extern s16 g_StageLookTargetOn;             /* 8005FBE6 */
+typedef struct { s16 x, y, z, on; } StageLook;
+extern StageLook g_StageLookTarget;         /* 8005FBE0, "on" is 8005FBE6 */
 extern s16 g_8005FB6E;                      /* 8005FB6E */
 extern u8 g_StageRigOff;                    /* 8005FC14 */
+
+/* sprite rectangles of this overlay (data) */
+extern ShortyRect g_ShortyFxRects[];        /* 801E4004 */
+extern ShortyRect g_ShortyRects[];          /* 801E4084 */
 
 /* ---- executable: routines ---------------------------------------------------------------------------------- */
 MATRIX *Node_RotMatrix(SVECTOR *r, MATRIX *m);                    /* 8001EEF8 */
 MATRIX *RotMatrixX(s32 r, MATRIX *m);                             /* 80046AEC */
 MATRIX *RotMatrixY(s32 r, MATRIX *m);                             /* 80046C8C */
+MATRIX *RotMatrixZ(s32 r, MATRIX *m);                             /* 80046E2C */
 MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);                        /* 80045E0C */
 VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *r);           /* 8004588C */
 MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *r);              /* 8004572C */
@@ -123,18 +171,31 @@ void Light_Update(void);                                          /* 80022D48 */
 void Light_SetStageLights(void *colours, void *matrices, void *params);   /* 80023504 */
 void Stage_SetRigMatrix(MATRIX *m);                               /* 8002F0BC */
 void Side_SetBaseMatrix(s32 side, MATRIX *m);                     /* 8002B63C */
-void Sprite3D_DrawFT4(u32 r, u32 g, u32 b, SVECTOR *pos, /* 8002DDE4 */
-                      u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage, s32 scale, s32 semi, u32 *ot);
-void Sprite3D_DrawFT4Cam(u32 r, u32 g, u32 b, SVECTOR *pos, /* 8002DB48 */
-                         u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage, s32 scale, s32 semi, u32 *ot);
-void Sprite3D_DrawFT4Base(u32 r, u32 g, u32 b, SVECTOR *pos, /* 8002E2E4 */
-                          u32 u, u32 v, u32 clut, s32 w, s32 h, u32 tpage, s32 scale, s32 semi, u32 *ot);
+void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002DDE4 */
+     u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage, s32 scale, s32 semi, u32 *ot);
+void Sprite3D_DrawFT4Cam(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002DB48 */
+     u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage, s32 scale, s32 semi, u32 *ot);
+void Sprite3D_DrawFT4Base(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E2E4 */
+     u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage, s32 scale, s32 semi, u32 *ot);
 
-/* addPrim: link packet p in front of the ordering-table entry *slot (24-bit pointers, PsyQ's macro) */
-static inline void ot_link(u32 *slot, void *p)
-{
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*slot & 0x00FFFFFF);
-    *slot = (*slot & 0xFF000000) | ((u32)p & 0x00FFFFFF);
-}
+/* Set a vector through a pointer of its own: retail forms the vector's address once and stores y and z through it. */
+#define VEC_SET(type, vec, x, y, z) { type *vec_ = (vec); vec_->vx = (x); vec_->vy = (y); vec_->vz = (z); }
+
+#define setVector(v, _x, _y, _z) (v)->vx = _x, (v)->vy = _y, (v)->vz = _z      /* PsyQ libgte.h */
+
+/* angles are 4096 to the turn; the table holds a sine period and a quarter */
+#define SIN(a) g_SinTable[(a) & 0xFFF]
+#define COS(a) g_SinTable[((a) & 0xFFF) + 0x400]
+
+/* take the next packet from the allocator: a post-increment through a pointer to the packet type */
+#define NEXT_PRIM(type) ((*(type **)&g_PrimNext)++)
+
+/* PsyQ libgpu.h: link packet p in front of the ordering-table entry *ot. The 24-bit addresses are bit fields, which
+ * decides the order of the masks in the machine code. */
+typedef struct { u32 addr : 24, len : 8; } P_TAG;
+#define setaddr(p, a) (((P_TAG *)(p))->addr = (u32)(a))
+#define getaddr(p) ((u32)((P_TAG *)(p))->addr)
+#define addPrim(ot, p) (setaddr(p, getaddr(ot)), setaddr(ot, p))
+#define ot_link(ot, p) addPrim(ot, p)
 
 #endif

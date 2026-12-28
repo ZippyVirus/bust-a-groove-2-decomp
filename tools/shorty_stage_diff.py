@@ -10,7 +10,8 @@ registers and the ordered hardware calls (Sfx_Play, MoveImage with its RECT, ran
 compiled on its own, so a routine's calls into routines of another file reach the retail bytes: every routine is
 compared with retail around it.
 
-    python tools/shorty_stage_diff.py            (BAG2_STAGE_STATES=n states per unit, default 60)
+    python tools/shorty_stage_diff.py            (BAG2_STAGE_STATES=n states per unit, default 60;
+                                                  BAG2_STAGE_SLICE=k/n runs every n-th state from k, for n processes)
 """
 import atexit
 import os
@@ -27,6 +28,7 @@ import stage_decomp_harness as H  # noqa: E402
 
 SRC = H.ROOT / 'src/stage_overlays_retail/shorty'
 STATES = int(os.environ.get('BAG2_STAGE_STATES', '60'))
+SLICE, SLICES = map(int, os.environ.get('BAG2_STAGE_SLICE', '0/1').split('/'))
 WORK = Path(tempfile.mkdtemp(prefix='shorty_stage_'))
 atexit.register(shutil.rmtree, WORK, True)
 
@@ -85,6 +87,13 @@ def common(rng, ram):
     w8(ram, SKY_ON, rng.choice([0, 1, 1]))
     w8(ram, TUNNEL, rng.choice([0, 0, 1, 2]))
     w16(ram, PLATFORM + 0x10, rng.randrange(18))      # 0..17: ShortyMover_Step wraps at 18 (beyond: stale stack)
+    # the TIM upload is a stub, which leaves the sheet rows zero: give u, v, w, h, CLUT, page and rectangles values
+    for table, rows in ((0x80055244, 9), (0x80055FCC, 4)):
+        for a in range(table, table + rows * 0x30, 0x30):
+            for o in (0x0E, 0x0F):
+                w8(ram, a + o, rng.randrange(256))
+            for o in (*range(0x10, 0x18, 2), *range(0x20, 0x30, 2)):
+                w16(ram, a + o, rng.randrange(0x400))
 
 
 def s16(ram, a):
@@ -115,9 +124,11 @@ def look_at(rng, ram, gte, target):
 
 class Unit:
     def __init__(self, name, entry, src, mutate=None, args=None, states=None, ret=0, stubs=None, target=None,
-                 draws=False, rets=None, clear_stack=False):
+                 draws=False, rets=None, clear_stack=False, s8_arg0=False):
         self.rets = rets or {}
         self.clear_stack = clear_stack      # zero the stack first: the routine reads stack it never wrote
+        # first parameter is an s8: retail narrows it itself, the modern compiler expects its caller to have done so
+        self.s8_arg0 = s8_arg0
         self.name, self.entry, self.src, self.ret = name, entry, src, ret
         self.stubs = {**H.FRAME_STUBS, **(stubs or {})}
         self.target, self.draws = target, draws    # target(ram) -> a world point to aim the camera at
@@ -158,13 +169,16 @@ def run_unit(u, seed=20261209):
             gte = look_at(rng, ram, gte, [c + rng.randrange(-300, 300) for c in p])
         args = u.args(rng, ram)
         rseed = rng.randrange(1 << 30)
+        if i % SLICES != SLICE:             # another process runs it; every random draw is made above
+            continue
         if u.clear_stack:
             lo = H.STACK[0] & 0x1FFFFF
             ram[lo:lo + (H.STACK[1] - H.STACK[0])] = bytes(H.STACK[1] - H.STACK[0])
         x = ref.run(bytes(ram), u.entry, args, gte=gte, rets={'rand': H.RandSeq(rseed), **u.rets})
         cram = bytearray(ram)
         cram[H.BLOB & 0x1FFFFF:(H.BLOB & 0x1FFFFF) + len(blob)] = blob
-        y = cm.run(bytes(cram), syms[u.name], args, gte=gte, rets={'rand': H.RandSeq(rseed), **u.rets})
+        cargs = ((args[0] + 0x80 & 0xFF) - 0x80, *args[1:]) if u.s8_arg0 else args
+        y = cm.run(bytes(cram), syms[u.name], cargs, gte=gte, rets={'rand': H.RandSeq(rseed), **u.rets})
         problem = H.compare(x, y, mask, u.ret)
         if problem:
             return f'{u.name} {u.entry:08X} state {i}: {problem}'
@@ -199,6 +213,8 @@ def cam(rng, ram):
     w8(ram, 0x8005FB64, rng.choice([0, 1, 1, 2]))
     w8(ram, 0x8005FB46, rng.choice([0, 1, 2, 3, 0xFF]))
     w16(ram, 0x8005FBE6, rng.choice([0, 1, 2]))
+    for a in (0x8005FBA8, 0x8005FBA1, 0x8005FB6E, 0x8005FC14, 0x8005FC93, 0x8005FCA0, 0x8005FBC4):
+        w8(ram, a, rng.randrange(1, 256))       # targets of the cue's writes: a store to a wrong address must show
     for k in range(3):
         w16(ram, LIFT + 2 * k, rng.randrange(-3000, 3000))
 
@@ -220,13 +236,14 @@ UNITS = [
     Unit('ShortyStage_StepDispatcher', 0x801DB430, CORE, m_dispatch, states=max(10, STATES // 2),
          target=pos_at(PLATFORM), draws=True),
     Unit('ShortyStage_SetupNodes', 0x801DB8F4, CORE),
-    Unit('ShortyStage_SetNodeFlags', 0x801E0A7C, CORE, args=lambda rng, ram: (rng.choice([0, 1, 2, 0x100, 0x101]),)),
+    Unit('ShortyStage_SetNodeFlags', 0x801E0A7C, CORE, args=lambda rng, ram: (rng.choice([0, 1, 2, 0x100, 0x101]),),
+         s8_arg0=True),
     Unit('ShortyStage_SetLightPreset', 0x801E0F74, CORE,
-         args=lambda rng, ram: (rng.choice([0, 1, 2, 3, 0x102]), rng.choice([1, 5, 6, 30]))),
+         args=lambda rng, ram: (rng.choice([0, 1, 2, 3, 0x102]), rng.choice([1, 5, 6, 30])), s8_arg0=True),
     Unit('ShortyStage_ScrollTextures', 0x801E0D70, CORE,
          lambda rng, ram: (w16(ram, 0x801E4380, rng.randrange(8)), w16(ram, 0x801E437E, rng.randrange(-2, 16)),
                            w8(ram, 0x801E4382, rng.choice([0, 1]))),
-         args=lambda rng, ram: (rng.choice([0, 1, 0x100]),)),
+         args=lambda rng, ram: (rng.choice([0, 1, 0x100]),), s8_arg0=True),
     Unit('Shorty_StageEventCamera', 0x801E24C4, CORE, cam),
     Unit('Shorty_RigInverse', 0x801E26F4, CORE, args=lambda rng, ram: (0x801D0000,)),
     Unit('Shorty_ToRigSpace', 0x801E2770, CORE,
@@ -627,9 +644,9 @@ UNITS += [
 MUTANTS = [
     ('shorty_stage_core.c', 'g_ShortyAnimDelay = 0x28A;', 'g_ShortyAnimDelay = 0x28B;', 'ShortyStage_Setup'),
     ('shorty_stage_movers.c', 'm->turn = (d << 27) >> 27;', 'm->turn = (d << 26) >> 26;', 'ShortyMover_Step'),
-    ('shorty_stage_panels.c', '#define BILLBOARD_X(n) (((n) << 5) / 5)', '#define BILLBOARD_X(n) (((n) << 5) / 4)',
+    ('shorty_stage_panels.c', 'ax = ax * 32 / 5 / otz;', 'ax = ax * 32 / 4 / otz;',
      'ShortyBillboard_Rolled'),
-    ('shorty_stage_fx.c', 'ot_link(g_OrderingTable + depth, p);', 'ot_link(g_OrderingTable + depth + 1, p);',
+    ('shorty_stage_fx.c', 'addPrim(&g_OrderingTable[otz], p);', 'addPrim(&g_OrderingTable[otz + 1], p);',
      'ShortyStrip_DrawWorld'),
 ]
 
