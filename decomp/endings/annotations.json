@@ -1,6 +1,146 @@
 {
   "schema": 1,
   "about": "Retail routines of the USA endings overlay.",
+  "globals": [
+    {
+      "address": "8009980C",
+      "name": "g_CreditShots",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Shots of the staff roll, 8 bytes each: path, play, bars, follow, wide. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "800998FC",
+      "name": "g_EndingFadeMode",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Blend mode of the fade rectangle drawn from g_EndingFade. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "80099A98",
+      "name": "g_DisplayPictures0",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Picture table for display records of kind 0. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "80099A9C",
+      "name": "g_DisplayPictures4",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Picture table for display records of kind 4. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "80099AA0",
+      "name": "g_DisplayPictures2",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Picture table for display records of kind 2. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "80099AA4",
+      "name": "g_DisplayPictures3",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Picture table for display records of kind 3. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "8009A17C",
+      "name": "g_WinnerLift",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-30-UPDATE: s16 by winner: height added to the camera target. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "8009A1A0",
+      "name": "g_Subtitles",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: By winner: the subtitle lists (pieces, count) that display records index. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "8009A1E8",
+      "name": "g_DancerSlots",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: {side, companion} of the three dancers: winner, host, the companion of the winner. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9D68",
+      "name": "g_EffectRead",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: s32[3]: read place in the 16-entry dance queue g_EndingEffectRing, by dancer. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9D78",
+      "name": "g_EffectWrite",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: s32[3]: write place in the same queue. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "8009A338",
+      "name": "g_StoryEffects",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-EFFECTS: Requests of a story ending's one-off effects, set by the winner's event handler (g_EndingHandler) and read by the winner's per-frame routine; 80090980 clears it. +3 = the object that falls on the host (event 1, sound 0x220B or 0x5C00/01; all ten story winners), +1 and +4 = effects of the winner's own; +0xA = their frame counter; from +0x20 on 16 effect records of 0x74 bytes. The routine clears a request when its effect is over (e.g. 80091514, 80091824). Read in Ghidra for winners 0-5 and 7-10."
+    },
+    {
+      "address": "801C9D88",
+      "name": "g_MusicScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next record of the music list {time, track}; track 31 is the staff roll. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9D90",
+      "name": "g_VibrationScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next record of the vibration list {time, on}. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9D94",
+      "name": "g_CameraScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next record of the camera list {time, source, path, target, flags, length}. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9D98",
+      "name": "g_DisplayScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next record of the pictures and subtitles {time, x, y, kind, index, blend, length}. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9DA8",
+      "name": "g_DisplaySlots",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: The 16 pictures on screen, each with its end time. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9E68",
+      "name": "g_DisplayPictures1",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Picture table for display records of kind 1 (loaded with the bank). Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9E6C",
+      "name": "g_EffectScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next record of the dance list; records go into the queue of their dancer. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9E74",
+      "name": "g_SoundScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next record of the sound list. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9E84",
+      "name": "g_CastScript",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Dance phrases of the staff roll {clip, first bar, bars}; bar -1 ends the list. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9E88",
+      "name": "g_CreditShotCue",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Next {shot, bar} of the camera plan that Ending_PlanCreditShots writes. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    },
+    {
+      "address": "801C9E98",
+      "name": "g_EndingFadeStep",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-UPDATE: Added to g_EndingFade for every vsync. Rebuilt in Ending_Update (src/endings_retail/ending_update.c, functional)."
+    }
+  ],
   "externals": [
     {
       "address": "80091980",
