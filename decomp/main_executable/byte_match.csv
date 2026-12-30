@@ -155,6 +155,12 @@ Pose_SampleMatrices,260,260,65,65,yes
 Prim_DrawTexturedQuad,500,500,125,125,yes
 Prim_FillRect,304,304,76,76,yes
 RotMatrixZYX,320,388,4,97,no
+Scene_AllocStageWork,268,268,65,67,no
+Scene_BuildP1,628,632,10,158,no
+Scene_BuildP2,648,652,18,163,no
+Scene_ClearMissingSide,212,212,33,53,no
+Scene_InstallP2Overlay,496,496,81,124,no
+Scene_InstallShared,248,244,2,62,no
 Scene_LoadStep,7332,5384,12,1833,no
 Sfx_Play,172,172,43,43,yes
 Sfx_PlayInSlot,480,480,120,120,yes
@@ -182,6 +188,7 @@ Sprite_DrawMirrored,412,412,103,103,yes
 Stage_BuildModel,1244,1268,20,317,no
 Stage_DrawNode,328,328,82,82,yes
 Stage_DrawNodeList,132,132,33,33,yes
+Stage_Install,700,708,65,177,no
 Tile_AddRect,284,284,71,71,yes
 TimTable_DecompressUpload,68,68,17,17,yes
 TimTable_LoadCore,844,844,211,211,yes

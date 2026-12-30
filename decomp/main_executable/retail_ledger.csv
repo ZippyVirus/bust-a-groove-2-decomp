@@ -142,6 +142,13 @@ function,80031740,Stage_BuildModel,1244,C,synthetic
 function,80031E70,Match_ReplayReset,1036,C,synthetic
 function,8003227C,SharedArchive_LoadEntry8,224,C,synthetic
 function,8003235C,CampaignMap_Load,428,C,synthetic
+function,80032508,Scene_InstallP2Overlay,496,C,synthetic
+function,800326F8,Stage_Install,700,C,synthetic
+function,800329B4,Scene_AllocStageWork,268,C,synthetic
+function,80032AC0,Scene_BuildP1,628,C,synthetic
+function,80032D34,Scene_BuildP2,648,C,synthetic
+function,80032FBC,Scene_InstallShared,248,C,synthetic
+function,800330B4,Scene_ClearMissingSide,212,C,synthetic
 function,80033188,Sprite_DrawMirrored,412,C,synthetic
 function,80033324,Scene_LoadStep,7332,C,synthetic
 function,80035554,Pad_ReadPressedCheckConnected,248,C,synthetic

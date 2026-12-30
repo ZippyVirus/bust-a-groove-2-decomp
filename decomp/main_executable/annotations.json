@@ -861,6 +861,48 @@
       "evidence": "Called by Scene_LoadStep sub-step 1 (80034014). Behaviour equal to retail: tools/main_exe_diff.py unit CampaignMap_Load."
     },
     {
+      "address": "80032508",
+      "name": "Scene_InstallP2Overlay",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-30: P2's first archive row: overlay to 801D3B64, pictures to the VRAM positions of 8005655C, first sound group parked at the end of P2's package window (8008A314 + 0x7729C - size), second behind P1's (8008A2F4). src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
+      "address": "800326F8",
+      "name": "Stage_Install",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-30: The stage row: overlay to 801DB1B8, sound groups, the two name calls, pictures, stage object at the arena base. src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
+      "address": "800329B4",
+      "name": "Scene_AllocStageWork",
+      "confidence": "Likely",
+      "evidence": "2026-12-30: Marks the CPU-played side (actor +7) by game type and takes the stage work memory at g_ArenaEnd. src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
+      "address": "80032AC0",
+      "name": "Scene_BuildP1",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-30: P1's actor is built at 8008A310 + row size, rounded up to a word; 80060E40 = its end. src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
+      "address": "80032D34",
+      "name": "Scene_BuildP2",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-30: The same at 8008A314 for P2 after opening the parked sound group; 80060E44 = its end. src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
+      "address": "80032FBC",
+      "name": "Scene_InstallShared",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-30: Shared row of a one-dancer scene: practice sound group, else pictures at the missing side positions. src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
+      "address": "800330B4",
+      "name": "Scene_ClearMissingSide",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-30: Empty actor (0x1728 bytes, id 0xFF) at the missing side package address. src/main_executable_retail/scene_install.c, 300 randomized states equal to retail (tools/main_exe_diff.py)."
+    },
+    {
       "address": "80033188",
       "name": "Sprite_DrawMirrored",
       "confidence": "Confirmed",
