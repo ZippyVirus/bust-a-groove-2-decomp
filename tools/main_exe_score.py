@@ -26,7 +26,8 @@ EXE_BASE = 0x80010000
 # retail address of the jump table a source emits: the code that loads it can only match if it is there
 RODATA = {'actor_core': 0x80010198, 'archive_load': 0x800102B4, 'burst_fade': 0x80010290, 'hit_effects': 0x80010248,
           'scene_load_step': 0x80010DA0, 'shorty_stage_core': 0x801DB1BC, 'tv_studio_stage': 0x801DB228,
-          'ending_credits_camera': 0x8008F7E4, 'ending_director_command': 0x8008F72C}
+          'ending_credits_camera': 0x8008F7E4, 'ending_director_command': 0x8008F72C,
+          'ending_update': 0x8008F794}
 
 
 def run(tool, *args):
