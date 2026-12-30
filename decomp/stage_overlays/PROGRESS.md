@@ -1,6 +1,6 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 74 of 82 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 86 of 94 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |

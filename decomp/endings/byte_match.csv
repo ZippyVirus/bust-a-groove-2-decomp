@@ -1,7 +1,8 @@
 name,retail_size,built_size,matching_words,total_words,exact
+Ending_DirectorCommand,708,708,177,177,yes
 Ending_ExitToTitle,140,140,35,35,yes
 Ending_Init,828,828,207,207,yes
 Ending_PickShot,204,204,51,51,yes
-Ending_PlanCreditShots,1248,1248,304,312,no
+Ending_PlanCreditShots,1248,1248,312,312,yes
 Ending_RunOutro,80,80,20,20,yes
 Ending_ShufflePool,184,184,46,46,yes

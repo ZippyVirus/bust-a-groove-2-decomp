@@ -825,7 +825,73 @@
           "entry": "801E0EC8",
           "name": "Stage12_CreditsUpdate",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-30-CREDITS: Every frame of the credits. State 801E9518: 0 counts 801E9514 by vsyncs to 0x24A0, 1 waits 0x1E0 vsyncs, 2 counts on to 0x25CC, 3 stays; every state draws Stage12_DrawCredits(801E85D8, 0x44, 240 - time / 2). Read in Ghidra; not in C here."
+          "evidence": "RETAIL-2026-12-29-STUDIO: Per frame of the credit roll: counts the time, holds, fades and calls Stage12_DrawCredits. Called only by the ending program (8009415C), never by the stage itself. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DD8E0",
+          "name": "Studio_Command",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: 13 commands through the table at 801DB228: 0 / 1 crane up / back, 2-4 audience pose, 5 lamps off, 6 / 7 / 8 light cone 1 / 2 / off, 9 bright studio, 10 dark in 60 frames, 11 light show in one of three colours, 12 dark at once. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DDBE8",
+          "name": "Studio_SetLight",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Hands one light preset and three blend times to the executable's light blend. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DDDD4",
+          "name": "Studio_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: g_StageUpdate[12]: runs the light blend and nothing else. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DDDF4",
+          "name": "Studio_PreDraw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: g_StagePreDraw[12]: empty. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DDDFC",
+          "name": "Studio_PostDraw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: g_StagePostDraw[12]: in show mode changes the light every 8 beats from the match's own beat counters (8005FBDA, 8005FBCC, 8005FBF6), then draws lamps, audience and light cones. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DDFF0",
+          "name": "Studio_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: g_StageInit[12]: stage lights, set nodes, audience and lamp state. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DE1B4",
+          "name": "Studio_ResetState",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Clears the studio's state record at 801E8EB4. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DE878",
+          "name": "Studio_StepCrane",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Raises one node of the set by 0x10 a frame, 0x400 in all. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DE940",
+          "name": "Studio_ResetAudience",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Puts the audience back into its first pose. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801E0860",
+          "name": "Studio_SetPalette",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Chooses the palette row of the studio's sprites. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801E0EAC",
+          "name": "Stage12_CreditsReset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Clears the credit roll's time, phase and hold (801E9514, 801E9518, 801E951C). Called only by the ending program (80092264). src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
         }
       ]
     }

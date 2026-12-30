@@ -19,6 +19,30 @@
       "name": "Ending_ExitToTitle",
       "confidence": "Confirmed",
       "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py endings."
+    },
+    {
+      "address": "8009218C",
+      "name": "Ending_DirectorCommand",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-29-STUDIO: Director record kind 3: 26 commands through the table at 8008F72C (sound banks, credit roll on, fades, hide a dancer, +38 of an actor controller, host scale, music fade, start of the end). src/endings_retail/ending_director_command.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+    },
+    {
+      "address": "80094328",
+      "name": "Ending_PlanCreditShots",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-29-STUDIO: Chooses every camera shot of the credit roll before it starts: eight shuffled pools and a fixed row of bytes (another row for Pander) become the plan at 801C98A8, {s16 shot, s16 bar}, ended by shot 19 at bar 84 and -1. src/endings_retail/ending_credits_camera.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+    },
+    {
+      "address": "80094808",
+      "name": "Ending_PickShot",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-29-STUDIO: The next shot of a pool that has another path than the last one, is not a second wide view in a row, and is not path 19 for Pander. src/endings_retail/ending_credits_camera.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+    },
+    {
+      "address": "800948D4",
+      "name": "Ending_ShufflePool",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-29-STUDIO: Swaps entry i with entry rand() % i, from the last entry down. src/endings_retail/ending_credits_camera.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
     }
   ]
 }

@@ -80,9 +80,9 @@ void Ending_PlanCreditShots(void)                                       /* 80094
         }
         cue->shot = shot;
         cue->bar = bar;
-        cue++;
         bar += g_CreditShots[shot].bars;
         last = &g_CreditShots[shot];
+        cue++;
     }
     cue->shot = 19;
     cue->bar = 84;
