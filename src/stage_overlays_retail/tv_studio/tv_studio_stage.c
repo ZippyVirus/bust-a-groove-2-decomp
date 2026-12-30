@@ -13,8 +13,8 @@
  *   801DE878  Studio_StepCrane     raise one node of the set by 0x10 a frame, 0x400 in all
  *   801DE940  Studio_ResetAudience
  *   801E0860  Studio_SetPalette    copy one of the palette rows under the set's texture
- *   801E0EAC  Studio_CreditsReset
- *   801E0EC8  Studio_CreditsUpdate
+ *   801E0EAC  Stage12_CreditsReset
+ *   801E0EC8  Stage12_CreditsUpdate
  *
  * The two credits routines are not called from here: only the ending program (BUST2.BIN entry 3) calls them, at 80092264
  * and 8009415C. The studio on its own has no credits.
@@ -344,14 +344,14 @@ void Studio_SetPalette(s16 row)                                         /* 801E0
     MoveImage(&r, set->clutX, set->clutY + 3);
 }
 
-void Studio_CreditsReset(void)                                          /* 801E0EAC */
+void Stage12_CreditsReset(void)                                          /* 801E0EAC */
 {
     g_CreditsTime = 0;
     g_CreditsPhase = 0;
     g_CreditsHold = 0;
 }
 
-void Studio_CreditsUpdate(void)                                         /* 801E0EC8 */
+void Stage12_CreditsUpdate(void)                                         /* 801E0EC8 */
 {
     switch (g_CreditsPhase) {
     case 0:                                             /* roll up to PRESENTED BY and the logo */

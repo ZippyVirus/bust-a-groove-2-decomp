@@ -81,3 +81,15 @@ function,801E0744,CometBillboard_Turned,928,C,synthetic
 function,801E28A0,CometBillboard_TurnedCam,956,C,synthetic
 function,801E2D68,CometBillboard_BaseH,640,C,synthetic
 function,801E08C4,Stage12_DrawCredits,1512,C,synthetic
+function,801DD8E0,Studio_Command,776,C,synthetic
+function,801DDBE8,Studio_SetLight,492,C,synthetic
+function,801DDDD4,Studio_Update,32,C,synthetic
+function,801DDDF4,Studio_PreDraw,8,C,synthetic
+function,801DDDFC,Studio_PostDraw,500,C,synthetic
+function,801DDFF0,Studio_Init,452,C,synthetic
+function,801DE1B4,Studio_ResetState,240,C,synthetic
+function,801DE878,Studio_StepCrane,200,C,synthetic
+function,801DE940,Studio_ResetAudience,48,C,synthetic
+function,801E0860,Studio_SetPalette,100,C,synthetic
+function,801E0EAC,Stage12_CreditsReset,28,C,synthetic
+function,801E0EC8,Stage12_CreditsUpdate,268,C,synthetic

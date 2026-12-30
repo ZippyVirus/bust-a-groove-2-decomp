@@ -79,5 +79,17 @@ ShortyTex_Scroll4,576,576,144,144,yes
 Shorty_RigInverse,124,124,31,31,yes
 Shorty_StageEventCamera,560,560,140,140,yes
 Shorty_ToRigSpace,96,96,24,24,yes
+Stage12_CreditsReset,28,28,7,7,yes
+Stage12_CreditsUpdate,268,268,67,67,yes
 Stage12_DrawCredits,1512,1060,2,378,no
 Stepper,344,344,86,86,yes
+Studio_Command,776,776,194,194,yes
+Studio_Init,452,452,113,113,yes
+Studio_PostDraw,500,500,125,125,yes
+Studio_PreDraw,8,8,2,2,yes
+Studio_ResetAudience,48,48,12,12,yes
+Studio_ResetState,240,240,60,60,yes
+Studio_SetLight,492,492,123,123,yes
+Studio_SetPalette,100,100,25,25,yes
+Studio_StepCrane,200,200,50,50,yes
+Studio_Update,32,32,8,8,yes
