@@ -1,6 +1,6 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 74 of 81 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 74 of 82 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Byte match: 74 of 81 functions (`byte_match.csv`, `python tools/overlay_score.py
 | `ShortyFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, hand-written assembly in retail (`$t` registers, a wait loop on `$at`). |
 | `ShortyFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, hand-written assembly like `LightRow`. |
 | `ShortyStage_Update` | 40 differing rows, 8 bytes longer | Retail copies a rotation as five words through `$t0`-`$t3`, an assembler macro. The source here stays plain C. |
+| `Stage12_DrawCredits` | 2 of 378 words, 452 bytes shorter | Written for behaviour only; no attempt at identical bytes has been made yet. |
 
 ## How C becomes these bytes
 

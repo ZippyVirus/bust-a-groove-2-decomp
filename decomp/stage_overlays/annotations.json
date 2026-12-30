@@ -78,6 +78,34 @@
       "name": "g_SceneryLines",
       "confidence": "Confirmed",
       "evidence": "RETAIL-2026-12-22-SCENERY: 42 records of 0x20 bytes."
+    },
+    {
+      "address": "801DB260",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_CreditText",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-CREDITS: The text of the lines, last line first, to 801DBF5C; behind it the 47-entry jump table of the pair spacing switch."
+    },
+    {
+      "address": "801E83F8",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_CreditGlyphs",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-CREDITS: 96 font cells (0x20..0x7F): u, v, w, h, kern."
+    },
+    {
+      "address": "801E85D8",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_CreditLines",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-CREDITS: 187 lines of 12 bytes (x, y, palette row, text) and an end record."
+    },
+    {
+      "address": "801E8EA8",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_CreditPictures",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-12-30-CREDITS: dx, dy, blend of character 0xB1, the ENIX logo."
     }
   ],
   "sections": [
@@ -780,6 +808,24 @@
           "name": "CometBillboard_BaseH",
           "confidence": "Confirmed",
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        }
+      ]
+    },
+    {
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "program": "BUST2.BIN entry 245 item 0, loaded at 801DB1B8",
+      "functions": [
+        {
+          "entry": "801E08C4",
+          "name": "Stage12_DrawCredits",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters (src/stage_overlays_retail/tv_studio/tv_studio_credits.c, run against the retail bytes by tools/tv_studio_credits_diff.py). Functional equivalence; no byte match."
+        },
+        {
+          "entry": "801E0EC8",
+          "name": "Stage12_CreditsUpdate",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-30-CREDITS: Every frame of the credits. State 801E9518: 0 counts 801E9514 by vsyncs to 0x24A0, 1 waits 0x1E0 vsyncs, 2 counts on to 0x25CC, 3 stays; every state draws Stage12_DrawCredits(801E85D8, 0x44, 240 - time / 2). Read in Ghidra; not in C here."
         }
       ]
     }

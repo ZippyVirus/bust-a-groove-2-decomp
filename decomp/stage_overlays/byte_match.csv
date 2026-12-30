@@ -79,4 +79,5 @@ ShortyTex_Scroll4,576,576,144,144,yes
 Shorty_RigInverse,124,124,31,31,yes
 Shorty_StageEventCamera,560,560,140,140,yes
 Shorty_ToRigSpace,96,96,24,24,yes
+Stage12_DrawCredits,1512,1060,2,378,no
 Stepper,344,344,86,86,yes

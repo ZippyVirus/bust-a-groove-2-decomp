@@ -5,7 +5,7 @@ Writes decomp/<component>/byte_match.csv; a source CC1PSX does not compile is re
     python tools/overlay_score.py character_select
     python tools/overlay_score.py title --sources options.c     (keeps the other sources' rows)
     python tools/overlay_score.py character_overlays            (each function at the copy its ledger row names)
-    python tools/overlay_score.py stage_overlays                (Shorty's stage and Comet's billboards)
+    python tools/overlay_score.py stage_overlays                (Shorty's stage, Comet's billboards, the credits)
 """
 import argparse
 import csv
@@ -48,7 +48,7 @@ def stage_jobs(ledger):
     """The same for the stage overlays with C here (BUST2.BIN entry, item 0, at 801DB1B8)."""
     import stage_decomp_harness as h
     jobs = []
-    for folder, entry in (('shorty', 242), ('comet', 233)):
+    for folder, entry in (('shorty', 242), ('comet', 233), ('tv_studio', 245)):
         image, code = h.ram_image(), h.dbi_code(h.resolve(h.bust(), [entry, 0]))
         image[h.STAGE_BASE & 0x1FFFFF:(h.STAGE_BASE & 0x1FFFFF) + len(code)] = code
         jobs += [(source, ledger, image, None)
