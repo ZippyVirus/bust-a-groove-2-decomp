@@ -90,6 +90,7 @@ function,801DDFF0,Studio_Init,452,C,synthetic
 function,801DE1B4,Studio_ResetState,240,C,synthetic
 function,801DE878,Studio_StepCrane,200,C,synthetic
 function,801DE940,Studio_ResetAudience,48,C,synthetic
+function,801DF470,Studio_DrawAudienceFront,1004,C,synthetic
 function,801E0860,Studio_SetPalette,100,C,synthetic
 function,801E0EAC,Stage12_CreditsReset,28,C,synthetic
 function,801E0EC8,Stage12_CreditsUpdate,268,C,synthetic

@@ -816,18 +816,6 @@
       "program": "BUST2.BIN entry 245 item 0, loaded at 801DB1B8",
       "functions": [
         {
-          "entry": "801E08C4",
-          "name": "Stage12_DrawCredits",
-          "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters (src/stage_overlays_retail/tv_studio/tv_studio_credits.c, run against the retail bytes by tools/tv_studio_credits_diff.py). Functional equivalence; no byte match."
-        },
-        {
-          "entry": "801E0EC8",
-          "name": "Stage12_CreditsUpdate",
-          "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-29-STUDIO: Per frame of the credit roll: counts the time, holds, fades and calls Stage12_DrawCredits. Called only by the ending program (8009415C), never by the stage itself. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
-        },
-        {
           "entry": "801DD8E0",
           "name": "Studio_Command",
           "confidence": "Confirmed",
@@ -882,16 +870,40 @@
           "evidence": "RETAIL-2026-12-29-STUDIO: Puts the audience back into its first pose. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
         },
         {
+          "entry": "801DECD8",
+          "name": "Studio_DrawPerson",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2026-12-30-AUDIENCE: Only the interface is confirmed, from its call at 801DF818: (u8 person, SVECTOR *at, VECTOR *scale, s32 turn, SVECTOR *body, SVECTOR *head), the last two on the stack. Its body is not rebuilt."
+        },
+        {
+          "entry": "801DF470",
+          "name": "Studio_DrawAudienceFront",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-30-AUDIENCE: The 50 people around the floor. Each stands at seat (801E8388) * (4096 / seats of the ring, 801E8324) on a ring (radius 801E831C, height 801E7D6C), body and head angles swing between two limits, the height bobs between 0xC00 and 0x1000; then one Studio_DrawPerson call (801DF818). src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
           "entry": "801E0860",
           "name": "Studio_SetPalette",
           "confidence": "Confirmed",
           "evidence": "RETAIL-2026-12-29-STUDIO: Chooses the palette row of the studio's sprites. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
         },
         {
+          "entry": "801E08C4",
+          "name": "Stage12_DrawCredits",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters (src/stage_overlays_retail/tv_studio/tv_studio_credits.c, run against the retail bytes by tools/tv_studio_credits_diff.py). Functional equivalence; no byte match."
+        },
+        {
           "entry": "801E0EAC",
           "name": "Stage12_CreditsReset",
           "confidence": "Confirmed",
           "evidence": "RETAIL-2026-12-29-STUDIO: Clears the credit roll's time, phase and hold (801E9514, 801E9518, 801E951C). Called only by the ending program (80092264). src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801E0EC8",
+          "name": "Stage12_CreditsUpdate",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2026-12-29-STUDIO: Per frame of the credit roll: counts the time, holds, fades and calls Stage12_DrawCredits. Called only by the ending program (8009415C), never by the stage itself. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
         }
       ]
     }

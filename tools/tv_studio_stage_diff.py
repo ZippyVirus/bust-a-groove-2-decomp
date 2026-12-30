@@ -1,6 +1,6 @@
 """Behaviour proof of the ending TV studio stage routines (src/stage_overlays_retail/tv_studio/tv_studio_stage.c).
 
-Each of the 12 routines runs from the untouched retail overlay (BUST2.BIN entry 245 item 0, loaded at 801DB1B8) and
+Each of the 13 routines runs from the untouched retail overlay (BUST2.BIN entry 245 item 0, loaded at 801DB1B8) and
 from the compiled C on identical random RAM states. External calls and drawing helpers are stubbed so both sides
 must make the same calls with the same arguments in the same order, keep the stack inside 801FC000..80200000, return
 the same value, and leave every RAM byte outside the stack, compiled code, and stub slots identical.
@@ -28,6 +28,7 @@ G_BEAT_FIRST = 0x8005FBCC
 G_BEAT_NOW = 0x8005FBDA
 G_BEAT_RUNNING = 0x8005FBF6
 G_FRAME_STEP = 0x8006EE8C
+G_FRAME_COUNT = 0x8006EE78
 
 G_LIGHT_TARGET_PARAM = 0x80060710
 G_LIGHT_TARGET_MATRIX = 0x80060758
@@ -69,7 +70,7 @@ STUBS = {
     0x801DEBE8: 'Studio_AudiencePose3',
     0x801DE2A4: 'Studio_DrawLamps',
     0x801DE4D0: 'Studio_DrawAudienceBack',
-    0x801DF470: 'Studio_DrawAudienceFront',
+    0x801DECD8: 'Studio_DrawPerson',
     0x801DF948: 'Studio_DrawCone',
     0x801E08C4: 'Stage12_DrawCredits',
 }
@@ -81,7 +82,7 @@ H.STUB_ARGS.update({
     'Studio_AudiencePose3': (),
     'Studio_DrawLamps': (),
     'Studio_DrawAudienceBack': (),
-    'Studio_DrawAudienceFront': (),
+    'Studio_DrawPerson': ('v', 6, 12, 'v', 6, 6),
     'Studio_DrawCone': (12, 6, 3, 'v'),
     'Stage12_DrawCredits': ('v', 'v', 'v'),
 })
@@ -96,6 +97,7 @@ ROUTINES = [
     ('Studio_ResetState', 0x801DE1B4, 0),
     ('Studio_StepCrane', 0x801DE878, 0),
     ('Studio_ResetAudience', 0x801DE940, 0),
+    ('Studio_DrawAudienceFront', 0x801DF470, 0),
     ('Studio_SetPalette', 0x801E0860, 0),
     ('Stage12_CreditsReset', 0x801E0EAC, 0),
     ('Stage12_CreditsUpdate', 0x801E0EC8, 0),
@@ -107,6 +109,9 @@ MUTANTS = [
     ('credits hold', 'if (g_CreditsHold >= 480)', 'if (g_CreditsHold >= 481)'),
     ('palette row', 'set->clutY + 3', 'set->clutY + 4'),
     ('cone size', '0x352', '0x353'),
+    ('bob limit', 'st->bob[i] >= 0x400', 'st->bob[i] > 0x400'),
+    ('person turn', '-turn - 0x400', '-turn + 0x400'),
+    ('head limit', 'st->head[i].swing.angle <= st->head[i].swing.start', 'st->head[i].swing.angle < st->head[i].swing.start - 1'),
     ('init node 42', 'g_StageObject->nodeFlags[42] = 0x80;', 'g_StageObject->nodeFlags[42] = 0x81;'),
     ('bright palette', 'Studio_SetPalette(5);', 'Studio_SetPalette(4);'),
 ]
@@ -177,6 +182,20 @@ def random_state(base, rng):
     struct.pack_into('<B3xi4h', ram, G_STUDIO & 0x1FFFFF, crane, rest,
                      rng.randrange(4), rng.randrange(2), rng.randrange(2), rng.randrange(3))
     struct.pack_into('<i', ram, CRANE_HEIGHT & 0x1FFFFF, height)
+    # The people: angles and heights close to their limits. Their own generator, seeded from the state, leaves the
+    # sequence of the other routines' states as it was.
+    people = random.Random(bytes(ram[G_STUDIO & 0x1FFFFF:(G_STUDIO & 0x1FFFFF) + STUDIO_SIZE]))
+    for i in range(50):
+        at = G_STUDIO & 0x1FFFFF
+        ram[at + 0x4E + i] = people.choice([0, 0, 1, people.randrange(256)])
+        ram[at + 0xB2 + i] = people.randrange(2)
+        struct.pack_into('<h', ram, at + 0xE4 + 2 * i, people.randint(0, 0x400) & ~0x3F)
+        struct.pack_into('<h', ram, at + 0x148 + 2 * i, people.randrange(3))
+        for swing in (0x1AC, 0x404):
+            angle = people.randint(-0x300, 0x300)
+            struct.pack_into('<6h', ram, at + swing + 12 * i, people.randrange(3), people.randrange(2), angle,
+                             people.randint(-0x40, 0x40), angle + people.randint(-0x40, 0x40), angle + people.randint(-0x40, 0x40))
+    struct.pack_into('<i', ram, G_FRAME_COUNT & 0x1FFFFF, people.getrandbits(31))
 
     struct.pack_into('<b', ram, G_STUDIO_SHOW & 0x1FFFFF, rng.randint(-1, 2))
     ram[G_BEAT_RUNNING & 0x1FFFFF] = rng.randrange(2)
@@ -246,7 +265,7 @@ def args_for(name, index, ram, rng):
 
 
 def check_one(base, blob, syms, count, quiet=False):
-    """Run all 12 routines against retail. Return a failure message string or None on full pass."""
+    """Run all 13 routines against retail. Return a failure message string or None on full pass."""
     machine = H.Machine(bytes(base), [], STUBS)
     bounds = watch_stack(machine)
     mask = mask_for(len(blob))

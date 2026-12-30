@@ -18,8 +18,8 @@ You need your own copy of the game; this repository contains no game data.
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
 | Endings | 8 reconstructed | 24,148 | 42.9% | 0.0% | 42.9% | 7 of 8 functions, 14.0% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 47 of 50 functions, 16.1% of bytes |
-| Stage overlays | 94 reconstructed | 443,012 | 9.9% | 0.0% | 9.9% | 86 of 94 functions, 8.6% of bytes |
-| Whole game | - | 1,135,144 | 26.6% | 4.0% | 21.9% | 17.6% |
+| Stage overlays | 95 reconstructed | 443,012 | 10.1% | 0.0% | 10.1% | 87 of 95 functions, 8.9% of bytes |
+| Whole game | - | 1,135,144 | 26.6% | 4.0% | 22.0% | 17.7% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the

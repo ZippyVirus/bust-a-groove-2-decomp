@@ -12,6 +12,7 @@
  *   801DE1B4  Studio_ResetState
  *   801DE878  Studio_StepCrane     raise one node of the set by 0x10 a frame, 0x400 in all
  *   801DE940  Studio_ResetAudience
+ *   801DF470  Studio_DrawAudienceFront  the 50 people around the floor: sway, bob, and one draw call each
  *   801E0860  Studio_SetPalette    copy one of the palette rows under the set's texture
  *   801E0EAC  Stage12_CreditsReset
  *   801E0EC8  Stage12_CreditsUpdate
@@ -42,6 +43,12 @@ typedef struct {                /* the head of the stage record, as far as this 
     u8 *nodes;                  /* +28 */
 } StageRecordHead;
 
+typedef struct {                /* one swinging angle: from low to high and back */
+    s16 mode;                   /* 0 still, 1 swing, else turn with the frame count */
+    s16 back;                   /* which way it goes now */
+    s16 angle, step, end, start;        /* end: the limit while back is 0, start: the limit while it is 1 */
+} Swing;
+
 typedef struct {                /* 801E8EB4 */
     u8 crane, pad1[3];          /* 0 rest, 1 start, 2 rising, 3 put back */
     s32 craneRest;              /* the node's height before it rose */
@@ -51,9 +58,12 @@ typedef struct {                /* 801E8EB4 */
     s16 cones;                  /* 0 off, 1 or 2 which cone */
     CVECTOR *tint;
     s16 f14, f16, f18, pad1A;
-    u8 a[50], b[50], c[50], d[50];      /* 50 people */
-    s16 e[50], f[50];
-    s16 g[50][6], h[50][6];
+    u8 bobRest[50], bobWait[50];        /* 50 people: frames between two steps of the bob, frames left */
+    u8 person[50];                      /* which picture set */
+    u8 bobDown[50];                     /* 0 stretching, 1 shrinking */
+    s16 bob[50];                        /* 0..0x400, added to a height of 0xC00 */
+    s16 ring[50];                       /* which of the rings the person stands on */
+    union { Swing swing; s16 v[6]; } body[50], head[50];
 } StudioState;
 
 typedef struct { u8 pad[0x20]; s16 clutX, clutY; u8 pad24[0x0C]; } SpriteRecord;
@@ -83,6 +93,12 @@ extern CVECTOR g_StudioTintStart;       /* 801E7CC8 */
 extern CVECTOR g_StudioTintDark;        /* 801E7CCC */
 extern CVECTOR g_StudioTintShow[];      /* 801E7CD0 */
 extern s8 g_StudioShow;                 /* 801E7CDC */
+extern s16 g_StudioRingHeight[];        /* 801E7D6C */
+extern s16 g_StudioRingRadius[];        /* 801E831C */
+extern s16 g_StudioRingSeats[];         /* 801E8324: per person, how many stand on that ring */
+extern s16 g_StudioSeat[];              /* 801E8388: per person, the place on the ring */
+extern s16 g_SinTable[];                /* 8004F800: 4096 steps a turn, 4096 = 1.0; cosine from +0x400 */
+extern volatile s32 g_FrameCount;                /* 8006EE78 */
 extern StudioState g_Studio;            /* 801E8EB4 */
 extern u8 g_CreditLines[];              /* 801E85D8 */
 extern s32 g_CreditsTime;               /* 801E9514 */
@@ -98,7 +114,7 @@ extern void Studio_AudiencePose2(void);                                 /* 801DE
 extern void Studio_AudiencePose3(void);                                 /* 801DEBE8 */
 extern void Studio_DrawLamps(void);                                     /* 801DE2A4 */
 extern void Studio_DrawAudienceBack(void);                              /* 801DE4D0 */
-extern void Studio_DrawAudienceFront(void);                             /* 801DF470 */
+extern void Studio_DrawPerson(u8 person, SVECTOR *at, VECTOR *scale, s32 turn, SVECTOR *body, SVECTOR *head);   /* 801DECD8 */
 extern void Studio_DrawCone(VECTOR *at, SVECTOR *turn, CVECTOR *colour, s32 size);      /* 801DF948 */
 extern s32 Stage12_DrawCredits(void *lines, s32 left, s32 scroll);      /* 801E08C4 */
 
@@ -118,6 +134,7 @@ static inline void Copy32Bytes(void *to, const void *from)
 void Studio_ResetState(StudioState *st);
 void Studio_ResetAudience(void);
 void Studio_StepCrane(void);
+void Studio_DrawAudienceFront(void);
 
 void Studio_Command(s32 command)                                        /* 801DD8E0 */
 {
@@ -283,15 +300,15 @@ void Studio_ResetState(StudioState *st)                                 /* 801DE
     st->tint = &g_StudioTintStart;
     Studio_SetPalette(1);
     for (i = 0; i < 50; i++) {
-        st->a[i] = 0;
-        st->b[i] = 0;
-        st->c[i] = 0;
-        st->d[i] = 0;
-        st->e[i] = 0;
-        st->f[i] = 0;
+        st->bobRest[i] = 0;
+        st->bobWait[i] = 0;
+        st->person[i] = 0;
+        st->bobDown[i] = 0;
+        st->bob[i] = 0;
+        st->ring[i] = 0;
         for (j = 0; j < 6; j++) {
-            st->g[i][j] = 0;
-            st->h[i][j] = 0;
+            st->body[i].v[j] = 0;
+            st->head[i].v[j] = 0;
         }
     }
 }
@@ -330,6 +347,96 @@ void Studio_ResetAudience(void)                                         /* 801DE
     st->lamps = 1;
     st->dark = 0;
     st->cones = 0;
+}
+
+/*
+ * The person stands at the angle seat * (4096 / seats) on a ring, faces the middle, and bobs: the height goes from 0xC00 to
+ * 0x1000 (1.0) in steps of 0x80 and back in steps of 0xC0, one step every bobRest frames.
+ */
+void Studio_DrawAudienceFront(void)                                     /* 801DF470 */
+{
+    StudioState *st = &g_Studio;
+    SVECTOR at, body, head;
+    VECTOR scale;
+    s32 i, turn;
+
+    body.vx = body.vy = 0;
+    head.vx = head.vy = 0;
+    scale.vz = scale.vx = 0x1000;
+    for (i = 0; i < 50; i++) {
+        turn = g_StudioSeat[i] * (0x1000 / g_StudioRingSeats[i]);
+        at.vy = g_StudioRingHeight[st->ring[i]];
+        at.vz = (g_StudioRingRadius[st->ring[i]] * g_SinTable[turn & 0xFFF]) >> 12;
+        at.vx = (g_StudioRingRadius[st->ring[i]] * g_SinTable[(turn & 0xFFF) + 0x400]) >> 12;
+
+        switch (st->body[i].swing.mode) {
+        case 0:
+            break;
+        case 1:
+            if (st->body[i].swing.back == 0) {
+                st->body[i].swing.angle += st->body[i].swing.step;
+                if (st->body[i].swing.angle <= st->body[i].swing.end) {
+                    st->body[i].swing.angle = st->body[i].swing.end;
+                    st->body[i].swing.back = 1;
+                }
+            } else {
+                st->body[i].swing.angle -= st->body[i].swing.step;
+                if (st->body[i].swing.angle >= st->body[i].swing.start) {
+                    st->body[i].swing.angle = st->body[i].swing.start;
+                    st->body[i].swing.back = 0;
+                }
+            }
+            break;
+        default:
+            body.vz = -(g_FrameCount << 6);             /* overwritten below: this mode does nothing */
+            break;
+        }
+        switch (st->head[i].swing.mode) {
+        case 0:
+            break;
+        case 1:
+            if (st->head[i].swing.back == 0) {
+                st->head[i].swing.angle += st->head[i].swing.step;
+                if (st->head[i].swing.angle >= st->head[i].swing.end) {
+                    st->head[i].swing.angle = st->head[i].swing.end;
+                    st->head[i].swing.back = 1;
+                }
+            } else {
+                st->head[i].swing.angle -= st->head[i].swing.step;
+                if (st->head[i].swing.angle <= st->head[i].swing.start) {
+                    st->head[i].swing.angle = st->head[i].swing.start;
+                    st->head[i].swing.back = 0;
+                }
+            }
+            break;
+        default:
+            head.vz = g_FrameCount << 6;
+            break;
+        }
+        body.vz = st->body[i].swing.angle;
+        head.vz = st->head[i].swing.angle;
+
+        if (st->bobWait[i] == 0) {
+            st->bobWait[i] = st->bobRest[i];
+            if (st->bobDown[i] == 0) {
+                st->bob[i] += 0x80;
+                if (st->bob[i] >= 0x400) {
+                    st->bob[i] = 0x400;
+                    st->bobDown[i] = 1;
+                }
+            } else {
+                st->bob[i] -= 0xC0;
+                if (st->bob[i] <= 0) {
+                    st->bob[i] = 0;
+                    st->bobDown[i] = 0;
+                }
+            }
+        } else {
+            st->bobWait[i]--;
+        }
+        scale.vy = st->bob[i] + 0xC00;
+        Studio_DrawPerson(st->person[i], &at, &scale, -turn - 0x400, &body, &head);
+    }
 }
 
 void Studio_SetPalette(s16 row)                                         /* 801E0860 */
