@@ -7,6 +7,7 @@
  *   801DB7D0  CometStage_Nothing
  *   801DB7D8  CometStage_DrawEffects   after the stage model
  *   801DBC3C  CometStage_TurnNode21
+ *   801E2C5C  CometStage_EventCamera  asks the match camera for its special shots
  *   801E3C5C  CometStage_UpdateCallback  (empty)
  *   801E3C64  CometStage_PreDrawCallback
  *   801E3C98  CometStage_PostDrawCallback
@@ -19,6 +20,14 @@ extern s32 g_CometTurn21;                   /* 801E4444 */
 extern u8 g_CometLightColours[];            /* 801E4368 */
 extern u8 g_CometLightMatrices[];           /* 801E4374 */
 extern u8 g_CometLightParams[];             /* 801E43D4 */
+
+extern u8 g_HypeLevelUpTick;                /* 8005FC90 */
+extern u8 g_HypeVoiceTick;                  /* 8005FC91 */
+extern u8 g_HypeShotRequest;                /* 8005FC93 */
+extern s8 g_HypeShotLevel;                  /* 8005FBBF */
+extern s8 g_HypeLevel;                      /* 8005FB70 */
+extern u8 g_8005FCA0;                       /* 8005FCA0 */
+extern u8 g_8005FBC4;                       /* 8005FBC4 */
 
 void CometStage_Setup(StageRecordHead *stage)                           /* 801DB304 */
 {
@@ -53,7 +62,7 @@ void CometStage_Setup(StageRecordHead *stage)                           /* 801DB
     CometSigns_Init();
     CometBulbs_Init();
     CometLamps_Init();
-    Comet_801E156C();
+    CometRunner_Init();
     g_CometGateState = 0;
     g_CometSwayOn = 0;
     g_CometCannonState = 0;
@@ -70,8 +79,8 @@ void CometStage_Step(StageRecordHead *stage)                            /* 801DB
 {
     s32 i = 0;
 
-    Comet_801E2C5C();
-    Comet_801E2360();
+    CometStage_EventCamera();
+    CometSky_Draw();
     if (g_StageFeverCueKind >= 0) {
         g_CometScreenOn = 1;
         g_CometBarCount -= g_FrameStep;
@@ -90,7 +99,7 @@ void CometStage_Step(StageRecordHead *stage)                            /* 801DB
     if (g_StageFeverCue == 1 && g_StageFeverCueKind == 2) g_CometCrashOn = 1;
     CometStage_TurnNode21();
     CometCannon_Step();
-    Comet_801E15F8();
+    CometRunner_Step();
     if (!g_PauseFlag) {
         CometParade_Step();
     } else {
@@ -138,6 +147,44 @@ void CometStage_TurnNode21(void)                                        /* 801DB
     Node_RotMatrix(&n->rot, n->local);
     RotMatrixY(0x1000 - g_CometTurn21, n->local);
     g_CometTurn21 = (g_CometTurn21 + g_FrameStep * 8) & 0xFFF;
+}
+
+/* A rise of the hype level asks for the hype shot. The stage's three cues choose event shot 27, 28 or 29, each 8 beats long. */
+void CometStage_EventCamera(void)                                       /* 801E2C5C */
+{
+    if (g_HypeLevelUpTick == 1) {
+        g_HypeShotRequest = 1;
+        g_HypeShotLevel = g_HypeLevel;
+    }
+    if (g_HypeVoiceTick != 0) {
+        g_8005FCA0 = 1;
+        g_8005FBC4 = 1;
+    }
+    if (g_StageEventCueChanged == 1) {
+        switch (g_StageEventCue) {
+        case 0:
+            g_StageEventShotType = 0;
+            g_StageEventShotLen = 0x800;
+            g_StageEventShotSlot = 27;
+            g_StageLookTarget.on = 0;
+            g_8005FB6E = 0;
+            break;
+        case 1:
+            g_StageEventShotType = 0;
+            g_StageEventShotLen = 0x800;
+            g_StageEventShotSlot = 28;
+            g_StageLookTarget.on = 0;
+            g_8005FB6E = 0;
+            break;
+        case 2:
+            g_StageEventShotType = 0;
+            g_StageEventShotLen = 0x800;
+            g_StageEventShotSlot = 29;
+            g_StageLookTarget.on = 0;
+            g_8005FB6E = 0;
+            break;
+        }
+    }
 }
 
 void CometStage_UpdateCallback(StageRecordHead *stage)                  /* 801E3C5C */

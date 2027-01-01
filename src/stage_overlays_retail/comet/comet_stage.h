@@ -268,9 +268,9 @@ void CometSigns_Step(void);                                       /* 801E05D8 */
 void CometBulbs_Init(void);                                       /* 801E0AE4 */
 void CometBulbs_StepA(void);                                      /* 801E0BDC */
 void CometBulbs_StepB(void);                                      /* 801E0FC4 */
-void Comet_801E156C(void);                                        /* 801E156C */
-void Comet_801E15F8(void);                                        /* 801E15F8 */
-void Comet_801E2360(void);                                        /* 801E2360 */
-void Comet_801E2C5C(void);                                        /* 801E2C5C */
+void CometRunner_Init(void);                                      /* 801E156C */
+void CometRunner_Step(void);                                      /* 801E15F8 */
+void CometSky_Draw(void);                                         /* 801E2360 */
+void CometStage_EventCamera(void);                                /* 801E2C5C */
 
 #endif

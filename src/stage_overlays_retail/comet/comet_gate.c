@@ -15,8 +15,6 @@
  */
 #include "comet_stage.h"
 
-static const MATRIX kIdentity_unused;
-
 void CometGate_Init(void)                                               /* 801DDCF4 */
 {
     g_CometGateScale.vx = 0;

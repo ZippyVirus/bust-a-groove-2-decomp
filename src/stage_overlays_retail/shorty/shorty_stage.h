@@ -106,6 +106,9 @@ typedef struct {
     MATRIX light;               /* +0x5C light directions (g_LightSource) */
     MATRIX colour;              /* +0x7C light colours */
     u8 back[3];                 /* +0x9C ambient */
+    u8 pad9f[0x0D];
+    void **clip;                /* +0xAC motion clips of an animated object */
+    u16 *clipFrames;            /* +0xB0 their lengths */
 } StageRecordHead;
 
 #define STAGE_REC(off, type) (*(type *)((u8 *)g_StageObject + (off)))
