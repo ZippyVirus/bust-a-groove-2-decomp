@@ -186,8 +186,8 @@ function,80029DBC,Stage_DrawNode,328,C,synthetic
 function,80029F04,Stage_DrawNodeList,132,C,synthetic
 function,80029F88,Model_CountNodes_Walk,92,C,synthetic
 function,80029FE4,Model_CountNodes,40,C,synthetic
-function,8002A00C,Model_PoseAndDraw_Walk,672,C,synthetic
-function,8002A2AC,Model_PoseAndDraw,56,C,synthetic
+function,8002A00C,Model_DrawTreeTyped,672,C,synthetic
+function,8002A2AC,Model_DrawTreeTypedEntry,56,C,synthetic
 function,8002A2E4,FlatMesh_Draw,144,C,synthetic
 function,8002A374,Model_DrawReflection_Walk,248,C,synthetic
 function,8002A46C,Model_DrawReflection,596,C,synthetic

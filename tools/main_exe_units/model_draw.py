@@ -1,6 +1,6 @@
 """main_exe_diff units: drawing a node tree (src/main_executable_retail/model_draw.c).
 
-Retail reconstruction of Model_DrawTreeEntry 80029D4C (nested walker 80029C6C) and Model_PoseAndDraw 8002A2AC (nested walker 8002A00C),
+Retail reconstruction of Model_DrawTreeEntry 80029D4C (nested walker 80029C6C) and Model_DrawTreeTypedEntry 8002A2AC (nested walker 8002A00C),
 both proven through the wrapper: a walker takes its parent's frame in v0 and has no standard entry. The matrix routines are stubs that
 mix their inputs, so that a wrong matrix, scale or order changes what follows. Mesh_Draw (tested in mesh_draw.py) is a stub; its last
 three arguments point into the work area on the stack and are not compared.
@@ -72,4 +72,4 @@ def state(rng, pose):
 
 
 UNITS = [dict(name='Model_DrawTreeEntry', entry=0x80029D4C, source=SRC, ret=0, state=lambda r: state(r, False), stubs=LOAD),
-         dict(name='Model_PoseAndDraw', entry=0x8002A2AC, source=SRC, ret=0, state=lambda r: state(r, True), stubs=POSE)]
+         dict(name='Model_DrawTreeTypedEntry', entry=0x8002A2AC, source=SRC, ret=0, state=lambda r: state(r, True), stubs=POSE)]

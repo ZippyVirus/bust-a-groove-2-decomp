@@ -28,7 +28,7 @@ typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
 extern MATRIX g_CameraView;                         /* 8005E4D0 */
-extern s32 g_CamRoll;                               /* 8005E560 4096 = a full turn */
+extern s32 g_CameraRoll;                               /* 8005E560 4096 = a full turn */
 extern s32 g_GeomScreenH;                           /* 8006EE84 */
 extern u8 *g_PrimNext;                              /* 80052E10 */
 extern s16 g_SinTable[];                            /* 8004F800: sin, then cos at +0x400 */
@@ -198,7 +198,7 @@ void Sprite3D_DrawFT4Rotated(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_,
 }
 
 /* 8002EC64: a picture that stands on its point and leans with the camera's roll, so that it stays upright on the stage. (sx, sy) is
- * the middle of its lower edge; b = half that edge, t = the way from the lower to the upper edge, both turned by g_CamRoll:
+ * the middle of its lower edge; b = half that edge, t = the way from the lower to the upper edge, both turned by g_CameraRoll:
  *   b = (cos * w, sin * w), t = (-sin * 2h, cos * 2h), x then / 5 * 32 / otz and y * 4 / otz.
  * It does not look at g_GeomScreenH: the size is right for one zoom only. */
 void Sprite3D_DrawFT4Standing(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
@@ -216,8 +216,8 @@ void Sprite3D_DrawFT4Standing(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_
         return;
     if (flag < 0)
         return;
-    cs = g_SinTable[(g_CamRoll & 0xFFF) + 0x400];
-    sn = g_SinTable[g_CamRoll & 0xFFF];
+    cs = g_SinTable[(g_CameraRoll & 0xFFF) + 0x400];
+    sn = g_SinTable[g_CameraRoll & 0xFFF];
     tx = (cs * w - (sn << 1) * h) * scale >> 12;
     ty = (sn * w + (cs << 1) * h) * scale >> 12;
     bx = cs * w * scale >> 12;

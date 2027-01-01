@@ -32,7 +32,7 @@ typedef struct {                        /* PsyQ libgpu, 0x5C bytes */
 } DRAWENV;
 
 extern s32 g_FrameCount;                /* 8005E6C4 */
-extern volatile s32 g_VBlankCount;               /* 8005E7B0  +1 per vertical blank; Game_Main clears it every frame */
+extern volatile s32 g_VblankCount;               /* 8005E7B0  +1 per vertical blank; Game_Main clears it every frame */
 extern s32 g_VSyncInterval;             /* 8005E6CC  Game_Main's argument to VSync */
 extern s32 g_VBlanksPerFrame;           /* 8005E6BC */
 extern s32 g_VBlankLast;                /* 8005E6C8 */
@@ -80,7 +80,7 @@ void Game_ResetToBoot(void)
     u8 *group;
 
     g_FrameCount = 0;
-    g_VBlankCount = 0;
+    g_VblankCount = 0;
     g_VSyncInterval = 0;
     g_VBlankLast = 0;
     g_VBlanksPerFrame = 0;
@@ -115,7 +115,7 @@ void Game_VSyncCallback(void)
 {
     Pad_Read(g_PadMatch);
     PadHistory_Record();
-    g_VBlankCount++;
+    g_VblankCount++;
     g_XaClock++;
 }
 

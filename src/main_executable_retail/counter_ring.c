@@ -66,7 +66,7 @@ typedef struct {
 
 extern s16       g_SinTable[];          /* 8004F800  sine, 4096 per turn; +0x400 is the cosine */
 extern s32       g_FrameStep;           /* 8006EE8C */
-extern u32       g_MatchTicks;          /* 8006EE78 */
+extern u32       g_MatchTimer;          /* 8006EE78 */
 extern u32       g_FrameCounter;        /* 8006EE80 */
 extern EffectActor *g_DancerObjects[2][2];      /* 80060E30  {dancer, companion} per side */
 extern s16       g_CounterRingLift[2];  /* 8004F6D4  added to the centre's y, per side */
@@ -203,7 +203,7 @@ s32 CounterRing_Grow(EffectActor *actor)
         ring->phase++;
     if (i > 2) {
         Sparks_Draw(ring, actor->ring.sparks, i, 10);
-        Effect_DrawRingSprite(ring, ((g_MatchTicks & 4) >> 2) + 9);
+        Effect_DrawRingSprite(ring, ((g_MatchTimer & 4) >> 2) + 9);
     }
     return 1;
 }

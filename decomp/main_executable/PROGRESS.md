@@ -173,3 +173,24 @@ while `v1` and `a3` are free, `at` is used as an ordinary register, or the retur
 - **`switch` with two cases and `return` in each** lets the compiler merge the equal stores (`MemCard_Ready`).
 - **An `lw` followed by an unfilled delay and `addiu`** on a variable that an interrupt writes: `volatile` (`Timer_OnOverflow`).
 - **Two bytes next to each other, each with its own `lui`,** are two variables (`g_SceneCharP1`, `g_SceneCharP2`), as with the card events.
+
+## Fifth set of patterns (start-up, counter ring, models, stage objects)
+
+- **A function that saves `v0` at its entry is nested,** also when it never uses it. `Model_ResetRowScale` stores `v0` at `0(sp)` and only writes three
+  words, so it belongs inside its caller. Moving it into `Match_ReplayReset` took that routine from 4 to 246 of 259 exact words: its frame and every
+  `addiu v0,sp,0x10` before a call come from the nesting. Where several functions in a row save `v0`, look at the function that follows them.
+- **A table through a local pointer.** `Actor **pair = g_DancerObjects[0]; a = pair[s * 2];` computes the address first and the index second;
+  `g_DancerObjects[s][0]` does it the other way round, in every spelling tried. This was the last difference in `Match_ReplayReset`.
+- **The result of a call through a table** counts too: `g_StageInitTable` holds functions that return the new cursor. With `void` the address
+  went to `v1`, with a pointer result to `v0`.
+- **An argument nobody mentions.** `a0` still holds the stage record when `Stage_RunUpdate` calls through its table, and the address is loaded into `a1`: the record
+  is the argument.
+- **`for (i = 0; i < a + b; i++)`** with an unused counter becomes a loop that counts down to 0 and ends in `bne`. Written as a countdown with `i > 0`
+  it ends in `bgtz` (`Mesh_Fixup`).
+- **`if (node != 0) { ... } return cursor;`** against an early `return cursor;`: only the first gives one exit with `move v0,s0` in front of it. The order of the
+  `case` blocks in the source is their order in the code (`Model_BuildPackets`).
+- **`2 * x * h` is folded to `x * (2 * h)`** when both products share `h`; `(x << 1) * h` is not (`Sprite3D_DrawFT4Standing`).
+- **A mesh pointer in a saved register** before three calls: the source read it into a variable first (`Model_DrawReflection`'s walker).
+- **`volatile`** on both counters of vertical blanks, which the interrupt writes (`display_boot.c`).
+- **`s32` parameters** for values stored as 16 bits avoid a sign extension that retail does not have (`Display_SetSize`).
+- **Loop pointers set by statements** (`s = sparks; point = points;`) just before the loop, not in their declarations (`Sparks_Draw`).

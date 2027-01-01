@@ -846,7 +846,7 @@
       "address": "80031E70",
       "name": "Match_ReplayReset",
       "confidence": "Confirmed",
-      "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. No archive read follows (Match_Prepare step 0 jumps to step 3 on 8005FC92). LIVE-2026-11-25-LIFECYCLE: live: RETRY re-runs the stage init (80032234, v0 801E2E14, a0 800DDF88) with no archive read or install. Behaviour equal to retail: tools/main_exe_diff.py unit Match_ReplayReset."
+      "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. No archive read follows (Match_Prepare step 0 jumps to step 3 on 8005FC92). LIVE-2026-11-25-LIFECYCLE: live: RETRY re-runs the stage init (80032234, v0 801E2E14, a0 800DDF88) with no archive read or install. Behaviour equal to retail: tools/main_exe_diff.py unit Match_ReplayReset. 2027-01-01: The match back to its start for RETRY; holds Model_ResetRowScale as a nested function. Retail MIPS versus reconstructed C (src/main_executable_retail/replay_reset.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "8003227C",
@@ -1687,6 +1687,198 @@
       "name": "StageEvent_Update",
       "confidence": "Confirmed",
       "evidence": "Publishes the running event's next camera cue and Fever cue when their beat has passed; moves the queue up after the hold time. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001EBE8",
+      "name": "Game_ResetToBoot",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Puts the program back to its first state: sound banks closed, graphics reset, flow phase and counters cleared. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001ED0C",
+      "name": "Game_VSyncCallback",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Runs at every vertical blank: counts it and samples the pads for the match. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001ED54",
+      "name": "Game_DrawSyncCallback",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Runs when the GPU has finished a frame: stores the time. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001ED78",
+      "name": "Display_SetSize",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Width and height of both display and both drawing environments. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001EDAC",
+      "name": "Display_Init",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Sets up the two display and drawing environments and the callbacks. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001EEAC",
+      "name": "Vram_ClearAll",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Clears the whole video memory to black and waits for it. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800187B0",
+      "name": "Triangle_ContainsPoint",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Is a point inside a triangle: cross products of the edges, all on the same side of the normal. Retail MIPS versus reconstructed C (src/main_executable_retail/triangle_tests.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018998",
+      "name": "Segment_HitPlane",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Where a line between two points crosses the plane of a triangle, and whether that is inside it. Retail MIPS versus reconstructed C (src/main_executable_retail/triangle_tests.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018BE0",
+      "name": "Effect_StartCounterRing",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Starts the counterattack's ring of 24 sparks around a dancer. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018DD8",
+      "name": "Effect_UpdateCounterRing",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: One frame of the ring: grow, two holding phases, close. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018FCC",
+      "name": "CounterRing_Grow",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: First phase: sparks light up one after another while the ring opens. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80019470",
+      "name": "CounterRing_Close",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Last phase: the sparks fall back in and go out. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80019690",
+      "name": "Sparks_Draw",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Projects the lit sparks and queues one textured quad for each. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80019BA4",
+      "name": "Actor_UpdateEffect",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Runs the update routine of the effect an actor has, by effect id, in the actor's own space. Retail MIPS versus reconstructed C (src/main_executable_retail/actor_effect.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80019D18",
+      "name": "Actor_ClearEffect",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Takes the running effect off an actor. Retail MIPS versus reconstructed C (src/main_executable_retail/actor_effect.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80021E24",
+      "name": "Mesh_Fixup",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Writes the address of each array of a mesh into its header; returns the end of the mesh. Retail MIPS versus reconstructed C (src/main_executable_retail/model_load.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80022290",
+      "name": "Model_LoadNode",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Reads one node record (type, mesh, transform), then the sibling's subtree and the child's. Retail MIPS versus reconstructed C (src/main_executable_retail/model_load.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800223D8",
+      "name": "Model_BuildPackets_Walk",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested walker of Model_BuildPackets: packets of one node for one display buffer, then sibling and child. Retail MIPS versus reconstructed C (src/main_executable_retail/model_tree.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80029C6C",
+      "name": "Model_DrawTree",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested walker of Model_DrawTreeEntry: loads the node's matrices and draws meshes of type 1. Retail MIPS versus reconstructed C (src/main_executable_retail/model_draw.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80029D4C",
+      "name": "Model_DrawTreeEntry",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Draws a node tree with matrices that are already there; the work area for shared vertices is on its stack. Retail MIPS versus reconstructed C (src/main_executable_retail/model_draw.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80029F88",
+      "name": "Model_CountNodes_Walk",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested walker of Model_CountNodes. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_matrices.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002A00C",
+      "name": "Model_DrawTreeTyped",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested walker of Model_DrawTreeTypedEntry: a node's matrices from its parent's, then types 1 and 2 drawn. Retail MIPS versus reconstructed C (src/main_executable_retail/model_draw.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002A2AC",
+      "name": "Model_DrawTreeTypedEntry",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Poses and draws a node tree from a parent matrix and a scale. Retail MIPS versus reconstructed C (src/main_executable_retail/model_draw.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002A374",
+      "name": "Model_DrawReflection_Walk",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested walker of Model_DrawReflection: draws the flat meshes through the shadow matrix. Retail MIPS versus reconstructed C (src/main_executable_retail/cast_shadow.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002EC64",
+      "name": "Sprite3D_DrawFT4Standing",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: A billboard that stands on its point and leans with the camera's roll. Retail MIPS versus reconstructed C (src/main_executable_retail/sprite3d.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002F0BC",
+      "name": "Stage_SetRigMatrix",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Copies a matrix into the stage record (+0x34). Retail MIPS versus reconstructed C (src/main_executable_retail/stage_objects.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002F0E8",
+      "name": "Stage_ResetObjectMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Every root object back to no rotation at the place its file gives. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_objects.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002F1A8",
+      "name": "Stage_RunUpdate",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Calls the UPDATE routine of the stage kind with the stage record. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_objects.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800316EC",
+      "name": "Stage_CopyClipLengths",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Length of each stage clip into the stage's own list. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_objects.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80031C1C",
+      "name": "Stage_ResetObjects",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Fog, clear colour, node matrices, visibility, rig matrix and event queue back to the start. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_objects.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80031DE0",
+      "name": "Stage_RunInit",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Resets the stage, calls the INIT routine of its kind and returns the bytes INIT took. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_objects.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80031E50",
+      "name": "Model_ResetRowScale",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested function of Match_ReplayReset: a node's scale back to 1.0 on all three axes. Retail MIPS versus reconstructed C (src/main_executable_retail/replay_reset.c), tools/main_exe_diff.py; byte-exact."
     }
   ],
   "globals": [
@@ -3447,6 +3639,111 @@
       "type": "u8[3]",
       "confidence": "Confirmed",
       "evidence": "2027-01-01: Waiting request of each event kind. Used by StageEvent_QueueRequests."
+    },
+    {
+      "address": "8004F6D4",
+      "name": "g_CounterRingLift",
+      "type": "s32[]",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Added to the height of the counter ring's middle, per side. Used by Effect_UpdateCounterRing."
+    },
+    {
+      "address": "80052030",
+      "name": "g_IdentityRotation",
+      "type": "VECTOR",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Copied twice into an actor by Match_ReplayReset."
+    },
+    {
+      "address": "80055FCC",
+      "name": "g_EffectSheets",
+      "type": "u8[]",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Texture page, palette and corner of each effect picture. Used by Sparks_Draw."
+    },
+    {
+      "address": "8005E6A6",
+      "name": "g_TextSetIndex",
+      "type": "u8",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Which text set is loaded. Cleared by Game_ResetToBoot."
+    },
+    {
+      "address": "8005E6BC",
+      "name": "g_VBlanksPerFrame",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Vertical blanks a game frame takes."
+    },
+    {
+      "address": "8005E6C0",
+      "name": "g_8005E6C0",
+      "type": "s32",
+      "confidence": "Unknown",
+      "evidence": "2027-01-01: Cleared by Game_ResetToBoot."
+    },
+    {
+      "address": "8005E6C4",
+      "name": "g_FrameCount",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Frames since the start of the program."
+    },
+    {
+      "address": "8005E6C8",
+      "name": "g_VBlankLast",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Value of the blank counter at the last frame."
+    },
+    {
+      "address": "8005E7B8",
+      "name": "g_FlowPhase",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Which part of the program runs."
+    },
+    {
+      "address": "8005E7CC",
+      "name": "g_DrawDoneTime",
+      "type": "u32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Timer value when the GPU finished the frame. Written by Game_DrawSyncCallback."
+    },
+    {
+      "address": "8005FB70",
+      "name": "g_8005FB70",
+      "type": "u8",
+      "confidence": "Unknown",
+      "evidence": "2027-01-01: Cleared by Stage_ResetObjects."
+    },
+    {
+      "address": "80060700",
+      "name": "g_PadMatch",
+      "type": "PadRecord[2]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The match's pad records, sampled by Game_VSyncCallback."
+    },
+    {
+      "address": "8006EE80",
+      "name": "g_MatchFrameCount",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Unpaused frames of the match; g_FrameCounter in the C files. Used by the counter ring."
+    },
+    {
+      "address": "8006EE90",
+      "name": "g_DisplayBuffer",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Which of the two display buffers is being built. Selects a node's packets."
+    },
+    {
+      "address": "8009D7B0",
+      "name": "g_LoadBuffer",
+      "type": "u8[]",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Load buffer behind an overlay. Used by Game_ResetToBoot."
     }
   ]
 }

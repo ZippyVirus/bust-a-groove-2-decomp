@@ -60,13 +60,13 @@ typedef struct StageRecord {
 } StageRecord;
 
 extern const MATRIX g_IdentityMatrix;   /* 80052000 */
-extern void (*g_StageUpdateTable[])(StageRecord *stage);        /* 80052F10 by stage kind */
-extern u8 *(*g_StageInitTable[])(u8 *cursor);   /* 80055F98 by stage kind */
+extern void (*g_StageUpdate[])(StageRecord *stage);        /* 80052F10 by stage kind */
+extern u8 *(*g_StageInit[])(u8 *cursor);   /* 80055F98 by stage kind */
 extern s32 g_DrawClearBackground;       /* 8005E6B4 */
 extern u8  g_8005FB70;                  /* 8005FB70 Unknown: cleared here */
 extern s8  g_SectionNoRow;              /* 8005FB72 (Speculative) */
 extern StageRecord *g_StageObject;      /* 8008A2C8 */
-extern u8 *g_StageWorkBase;             /* 8008A300 */
+extern u8 *g_StageInitHeap;             /* 8008A300 */
 
 void Copy32Bytes(void *dst, const void *src);   /* 8001F0C8 */
 void RotMatrixZYX(SVECTOR *r, MATRIX *m);       /* 8001EEF8 */
@@ -100,7 +100,7 @@ void Stage_ResetObjectMatrices(StageRecord *stage)
 /* 8002F1A8  Stage_RunUpdate                             Confirmed           */
 void Stage_RunUpdate(void)
 {
-    g_StageUpdateTable[g_StageObject->kind](g_StageObject);
+    g_StageUpdate[g_StageObject->kind](g_StageObject);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -146,8 +146,8 @@ void Stage_ResetObjects(void)
 /* Returns the number of bytes the stage's INIT took from the cursor.        */
 s32 Stage_RunInit(u8 *cursor)
 {
-    g_StageWorkBase = cursor;
+    g_StageInitHeap = cursor;
     Stage_ResetObjects();
     Stage_ResetObjectMatrices(g_StageObject);
-    return g_StageInitTable[g_StageObject->kind](cursor) - cursor;
+    return g_StageInit[g_StageObject->kind](cursor) - cursor;
 }

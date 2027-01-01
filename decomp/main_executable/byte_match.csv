@@ -199,10 +199,10 @@ Model_DrawReflection,596,460,3,149,no
 Model_DrawReflection_Walk,248,248,62,62,yes
 Model_DrawTree,224,224,56,56,yes
 Model_DrawTreeEntry,56,56,14,14,yes
+Model_DrawTreeTyped,672,672,168,168,yes
+Model_DrawTreeTypedEntry,56,56,14,14,yes
 Model_LinkNodes,288,288,72,72,yes
 Model_LoadNode,328,328,82,82,yes
-Model_PoseAndDraw,56,56,14,14,yes
-Model_PoseAndDraw_Walk,672,672,168,168,yes
 Model_ResetRowScale,32,32,8,8,yes
 Model_ScreenMatrices,96,80,2,24,no
 MulMatrix0,268,40,0,67,no

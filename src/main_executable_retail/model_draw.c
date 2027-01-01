@@ -5,7 +5,7 @@
  * tools/main_exe_diff.py (units in tools/main_exe_units/model_draw.py, randomized states). That is behaviour only; the byte-match
  * score is in decomp/main_executable/byte_match.csv.
  *
- * Two ways to draw a model. Model_DrawTreeEntry uses matrices that are already there. Model_PoseAndDraw works them out on the way down:
+ * Two ways to draw a model. Model_DrawTreeEntry uses matrices that are already there. Model_DrawTreeTypedEntry works them out on the way down:
  * a node turns and moves with its parent, so its matrix is the parent's times its own.
  *
  * Both put a work area of 0x15060 bytes on the stack: the seam vertices that meshes share, and the lit colours. The walkers are GNU C nested
@@ -86,18 +86,18 @@ void Model_DrawTreeEntry(Node *root)
 }
 
 /* ------------------------------------------------------------------------ */
-/* 8002A2AC  Model_PoseAndDraw  (nested walker 8002A00C)  Confirmed          */
+/* 8002A2AC  Model_DrawTreeTypedEntry  (nested walker 8002A00C)  Confirmed          */
 /* parent, scale: the matrix and the scale the root hangs on. A scale is kept
  * out of the matrix that goes to the children and passed on by itself: in the
  * matrix it would also skew a child that is turned.                         */
-void Model_PoseAndDraw(Node *root, MATRIX *parent, VECTOR *scale)
+void Model_DrawTreeTypedEntry(Node *root, MATRIX *parent, VECTOR *scale)
 {
     u32 shared_xy[0x1E00];
     u16 shared_z[0x1E00];
     u32 lit[10000];
     u8 *packets;
 
-    void Model_PoseAndDraw_Walk(Node *node, MATRIX *parent, VECTOR *scale)  /* 8002A00C */
+    void Model_DrawTreeTyped(Node *node, MATRIX *parent, VECTOR *scale)  /* 8002A00C */
     {
         VECTOR own;
         MATRIX m;
@@ -132,9 +132,9 @@ void Model_PoseAndDraw(Node *root, MATRIX *parent, VECTOR *scale)
             SetTransMatrix(&node->screen);
             packets = Mesh_Draw(mesh, packets, &node->world, shared_xy, shared_z, lit);
         }
-        Model_PoseAndDraw_Walk(node->sibling, parent, scale);
-        Model_PoseAndDraw_Walk(node->child, &m, &own);
+        Model_DrawTreeTyped(node->sibling, parent, scale);
+        Model_DrawTreeTyped(node->child, &m, &own);
     }
 
-    Model_PoseAndDraw_Walk(root, parent, scale);
+    Model_DrawTreeTyped(root, parent, scale);
 }
