@@ -1,6 +1,6 @@
 /*
- * pose_blend.c -- Pose_BlendMatrix 80012140 with its helpers Pose_LerpRow 800120CC and Pose_NormalizeRow 800122E0
- * (hand-written GTE assembly in retail), and Clip_RootOffset 800128CC (main executable).
+ * pose_blend.c -- Pose_BlendMatrix 80012140 with its helpers Pose_LerpRow 800120CC (assembly in retail) and
+ * Pose_NormalizeRow 800122E0 (inside its own block of assembly), and Clip_RootOffset 800128CC (main executable).
  *
  * DECOMPILED from the USA bytes and proven equal to them by tools/main_exe_diff.py (units in
  * tools/main_exe_units/pose_blend.py, randomized states). That is behaviour only; the byte-match score is in
@@ -20,14 +20,8 @@ typedef int s32;
 typedef unsigned int u32;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;      /* PsyQ; t[0] == 0x80000000 marks "no pose" */
 
-#define SCRATCH ((s16 *)0x1F800000)
-#define RSQRT_TABLE ((const u8 *)0x80010000)    /* 1/sqrt in 4.12 by the top bits of a squared length (s16 entries,
-                                                 * indexed from 0x40: an index below reads under the table) */
 
-/* NONMATCHING: Pose_LerpRow and Pose_NormalizeRow are hand-written assembly in retail (no C compiler fills t0..t2 in this
- * order, and Pose_NormalizeRow takes its vector in them). Pose_NormalizeRow is only proven inside Pose_BlendMatrix. Retail
- * keeps the two in one block: Pose_BlendMatrix calls 800122E0..800123A4, which stands in front of its own end 800123A4..800123E8. So the
- * ledger counts the whole block, 80012140..800123E8, as Pose_BlendMatrix. */
+/* NONMATCHING: Pose_LerpRow is assembly in retail: no compiler fills t0..t2 first. */
 /* 800120CC Pose_LerpRow: out = (a * t >> 12 << 12 + b * u) >> 12 on the GTE (GPF sf=1, then GPL sf=1), stored as three
  * halfwords. Fifth argument on the stack. */
 void Pose_LerpRow(const s16 *a, const s16 *b, s32 t, s32 u, s16 *out)
@@ -55,119 +49,158 @@ void Pose_LerpRow(const s16 *a, const s16 *b, s32 t, s32 u, s16 *out)
     out[2] = z;
 }
 
-/* 800122E0 Pose_NormalizeRow (in and out in t0..t2 in retail): v * rsqrt(|v|^2) with the table's precision. The
- * squares are of the low 16 bits (IR, SQR sf=0 lm=1, MAC saturation not modelled); LZCS/LZCR give the leading bits;
- * the table index is the top 7 bits; GPF sf=0 with IR0 = the table entry, then >> the half exponent. */
-static void Pose_NormalizeRow(s32 v[3])
-{
-    u32 sq, lz;
-    s32 shift, k, n, r;
+/* 800122E0 Pose_NormalizeRow: a routine of the assembly block below, with its vector in t0..t2, called three times. It
+ * multiplies v by 1 / |v|. |v|^2 comes from the GTE (SQR, the low 16 bits of each part), the GTE's leading-zero count
+ * (made even) gives the exponent, and the top bits of |v|^2 index a table of 1 / sqrt in 4.12:
+ *     lz = clz(sq) & ~1;  n = lz < 24 ? sq >> (24 - lz) : sq << (lz - 24);
+ *     v = v * table[n - 0x40] >> ((31 - lz) >> 1);                                                                 */
 
-    gte_mtc2(v[0], 9);
-    gte_mtc2(v[1], 10);
-    gte_mtc2(v[2], 11);
-    gte_cmd(GTE_SQR0_LM);
-    sq = gte_mfc2(25);
-    sq += gte_mfc2(26);
-    sq += gte_mfc2(27);
-    gte_mtc2(sq, 30);
-    lz = gte_mfc2(31) & ~1u;
-    shift = (s32)(0x1F - lz) >> 1;
-    k = lz - 0x18;
-    n = k < 0 ? (s32)sq >> ((0x18 - lz) & 31) : (s32)(sq << (k & 31));
-    r = *(const s16 *)(RSQRT_TABLE + ((n - 0x40) << 1));
-    gte_mtc2(v[0], 9);
-    gte_mtc2(r, 8);
-    gte_mtc2(v[1], 10);
-    gte_mtc2(v[2], 11);
-    gte_cmd(GTE_GPF0);
-    v[0] = (s32)gte_mfc2(25) >> (shift & 31);
-    v[1] = (s32)gte_mfc2(26) >> (shift & 31);
-    v[2] = (s32)gte_mfc2(27) >> (shift & 31);
-}
+/* 80012140 Pose_BlendMatrix: C around one block of assembly, which holds Pose_NormalizeRow too (800122E0..800123A4). Rows 1
+ * and 2 are mixed; x = row 2 x row 1 and z = row 1 x x make the three axes square again, then each is brought to
+ * length 1. A matrix marked "no pose" is left alone. */
+#define NO_POSE ((s32)0x80000000)
+#define SCRATCH ((Scratch *)0x1F800000)
+typedef struct { s16 row0[3], row1[3], row2[3]; } Scratch;
 
-#define WAIT_BLEND 1
-
-/* 80012140 Pose_BlendMatrix (frame 0x40; count is the fifth argument). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 172 words, 8 bytes longer;
- * open: no exact form found yet. */
 void Pose_BlendMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out, s32 t, s32 count)
 {
+    Scratch *s = SCRATCH;
     s32 u = 0x1000 - t;
+    s32 i;
 
-    if (count <= 0)
-        return;
-    do {
-        if (a->t[0] != (s32)0x80000000) {
-            s32 r1[3], x[3], z[3];
-            u32 d0, d2, d4;
-
-            Pose_LerpRow(a->m[1], b->m[1], t, u, &SCRATCH[3]);          /* 1F800006 */
-            Pose_LerpRow(a->m[2], b->m[2], t, u, &SCRATCH[6]);          /* 1F80000C */
-            {
-                s32 r20, r21, r22;
-
-                r1[0] = SCRATCH[3];
-                r1[1] = SCRATCH[4];
-                r1[2] = SCRATCH[5];
-                r20 = SCRATCH[6];
-                r21 = SCRATCH[7];
-                r22 = SCRATCH[8];
-                /* OP sf=1 with the rotation diagonal set to row 1 (the caller's R11R12/R22R23/R33 words saved and
-                 * restored): x = r2 x r1 >> 12 */
-                d0 = gte_cfc2(0);
-                d2 = gte_cfc2(2);
-                d4 = gte_cfc2(4);
-                gte_ctc2(r1[0], 0);
-                gte_ctc2(r1[1], 2);
-                gte_ctc2(r1[2], 4);
-                gte_mtc2(r22, 11);
-                gte_mtc2(r20, 9);
-                gte_mtc2(r21, 10);
-                gte_cmd(GTE_OP12);
-                GTE_WAIT(WAIT_BLEND);
-            }
-            x[0] = gte_mfc2(25);
-            x[1] = gte_mfc2(26);
-            x[2] = gte_mfc2(27);
-            /* then z = r1 x x >> 12, with x parked in the GTE's V0/V1 meanwhile (VXY0 = x[0], VZ0 = x[1], VXY1 = x[2]) */
-            gte_ctc2(x[0], 0);
-            gte_ctc2(x[1], 2);
-            gte_ctc2(x[2], 4);
-            gte_mtc2(r1[2], 11);
-            gte_mtc2(r1[0], 9);
-            gte_mtc2(r1[1], 10);
-            gte_cmd(GTE_OP12);
-            gte_mtc2(x[0], 0);
-            gte_mtc2(x[1], 1);
-            gte_mtc2(x[2], 2);
-            z[0] = gte_mfc2(25);
-            z[1] = gte_mfc2(26);
-            z[2] = gte_mfc2(27);
-            gte_ctc2(d0, 0);
-            gte_ctc2(d2, 2);
-            gte_ctc2(d4, 4);
-            Pose_NormalizeRow(r1);
-            out->m[1][0] = r1[0];
-            out->m[1][1] = r1[1];
-            out->m[1][2] = r1[2];
-            Pose_NormalizeRow(z);
-            out->m[2][0] = z[0];
-            out->m[2][1] = z[1];
-            out->m[2][2] = z[2];
-            /* x read back from the V registers: VXY0 and VXY1 return the whole words, VZ0 its low half sign-extended */
-            x[0] = gte_mfc2(0);
-            x[1] = gte_mfc2(1);
-            x[2] = gte_mfc2(2);
-            Pose_NormalizeRow(x);
-            out->m[0][0] = x[0];
-            out->m[0][1] = x[1];
-            out->m[0][2] = x[2];
+    for (i = 0; i < count; i++) {
+        if (a->t[0] != NO_POSE) {
+            Pose_LerpRow(a->m[1], b->m[1], t, u, s->row1);
+            Pose_LerpRow(a->m[2], b->m[2], t, u, s->row2);
+            __asm__ volatile(
+                ".set\tnoreorder\n\t"
+                ".set\tnoat\n\t"
+                "lh    $8, 6(%0)\n\t"               /* t0..t2 = row 1 = y, t3..t5 = row 2 */
+                "lh    $9, 8(%0)\n\t"
+                "lh    $10, 10(%0)\n\t"
+                "lh    $11, 12(%0)\n\t"
+                "lh    $12, 14(%0)\n\t"
+                "lh    $13, 16(%0)\n\t"
+                "cfc2  $2, $0\n\t"                  /* OP reads the rotation matrix's diagonal: keep the caller's */
+                "cfc2  $3, $2\n\t"
+                "cfc2  $6, $4\n\t"
+                "ctc2  $8, $0\n\t"
+                "ctc2  $9, $2\n\t"
+                "ctc2  $10, $4\n\t"
+                "mtc2  $13, $11\n\t"
+                "mtc2  $11, $9\n\t"
+                "mtc2  $12, $10\n\t"
+                "nop\n\t"
+                ".word 0x4B78000C\n\t"              /* OP sf 1: x = row 2 x y >> 12 */
+                "li    $1, 1\n\t"
+                "1:\n"
+                "bne   $1, $0, 1b\n\t"
+                "addiu $1, $1, -1\n\t"
+                "mfc2  $15, $25\n\t"
+                "mfc2  $24, $26\n\t"
+                "mfc2  $25, $27\n\t"
+                "ctc2  $15, $0\n\t"
+                "ctc2  $24, $2\n\t"
+                "ctc2  $25, $4\n\t"
+                "mtc2  $10, $11\n\t"
+                "mtc2  $8, $9\n\t"
+                "mtc2  $9, $10\n\t"
+                "nop\n\t"
+                ".word 0x4B78000C\n\t"              /* z = y x x >> 12 */
+                "mtc2  $15, $0\n\t"                 /* x waits in V0 and V1 */
+                "mtc2  $24, $1\n\t"
+                "mtc2  $25, $2\n\t"
+                "nop\n\t"
+                "nop\n\t"
+                "mfc2  $11, $25\n\t"
+                "mfc2  $12, $26\n\t"
+                "mfc2  $13, $27\n\t"
+                "ctc2  $2, $0\n\t"
+                "ctc2  $3, $2\n\t"
+                "ctc2  $6, $4\n\t"
+                "jal   2f\n\t"                      /* row 1 = y at length 1 */
+                "nop\n\t"
+                "sh    $8, 6(%1)\n\t"
+                "sh    $9, 8(%1)\n\t"
+                "sh    $10, 10(%1)\n\t"
+                "move  $8, $11\n\t"
+                "move  $9, $12\n\t"
+                "jal   2f\n\t"                      /* row 2 = z at length 1 */
+                "move  $10, $13\n\t"
+                "sh    $8, 12(%1)\n\t"
+                "sh    $9, 14(%1)\n\t"
+                "sh    $10, 16(%1)\n\t"
+                "mfc2  $8, $0\n\t"
+                "mfc2  $9, $1\n\t"
+                "mfc2  $10, $2\n\t"
+                "jal   2f\n\t"                      /* row 0 = x at length 1 */
+                "nop\n\t"
+                "sh    $8, 0(%1)\n\t"
+                "sh    $9, 2(%1)\n\t"
+                "j     5f\n\t"
+                "sh    $10, 4(%1)\n\t"
+                "2:\n"                              /* 800122E0: brings t0..t2 to length 1 */
+                "mtc2  $8, $9\n\t"
+                "mtc2  $9, $10\n\t"
+                "mtc2  $10, $11\n\t"
+                ".word 0x4AA00428\n\t"              /* SQR sf 0 */
+                "nop\n\t"
+                "nop\n\t"
+                "nop\n\t"
+                "nop\n\t"
+                "mfc2  $15, $25\n\t"
+                "mfc2  $24, $26\n\t"
+                "mfc2  $25, $27\n\t"
+                "addu  $15, $15, $24\n\t"
+                "addu  $2, $15, $25\n\t"            /* v0 = the squared length */
+                "mtc2  $2, $30\n\t"
+                "li    $14, 31\n\t"
+                "nop\n\t"
+                "mfc2  $3, $31\n\t"                 /* v1 = its leading zeros, made even */
+                "li    $1, -2\n\t"
+                "and   $3, $3, $1\n\t"
+                "subu  $14, $14, $3\n\t"
+                "addiu $15, $3, -24\n\t"            /* its top seven bits or so pick the table entry */
+                "bltz  $15, 3f\n\t"
+                "sra   $14, $14, 1\n\t"             /* t6 = half the exponent */
+                "j     4f\n\t"
+                "sllv  $24, $2, $15\n\t"
+                "3:\n"
+                "li    $15, 24\n\t"
+                "subu  $15, $15, $3\n\t"
+                "srav  $24, $2, $15\n\t"
+                "4:\n"
+                "addiu $24, $24, -64\n\t"
+                "sll   $24, $24, 1\n\t"
+                "lui   $1, 0x8001\n\t"
+                "addu  $1, $1, $24\n\t"
+                "lh    $25, 0($1)\n\t"              /* 1 / sqrt */
+                "mtc2  $8, $9\n\t"
+                "mtc2  $25, $8\n\t"
+                "mtc2  $9, $10\n\t"
+                "mtc2  $10, $11\n\t"
+                ".word 0x4B90003D\n\t"              /* GPF sf 0 */
+                "nop\n\t"
+                "nop\n\t"
+                "nop\n\t"
+                "nop\n\t"
+                "mfc2  $8, $25\n\t"
+                "mfc2  $9, $26\n\t"
+                "mfc2  $10, $27\n\t"
+                "srav  $8, $8, $14\n\t"
+                "srav  $9, $9, $14\n\t"
+                "jr    $31\n\t"
+                "srav  $10, $10, $14\n\t"
+                "5:\n"
+                ".set\tat\n\t"
+                ".set\treorder\n\t"
+                :: "r"(s), "r"(out)
+                : "$1", "$2", "$3", "$6", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "$25", "$31", "memory");
         }
         a++;
         b++;
         out++;
-    } while (--count != 0);
+    }
 }
 
 /* ------------------------------------------------------------------------------------------------------------
