@@ -6,7 +6,7 @@ the retail compiler (CC1PSX 2.95.2), for both sides, and so does the data block.
 | File | What is in it |
 |---|---|
 | `shorty.h` | types, variables and routines, each with its offset in the overlay |
-| `overlay.c` | the routines, in retail's order; eleven of them come from `../shared/` |
+| `overlay.c` | the routines, in retail's order; twelve of them come from `../shared/` |
 | `data.c` | the module number, the table of square roots and the data block |
 | `commands.inc` | her button commands, by name and as buttons |
 

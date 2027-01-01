@@ -6,7 +6,7 @@ the retail compiler (CC1PSX 2.95.2), for both sides, and so does the data block.
 | File | What is in it |
 |---|---|
 | `comet.h` | types, variables and routines, each with its offset in the overlay |
-| `overlay.c` | the routines, in retail's order; the first 38 come from `../shared/` |
+| `overlay.c` | the routines, in retail's order; 43 of them come from `../shared/` |
 | `data.c` | the module number and the data block |
 | `commands.inc` | the button commands, by name and as buttons |
 

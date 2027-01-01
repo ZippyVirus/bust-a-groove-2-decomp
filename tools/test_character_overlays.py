@@ -184,7 +184,7 @@ CHARACTERS = {
             'Shorty_ColumboNodeMap': ('channel[15] = 16', 'channel[15] = 15'),
             'Shorty_Event': ('n[34].type = 4;', 'n[34].type = 0;'),
             'Shorty_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
-            'Shorty_Blink': ('shorty_blink_time < 30', 'shorty_blink_time < 29'),
+            'Shorty_Blink': ('BLINK_TIME < 30', 'BLINK_TIME < 29'),
             'Shorty_ColumboBlink': ('columbo_blink_time < 12', 'columbo_blink_time < 11'),
             'Shorty_MatrixNormal': ('sh $t2, 0xa($a1)', 'sh $t2, 0x8($a1)'),
             'Shorty_VecNormalize': ('li $at, -0x2', 'li $at, -0x1'),
@@ -247,11 +247,11 @@ CHARACTERS = {
             'Comet_NodeMap': ('part[13] = 23', 'part[13] = 22'),
             'Comet_TreeWalkA': ('number == 4', 'number == 5'),
             'Comet_DrawTreeA': ('number = -1;', 'number = 0;'),
-            'Comet_TreeWalkB': ('case 22:', 'case 21:'),
+            'Comet_TreeWalkB': ('TREE_B_NEARER(number)', 'TREE_B_NEARER(number + 1)'),
             'Comet_DrawTreeB': ('number = -1;', 'number = -2;'),
             'Comet_Event': ('SHOW(comet_shown_b, four, nine, twelve)', 'SHOW(comet_shown_b, four, eight, twelve)'),
             'Comet_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
-            'Comet_Blink': ('comet_blink_time < 30', 'comet_blink_time < 29'),
+            'Comet_Blink': ('BLINK_TIME < 30', 'BLINK_TIME < 29'),
             'Comet_PostPose': ('g_MatchTimer / 120', 'g_MatchTimer / 121'),
             'Comet_Setup': ('comet_joint_nine = 29;', 'comet_joint_nine = 28;'),
         }),
@@ -335,7 +335,7 @@ class WholeCharacters(unittest.TestCase):
                     encoding='utf-8'), re.M):
                 text = (folder.parent / 'shared' / include).read_text(encoding='utf-8')
                 for macro, prefix in copies.shared_names(folder):
-                    source.update({prefix + r: include for r in re.findall(rf'^\w+ {macro}\((\w+)\)\([^;{{]*\)\n\{{',
+                    source.update({prefix + r: include for r in re.findall(rf'^ *\w+ {macro}\((\w+)\)\([^;{{]*\)\n *\{{',
                                                                            text, re.M)})
             code = body(self.archive, ch['disc'], 'P1')
             for u in (u for u in ch['units'] if u['side'] == 0 and u['size'] >= 0x30):

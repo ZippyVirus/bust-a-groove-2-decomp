@@ -20,6 +20,19 @@
 #define CAGE_HAND comet_shown_b        /* the node the sparkles come from */
 #define CAGE_SFX_RISE 0x1203
 #define CAGE_SFX_SHRINK 0x1204
+#define BLINK comet_blinks
+#define BLINK_TIME comet_blink_time
+#define BLINK_FRAME comet_eye
+/* costume 2: four nodes are drawn 8 steps nearer than they are */
+#define TREE_B_NEARER(number) \
+    switch (number) { \
+    case 17: \
+    case 19: \
+    case 22: \
+    case 24: \
+        g_OrderingTable -= 8; \
+        break; \
+    }
 
 #define COMET 2
 

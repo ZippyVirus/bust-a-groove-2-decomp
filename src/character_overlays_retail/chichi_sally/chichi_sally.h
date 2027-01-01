@@ -15,6 +15,10 @@
 #define OWN(name) ChichiSally_##name
 #define UFO_SFX(n) (0x1E00 + (n))
 #define BEAM_TEX (&g_ChichiSallyTex[P2][1])
+/* the same node as in the first routine: the executable calls one of them in one place and the other in another */
+#define TREE_B_NEARER(number) \
+    if ((number) == 4) \
+        g_OrderingTable -= 16
 
 #define SET_WHOLE(scale) ((scale).vx = 0x1000, (scale).vy = 0x1000)
 

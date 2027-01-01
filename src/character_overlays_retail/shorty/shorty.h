@@ -16,6 +16,9 @@
 #define SQUASH_SFX 0x1503
 #define COLUMBO_EYE 107                /* the events 107..109 show Columbo's eye open, half shut and shut */
 #define HAIR_LENGTH 12563              /* 393 units */
+#define BLINK shorty_blink
+#define BLINK_TIME shorty_blink_time
+#define BLINK_FRAME shorty_blink_frame
 
 #define PARTS 7                        /* the prop's nodes */
 #define DROPS 8

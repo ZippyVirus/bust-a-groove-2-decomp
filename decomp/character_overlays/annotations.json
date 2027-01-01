@@ -521,6 +521,265 @@
       "evidence": "src/character_overlays_retail/columbo/columbo.h: its answer, 0 = not yet"
     },
     {
+      "address": "801D1824",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_state_fn",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D1854",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_rise",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: where a sparkle starts, from the hand's node"
+    },
+    {
+      "address": "801D185C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_frame_until",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: [kind][frame]: the next frame, this long before the hopping ends"
+    },
+    {
+      "address": "801D1868",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: [kind][frame]: u, v, width, height"
+    },
+    {
+      "address": "801D1898",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_spread",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: how a ring grows on the floor, in each frame: x, y, z"
+    },
+    {
+      "address": "801D18A8",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_flash_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: the pictures of a flash: u, v, width, height"
+    },
+    {
+      "address": "801D25C4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_eye_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: the shape eye A shows, 0xFF = none yet"
+    },
+    {
+      "address": "801D25C5",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_eye_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25C6",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_mouth",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25C7",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_blinks",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: 1 = both eyes blink, 2 = eye A, 3 = eye B"
+    },
+    {
+      "address": "801D25C8",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: its frames so far"
+    },
+    {
+      "address": "801D25C9",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_eye",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801D25CA",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_stares",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: 1 = she does not blink by herself"
+    },
+    {
+      "address": "801D25CB",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_shown_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: the node each hand shows"
+    },
+    {
+      "address": "801D25CC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_shown_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25CD",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_zero",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: the node that draws hand A"
+    },
+    {
+      "address": "801D25CE",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_one",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: and its first three shapes"
+    },
+    {
+      "address": "801D25CF",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_two",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25D0",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_three",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25D1",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_four",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: the same for hand B"
+    },
+    {
+      "address": "801D25D2",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_five",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25D3",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_six",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25D4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_seven",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D25D5",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_eight",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: hand A's fourth shape"
+    },
+    {
+      "address": "801D25D6",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_nine",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: hand B's"
+    },
+    {
+      "address": "801D25D7",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_ten",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: the node of body part 0"
+    },
+    {
+      "address": "801D25D8",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_eleven",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: of hand A's part"
+    },
+    {
+      "address": "801D25D9",
+      "component": "Comet - Costume 1 - P1",
+      "name": "comet_joint_twelve",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: and of hand B's"
+    },
+    {
+      "address": "801D25E4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_particle",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D29A4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_state",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: CAGE_..."
+    },
+    {
+      "address": "801D29AC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_frames",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: how long the attack was asked to take"
+    },
+    {
+      "address": "801D29B4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_timer",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D29C4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_bouncer",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: for the target and its companion"
+    },
+    {
+      "address": "801D29F4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_ring",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D2DE4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D2DF4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_spark",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h"
+    },
+    {
+      "address": "801D2EF4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "cage_stage_event",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/comet/comet.h: 1: stage 11 still has to answer the hit"
+    },
+    {
       "address": "801CC514",
       "component": "Shorty - Costume 1 - P1",
       "name": "inverse_sqrt",
@@ -2022,20 +2281,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801D0260",
-      "component": "Comet - Costume 1 - P1",
-      "name": "Comet_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D1078",
-      "component": "Comet - Costume 1 - P1",
-      "name": "Comet_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801CC69C",
       "component": "Heat - Costume 1 - P1",
       "name": "Heat_StartFlame",
@@ -2832,6 +3077,349 @@
       "name": "Columbo_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC514",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC590",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5B4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC6A4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC750",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC8A0",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateIdle",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC8A8",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateRise",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC9EC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateFly",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCDD0",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateDrop",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCE4C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD00C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateShrink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD288",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateHop",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD3F4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateHopGlow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD700",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateGrow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD8CC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateRest",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD95C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateMiss",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD9C8",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_StateCounter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDBE0",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_BouncersOn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDC4C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_Burst",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDDB4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_BouncersInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDEAC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_BouncersDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE144",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_GlowDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE378",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_ParticlesOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE39C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_ParticleAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE448",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_ParticlesMove",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE4BC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_ParticlesDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE648",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_RingsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE7CC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_RingsLand",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE97C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_FlashAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEA0C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_FlashesDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEBE4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_RingSpawn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEDD4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_RingDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF33C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SparksOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF364",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SparkAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF4CC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SparksMove",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF628",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SparksDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF794",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SpriteTurned",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFB34",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_SpriteStanding",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFD88",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFF48",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_TreeWalkA",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D006C",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_DrawTreeA",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D00B4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_TreeWalkB",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0218",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_DrawTreeB",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0260",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0CD4",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0CFC",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0F80",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0F88",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D1078",
+      "component": "Comet - Costume 1 - P1",
+      "name": "Comet_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC694",
