@@ -58,4 +58,4 @@ def state(rng):
     return dict(mem=mem, args=[])
 
 
-UNITS = [dict(name='Match_ReplayReset', entry=0x80031E70, source=SRC, ret=0, state=state, stubs=STUBS)]
+UNITS = [dict(name='Match_ReplayReset', nested=[0x80031E50], entry=0x80031E70, source=SRC, ret=0, state=state, stubs=STUBS)]

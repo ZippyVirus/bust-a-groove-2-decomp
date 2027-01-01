@@ -90,5 +90,5 @@ def shadow_state(rng):
 
 UNITS = [
     dict(name='FlatMesh_Draw', entry=0x8002A2E4, source=SRC, ret=32, state=draw_state, stubs=STUBS),
-    dict(name='Model_DrawReflection', entry=0x8002A46C, source=SRC, ret=0, state=shadow_state, stubs=STUBS),
+    dict(name='Model_DrawReflection', nested=[0x8002A374], entry=0x8002A46C, source=SRC, ret=0, state=shadow_state, stubs=STUBS),
 ]

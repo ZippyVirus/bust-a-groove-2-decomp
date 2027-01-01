@@ -103,5 +103,5 @@ UNITS = [
     dict(name='Model_LinkNodes', entry=0x80022170, source=SRC, ret=32, state=link_state),
     dict(name='ModelNode_InitMatrices', entry=0x80022578, source=SRC, ret=32, state=matrix_state, stubs=STUBS),
     dict(name='FlatMesh_BuildPrims', entry=0x80021D5C, source=SRC, ret=32, state=flat_state),
-    dict(name='Model_BuildPackets', entry=0x8002254C, source=SRC, ret=32, state=packets_state, stubs=STUBS),
+    dict(name='Model_BuildPackets', nested=[0x800223D8], entry=0x8002254C, source=SRC, ret=32, state=packets_state, stubs=STUBS),
 ]

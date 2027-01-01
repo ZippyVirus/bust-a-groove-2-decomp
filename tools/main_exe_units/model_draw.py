@@ -71,5 +71,5 @@ def state(rng, pose):
                 rets={'Mesh_Draw': [rng.randrange(1 << 32)]})
 
 
-UNITS = [dict(name='Model_DrawTreeEntry', entry=0x80029D4C, source=SRC, ret=0, state=lambda r: state(r, False), stubs=LOAD),
-         dict(name='Model_DrawTreeTypedEntry', entry=0x8002A2AC, source=SRC, ret=0, state=lambda r: state(r, True), stubs=POSE)]
+UNITS = [dict(name='Model_DrawTreeEntry', nested=[0x80029C6C], entry=0x80029D4C, source=SRC, ret=0, state=lambda r: state(r, False), stubs=LOAD),
+         dict(name='Model_DrawTreeTypedEntry', nested=[0x8002A00C], entry=0x8002A2AC, source=SRC, ret=0, state=lambda r: state(r, True), stubs=POSE)]

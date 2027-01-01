@@ -94,5 +94,5 @@ UNITS = [
     dict(name='Pose_SampleMatrices', entry=0x800129DC, source=SRC, ret=0, state=sample_state, stubs=STUBS),
     dict(name='Pose_CopyValidMatrices', entry=0x800135AC, source=SRC, ret=0, state=copy_state),
     dict(name='Model_ScreenMatrices', entry=0x80027AB0, source=SRC, ret=0, state=screen_state, stubs=STUBS),
-    dict(name='Model_CountNodes', entry=0x80029FE4, source=SRC, ret=32, state=count_state),
+    dict(name='Model_CountNodes', nested=[0x80029F88], entry=0x80029FE4, source=SRC, ret=32, state=count_state),
 ]

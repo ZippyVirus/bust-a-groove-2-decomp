@@ -16,6 +16,9 @@ that run as they are on both sides. The state's 'gte_c' / 'gte_d' register words
 every GTE command with its register file, the final registers and the 1 KB scratchpad are compared
 (compare_gte=False: memory and return value only).
 
+`nested=[address]` names functions that are nested in the routine (GNU C). They take their parent's frame in v0, so they have no entry of
+their own to call; they run, and are compared, as part of the parent. It is a record for the reader and the ledger test only.
+
 This shows equal behaviour on the generated states. It says nothing about matching bytes (decomp/main_executable/
 byte_match.csv records that).
 
