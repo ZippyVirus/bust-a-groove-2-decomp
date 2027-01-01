@@ -340,6 +340,204 @@
           "name": "Options_PopupUnused",
           "confidence": "Confirmed",
           "comment": "Popup state 5: two words and a cursor without a choice; no options routine sets this state."
+        },
+        {
+          "entry": "8008F858",
+          "name": "Logos_Init",
+          "confidence": "Confirmed",
+          "comment": "Main state 2: loads archive entry 9, unpacks it behind itself and uploads the eight logo halves."
+        },
+        {
+          "entry": "8008F92C",
+          "name": "Logos_Update",
+          "confidence": "Confirmed",
+          "comment": "Main state 3, one frame: g_FlowPhase counts the four logos, then Logos_Finish."
+        },
+        {
+          "entry": "8008F9B0",
+          "name": "Logos_PlayMovie",
+          "confidence": "Confirmed",
+          "comment": "A logo that is a movie, with an empty file name. Nothing calls it: left over."
+        },
+        {
+          "entry": "8008FA48",
+          "name": "Logos_DrawOne",
+          "confidence": "Confirmed",
+          "comment": "One frame of a logo: 60 frames in from black, 60 still, 60 out; two 256 x 240 halves."
+        },
+        {
+          "entry": "8008FEF8",
+          "name": "Logos_Finish",
+          "confidence": "Confirmed",
+          "comment": "After the last logo: main state 4, the opening movie."
+        },
+        {
+          "entry": "800924A8",
+          "name": "Opening_Init",
+          "confidence": "Confirmed",
+          "comment": "Main state 4: music off, starts \\STR\\BUST2_OP.STR with end frame 921."
+        },
+        {
+          "entry": "800924F0",
+          "name": "Opening_Update",
+          "confidence": "Confirmed",
+          "comment": "Main state 5, one frame: Start skips the movie. Title state 6 after a skip, 8 after the whole movie."
+        },
+        {
+          "entry": "80097E80",
+          "name": "Movie_Start",
+          "confidence": "Confirmed",
+          "comment": "Opens a movie, cuts its buffer into parts, starts the disc stream and decodes the first picture."
+        },
+        {
+          "entry": "800981B8",
+          "name": "Movie_Update",
+          "confidence": "Confirmed",
+          "comment": "One frame: shows the finished picture, starts the next, unpacks the codes of the one after it."
+        },
+        {
+          "entry": "800982EC",
+          "name": "Movie_Stop",
+          "confidence": "Confirmed",
+          "comment": "Ends the movie: callbacks off, drive paused, video memory black, display and volume restored."
+        },
+        {
+          "entry": "800983D4",
+          "name": "Movie_StripDone",
+          "confidence": "Confirmed",
+          "comment": "Called by the MDEC chip for each 16-pixel strip: copies it to video memory and asks for the next."
+        },
+        {
+          "entry": "800985A4",
+          "name": "Movie_NextVlc",
+          "confidence": "Confirmed",
+          "comment": "Unpacks the next frame's codes into the buffer not in use; -1 after 0x800000 tries."
+        },
+        {
+          "entry": "8009862C",
+          "name": "Movie_NextFrame",
+          "confidence": "Confirmed",
+          "comment": "The next complete frame in the ring buffer; takes the picture size from its header."
+        },
+        {
+          "entry": "80098764",
+          "name": "Movie_Sync",
+          "confidence": "Confirmed",
+          "comment": "Waits until the picture is complete; goes on by itself after 0x800000 tries."
+        },
+        {
+          "entry": "8009B084",
+          "name": "DecDCTReset",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B0B8",
+          "name": "DecDCTGetEnv",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B144",
+          "name": "DecDCTPutEnv",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B1DC",
+          "name": "DecDCTin",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B258",
+          "name": "DecDCTout",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B278",
+          "name": "DecDCTinSync",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B2B4",
+          "name": "DecDCToutSync",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B2FC",
+          "name": "DecDCTinCallback",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B320",
+          "name": "DecDCToutCallback",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B344",
+          "name": "MDEC_rest",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it prints \"MDEC_rest:bad option\"; called by DecDCTReset."
+        },
+        {
+          "entry": "8009B434",
+          "name": "MDEC_in",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it sends a block to the chip; called by DecDCTin."
+        },
+        {
+          "entry": "8009B4C4",
+          "name": "MDEC_out",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it fetches pixels; called by DecDCTout."
+        },
+        {
+          "entry": "8009B550",
+          "name": "MDEC_in_sync",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it passes its own name to the timeout message."
+        },
+        {
+          "entry": "8009B5E4",
+          "name": "MDEC_out_sync",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it passes its own name to the timeout message."
+        },
+        {
+          "entry": "8009B678",
+          "name": "MDEC_status",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it returns the status register."
+        },
+        {
+          "entry": "8009B690",
+          "name": "MDEC_timeout",
+          "confidence": "Likely",
+          "comment": "PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it prints \"%s timeout:\"."
+        },
+        {
+          "entry": "8009B714",
+          "name": "DecDCTvlcSize2",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module VLC_C of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009B744",
+          "name": "DecDCTvlc2",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module VLC_C of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+        },
+        {
+          "entry": "8009BA94",
+          "name": "DecDCTvlcBuild",
+          "confidence": "Confirmed",
+          "comment": "PsyQ library code, not rewritten. Module BUILD of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
         }
       ],
       "labels": [
@@ -864,6 +1062,72 @@
           "name": "Sound_LabelSeTest",
           "confidence": "Confirmed",
           "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F6CC",
+          "name": "Logos_EmptyMovieName",
+          "confidence": "Confirmed",
+          "comment": "file name without a name, used by Logos_PlayMovie"
+        },
+        {
+          "address": "8008F738",
+          "name": "Opening_MovieName",
+          "confidence": "Confirmed",
+          "comment": "file name of the opening movie"
+        },
+        {
+          "address": "8009BB84",
+          "name": "g_LogoSprites",
+          "confidence": "Confirmed",
+          "comment": "eight 48-byte texture records, two per logo"
+        },
+        {
+          "address": "8009C630",
+          "name": "g_MovieWidth",
+          "confidence": "Confirmed",
+          "comment": "width of the last frame in pixels"
+        },
+        {
+          "address": "8009C634",
+          "name": "g_MovieHeight",
+          "confidence": "Confirmed",
+          "comment": "height of the last frame"
+        },
+        {
+          "address": "801919F0",
+          "name": "g_LogoSprite",
+          "confidence": "Confirmed",
+          "comment": "left half of the current logo: 0, 2, 4, 6"
+        },
+        {
+          "address": "80191BF0",
+          "name": "g_MovieEndFrame",
+          "confidence": "Confirmed",
+          "comment": "frame number that ends the movie"
+        },
+        {
+          "address": "80191BF4",
+          "name": "g_MovieVlcTable",
+          "confidence": "Confirmed",
+          "comment": "table of the code unpacker"
+        },
+        {
+          "address": "80191BF8",
+          "name": "g_MovieEnded",
+          "confidence": "Confirmed",
+          "comment": "1 = the end frame was read"
+        },
+        {
+          "address": "80191BFC",
+          "name": "g_MovieFirstStrip",
+          "confidence": "Confirmed",
+          "comment": "1 = the next strip is the first of a picture"
+        },
+        {
+          "address": "80191C00",
+          "name": "g_MovieDec",
+          "confidence": "Confirmed",
+          "comment": "state of the decoder, 48 bytes"
         }
       ]
     }

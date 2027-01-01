@@ -21,7 +21,7 @@ MAIN_BYTE_MATCH_PATH = ROOT / 'decomp/main_executable/byte_match.csv'
 # the resident text, 80011700..8004ED8C (PsyQ library code included)
 MAIN_EXE_TEXT_BYTES = 0x3ED8C - 0x1700
 DANCE_VIEW_TEXT_BYTES = 10212
-TITLE_TEXT_BYTES = 0xC4B8 - 0x26C
+TITLE_TEXT_BYTES = 0xC4B8 - 0x198
 # Overlays proven by tools/overlay_diff.py: (table name, decomp folder, code bytes of the retail overlay).
 OVERLAYS = (
     ('Character Select', 'character_select', 0x69FC - 0xAC), ('Endings', 'endings', 0x800956AC - 0x8008F858),

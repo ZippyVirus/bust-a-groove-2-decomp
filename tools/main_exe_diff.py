@@ -16,6 +16,9 @@ that run as they are on both sides. The state's 'gte_c' / 'gte_d' register words
 every GTE command with its register file, the final registers and the 1 KB scratchpad are compared
 (compare_gte=False: memory and return value only).
 
+Long waits. `patches=[(address, old word, new word)]` changes the retail side before it runs, so that a wait of
+millions of tries fits a test; the unit compiles its C with the same short count (`cflags`).
+
 `nested=[address]` names functions that are nested in the routine (GNU C). They take their parent's frame in v0, so they have no entry of
 their own to call; they run, and are compared, as part of the parent. It is a record for the reader and the ledger test only.
 
@@ -308,6 +311,10 @@ def base_image():
 def run_unit(unit, states, work, image=None):
     blob, syms = compile_unit(unit['source'], work / unit['name'], unit.get('cflags', ()), unit.get('ovl_base'))
     ram = bytearray(image or base_image())
+    for address, old, new in unit.get('patches', ()):     # e.g. a wait of millions of tries made short for the test
+        if struct.unpack_from('<I', ram, address & 0x1FFFFF)[0] != old:
+            raise RuntimeError(f'patch at {address:08X}: the retail word is not {old:08X}')
+        struct.pack_into('<I', ram, address & 0x1FFFFF, new)
     reference = bytes(ram)
     ram[BLOB & 0x1FFFFF:(BLOB & 0x1FFFFF) + len(blob)] = blob
     candidate = bytearray(ram)

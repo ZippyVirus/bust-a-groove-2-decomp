@@ -68,7 +68,7 @@ PROGRAMS = {
         symbols=['decomp/title/symbols.csv'], function_sections=True, cflags=(),
         rodata_vram=0x8008F6DC,       # the ranking unit's four jump tables
         entries=[dict(name='title', archive_entry=2, header=12, size=0xE0E9, vram=0x8008F6C0,
-                      components=['Title and Options'], text=[(0x26C, 0xC4B8)])]),
+                      components=['Title and Options'], text=[(0x198, 0xC4B8)])]),
     # Retail USA Game Flow (mode 0, BUST2.BIN entry 4 at 8008F6C0), the retail-path decompilation (2026-11-25).
     # The body is 0xF73B bytes (not a word multiple): split with one zero pad byte, compared without it.
     # Layout (decomp/game_flow/coverage.md): jump tables and strings 0..0x1A4, code 0x1A4..0xF260, data tables to

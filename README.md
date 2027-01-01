@@ -2,7 +2,7 @@
 
 This repository contains retail decompilations of Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. Its behavior was checked by a differential harness and a cold-booted disc that plays to the credits; the build does not yet match the retail bytes.
 
-The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3. The [high score screen and name entry](decomp/title/coverage.md) are in C too: all 19 routines are byte-exact.
+The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3. The [high score screen and name entry](decomp/title/coverage.md) are in C too, and so are the title screen, the options, the logos and the movie player: all 70 routines are byte-exact, which is the whole component apart from the movie decompression library.
 
 You need your own copy of the game; this repository contains no game data.
 
@@ -13,13 +13,13 @@ You need your own copy of the game; this repository contains no game data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
-| Title and Options | 56 reconstructed | 49,740 | 86.0% | 0.0% | 86.0% | 56 of 56 functions, 86.0% of bytes |
+| Title and Options | 70 reconstructed | 49,952 | 94.4% | 0.0% | 94.4% | 70 of 70 functions, 94.4% of bytes |
 | Main program | 312 reconstructed | 251,532 | 51.9% | 0.0% | 51.9% | 218 of 312 functions, 25.9% of bytes |
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
 | Endings | 8 reconstructed | 24,148 | 42.9% | 0.0% | 42.9% | 7 of 8 functions, 14.0% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 47 of 50 functions, 16.1% of bytes |
 | Stage overlays | 95 reconstructed | 443,012 | 10.1% | 0.0% | 10.1% | 87 of 95 functions, 8.9% of bytes |
-| Whole game | - | 1,135,144 | 32.0% | 4.0% | 27.3% | 22.6% |
+| Whole game | - | 1,135,356 | 32.4% | 4.0% | 27.7% | 23.0% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the

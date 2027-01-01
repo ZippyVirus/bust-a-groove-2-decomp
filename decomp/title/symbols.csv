@@ -182,3 +182,47 @@ Title and Options,8008F79C,Sound_LabelBgmVolume,data,Confirmed,declared in optio
 Title and Options,8008F7A8,Sound_LabelBgmTest,data,Confirmed,declared in options.c
 Title and Options,8008F7B4,Sound_LabelSeVolume,data,Confirmed,declared in options.c
 Title and Options,8008F7C0,Sound_LabelSeTest,data,Confirmed,declared in options.c
+Title and Options,8008F858,Logos_Init,function,Confirmed,"Main state 2: loads archive entry 9, unpacks it behind itself and uploads the eight logo halves."
+Title and Options,8008F92C,Logos_Update,function,Confirmed,"Main state 3, one frame: g_FlowPhase counts the four logos, then Logos_Finish."
+Title and Options,8008F9B0,Logos_PlayMovie,function,Confirmed,"A logo that is a movie, with an empty file name. Nothing calls it: left over."
+Title and Options,8008FA48,Logos_DrawOne,function,Confirmed,"One frame of a logo: 60 frames in from black, 60 still, 60 out; two 256 x 240 halves."
+Title and Options,8008FEF8,Logos_Finish,function,Confirmed,"After the last logo: main state 4, the opening movie."
+Title and Options,800924A8,Opening_Init,function,Confirmed,"Main state 4: music off, starts \STR\BUST2_OP.STR with end frame 921."
+Title and Options,800924F0,Opening_Update,function,Confirmed,"Main state 5, one frame: Start skips the movie. Title state 6 after a skip, 8 after the whole movie."
+Title and Options,80097E80,Movie_Start,function,Confirmed,"Opens a movie, cuts its buffer into parts, starts the disc stream and decodes the first picture."
+Title and Options,800981B8,Movie_Update,function,Confirmed,"One frame: shows the finished picture, starts the next, unpacks the codes of the one after it."
+Title and Options,800982EC,Movie_Stop,function,Confirmed,"Ends the movie: callbacks off, drive paused, video memory black, display and volume restored."
+Title and Options,800983D4,Movie_StripDone,function,Confirmed,Called by the MDEC chip for each 16-pixel strip: copies it to video memory and asks for the next.
+Title and Options,800985A4,Movie_NextVlc,function,Confirmed,Unpacks the next frame's codes into the buffer not in use; -1 after 0x800000 tries.
+Title and Options,8009862C,Movie_NextFrame,function,Confirmed,The next complete frame in the ring buffer; takes the picture size from its header.
+Title and Options,80098764,Movie_Sync,function,Confirmed,Waits until the picture is complete; goes on by itself after 0x800000 tries.
+Title and Options,8009B084,DecDCTReset,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B0B8,DecDCTGetEnv,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B144,DecDCTPutEnv,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B1DC,DecDCTin,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B258,DecDCTout,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B278,DecDCTinSync,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B2B4,DecDCToutSync,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B2FC,DecDCTinCallback,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B320,DecDCToutCallback,function,Confirmed,"PsyQ library code, not rewritten. Module LIBPRESS of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B344,MDEC_rest,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it prints ""MDEC_rest:bad option""; called by DecDCTReset."
+Title and Options,8009B434,MDEC_in,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it sends a block to the chip; called by DecDCTin."
+Title and Options,8009B4C4,MDEC_out,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it fetches pixels; called by DecDCTout."
+Title and Options,8009B550,MDEC_in_sync,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it passes its own name to the timeout message."
+Title and Options,8009B5E4,MDEC_out_sync,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it passes its own name to the timeout message."
+Title and Options,8009B678,MDEC_status,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it returns the status register."
+Title and Options,8009B690,MDEC_timeout,function,Likely,"PsyQ library code, not rewritten: a static helper inside module LIBPRESS of LIBPRESS.LIB 4.6/4.7, whose words all match. The library file has no name for it; it prints ""%s timeout:""."
+Title and Options,8009B714,DecDCTvlcSize2,function,Confirmed,"PsyQ library code, not rewritten. Module VLC_C of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009B744,DecDCTvlc2,function,Confirmed,"PsyQ library code, not rewritten. Module VLC_C of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8009BA94,DecDCTvlcBuild,function,Confirmed,"PsyQ library code, not rewritten. Module BUILD of LIBPRESS.LIB 4.6/4.7: every word equals the retail bytes outside the fields the linker fills in."
+Title and Options,8008F6CC,Logos_EmptyMovieName,data,Confirmed,"file name without a name, used by Logos_PlayMovie"
+Title and Options,8008F738,Opening_MovieName,data,Confirmed,file name of the opening movie
+Title and Options,8009BB84,g_LogoSprites,data,Confirmed,"eight 48-byte texture records, two per logo"
+Title and Options,8009C630,g_MovieWidth,data,Confirmed,width of the last frame in pixels
+Title and Options,8009C634,g_MovieHeight,data,Confirmed,height of the last frame
+Title and Options,801919F0,g_LogoSprite,data,Confirmed,"left half of the current logo: 0, 2, 4, 6"
+Title and Options,80191BF0,g_MovieEndFrame,data,Confirmed,frame number that ends the movie
+Title and Options,80191BF4,g_MovieVlcTable,data,Confirmed,table of the code unpacker
+Title and Options,80191BF8,g_MovieEnded,data,Confirmed,1 = the end frame was read
+Title and Options,80191BFC,g_MovieFirstStrip,data,Confirmed,1 = the next strip is the first of a picture
+Title and Options,80191C00,g_MovieDec,data,Confirmed,"state of the decoder, 48 bytes"
