@@ -112,7 +112,10 @@ still change it. This solved the last large functions.
 
 ## Not in C yet
 
-- Comet's stage: 77 of its 81 function ends lie outside the ledger, which holds only the four billboard routines.
+- Comet's stage: 77 of its 81 function ends lie outside the ledger, which holds only the four billboard routines. Three
+  of the ends are early returns, so it has 78 functions. In progress on dev/comet-stage-20270101, no ledger rows yet:
+  `comet_floor.c` (Draw and Init exact, two hand-written GTE helpers as in the other copies) and `comet_rocket.c`
+  (DrawSmoke, TipOver, FlyIn, DrawFlame exact; rows that differ: Launch 1, InitLaunch 8, InitCrash 41, Shake 55, Crash 87).
 - The other stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
 
 Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).

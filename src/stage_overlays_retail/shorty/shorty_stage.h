@@ -99,7 +99,8 @@ typedef struct {
     StageNode *node;            /* +0x20 */
     u8 pad24[4];
     MATRIX *object;             /* +0x28 per root object: its matrix (translation = the object's origin) */
-    u8 pad2c[8];
+    VECTOR *origin;             /* +0x2C per root object: its place in the file */
+    VECTOR *scale;              /* +0x30 per root object */
     MATRIX rig;                 /* +0x34 the stage rig: Camera_BuildView composes it in; t at +0x48 */
     u8 pad54[8];
     MATRIX light;               /* +0x5C light directions (g_LightSource) */
