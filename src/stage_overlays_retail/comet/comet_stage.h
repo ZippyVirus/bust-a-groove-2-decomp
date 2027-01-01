@@ -80,14 +80,16 @@ typedef struct {                /* 0x28 bytes */
 typedef struct {                /* 0x30 bytes */
     SVECTOR pos;                /* +0x00 */
     SVECTOR vel;                /* +0x08 */
-    SVECTOR rot;                /* +0x10 */
-    s32 turn;                   /* +0x18 */
+    s16 radius;                 /* +0x10 distance from the shell */
+    s16 unused12, unused14, pad16;
+    s32 turn;                   /* +0x18 direction from the shell */
     s16 state;                  /* +0x1C */
     s16 timer;                  /* +0x1E */
     s16 rgb[3];                 /* +0x20 */
     s16 size;                   /* +0x26 */
-    s16 unused28, pad2a;
-    s16 unused2c;
+    s16 phase;                  /* +0x28 */
+    s16 step;                   /* +0x2A brightness a frame while twinkling */
+    s16 tick;                   /* +0x2C */
     s16 heard;                  /* +0x2E its sound has been played */
 } CometSpark;
 

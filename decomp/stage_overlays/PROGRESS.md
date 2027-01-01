@@ -90,6 +90,10 @@ still change it. This solved the last large functions.
 - **`sin * 0x400 >> 12` is not `sin >> 2`.** The first loads a signed halfword and shifts once. The second makes a
   pair of shifts.
 - **The order of a sum** decides which operand is loaded first: `sz[b] + ((sz[a] + sz[c]) >> 1)`.
+- **The order of plain assignments shows in the machine code.** A search that moves one line at a time and scores each
+  order found `CometRocket_InitCrash`, `CometRocket_InitLaunch` and `CometFirework_Init` within seconds.
+- **`{ 0xF00, 0, 0 }` is not `{ 0xF00, 0, 0, 0 }`.** With three quarters of the written numbers zero, the compiler clears the
+  local with `memset`. With two of three it copies it from a constant (`CometDebris_Step`).
 - **A chain of `if` on a state is a `switch`.** Its jump table has to be linked at the retail address before the code
   that loads it can match (`RODATA` in `tools/main_exe_score.py`).
 - **An event number is unsigned.** `sltiu` in a `switch`, or no range test at all before the values 0 to 3, is the sign
@@ -113,15 +117,23 @@ still change it. This solved the last large functions.
 ## Not in C yet
 
 - Comet's stage: 77 of its 81 function ends lie outside the ledger, which holds only the four billboard routines. Three
-  of the ends are early returns, so it has 78 functions. In progress on dev/comet-stage-20270101, no ledger rows yet:
-  `comet_floor.c` (Draw and Init exact, two hand-written GTE helpers as in the other copies) and `comet_rocket.c`
-  (DrawSmoke, TipOver, FlyIn, DrawFlame exact; rows that differ: Launch 1, InitLaunch 8, InitCrash 41, Shake 55, Crash 87).
+  of the ends are early returns, so it has 78 functions. In progress on dev/comet-stage-20270101, no ledger rows yet.
+  Exact: `comet_stage.c` (9), `comet_rocket.c` (9), `comet_parade.c` (4), `comet_cannon.c` (4), `comet_debris.c` (3),
+  `comet_floor.c` (Draw and Init; two hand-written GTE helpers as in the other copies), and five of the six routines in
+  `comet_firework.c` (`CometFirework_Step`: 91 differing rows, equal size). Not started: 801DDCF4 and up, except these.
 - The other stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
 
 Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).
 
 **Open:** what calls the five `Story*_Update` routines. The executable, the endings overlay and BUST2.BIN hold no call of
 them and no pointer to them; only the five event handlers are in a table (80099900).
+
+## Oddities of the retail code
+
+- `CometStage_Step`: while paused, a counter that is never counted draws only the first of the 11 parade figures.
+- `CometDebris_Draw` (while paused) never moves its pointer on, so it draws the first of the ten pieces ten times.
+- `CometStage_Setup` fills four firework shells, but the array has three. The fourth lies over the visitors' records, which
+  are filled right after it.
 
 ## Errors this work found
 
