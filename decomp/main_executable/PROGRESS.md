@@ -156,3 +156,20 @@ while `v1` and `a3` are free, `at` is used as an ordinary register, or the retur
 - **Reads first.** Where retail has loaded everything before it stores, so did the source: both values into variables, then the stores, then the call
   (`Camera_FeverShots`).
 - **`(u16)((Random() & 1) + 0x100)`** stops the compiler from moving the constant into the later addition.
+
+## Fourth set of patterns (clips, timer, memory card, stage events, attract demo)
+
+- **The result of a call that nobody uses** still occupies `v0` at the call, so the next address goes to `v1`. `Attract_Start` was six words off in
+  every order of its statements until `Sound_SetReverb` was declared `s32`; the routine does return a value. This is the opposite case of "A `void`
+  prototype frees `v0`" above: when two registers are swapped right after a call, try both prototypes.
+- **One variable through a whole function.** In `Attract_Setup` the random pick, player 1's character and the scene bytes share `a2`. With one `s32 n` for
+  all of them the last 22 differing words disappeared.
+- **Reading back a global of 16 bits.** `g_StageId = table[n]; character = g_StageId;` gives `lbu a1` and `move a0,a1`: the byte is loaded once and
+  copied for its second, wider use. A local `s32` gives one register, reading the table twice gives two loads.
+- **The width of an old value decides how the new one is loaded.** `s16 old = g_Cue; ... if (g_Cue != old)` keeps the new byte as `lbu`, `sll 24`, `sra 24`
+  with the shifted half shared by a later compare; with `s8 old` the compiler loads `lb` once (`StageEvent_Update`).
+- **A value computed in front of the `if`.** `k = n + 1;` before the test for a free slot, although only the free slot uses it
+  (`StageEvent_QueueRequests`).
+- **`switch` with two cases and `return` in each** lets the compiler merge the equal stores (`MemCard_Ready`).
+- **An `lw` followed by an unfilled delay and `addiu`** on a variable that an interrupt writes: `volatile` (`Timer_OnOverflow`).
+- **Two bytes next to each other, each with its own `lui`,** are two variables (`g_SceneCharP1`, `g_SceneCharP2`), as with the card events.

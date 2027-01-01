@@ -8,7 +8,6 @@ function,80011F00,PadJudge_FinishBar,388,C,synthetic
 function,80012084,PadJudge_ResetSides,72,C,synthetic
 function,800120CC,Pose_LerpRow,116,C,synthetic
 function,80012140,Pose_BlendMatrix,416,C,synthetic
-function,800122E0,Pose_NormalizeRow,196,C,synthetic
 function,800123E8,ClipList_Append,48,C,synthetic
 function,80012418,ClipList_BuildLengths,120,C,synthetic
 function,80012490,ClipList_BuildEvents,84,C,synthetic

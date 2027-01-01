@@ -9,7 +9,7 @@ routines (GTE routines: also the GTE commands and the scratchpad). This is synth
 game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
 -O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
 by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
-finds in the retail bytes. 159 of 253 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
+finds in the retail bytes. 185 of 280 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
 `-fwrapv`, because the retail compiler lets signed arithmetic wrap.
 
 ## Pad judgement

@@ -207,7 +207,6 @@ Pose_BlendMatrix,416,688,3,172,no
 Pose_CopyValidMatrices,112,112,28,28,yes
 Pose_LerpRow,116,124,3,31,no
 Pose_NodeTree,328,328,82,82,yes
-Pose_NormalizeRow,196,260,1,65,no
 Pose_RootTree,596,596,149,149,yes
 Pose_SampleMatrices,260,260,65,65,yes
 Prim_DrawTexturedQuad,500,500,125,125,yes

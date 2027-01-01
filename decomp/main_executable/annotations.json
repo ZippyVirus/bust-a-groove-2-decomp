@@ -1519,6 +1519,174 @@
       "name": "Camera_FeverFinaleCuts",
       "confidence": "Confirmed",
       "evidence": "The strobe of one Fever in four. Beats 29 to 31 cut once each and measure the length of a beat; during beat 32 a cut comes six times. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_director.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800120CC",
+      "name": "Pose_LerpRow",
+      "confidence": "Confirmed",
+      "evidence": "Weighted mean of two rows of a rotation matrix on the GTE (GPF, GPL). Hand-written assembly; proven inside Pose_BlendMatrix. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_blend.c), tools/main_exe_diff.py; NONMATCHING, hand-written assembly."
+    },
+    {
+      "address": "800122E0",
+      "name": "Pose_NormalizeRow",
+      "confidence": "Confirmed",
+      "evidence": "Scales a vector to length 1 with the table of 1/sqrt at 80010000. Hand-written assembly (t registers); its tail 800123A4 belongs to Pose_BlendMatrix. Proven inside Pose_BlendMatrix. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_blend.c), tools/main_exe_diff.py; NONMATCHING, hand-written assembly."
+    },
+    {
+      "address": "800123E8",
+      "name": "ClipList_Append",
+      "confidence": "Confirmed",
+      "evidence": "Walks a chain of {size, data} blocks ended by size 0, appends a pointer to each block's data, returns how many. Retail MIPS versus reconstructed C (src/main_executable_retail/clip_list.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80012418",
+      "name": "ClipList_BuildLengths",
+      "confidence": "Confirmed",
+      "evidence": "Writes each clip's length in frames (0 for an empty clip) into the u16 table at actor +0x828. Retail MIPS versus reconstructed C (src/main_executable_retail/clip_list.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80012490",
+      "name": "ClipList_BuildEvents",
+      "confidence": "Confirmed",
+      "evidence": "Writes where each clip's event records start: clip + motion size + the offset word found there; 0 for an empty clip. Retail MIPS versus reconstructed C (src/main_executable_retail/clip_list.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80012AE0",
+      "name": "Pose_RootTree",
+      "confidence": "Confirmed",
+      "evidence": "ModelTree_ComposeRoot without the light and screen matrices; resets the node count 8005E330. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_tree.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80012D34",
+      "name": "Pose_NodeTree",
+      "confidence": "Confirmed",
+      "evidence": "ModelTree_ComposeWorld without the light and screen matrices; counts its nodes in 8005E330. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_tree.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001DFE8",
+      "name": "Attract_Setup",
+      "confidence": "Confirmed",
+      "evidence": "Demo phase 0: draws two characters (player 2 never the one of the previous demo), loads the scene in steps, starts the match. Retail MIPS versus reconstructed C (src/main_executable_retail/attract_demo.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001E484",
+      "name": "Attract_Play",
+      "confidence": "Confirmed",
+      "evidence": "Demo phase 1: the match frame, the blinking caption; START or 3600 blanks fade the music, 8 blanks later phase 2. Retail MIPS versus reconstructed C (src/main_executable_retail/attract_demo.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001E64C",
+      "name": "Attract_Exit",
+      "confidence": "Confirmed",
+      "evidence": "Demo phase 2: stops all sound and leaves through the overlay loader to state 6 (START) or 0x1C (time-out). Retail MIPS versus reconstructed C (src/main_executable_retail/attract_demo.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001E70C",
+      "name": "Attract_Update",
+      "confidence": "Confirmed",
+      "evidence": "Frame routine of global state 0xB: sound, frame start, then the routine of g_FlowPhase. Retail MIPS versus reconstructed C (src/main_executable_retail/attract_demo.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001E7B4",
+      "name": "Attract_Start",
+      "confidence": "Confirmed",
+      "evidence": "Enters state 0xB with fresh match settings (CPU level 0x5A). Retail MIPS versus reconstructed C (src/main_executable_retail/attract_demo.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80022758",
+      "name": "Timer_Init",
+      "confidence": "Confirmed",
+      "evidence": "Opens the interrupt event of root counter 2 with Timer_OnOverflow as its handler, target 0xFFFF, and starts the counter. Retail MIPS versus reconstructed C (src/main_executable_retail/timer.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800227C4",
+      "name": "Timer_Reset",
+      "confidence": "Confirmed",
+      "evidence": "Resets root counter 2 and g_TimerHigh. Retail MIPS versus reconstructed C (src/main_executable_retail/timer.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800227EC",
+      "name": "Timer_Get32",
+      "confidence": "Confirmed",
+      "evidence": "(g_TimerHigh << 16) + root counter 2. Retail MIPS versus reconstructed C (src/main_executable_retail/timer.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002281C",
+      "name": "Timer_OnOverflow",
+      "confidence": "Confirmed",
+      "evidence": "g_TimerHigh++. The load delay left unfilled shows that g_TimerHigh is volatile. Retail MIPS versus reconstructed C (src/main_executable_retail/timer.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002362C",
+      "name": "MemCard_WaitEvent",
+      "confidence": "Confirmed",
+      "evidence": "Polls the four software card events; returns the index of the first that has fired. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_card.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800236C8",
+      "name": "MemCard_ClearEvents",
+      "confidence": "Confirmed",
+      "evidence": "Tests, and so resets, the four software card events. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_card.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80023814",
+      "name": "MemCard_Probe",
+      "confidence": "Confirmed",
+      "evidence": "0 a formatted card, 1 an unformatted one, 2 no card, -1 an error; acknowledges a new card with _card_clear first. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_card.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800238C0",
+      "name": "MemCard_Ready",
+      "confidence": "Confirmed",
+      "evidence": "Writes the slot digit into the save file's name; -1 for a port other than 0 and 1. Does not talk to the card. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_card.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80023978",
+      "name": "MemCard_FileExists",
+      "confidence": "Confirmed",
+      "evidence": "0 when the save file can be opened, else -1. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_card.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80023C48",
+      "name": "SaveRecord_Bad",
+      "confidence": "Confirmed",
+      "evidence": "0 when word 63 of the record is the XOR of words 0..62, else -1. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_save.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80023DE8",
+      "name": "MemCard_FormatRetry",
+      "confidence": "Confirmed",
+      "evidence": "Up to six tries of MemCard_Format; 0 or -1. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_retry.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80023E90",
+      "name": "MemCard_LoadRetry",
+      "confidence": "Confirmed",
+      "evidence": "Up to six tries of MemCard_Load; 0 or -1. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_retry.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80023EE4",
+      "name": "MemCard_Init",
+      "confidence": "Confirmed",
+      "evidence": "Opens and enables the four software (F4000001) and four hardware (F0000011) card events, then InitCARD(0), StartCARD, _bu_init. Retail MIPS versus reconstructed C (src/main_executable_retail/memcard_card.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002F528",
+      "name": "StageEvent_Reset",
+      "confidence": "Confirmed",
+      "evidence": "Empties the stage's event queue and numbers the cues of the three event kinds from the stage's counts. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002F6B0",
+      "name": "StageEvent_QueueRequests",
+      "confidence": "Confirmed",
+      "evidence": "Moves waiting requests into free queue slots, one branch per combination of requests. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002FC80",
+      "name": "StageEvent_Update",
+      "confidence": "Confirmed",
+      "evidence": "Publishes the running event's next camera cue and Fever cue when their beat has passed; moves the queue up after the hold time. Retail MIPS versus reconstructed C (src/main_executable_retail/stage_events.c), tools/main_exe_diff.py; byte-exact."
     }
   ],
   "globals": [
@@ -3083,6 +3251,202 @@
       "type": "s8",
       "confidence": "Confirmed",
       "evidence": "2026-12-31: Stage 11 overlay. Used by Camera_FeverShots."
+    },
+    {
+      "address": "8004F76C",
+      "name": "g_DemoCharacters",
+      "type": "u8[10]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Characters the demo draws from. Used by Attract_Setup."
+    },
+    {
+      "address": "800527C0",
+      "name": "g_StageMixLevel",
+      "type": "u8[]",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Mix level per stage, passed for left and right. Used by Attract_Setup."
+    },
+    {
+      "address": "80052848",
+      "name": "g_SaveName",
+      "type": "char[]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: \"bu00:BASLUS-01159...\"; byte 2 is the slot digit. Used by MemCard_Ready."
+    },
+    {
+      "address": "80052E50",
+      "name": "g_StageEventCounts",
+      "type": "s8*[]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Per stage kind: the number of cues of each event kind. Used by StageEvent_Reset."
+    },
+    {
+      "address": "80052E80",
+      "name": "g_StageFeverTimes",
+      "type": "s16*[]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Per stage kind: beats until each Fever cue. Used by StageEvent_Update."
+    },
+    {
+      "address": "80052EB0",
+      "name": "g_StageCueTimes",
+      "type": "s16*[]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Per stage kind: beats until each cue. Used by StageEvent_Update."
+    },
+    {
+      "address": "80052EE0",
+      "name": "g_StageEventHold",
+      "type": "s16*[]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Per stage kind: beats an event of each kind holds after its last cue. Used by StageEvent_Update."
+    },
+    {
+      "address": "8005E330",
+      "name": "g_PoseNodeCount",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nodes walked below the root. Used by Pose_RootTree and Pose_NodeTree."
+    },
+    {
+      "address": "8005E678",
+      "name": "g_DemoTicks",
+      "type": "u32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Vertical blanks since the demo's match started. Used by Attract_Play."
+    },
+    {
+      "address": "8005E67C",
+      "name": "g_DemoExitTicks",
+      "type": "u32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Vertical blanks since the demo began to end. Used by Attract_Play."
+    },
+    {
+      "address": "8005E680",
+      "name": "g_DemoEnd",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: 1 = time-out, 2 = START. Used by Attract_Play and Attract_Exit."
+    },
+    {
+      "address": "8005E6B4",
+      "name": "g_DrawClearBackground",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: The draw buffers' clear flag. Set by Attract_Exit."
+    },
+    {
+      "address": "8005F7C4",
+      "name": "g_XaWaitStart",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Passed to Xa_Update each frame. Used by the attract demo."
+    },
+    {
+      "address": "8005F7C8",
+      "name": "g_MatchMusicStarted",
+      "type": "u8",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: The demo counts only once it is set. Used by Attract_Play."
+    },
+    {
+      "address": "8005F7CC",
+      "name": "g_DemoLastPick",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Table index of player 2 in the previous demo. Used by Attract_Setup."
+    },
+    {
+      "address": "8005FC03",
+      "name": "g_StageFeverCueKind",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The published Fever cue. Written by StageEvent_Update."
+    },
+    {
+      "address": "8005FC82",
+      "name": "g_StageFeverCue",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: 1 in the frame the Fever cue changes. Written by StageEvent_Update."
+    },
+    {
+      "address": "8005FD30",
+      "name": "g_TimerHigh",
+      "type": "volatile s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Overflows of root counter 2. Written by Timer_OnOverflow."
+    },
+    {
+      "address": "800608E0",
+      "name": "g_CardSwDone",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Software card event: done. Opened by MemCard_Init."
+    },
+    {
+      "address": "800608E4",
+      "name": "g_CardSwError",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Software card event: error. Opened by MemCard_Init."
+    },
+    {
+      "address": "800608E8",
+      "name": "g_CardSwTimeout",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Software card event: time-out (no card). Opened by MemCard_Init."
+    },
+    {
+      "address": "800608EC",
+      "name": "g_CardSwNew",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Software card event: new card. Opened by MemCard_Init."
+    },
+    {
+      "address": "8008A2A8",
+      "name": "g_StageEvents",
+      "type": "StageEvent[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The stage's event queue; slot 0 is running. Used by StageEvent_Update."
+    },
+    {
+      "address": "8008A2B4",
+      "name": "g_StageEventEnd",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Beat at which slot 0 published its last cue. Used by StageEvent_Update."
+    },
+    {
+      "address": "8008A2B8",
+      "name": "g_StageEventStart",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Beat at which slot 0 started. Used by StageEvent_Update."
+    },
+    {
+      "address": "8008A2BC",
+      "name": "g_StageEventFirst",
+      "type": "s8[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: First cue number of each event kind. Written by StageEvent_Reset."
+    },
+    {
+      "address": "8008A2C0",
+      "name": "g_StageEventLast",
+      "type": "s8[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Last cue number of each event kind. Written by StageEvent_Reset."
+    },
+    {
+      "address": "8008A2C4",
+      "name": "g_StageEventRequest",
+      "type": "u8[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Waiting request of each event kind. Used by StageEvent_QueueRequests."
     }
   ]
 }

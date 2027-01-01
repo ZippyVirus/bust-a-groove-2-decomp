@@ -74,6 +74,14 @@ def blend_state(rng):
                    clobber=[rng.randrange(1 << 32) for _ in range(12)], **gte_regs(rng))
 
 
+def lerp_state(rng):
+    st = St(rng)
+    for a in (MA, MB, MOUT):
+        st.b(a, matrix_bytes(rng))
+    t = rng.choice([0, 0x1000, 0x800, rng.randint(0, 0x1000), rng.randrange(1 << 32)])
+    return st.done([MA, MB, t, (0x1000 - t) & 0xFFFFFFFF, MOUT], scratch=rng.randbytes(0x400), **gte_regs(rng))
+
+
 # ---- Clip_RootOffset 800128CC -----------------------------------------------------------------------------------------
 ACTOR, CLIPS, STAGE_REC, ROOT_OUT = 0x80150000, 0x80156000, 0x8015D000, 0x8015E000
 STAGE_PTR, ADDED_TRACK, ROBO_TINY = 0x8008A2C8, 0x80052684, 0x801DB8DC
@@ -102,6 +110,8 @@ def root_state(rng):
                    clobber=[rng.randrange(1 << 32) for _ in range(12)])
 
 UNITS = [
+    dict(name='Pose_LerpRow', entry=0x800120CC, source=POSE_SRC, ret=0, state=lerp_state, stubs={},
+         gte=dict(ref=[(0x800120CC, 0x80012140)])),
     dict(name='Pose_BlendMatrix', entry=0x80012140, source=POSE_SRC, ret=0, state=blend_state, stubs={},
          gte=dict(ref=[(0x800120CC, 0x800123E8)])),
     dict(name='Clip_RootOffset', entry=0x800128CC, source=POSE_SRC, ret=0, state=root_state,
