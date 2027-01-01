@@ -280,7 +280,7 @@ Scene_BuildP2,648,652,18,163,no
 Scene_ClearMissingSide,212,212,33,53,no
 Scene_InstallP2Overlay,496,496,81,124,no
 Scene_InstallShared,248,244,2,62,no
-Scene_LoadStep,7332,5384,12,1833,no
+Scene_LoadStep,7332,7332,1832,1833,no
 ScreenFade_Draw,304,304,76,76,yes
 ScreenFade_Reset,36,36,9,9,yes
 ScreenFade_Update,212,212,53,53,yes
