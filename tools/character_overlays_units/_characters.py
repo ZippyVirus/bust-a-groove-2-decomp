@@ -99,6 +99,11 @@ def memset(uc, _regs):
     return arg(uc, 0)
 
 
+def copy_matrix(uc, _regs):
+    write(uc, arg(uc, 0), read(uc, arg(uc, 1), 0x20))
+    return 0
+
+
 def rot_trans_pers4(uc, _regs):
     """Four screen points, p and flag from the four points; the depth is often one of the limits the callers test."""
     h = digest(*(read(uc, arg(uc, k), 6) for k in range(4)), read(uc, CURRENT, 16))
@@ -117,9 +122,15 @@ def mem(n):
 STUBS = {
     'memset': (0x8004B5CC, (32, 8, 32), memset),
     'rand': (0x8004B5DC, ()),
+    'Sfx_Play': (0x8002D230, (32,) * 4),
     'Sfx_PlayInSlot': (0x8002D050, (32,) * 5),
     'MoveImage': (0x800482F4, (mem(8), 32, 32)),
     'CompMatrix': (0x8004572C, (mem(0x20), mem(0x20), 32), hashed([(0, 0x20), (1, 0x20)], [(2, 0x20)], ret=2)),
+    'Copy32Bytes': (0x8001F0C8, (32, mem(0x20)), copy_matrix),
+    'SetColorMatrix': (0x80045FAC, (mem(0x12),)),
+    'SetBackColor': (0x8004603C, (32, 32, 32)),
+    'Object_BuildMatrices': (0x80013430, (32, mem(0x20), mem(12))),
+    'ModelNode_DrawIfInFront': (0x80029D84, (32,)),
     'SetRotMatrix': (0x80045F4C, (mem(0x12),), set_matrix(0, 0x12)),
     'SetTransMatrix': (0x80045FDC, (mem(0x20),), set_matrix(1, 0x20)),
     'RotMatrixX': (0x80046AEC, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
@@ -172,7 +183,7 @@ def world(st, side, cid):
     rng = st.rng
     other = rng.choice((cid, rng.randrange(18), rng.randrange(18)))
     for k, at in enumerate(ACTORS):
-        st.random(at, 0x1550)
+        st.random(at, 0x15A0)
         st.w(at, [rng.choice((1, 1, 0)), rng.choice((1, 1, 0)), rng.choice((1, 1, 0)), rng.choice((1, 1, 0)),
                   cid if k >> 1 == side else other, (k >> 1) + 2 * (k & 1), rng.choice((0, 1)), rng.choice((0, 0, 1))])
         st.w32(at + 0x28, NODES[k])
@@ -192,7 +203,8 @@ def world(st, side, cid):
         st.w16(MATCH_SIDE + 0x32 * s + 0x24, rng.choice((2, 3, 0x40, 0x78, rng.randrange(0x7FFF), -0x40)))
         st.w(MATCH_SIDE + 0x32 * s + 0x2C, [rng.choice((0, 1, 2, 2)), rng.choice((0, 0, 1))])
     st.random(SCRATCH, 0x400)
-    st.random(STAGE, 0x60)
+    st.random(STAGE, 0xA0)
+    st.w16(STAGE + 4, rng.choice((0x400, 0x400, 0x200, rng.randrange(0x1000))))
     st.w8(STAGE, rng.choice((11, 11, 0, 3, 12)))
     st.w32(0x8008A2C8, STAGE)
     st.w8(0x801EA08C, rng.choice((0, 1, 2, 0xFF)))
@@ -204,6 +216,11 @@ def world(st, side, cid):
     st.w32(0x8006EE80, rng.randrange(1 << 32))
     st.w32(0x8006EE8C, rng.choice((1, 1, 1, 2, 3, 0)))
     st.random(0x8005E4D0, 0x20)
+    st.w32(0x80060E20, NODES[0] + 0x1000)
+    st.w32(0x80060E28, NODES[2] + 0x1000)
+    st.random(0x80060CB8, 4)
+    st.w8(0x8005E7C4, rng.choice((0, 0, 0, 1)))
+    st.w8(0x8005FBC8, rng.choice((0, 1)))
     st.w8(0x8005E524, rng.choice((0, 0, 1)))
     st.w8(0x8005FBA8, rng.choice((0, 0, 1, 3)))
     st.w16(0x8005E6A4, rng.choice((1, 2, 1, 2, 3, 4, 0)))

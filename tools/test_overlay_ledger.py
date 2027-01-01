@@ -39,6 +39,20 @@ class Mark(unittest.TestCase):
         self.assertEqual([(e['name'], e['address'], e['confidence']) for e in doc['globals']],
                          [('held', '801CC514', 'Likely'), ('state', '801CC520', 'Confirmed')])
 
+    def test_a_shared_routine_shows_its_worst_score(self):
+        good = dict(exact=True, built_size=48, retail_size=48, matching_words=12, total_words=12)
+        bad, shared = dict(good, exact=False, matching_words=9), {}
+        with tempfile.TemporaryDirectory() as work:
+            for name, row in (('ann', good), ('bob', bad), ('cid', good)):
+                folder = Path(work) / name
+                folder.mkdir()
+                (folder / f'{name}.h').write_text(f'#define OWN(name) {name}_##name\n', encoding='utf-8')
+                overlay_ledger.shared_scores(shared, folder, {f'{name}_Swap': row, f'{name}_Get': good})
+        text = 'void OWN(Get)(void)\n{\n}\n\nvoid OWN(Swap)(void)\n{\n    OWN(Get)();\n}\n'
+        out = overlay_ledger.mark(text, shared)
+        self.assertEqual(out.count('NONMATCHING'), 1)
+        self.assertIn('9 of 12 words, same size. */\nvoid OWN(Swap)(void)\n{', out)
+
     def test_stage_sections_route_create_once_and_are_idempotent(self):
         doc = dict(sections=[
             dict(component='Robo-Z Gold', program='BUST2.BIN entry 241 item 0, loaded at 801DB1B8', functions=[]),

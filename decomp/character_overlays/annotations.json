@@ -45,6 +45,83 @@
       "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x5A70. struct RoboBss (0x1BE2, offset-asserted): hands, channels +0x8, ball +0xE0, particles +0x110, bolts +0x390, actors +0x430, flash +0x440, motion +0x451, smoke +0x460, rings +0xF60, sparks +0x18E0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboBss: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
     },
     {
+      "address": "801CE958",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "columbo_eye",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: the eye picture shown, 0xFF = none yet"
+    },
+    {
+      "address": "801CE959",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "columbo_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: 1 = a blink runs"
+    },
+    {
+      "address": "801CE95A",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "columbo_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: frames since it started"
+    },
+    {
+      "address": "801CE95B",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "columbo_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801CE968",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "attack_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: attacker, its companion, target, its companion"
+    },
+    {
+      "address": "801CE978",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "attack",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h"
+    },
+    {
+      "address": "801CE988",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "prop",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: what falls on the target"
+    },
+    {
+      "address": "801CE9F8",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "squash",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h"
+    },
+    {
+      "address": "801CEA02",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "prop_whistled",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: 1 = the sound of the fall has been played"
+    },
+    {
+      "address": "801CEA03",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "stage_hit",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: 1 = stage 11 has to be told about the hit"
+    },
+    {
+      "address": "801CEA04",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "stage_hit_told",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/columbo/columbo.h: its answer, 0 = not yet"
+    },
+    {
       "address": "801CF5DC",
       "component": "Strike - Costume 1 - P1",
       "name": "strike_centre",
@@ -1113,20 +1190,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CD700",
-      "component": "Columbo - Costume 1 - P1",
-      "name": "Columbo_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CDC58",
-      "component": "Columbo - Costume 1 - P1",
-      "name": "Columbo_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801D0260",
       "component": "Comet - Costume 1 - P1",
       "name": "Comet_Event",
@@ -1384,6 +1447,139 @@
       "name": "Tsutomu_Setup",
       "confidence": "Confirmed",
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
+    },
+    {
+      "address": "801CC514",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC590",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5B4",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5D0",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC87C",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PropRetarget",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCB10",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCBA4",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_SquashUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD16C",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PropUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD204",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PropFlyBack",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD2E8",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PropFall",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD444",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PropBounce",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD550",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PropDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD64C",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD700",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDA5C",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDA84",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDBA8",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDBB0",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDC58",
+      "component": "Columbo - Costume 1 - P1",
+      "name": "Columbo_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC520",

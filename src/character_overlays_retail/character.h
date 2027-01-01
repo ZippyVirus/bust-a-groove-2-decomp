@@ -101,9 +101,18 @@ typedef struct Actor {
     VECTOR scale_c;                    /* +0x1504 */
     VECTOR scale_base;                 /* +0x1514 the scale at the start */
     VECTOR spawn;                      /* +0x1524 */
-    u8 unk1534[0x18];
+    VECTOR bind;                       /* +0x1534 */
+    u16 squash;                        /* +0x1544 height scale of the pose, 0x1000 = 1.0; 0 = not squashed yet (Likely) */
+    u16 blend, tween;                  /* +0x1546 */
+    u8 squashes;                       /* +0x154A squashing attacks that hit it and are not over (Likely) */
+    u8 unk154B;
     u32 clip;                          /* +0x154C the clip playing */
-} Actor;                               /* the first 0x1550 bytes */
+    u8 unk1550[0x0C];
+    MATRIX light;                      /* +0x155C light directions */
+    MATRIX color;                      /* +0x157C light colours */
+    u8 back_r, back_g, back_b;         /* +0x159C ambient colour */
+    u8 unk159F;
+} Actor;                               /* the first 0x15A0 bytes */
 
 typedef struct TexRecord {             /* 0x30 bytes per texture of the character's model; one array per side */
     u8 unk00[0x0E];
@@ -130,15 +139,33 @@ typedef struct MatchSide {             /* 0x32 bytes: a side's command and judge
 
 typedef struct Stage {
     u8 kind;                           /* +0x00 11 = the stage with the giant claw */
-    u8 unk01[0x33];
+    u8 unk01[3];
+    s16 scale;                         /* +0x04 a quarter of the dancers' scale there */
+    u8 unk06[0x2E];
     MATRIX matrix;                     /* +0x34 */
+    union {
+        s16 v[4];                      /* +0x54 x, y, z */
+        s32 xy;                        /*       x and y at once */
+    } wind;
+    u8 unk5C[0x40];
+    u8 back_r, back_g, back_b;         /* +0x9C ambient colour */
 } Stage;
+
+/* Which side's copy is built: OVL_BASE, which the tools set, is its address. */
+#define P2 (OVL_BASE == 0x801D3B64u)
+
+/* the stage with the giant claw treats the two sides differently; its overlay is only there then */
+#define ON_STAGE_11 (g_StageObject->kind == 11)
 
 /* ---- the executable's data ---- */
 extern Actor *g_DancerObjects[2][2];       /* 80060E30 [side][0 dancer, 1 companion] */
 extern TexRecord *CharTexSlots[2][19];     /* 800548CC [side][character id] */
 extern MATRIX g_IdentityMatrix;            /* 80052000 */
 extern MATRIX g_CameraView;                /* 8005E4D0 world to view */
+extern MATRIX *g_LightSource;              /* 80060CB8 light directions for the next model drawn */
+extern Node *g_PropNodesP1;                /* 80060E20 the third model of P1's package, 0 = none */
+extern Node *g_PropNodesP2;                /* 80060E28 and of P2's */
+extern s16 g_SinTable[];                   /* 8004F800 sine * 4096, 4096 entries a turn; [a + 0x400] is the cosine */
 extern u8 *g_PrimNext;                     /* 80052E10 next free byte of the packet buffer */
 extern u32 *g_OrderingTable;               /* 8006EE88 this frame's */
 extern u32 g_MatchTimer;                   /* 8006EE78 */
@@ -146,16 +173,22 @@ extern u32 g_FrameCount;                   /* 8006EE80 */
 extern s32 g_FrameStep;                    /* 8006EE8C frames since the last update */
 extern Stage *g_StageObject;               /* 8008A2C8 */
 extern u16 g_GameType;                     /* 8005E6A4 1 = 1P, 2 = VS, 3 = practice, 4 = Dance View, 5 = ending */
+extern u8 g_PauseFlag;                     /* 8005E7C4 nonzero = paused */
+extern u8 g_JudgeTick;                     /* 8005FBC8 1 in the frame in which a bar is judged */
 extern u8 g_CamFlagE524;                   /* 8005E524 set: no screen effects, unless the next one is set (Unknown) */
 extern u8 g_StageEventShotType;            /* 8005FBA8 a stage event's camera shot, 0 = none */
 extern MatchSide g_MatchSide[2];           /* 8005FC18 */
 
 /* ---- the executable's functions ---- */
+int Sfx_Play(int id, int left, int right, int pitch);                       /* 8002D230 */
 int Sfx_PlayInSlot(int slot, int id, int left, int right, int pitch);       /* 8002D050 */
 void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, s32 semi, u32 *ot); /* 8002D68C */
 void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *at, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, s32 semi, u32 *ot); /* 8002DDE4 */
 void Tile_AddRect(RECT *rect, CVECTOR *color, u32 *ot);                     /* 8002E96C */
 void Effect_DancerPoint(SVECTOR *in, SVECTOR *out, int side);               /* 8002EFFC */
+void Object_BuildMatrices(Node *nodes, MATRIX *m, s32 *scale);              /* 80013430 a model's matrices from its root's */
+void ModelNode_DrawIfInFront(Node *nodes);                                  /* 80029D84 */
+void Copy32Bytes(MATRIX *dst, MATRIX *src);                                 /* 8001F0C8 */
 MATRIX *RotMatrixZYX(Node *node, MATRIX *m);                                /* 8001EEF8 a node's rotation, the game's own */
 
 /* ---- PsyQ library ---- */
@@ -167,6 +200,8 @@ void SetTransMatrix(MATRIX *m);                                             /* 8
 MATRIX *RotMatrixX(int angle, MATRIX *m);                                   /* 80046AEC */
 MATRIX *RotMatrixY(int angle, MATRIX *m);                                   /* 80046C8C */
 MATRIX *RotMatrixZ(int angle, MATRIX *m);                                   /* 80046E2C */
+void SetColorMatrix(MATRIX *m);                                             /* 80045FAC */
+void SetBackColor(int r, int g, int b);                                     /* 8004603C */
 int RotTransPers4(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, DVECTOR *sa, DVECTOR *sb, DVECTOR *sc, DVECTOR *sd, s32 *p, s32 *flag); /* 8004619C */
 void RotTransSV(SVECTOR *in, SVECTOR *out, s32 *flag);                      /* 80047BAC */
 int MoveImage(RECT *rect, int x, int y);                                    /* 800482F4 */
@@ -196,7 +231,11 @@ AT_OFFSET(Actor, pos, 0x810);
 AT_OFFSET(Actor, scale_a, 0x14E4);
 AT_OFFSET(Actor, clip, 0x154C);
 AT_OFFSET(MatchSide, hit, 0x2D);
+AT_OFFSET(Actor, squashes, 0x154A);
+AT_OFFSET(Actor, back_r, 0x159C);
 AT_OFFSET(Stage, matrix, 0x34);
+AT_OFFSET(Stage, wind, 0x54);
+AT_OFFSET(Stage, back_r, 0x9C);
 _Static_assert(sizeof(Node) == 0xB0 && sizeof(TexRecord) == 0x30 && sizeof(MatchSide) == 0x32, "strides");
 #endif
 

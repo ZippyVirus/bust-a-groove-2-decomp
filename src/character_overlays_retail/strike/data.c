@@ -2,11 +2,9 @@
  * data.c -- the data of Strike's overlay, in retail's order: ovl+0x0000 (the module number, in front of overlay.c's own
  * constants) and ovl+0x30CC..0x3E16. The variables behind it (ovl+0x3E18 on) start as 0 and are declared in strike.h.
  *
- * The two sides' files differ here in three places and nowhere else. OVL_BASE, which the tools set, says which one is built.
+ * The two sides' files differ here in three places and nowhere else. P2 (character.h) says which one is built.
  */
 #include "strike.h"
-
-#define P2 (OVL_BASE == 0x801D3B64u)
 
 extern TexRecord g_StrikeTex[2][3];    /* 8005312C the executable's texture records for character 1, both sides */
 

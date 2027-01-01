@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 71 of 74 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 88 of 91 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -72,6 +72,23 @@ Each pattern below was confirmed by at least one function that became exact.
   matched where `over = a - b < 0; n += over;` and some 50 other spellings stopped at 104 of 128 words.
 - **`SVECTOR *p = v` beside uses of `v[0]`** keeps the array's address in a register over the calls.
 - **The same assignment in both branches** stays twice in the source; the compiler merges the ends itself.
+
+### From Columbo
+
+- **Variables that retail reaches from one base address are one struct.** Thirteen loose variables of the falling prop gave
+  8 of 57 words in one routine; as one `Prop` they matched at once. The other way round too: three bytes that each have
+  their own `lui` are three variables (the blink).
+- **The address of a global is loaded before the first `if`:** the source has `Prop *p = &prop;`. In one routine both forms
+  can stand side by side: what goes through `p` keeps one register, and `prop.height` is addressed again after a join.
+- **Store a divisor first.** `half = timer >> 1; p->angle = 0; p->step = 0x400 / half;` puts the store between the division
+  and its result. With the shift inside the division the store moves away.
+- **Three equal stores through `address + 0x30` and its own `lui`** are an inline function with a pointer argument
+  (`SetVector(&prop.scale, s, s, s)`).
+- **Look where the branches go, not only at the instructions.** A comparison that ignores branch targets showed two equal
+  endings as one. The first test of an `if` went to the second ending, so the tests were nested, each with its own `else`.
+- **Number the map in order.** `channel[0] = 0; channel[1] = 1; ...` in plain order gives the mixed order that retail shows:
+  the scheduler writes constants that are used once first.
+
 
 ### Byte-exact is not enough by itself
 

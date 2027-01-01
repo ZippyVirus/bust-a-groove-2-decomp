@@ -11,7 +11,29 @@ older form and moves when its turn comes; `routines/` and `setup/` hold single r
 - `overlay.c`: every routine, in retail's order. `data.c`: constants and data block. `commands.inc`: the button commands,
   as named lists of buttons, never as a dump. `README.md`: what the character does, in plain words.
 
+- `../shared/`: routines that several characters have, see below.
+
 Both sides are this one source, built twice. A value that differs between them depends on `OVL_BASE` (`data.c`).
+
+## Routines that several characters have
+
+Retail compiled some routines into more than one character: every attack that can be countered has the same `GetActors` and
+`SwapActors`, and Shorty has seven of Columbo's. The rule, for all characters:
+
+- **Stored once.** The C is in `../shared/<what it is>.c`. Each character's `overlay.c` includes that file at the place
+  where retail has the routine, so a file holds only routines that follow each other in retail.
+- **Named for the character.** The file says `OWN(SwapActors)`; the character's header says what that is:
+  `#define OWN(name) Strike_##name`. A second prefix is possible (`COLUMBO(NodeMap)` is `Shorty_ColumboNodeMap` in her
+  overlay). A number that differs is a macro of the header too (`SQUASH_SFX`). Types they share are in `../shared/<x>.h`;
+  the variables are declared in each header, because their order differs.
+- **Counted for each character.** Retail has the bytes in each overlay, and the total of 274,400 counts them there. So each
+  character has its own ledger row, its own unit and its own wrong detail. The README's percentages stay a share of what is
+  on the disc; the number of lines saved shows nowhere.
+- **From 12 instructions on.** The same words, apart from addresses and constants. Shorter ones, such as an `AttackEvent` that
+  only passes its arguments on, stay in `overlay.c`. `test_a_routine_that_two_characters_have_is_written_once` compares
+  retail's routines and names the ones that belong in `shared/`. Routines that only look alike are listed there in `ALIKE`.
+
+A routine in `shared/` that is not exact gets one `NONMATCHING` comment, with the worst of its characters' scores.
 
 ## The steps
 
@@ -22,7 +44,7 @@ Both sides are this one source, built twice. A value that differs between them d
    digest of what they were given, so a wrong argument shows.
 3. Add the character to `CHARACTERS` in `tools/test_character_overlays.py`, with one wrong detail for every routine.
    Each must make its unit fail. If one does not, the unit is too weak: improve the unit, not the detail.
-4. Run `tools/overlay_copies_diff.py`, `tools/overlay_score.py character_overlays`, then
+4. Add the routines to `retail_ledger.csv` (P1 address and size; the file is sorted by name). Run `tools/overlay_copies_diff.py`, `tools/overlay_score.py character_overlays`, then
    `tools/overlay_ledger.py character_overlays`, `tools/progress.py --write README.md` and the tests.
 
 A value that C does not define (an unset pad copied from the stack) goes into the unit's `undefined` list with the reason.

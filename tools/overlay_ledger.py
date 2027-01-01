@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 import sys
 
+from overlay_copies_diff import shared_names
+
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = re.compile(r'/\* NONMATCHING \(CC1PSX[^\n]*\*/\n')
 VARIABLE = re.compile(r'^extern [^(;]*?(\w+)(?:\[\w+\])*;\s*/\* ovl\+0x([0-9A-F]+) ?(.*?) ?\*/', re.M)
@@ -94,6 +96,17 @@ def add_character(doc, folder, rows):
         doc[key] = [e for e in doc.get(key, []) if e['component'] != copy] + [found[a] for a in sorted(found)]
 
 
+def shared_scores(shared, folder, scores):
+    """Add a character's scores under the names the files of shared/ use, as patterns for `mark`: OWN\\(GetActors\\). Of
+    several characters' scores for one routine the worst stays."""
+    for macro, prefix in shared_names(folder):
+        for name, row in scores.items():
+            if name.startswith(prefix):
+                key = rf'{macro}\({name[len(prefix):]}\)'
+                old = shared.get(key, row)
+                shared[key] = max(old, row, key=lambda r: r['total_words'] - r['matching_words'] + (not r['exact']))
+
+
 def main(component, *sources):
     folder = ROOT / 'decomp' / component
     with (folder / 'byte_match.csv').open(encoding='utf-8', newline='') as f:
@@ -115,12 +128,16 @@ def main(component, *sources):
     if sides.exists():
         with sides.open(encoding='utf-8', newline='') as f:
             whole = [r for r in csv.DictReader(f) if r['side'] == 'P1']
+        shared = {}
         for name in sorted({r['character'] for r in whole}):
             mine = [r for r in whole if r['character'] == name]
             add_character(doc, src / name, mine)
             source = src / name / 'overlay.c'
             source.write_bytes(mark(source.read_text(encoding='utf-8'),
                                     {r['name']: scores[r['name']] for r in mine}).encode('utf-8'))
+            shared_scores(shared, src / name, {r['name']: scores[r['name']] for r in mine})
+        for source in sorted((src / 'shared').glob('*.c')):
+            source.write_bytes(mark(source.read_text(encoding='utf-8'), shared).encode('utf-8'))
     add_names(doc, rows, proof, folder_of=folder_of)
     path.write_bytes((json.dumps(doc, indent=2) + '\n').encode('utf-8'))
     for source in [src / n for n in sources] or src.glob('*.c'):

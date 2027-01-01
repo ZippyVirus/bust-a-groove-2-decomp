@@ -14,6 +14,7 @@ import unittest
 import overlay_copies_diff as copies
 import main_exe_diff
 from bag2_decomp import compile_psyq, toolchain
+import columbo
 import strike
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,9 @@ BASES = {'P1': 0x801CC510, 'P2': 0x801D3B64}
 # the executable's tables of each character's routines: (address, rows for each side)
 TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x800565DC, 19), 'attack': (0x80056674, 18),
           'pre_pose': (0x80052CE0, 19), 'post_pose': (0x80052D78, 19)}
+
+# routines that only look alike: the same steps with other numbers
+ALIKE = []
 
 CHARACTERS = {
     'strike': dict(
@@ -56,6 +60,30 @@ CHARACTERS = {
             'Strike_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
             'Strike_PostPose': ('g_FrameStep * 196', 'g_FrameStep * 195'),
             'Strike_Setup': ('strike_part_b = 43;', 'strike_part_b = 42;'),
+        }),
+    'columbo': dict(
+        id=12, disc='Columbo', routines=columbo.ROUTINES, units=columbo.UNITS, data=(0x1784, 0x2448),
+        tables=dict(setup='Columbo_NodeMap', init='Columbo_Setup', event='Columbo_Event', attack='Columbo_AttackEvent',
+                    pre_pose='Columbo_PrePose', post_pose='Columbo_PostPose'),
+        broken={
+            'Columbo_GetActors': ('out[1] = g_DancerObjects[a->side][1]', 'out[1] = g_DancerObjects[a->side][0]'),
+            'Columbo_SwapActors': ('actors[1] = actors[3];', ''),
+            'Columbo_AttackReset': ('stage_hit = 0;', ''),
+            'Columbo_AttackStart': ('prop.height = 0x2800', 'prop.height = 0x2801'),
+            'Columbo_PropRetarget': ('* 0x400 >> 8', '* 0x401 >> 8'),
+            'Columbo_AttackUpdate': ('stage_hit_told == 0', 'stage_hit_told != 2'),
+            'Columbo_SquashUpdate': ('->id == 13', '->id == 15'),
+            'Columbo_PropUpdate': ('case PROP_LANDS:', 'case PROP_DONE:'),
+            'Columbo_PropFlyBack': ('p->angle >= 0x400', 'p->angle > 0x400'),
+            'Columbo_PropFall': ('prop.angle >= 0x600', 'prop.angle > 0x600'),
+            'Columbo_PropBounce': ('prop.wobbles >= 4', 'prop.wobbles >= 3'),
+            'Columbo_PropDraw': ('m.t[1] = prop.pos.vy;', 'm.t[1] = prop.pos.vz;'),
+            'Columbo_NodeMap': ('channel[15] = 16', 'channel[15] = 15'),
+            'Columbo_Event': ('SHOW_EYE(1)', 'SHOW_EYE(2)'),
+            'Columbo_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Columbo_Blink': ('columbo_blink_time < 12', 'columbo_blink_time < 11'),
+            'Columbo_PostPose': ('g_PauseFlag == 0', '1'),
+            'Columbo_Setup': ('Columbo_Event(a, 0);', ''),
         }),
 }
 
@@ -127,19 +155,44 @@ class WholeCharacters(unittest.TestCase):
                     if u['side'] == 0:
                         self.assertEqual(once[u['symbol']], (u['entry'], u['size']))
 
+    def test_a_routine_that_two_characters_have_is_written_once(self):
+        """Retail's routines of 12 instructions or more, without the addresses and other 16-bit constants in them, beside
+        where the C has them."""
+        seen, source = {}, {}
+        for name, ch in CHARACTERS.items():
+            folder = ROOT / 'src/character_overlays_retail' / name
+            for include in re.findall(r'^#include "\.\./shared/(\w+\.c)"$', (folder / 'overlay.c').read_text(
+                    encoding='utf-8'), re.M):
+                text = (folder.parent / 'shared' / include).read_text(encoding='utf-8')
+                for macro, prefix in copies.shared_names(folder):
+                    source.update({prefix + r: include for r in re.findall(rf'^\w+ {macro}\((\w+)\)\([^;{{]*\)\n\{{',
+                                                                           text, re.M)})
+            code = body(self.archive, ch['disc'], 'P1')
+            for u in (u for u in ch['units'] if u['side'] == 0 and u['size'] >= 0x30):
+                at = ch['routines'][u['symbol']]
+                words = struct.unpack_from(f'<{u["size"] // 4}I', code, at)
+                shape = tuple(w if w >> 26 == 0 else w & 0xFC000000 if w >> 26 in (2, 3) else w & 0xFFFF0000 for w in words)
+                seen.setdefault(shape, {})[name] = u['symbol']
+        for names in (sorted(s.values()) for s in seen.values()):
+            if len(names) > 1 and names not in ALIKE:
+                with self.subTest(names):
+                    self.assertEqual(len({source.get(n, n) for n in names}), 1, 'move it to shared/')
+
     def test_a_broken_routine_fails_its_unit(self):
         for name, ch in CHARACTERS.items():
             source = ROOT / 'src/character_overlays_retail' / name / 'overlay.c'
-            text = source.read_text(encoding='utf-8')
+            text = copies.whole_source(source)
             untested = {u['symbol'] for u in ch['units'] if u['symbol'] not in ch['broken']}
             self.assertEqual(untested, {r for r in ch['routines'] if r.endswith('_PrePose')})
             with tempfile.TemporaryDirectory(prefix='character_broken_') as work:
                 # beside a copy of the headers, so that the includes still work
                 folder = Path(work) / 'src' / name
                 folder.mkdir(parents=True)
-                for header in (source.parent.parent / 'character.h', *source.parent.glob('*.h')):
-                    at = folder if header.parent == source.parent else folder.parent
-                    (at / header.name).write_bytes(header.read_bytes())
+                for header in (source.parent.parent / 'character.h', *source.parent.glob('*.h'),
+                               *(source.parent.parent / 'shared').glob('*.h')):
+                    at = folder.parent / header.relative_to(source.parent.parent)
+                    at.parent.mkdir(exist_ok=True)
+                    at.write_bytes(header.read_bytes())
                 for u in (u for u in ch['units'] if u['symbol'] in ch['broken']):
                     with self.subTest(u['name']):
                         routine, (right, wrong) = u['symbol'], ch['broken'][u['symbol']]

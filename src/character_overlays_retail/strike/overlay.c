@@ -9,26 +9,7 @@
 
 /* ---- the attack ---- */
 
-void Strike_GetActors(Actor *a, Actor **out)
-{
-    out[0] = g_DancerObjects[a->side][0];
-    out[1] = g_DancerObjects[a->side][1];
-    out[2] = g_DancerObjects[a->side ^ 1][0];
-    out[3] = g_DancerObjects[a->side ^ 1][1];
-}
-
-/* A countered attack comes back: attacker and target change places. */
-void Strike_SwapActors(Actor **actors)
-{
-    Actor *t;
-
-    t = actors[0];
-    actors[0] = actors[2];
-    actors[2] = t;
-    t = actors[1];
-    actors[1] = actors[3];
-    actors[3] = t;
-}
+#include "../shared/actors.c"
 
 void Strike_AttackReset(Actor *a)
 {
@@ -45,7 +26,7 @@ void Strike_AttackStart(Actor *a, int frames, int value)
 {
     memset(strike_spark, 0, sizeof strike_spark);
     Strike_GetActors(a, strike_actor);
-    if (g_StageObject->kind == 11)
+    if (ON_STAGE_11)
         Stage11_Event3C1C(1);
     if (strike_state[0] == 0) {
         strike_state[1] = 1;
@@ -68,7 +49,7 @@ void Strike_AttackUpdate(Actor *a)
 
     for (i = 0; i < 2; i++)
         strike_state_fn[strike_state[i]](a, i);
-    if (strike_stage_event == 1 && g_StageObject->kind == 11)
+    if (strike_stage_event == 1 && ON_STAGE_11)
         strike_stage_event ^= Stage11_Event3C78(1, 0, 0, 0);
     Strike_SparksDraw();
 }
@@ -113,7 +94,7 @@ int Strike_AttackCrack(Actor *a, int slot)
 int Strike_AttackJudge(Actor *a, int slot)
 {
     if (g_MatchSide[strike_actor[2]->side].hit) {
-        if (g_StageObject->kind == 11 && strike_actor[2]->side != g_Stage11Side)
+        if (ON_STAGE_11 && strike_actor[2]->side != g_Stage11Side)
             strike_stage_event = 1;
         strike_elapsed[slot] = 0;
         strike_state[slot] = 3;

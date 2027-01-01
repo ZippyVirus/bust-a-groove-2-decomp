@@ -12,6 +12,7 @@ retail stores what lay on its stack there. They are left out of the comparison, 
 import argparse
 import gc
 import importlib.util
+import re
 import subprocess
 import sys
 import tempfile
@@ -90,6 +91,23 @@ def copy_code(archive, name):
         data = m.bpe.decompress(data)
     assert data[:4] == b'DBI_', f'{name} is not a code overlay'
     return data[12:]
+
+
+def whole_source(path):
+    """The text of a character's overlay.c with the routines of ../shared/ in their places, under the character's names:
+    its header says what OWN(GetActors) is called (`#define OWN(name) Strike_##name`)."""
+    path = Path(path)
+    text = re.sub(r'^#include "(\.\./shared/\w+\.c)"\n', lambda i: (path.parent / i[1]).read_text(encoding='utf-8'),
+                  path.read_text(encoding='utf-8'), flags=re.M)
+    for macro, prefix in shared_names(path.parent):
+        text = re.sub(rf'\b{macro}\((\w+)\)', rf'{prefix}\1', text)
+    return text
+
+
+def shared_names(folder):
+    """[(macro, prefix)]: what a character's header calls the routines of ../shared/."""
+    header = (folder / f'{folder.name}.h').read_text(encoding='utf-8')
+    return re.findall(r'^#define (\w+)\(name\) (\w+)##name$', header, re.M)
 
 
 def main():

@@ -190,10 +190,9 @@ def tsutomu_final_overlay(kind):
     return bind
 
 
-# ---- Tsutomu_Event / Columbo_Event ---------------------------------------------------------------------------------
+# ---- Tsutomu_Event -------------------------------------------------------------------------------------------------
 TS_CODES = [0, 1, 2, 3, 4, 5, 6, 0x40, 0x80, 0x65, 0x66, 0x67, 0xC9, 0xCA, 0x385, 0x386, 0x387, 0x514, 0x515, 0x516, 0x517,
             0x51E, 0x51F]
-CO_CODES = [0, 1, 0x64, 0x65, 0x66, 0x67, 0x68, 0x385, 0x386, 0x387]
 
 
 def event_state(own, codes, face_addr, face_len, face_values, rets=None):
@@ -289,6 +288,3 @@ add('Capoeira_PaletteEvent', 'Capoeira_PaletteEvent', 'capoeira_25D8.c', 'Capoei
     {P1: 0x25D8, P2: 0x25D8}, lambda b: (lambda rng: capo_state('event')(rng, b)), stubs=lambda b: dict([LOAD_IMAGE]))
 add('Capoeira_PaletteCycle', 'Capoeira_PaletteCycle', 'capoeira_2708.c', 'Capoeira', ('Costume 1',),
     {P1: 0x2708, P2: 0x2708}, lambda b: (lambda rng: capo_state('cycle')(rng, b)), stubs=lambda b: dict([LOAD_IMAGE]))
-add('Columbo_Event', 'Columbo_Event', 'columbo_11F0.c', 'Columbo', BOTH, {P1: 0x11F0, P2: 0x11F0},
-    lambda b: event_state(12, CO_CODES, b + 0x2448, 1, [0, 1, 2, 0xFF, 3]),
-    stubs=lambda b: {**dict([MOVE_IMAGE]), **GF})

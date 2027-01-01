@@ -1,22 +1,23 @@
 # Character overlays
 
 Each character has code overlays of its own, loaded at `0x801CC510` (P1) and `0x801D3B64` (P2), per costume, plus the
-ending-host builds. `src/character_overlays_retail/` holds 74 distinct functions (55,368 bytes of 274,400 bytes of
+ending-host builds. `src/character_overlays_retail/` holds 91 functions (60,464 bytes of 274,400 bytes of
 distinct overlay code). The same C is compiled once per copy (`-DOVL_BASE`).
 
-- **Whole characters**, a folder each: Strike (`strike/`, 28 routines, data and variables). `HOW_TO_ADD.md` says how the
-  next one is done and how the bytes are counted.
-- **Single routines** of the others, in `setup/` and `routines/`: 46, mostly Setup and what reaches into the main program.
+- **Whole characters**, a folder each, with data and variables: Strike (`strike/`, 28 routines) and Columbo (`columbo/`,
+  19). Routines that several of them have are written once, in `shared/`. `HOW_TO_ADD.md` says how the next one is done and
+  how the bytes are counted.
+- **Single routines** of the others, in `setup/` and `routines/`: 44, mostly Setup and what reaches into the main program.
 
 ```sh
-python tools/overlay_copies_diff.py                      # behaviour: 239 units, one per routine and copy
+python tools/overlay_copies_diff.py                      # behaviour: 271 units, one per routine and copy
 python tools/overlay_score.py character_overlays         # byte comparison with CC1PSX GCC 2.95.2
 ```
 
-- **Behaviour:** all 239 units pass at 200 generated states each, against the untouched retail bytes of that copy (the
-  183 units of single routines also passed at 1,000, in December).
+- **Behaviour:** all 271 units pass at 200 generated states each, against the untouched retail bytes of that copy (the
+  units of single routines also passed at 1,000, in December).
   The states are synthetic. Not proven: Tsutomu's attack start with `frames / 4 == 0` (retail divides by zero).
-- **Byte-exact:** 71 of 74, scored at the copy the ledger names (`byte_match.csv`). `PROGRESS.md` has the three open
+- **Byte-exact:** 88 of 91, scored at the copy the ledger names (`byte_match.csv`). `PROGRESS.md` has the three open
   functions and the source patterns that gave the matches.
 - **Ledger:** `retail_ledger.csv`; its addresses are not unique, since every character loads at the same base.
   `annotations.json` names the copy of each. `side_ledger.csv` lists the whole characters for P1 and P2 apart.

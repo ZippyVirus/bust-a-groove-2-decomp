@@ -6,7 +6,7 @@ with the retail compiler (CC1PSX 2.95.2), for both sides, and so does the data b
 | File | What is in it |
 |---|---|
 | `strike.h` | types, variables and routines, each with its offset in the overlay |
-| `overlay.c` | the routines, in retail's order |
+| `overlay.c` | the routines, in retail's order; two of them come from `../shared/` |
 | `data.c` | the constants and the data block |
 | `commands.inc` | his button commands, by name and as buttons |
 

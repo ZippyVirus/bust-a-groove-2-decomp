@@ -9,6 +9,9 @@
 
 #include "../character.h"
 
+/* what the shared files ask for */
+#define OWN(name) Strike_##name
+
 #define STRIKE 1
 #define SPARKS 128
 #define RINGS 8                        /* the shards: rings round the screen's centre, */
