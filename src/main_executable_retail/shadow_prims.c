@@ -109,52 +109,64 @@ void SetRotMatrix(MATRIX *m);                                       /* 80045F4C 
 void SetTransMatrix(MATRIX *m);                                     /* 80045FDC */
 void PointList_Project(const void *p, u32 *xy, int *z, u32 n);      /* 8001F278 */
 
-#define SCRATCH_SXY    ((u32 *)0x1F800000)      /* 17 projected points, (sy << 16) | sx */
-#define SCRATCH_SZ     ((int *)0x1F800044)      /* their depths; [0] is the centre */
-#define SCRATCH_LOCAL  ((MATRIX *)0x1F800088)   /* oval scale + floor position */
-#define SCRATCH_WORLD  ((MATRIX *)0x1F8000A8)   /* camera x actor x local */
+typedef struct { int vx, vy, vz, pad; } VECTOR;
+typedef struct {
+    u8 unk_000[0x18];
+    u8 *shadow[2];                      /* +018 the chain's head, one per frame buffer */
+    u32 *shadow_tail[2];                /* +020 its last quad */
+    u8 unk_028[0x7E8];
+    VECTOR pos;                         /* +810 */
+} Actor;
+typedef struct {
+    u32 sxy[17];                        /* +000 the projected points, sy << 16 | sx */
+    int sz[17];                         /* +044 their depths; [0] is the centre */
+    MATRIX local;                       /* +088 oval scale and floor position */
+    MATRIX world;                       /* +0A8 camera x actor x local */
+} Scratch;
+#define SCRATCH ((Scratch *)0x1F800000)
 #define SHADOW_OT_BIAS 0x60
+#define XY(p) (*(u32 *)&(p))            /* a corner's x and y in one word */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 138 words, 8 bytes shorter;
- * open: no exact form found yet. */
-void Actor_DrawShadow(u8 *actor, int *scale, MATRIX *m)
+typedef struct { u32 addr : 24, len : 8; } P_TAG;       /* a packet's link word */
+
+void Actor_DrawShadow(Actor *actor, VECTOR *scale, MATRIX *m)
 {
-    MATRIX *local = SCRATCH_LOCAL;
-    u32 *sxy = SCRATCH_SXY;
-    POLY_F4 *quad;
-    u32 *ot, *tail;
+    POLY_F4 *quad, *last;
     int otz, k;
+    Scratch *s = SCRATCH;
+    MATRIX *local = &SCRATCH->local;
+    u32 *sxy;
 
     Copy32Bytes(local, &g_IdentityMatrix);
-    local->m[0][0] = scale[0];
-    local->m[1][1] = scale[1];
-    local->m[2][2] = scale[2] * 3 / 4;        /* depth squashed: an oval, not a circle */
-    local->t[0] = *(int *)(actor + 0x810);     /* actor x */
+    local->m[0][0] = scale->vx;
+    local->m[1][1] = scale->vy;
+    local->m[2][2] = scale->vz * 3 / 4;        /* depth squashed: an oval, not a circle */
+    local->t[0] = actor->pos.vx;
     local->t[1] = 0;                           /* on the floor */
-    local->t[2] = *(int *)(actor + 0x818);     /* actor z */
-    CompMatrix(m, local, SCRATCH_WORLD);
-    SetRotMatrix(SCRATCH_WORLD);
-    SetTransMatrix(SCRATCH_WORLD);
-    PointList_Project(g_ShadowCircle, SCRATCH_SXY, SCRATCH_SZ, 17);
+    local->t[2] = actor->pos.vz;
+    CompMatrix(m, local, &s->world);
+    SetRotMatrix(&s->world);
+    SetTransMatrix(&s->world);
+    PointList_Project(g_ShadowCircle, s->sxy, s->sz, 17);
 
-    otz = (SCRATCH_SZ[0] >> 2) - SHADOW_OT_BIAS;
+    otz = (s->sz[0] >> 2) - SHADOW_OT_BIAS;
     if ((u32)otz >= 0x1000)                    /* behind the camera or past the far end */
         return;
-    quad = (POLY_F4 *)(((u8 **)(actor + 0x18))[g_DisplayBuffer] + sizeof(DR_TPAGE));
+    quad = (POLY_F4 *)(actor->shadow[g_DisplayBuffer] + sizeof(DR_TPAGE));
+    sxy = s->sxy;
     for (k = 0; k < SHADOW_QUADS - 1; k++) {   /* quad k: rim 2k+3, centre, rim 2k+2, rim 2k+1 */
-        *(u32 *)&quad[k].x0 = sxy[2 * k + 3];
-        *(u32 *)&quad[k].x1 = sxy[0];
-        *(u32 *)&quad[k].x2 = sxy[2 * k + 2];
-        *(u32 *)&quad[k].x3 = sxy[2 * k + 1];
+        XY(quad[k].x0) = sxy[2 * k + 3];
+        XY(quad[k].x1) = s->sxy[0];
+        XY(quad[k].x2) = sxy[2 * k + 2];
+        XY(quad[k].x3) = sxy[2 * k + 1];
     }
-    *(u32 *)&quad[7].x0 = sxy[1];              /* the last quad wraps: rim 1, centre, rim 16, rim 15 */
-    *(u32 *)&quad[7].x1 = sxy[0];
-    *(u32 *)&quad[7].x2 = sxy[16];
-    *(u32 *)&quad[7].x3 = sxy[15];
+    last = &quad[SHADOW_QUADS - 1];            /* the last quad wraps: rim 1, centre, rim 16, rim 15 */
+    XY(last->x0) = s->sxy[1];
+    XY(last->x1) = s->sxy[0];
+    XY(last->x2) = s->sxy[16];
+    XY(last->x3) = s->sxy[15];
 
-    /* AddPrims(ot, head, tail): the whole chain goes in front of the bucket's list */
-    ot = g_OrderingTable + otz;
-    tail = ((u32 **)(actor + 0x20))[g_DisplayBuffer];
-    *tail = (*tail & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)((u8 **)(actor + 0x18))[g_DisplayBuffer] & 0xFFFFFF);
+    /* the whole chain goes in front of the bucket's list: tail -> what was first, bucket -> head */
+    ((P_TAG *)actor->shadow_tail[g_DisplayBuffer])->addr = ((P_TAG *)&g_OrderingTable[otz])->addr;
+    ((P_TAG *)&g_OrderingTable[otz])->addr = (u32)actor->shadow[g_DisplayBuffer];
 }
