@@ -59,7 +59,7 @@ retail bytes with the GTE emulated, and `rand()` is scripted. Story and method: 
 ## Start-up, counter ring, models, stage objects
 
 32 routines, all byte-exact, plus `Match_ReplayReset`, which became exact with them: `display_boot.c` (reset, interrupt callbacks, the two display buffers), `triangle_tests.c`,
-`counter_ring.c` and `actor_effect.c` (the counterattack's ring of sparks), `model_load.c` and `model_draw.c` (a model file becomes a node tree and is drawn),
+`counter_ring.c` and `actor_effect.c` (a ball of light with sparks around it), `model_load.c` and `model_draw.c` (a model file becomes a node tree and is drawn),
 `stage_objects.c` (a stage back to its start, and the calls into its overlay) and a sixth billboard in `sprite3d.c`. Walkers that are nested functions in
 retail have no entry of their own to test; they run through the function that holds them. Stage and character overlays are stubs in these tests, and so are
 the GTE matrix routines, except in the billboard tests, which emulate the GTE.

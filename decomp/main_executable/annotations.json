@@ -1692,7 +1692,7 @@
       "address": "8001EBE8",
       "name": "Game_ResetToBoot",
       "confidence": "Confirmed",
-      "evidence": "2027-01-01: Puts the program back to its first state: sound banks closed, graphics reset, flow phase and counters cleared. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "2027-01-01: Clears the session's variables, loads the sound banks that stay in memory (archive entry 1) and goes on to state 1. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "8001ED0C",
@@ -1716,7 +1716,7 @@
       "address": "8001EDAC",
       "name": "Display_Init",
       "confidence": "Confirmed",
-      "evidence": "2027-01-01: Sets up the two display and drawing environments and the callbacks. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "2027-01-01: Sets up two buffers of 512 x 240, each shown while the other is drawn into, and shows buffer 0. Retail MIPS versus reconstructed C (src/main_executable_retail/display_boot.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "8001EEAC",
@@ -1740,25 +1740,25 @@
       "address": "80018BE0",
       "name": "Effect_StartCounterRing",
       "confidence": "Confirmed",
-      "evidence": "2027-01-01: Starts the counterattack's ring of 24 sparks around a dancer. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "2027-01-01: Starts effect 21: a ball of light over a dancer's head with up to 24 sparks around it. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "80018DD8",
       "name": "Effect_UpdateCounterRing",
       "confidence": "Confirmed",
-      "evidence": "2027-01-01: One frame of the ring: grow, two holding phases, close. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "2027-01-01: One frame of effect 21: grow, hold, flash, close. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "80018FCC",
       "name": "CounterRing_Grow",
       "confidence": "Confirmed",
-      "evidence": "2027-01-01: First phase: sparks light up one after another while the ring opens. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "2027-01-01: First phase: six sparks light up every 8 frames and fall inwards while the ball grows. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "80019470",
       "name": "CounterRing_Close",
       "confidence": "Confirmed",
-      "evidence": "2027-01-01: Last phase: the sparks fall back in and go out. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "2027-01-01: Last phase: the sparks fly outwards; then the effect ends. Retail MIPS versus reconstructed C (src/main_executable_retail/counter_ring.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "80019690",
@@ -3643,7 +3643,7 @@
     {
       "address": "8004F6D4",
       "name": "g_CounterRingLift",
-      "type": "s32[]",
+      "type": "s16[2]",
       "confidence": "Likely",
       "evidence": "2027-01-01: Added to the height of the counter ring's middle, per side. Used by Effect_UpdateCounterRing."
     },
@@ -3657,7 +3657,7 @@
     {
       "address": "80055FCC",
       "name": "g_EffectSheets",
-      "type": "u8[]",
+      "type": "TimSprite[4]",
       "confidence": "Likely",
       "evidence": "2027-01-01: Texture page, palette and corner of each effect picture. Used by Sparks_Draw."
     },
