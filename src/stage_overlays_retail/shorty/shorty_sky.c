@@ -22,7 +22,7 @@ extern s16 g_ShortyPlatformHeading;     /* 801E4A9E */
 extern s32 g_SkyTurning;                /* 8005E4CC: nonzero adds the platform's heading to the yaw */
 extern s16 g_CameraYaw;                 /* 8005E532 */
 void Tile_AddRect(RECT *rect, u8 *rgb, u32 *ot);                                       /* 8002E96C */
-VECTOR *Gte_ApplyRotMatrixLV(VECTOR *v, VECTOR *out);  /* 8004540C: v by the loaded GTE rotation */
+VECTOR *VectorNormal(VECTOR *v, VECTOR *out);  /* 8004540C: v with length 1.0 (4096) */
 
 /* 801E17D8 (retail; called only from 801E1704). semi: 0 = opaque, else the blend mode + 1. */
 void ShortySky_AddSprite(u8 r, u8 g, u8 b, s32 x, s32 y, s32 w, s32 h, u16 u, u16 v, u16 clut,
@@ -58,8 +58,8 @@ void ShortySky_AddSprite(u8 r, u8 g, u8 b, s32 x, s32 y, s32 w, s32 h, u16 u, u1
     addPrim(ot, q);
 }
 
-/* 801E1394. The horizon: the camera's forward direction (the third row of g_CameraRot, x and z, y = 0) turned by
- * the GTE rotation matrix the previous effect left loaded (8004540C), pushed out x7 and projected with the camera:
+/* 801E1394. The horizon: the camera's forward direction (the third row of g_CameraRot, x and z, y = 0) made
+ * 4096 long again (VectorNormal), pushed out x7 and projected with the camera:
  * its screen y is the sky's horizon line. The panorama: each item is a sprite at panorama x (0..0x3FF, one unit per
  * yaw step) seen through a 0x200-wide window centred on -yaw (& 0x3FF), tested here and one turn (0x400) either
  * side. Two passes: list 0 into ot[0xFFB], list 1 into ot[0xFFC], each followed by the backdrop TILE (from the
@@ -80,7 +80,7 @@ void ShortySky_Draw(void)
     fwd.vx = g_CameraRot.m[2][0];
     fwd.vy = 0;
     fwd.vz = g_CameraRot.m[2][2];
-    Gte_ApplyRotMatrixLV(&fwd, &fwd);
+    VectorNormal(&fwd, &fwd);
     far.vx = fwd.vx + ((fwd.vx << 2) + (fwd.vx << 1));
     far.vy = 0;
     far.vz = fwd.vz + ((fwd.vz << 2) + (fwd.vz << 1));

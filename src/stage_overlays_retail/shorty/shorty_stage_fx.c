@@ -573,7 +573,7 @@ void ShortyFx_Doors(void)
 }
 
 /* ============================================================================================================ */
-/* 801E02E8: draw a strip under its own matrix: RotMatrixYXZ(rot), scale, position, composed onto the camera */
+/* 801E02E8: draw a strip under its own matrix: RotMatrixYXZ_gte(rot), scale, position, composed onto the camera */
 void ShortyStrip_DrawRigged(ShortyStrip *s)
 {
     s32 sxy[18], sz[18];
@@ -587,7 +587,7 @@ void ShortyStrip_DrawRigged(ShortyStrip *s)
     m.t[0] = s->pos.vx;
     m.t[1] = s->pos.vy;
     m.t[2] = s->pos.vz;
-    RotMatrixYXZ(&s->rot, &m);
+    RotMatrixYXZ_gte(&s->rot, &m);
     Matrix_ScaleL(&m, &s->scale);
     CompMatrix(&view, &m, &view);
     SetRotMatrix(&view);

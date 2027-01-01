@@ -122,7 +122,7 @@ void ShortyFx_Lanterns(void)
         p[3].vy = base.vy;
         p[3].vz = base.vz;
         g_ShortyLanternPhase[i] = (g_ShortyLanternPhase[i] + 0x280) & 0xFFF;
-        otz = RotTransPers4(&p[0], &p[1], &p[2], &p[3], (s32 *)&f->x0, (s32 *)&f->x1, (s32 *)&f->x2, (s32 *)&f->x3, &dummy, &flag);
+        otz = RotAverage4(&p[0], &p[1], &p[2], &p[3], (s32 *)&f->x0, (s32 *)&f->x1, (s32 *)&f->x2, (s32 *)&f->x3, &dummy, &flag);
         otz -= 0x60;
         if (otz >= 0 && otz < 0x1000)
             addPrim(&g_OrderingTable[otz + 0x180], f);
@@ -272,7 +272,7 @@ void ShortyFx_SignQuads(void)
         s->prim->u1 = s->prim->u3 = g_StageSheets[1].u + g_ShortyRects[5].u + g_ShortyRects[5].w - 1;
         s->prim->tpage = g_StageSheets[1].tpage;
         s->prim->v2 = s->prim->v3 = g_StageSheets[1].v + g_ShortyRects[5].v;
-        otz = RotTransPers4(&s->pt[0], &s->pt[1], &s->pt[2], &s->pt[3], (s32 *)&s->prim->x0, (s32 *)&s->prim->x1,
+        otz = RotAverage4(&s->pt[0], &s->pt[1], &s->pt[2], &s->pt[3], (s32 *)&s->prim->x0, (s32 *)&s->prim->x1,
                             (s32 *)&s->prim->x2, (s32 *)&s->prim->x3, &dummy, &flag);
         otz -= 0x60;
         if (otz >= 0 && otz < 0x1000)

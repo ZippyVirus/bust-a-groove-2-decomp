@@ -155,10 +155,10 @@ void SetLightMatrix(MATRIX *m);                                   /* 80045F7C */
 s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);        /* 800460AC */
 s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, /* 800460DC */
                   s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *flag);
-s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, /* 8004627C */
+s32 RotAverage4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, /* 8004627C */
                   s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
 s32 ratan2(s32 y, s32 x);                                         /* 8004765C */
-MATRIX *RotMatrixYXZ(SVECTOR *r, MATRIX *m);                      /* 8004745C */
+MATRIX *RotMatrixYXZ_gte(SVECTOR *r, MATRIX *m);                  /* 8004745C */
 MATRIX *Matrix_ScaleL(MATRIX *m, VECTOR *s);                      /* 8001F110 */
 void PointList_Project(SVECTOR *v, s32 *sxy, s32 *sz, s32 n);     /* 8001F278 */
 void Copy32Bytes(void *dst, void *src);                           /* 8001F0C8 */

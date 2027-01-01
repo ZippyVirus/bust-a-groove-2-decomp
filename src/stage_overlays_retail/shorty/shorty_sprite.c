@@ -2,7 +2,7 @@
  * item 0, overlay base 801DB1B8, Studio component Stages/Shorty): 801E2E64, called once per sprite (index 0..31, in
  * order) by 801DC90C after 801DCD40 has moved that sprite's record. Readable representation; not built into the
  * disc. Retail logic. Each sprite is a 100 x 100 square (corners at +-0x32) turned about z by its record's angle,
- * scaled, placed at its record's position and projected with RotTransPers4. Its right edge is then replaced by the
+ * scaled, placed at its record's position and projected with RotAverage4. Its right edge is then replaced by the
  * previous sprite's left edge, so the 31 drawn quads form one continuous ribbon; sprite 0 only provides the first
  * edge and is never drawn. */
 
@@ -72,7 +72,7 @@ void ShortySprite_Draw(s32 i)
     CompMatrix(&view, &model, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    otz = RotTransPers4(&corner[0], &corner[1], &corner[2], &corner[3], (s32 *)&s->prim->x0, (s32 *)&s->prim->x1,
+    otz = RotAverage4(&corner[0], &corner[1], &corner[2], &corner[3], (s32 *)&s->prim->x0, (s32 *)&s->prim->x1,
                         (s32 *)&s->prim->x2, (s32 *)&s->prim->x3, &p, &flag) - 0x60;
     if (i != 0) {               /* join the previous sprite: its left edge is this one's right */
         s->prim->x1 = (g_ShortyFlock - 1 + i)->prim->x0;

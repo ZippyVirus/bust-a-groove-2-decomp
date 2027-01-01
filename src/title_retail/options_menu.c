@@ -12,8 +12,8 @@ extern const char Options_LabelVibration[];     /* 8008F788 */
 extern const char Options_LabelSaveData[];      /* 8008F7C8 */
 extern const char Options_LabelLoadData[];      /* 8008F7D4 */
 extern const char Options_LabelAutoSave[];      /* 8008F7E0 */
-void SsSetStereo(void);         /* 8003F25C */
-void SsSetMono(void);           /* 8003F26C */
+void SsSetMono(void);           /* 8003F25C */
+void SsSetStereo(void);         /* 8003F26C */
 
 /* 80092564: main state 0x14. Loads pictures and sounds, starts the menu song and keeps a copy of the save block, so
  * that leaving can tell whether anything changed. */
@@ -351,10 +351,10 @@ void Options_PopupSound(void)
     POPUP_FRAME;
     if (PRESSED(0x40)) {
         if (g_Options.row[5] == 0) {
-            SsSetStereo();
+            SsSetMono();
             g_SoundMode = 1;
         } else {
-            SsSetMono();
+            SsSetStereo();
             g_SoundMode = 0;
         }
         g_Options.popup = 0;

@@ -70,10 +70,10 @@ extern GroundGrid g_GroundGrids[5];     /* 801E710C */
 
 void SetRotMatrix(MATRIX *m);                                           /* 80045F4C */
 void SetTransMatrix(MATRIX *m);                                         /* 80045FDC */
-MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);                               /* 8004685C */
+MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);                               /* 8004685C */
 MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);                  /* 8004572C */
 int RotTransPers(SVECTOR *v, u32 *xy, s32 *p, s32 *flag);               /* 800460AC */
-int RotAverage3(SVECTOR *a, SVECTOR *b, SVECTOR *c, u32 *xa, u32 *xb, u32 *xc, s32 *p, s32 *flag); /* 800460DC */
+int RotTransPers3(SVECTOR *a, SVECTOR *b, SVECTOR *c, u32 *xa, u32 *xb, u32 *xc, s32 *p, s32 *flag); /* 800460DC */
 void PointList_Project(SVECTOR *v, u32 *xy, s32 *z, int count);         /* 8001F278 */
 void SetLineF2(LINE_F2 *p);                                             /* 8004AF0C */
 void SetLineG2(LINE_G2 *p);                                             /* 8004AF2C */
@@ -117,7 +117,7 @@ void Scenery_Draw(void)                                                 /* 801DE
 
         if (g_LinesTumble == 0) {
             p = NewSceneryLine();
-            depth = RotAverage3(&line->a, &line->b, &line->b, &p->xy0, &p->xy1, &p->xy1, &p_, &flag) - 0x60;
+            depth = RotTransPers3(&line->a, &line->b, &line->b, &p->xy0, &p->xy1, &p->xy1, &p_, &flag) - 0x60;
         } else {
             MATRIX turn, view;
             SVECTOR a, b;
@@ -126,7 +126,7 @@ void Scenery_Draw(void)                                                 /* 801DE
                 continue;
             turn = g_IdentityMatrix;
             view = g_CameraView;
-            RotMatrix(&line->spin, &turn);
+            RotMatrixZYX(&line->spin, &turn);
             turn.t[0] = (line->a.vx + line->b.vx) >> 1;                 /* turn about the middle of the line */
             turn.t[1] = (line->a.vy + line->b.vy) >> 1;
             turn.t[2] = (line->a.vz + line->b.vz) >> 1;
