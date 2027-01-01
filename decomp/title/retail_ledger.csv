@@ -29,3 +29,4 @@ function,80097920,Options_PopupInputDown,168,C,synthetic
 function,80095E90,Options_DrawCursor,964,C,synthetic
 function,80096990,Options_DrawPopupFrame,1732,C,synthetic
 function,8009387C,Sound_OptionsPage,4600,C,synthetic
+function,80098A5C,Title_Update,412,C,byte-identical to retail

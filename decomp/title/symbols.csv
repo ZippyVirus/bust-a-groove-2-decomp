@@ -87,3 +87,7 @@ Title and Options,800976E0,Options_InputDown,function,Confirmed,options menu rou
 Title and Options,80097888,Options_PopupInputUp,function,Confirmed,options menu routine
 Title and Options,80097920,Options_PopupInputDown,function,Confirmed,options menu routine
 Title and Options,8009387C,Sound_OptionsPage,function,Confirmed,options menu routine
+Title and Options,80098A5C,Title_Update,function,Confirmed,title frame routine: runs the substate of 8009C810 then links the blue background; checks both pads
+Title and Options,8009C810,g_TitleSteps,global,Confirmed,substate routines indexed by g_TitleSubstate in Title_Update
+Title and Options,80191C3C,g_TitleSubstate,global,Confirmed,index into g_TitleSteps
+Title and Options,80191CC0,g_TitleTwoPads,global,Confirmed,1 when both ports hold a pad of type 4 or 7
