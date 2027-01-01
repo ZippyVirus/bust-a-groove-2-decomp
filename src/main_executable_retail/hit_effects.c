@@ -34,6 +34,18 @@ typedef int s32;
 typedef struct { s16 x, y, z, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
+typedef struct { s16 u, v, w, h; } HitFrame;
+typedef struct { u8 kind, unk_01[3]; s16 scale; } StageObject;
+typedef struct {                       /* 0x30 bytes, as in font_text.c */
+    char *name;
+    s16 rect[5];
+    u8 u, v;                           /* +0x0E */
+    s16 w, h;
+    u16 clut, tpage;                   /* +0x14 */
+    void *clut_data, *pixel_data;
+    s16 clut_rect[4], pixel_rect[4];
+} TimSprite;
+
 /* memory views */
 #define B(p, o)   (*(u8  *)((u8 *)(p) + (o)))
 #define SB8(p, o) (*(s8  *)((u8 *)(p) + (o)))
@@ -43,7 +55,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 #define UW(p, o)  (*(u32 *)((u8 *)(p) + (o)))
 #define MUL(a, b) ((s32)((u32)(s32)(a) * (u32)(s32)(b)))     /* mult / mflo: the low word */
 
-extern u8 *g_StageObject;              /* 8008A2C8 stage object: +0 kind, +4 scale (s16) */
+extern StageObject *g_StageObject;     /* 8008A2C8 */
 extern s8 g_Stage11Side;               /* 801EA08C BAG2 Robo-Z Gold's stage: the giant side */
 extern u8 *g_DancerObjects[2][2];      /* 80060E30 {dancer, companion} per side */
 extern s16 g_SinTable[];               /* 8004F800 sine, 4096 per turn; [a + 0x400] is the cosine */
@@ -52,23 +64,23 @@ extern s32 g_FrameStep;                /* 8006EE8C vsyncs since the last frame *
 extern u32 g_FrameCounter;             /* 8006EE80 (Likely: Frame_Begin's running count; bit 0 = odd frame) */
 extern u32 *g_OrderingTable;           /* 8006EE88 */
 extern u8 *g_PrimNext;                 /* 80052E10 packet allocator */
-extern u8 g_HudSprites[];              /* 80055FCC TimSprite[], 0x30 each: +0xE u, +0xF v, +0x14 clut, +0x16 tpage */
-extern s16 g_SfxSlots[][4];            /* 8006EEE8 +0 vab | 0x8000, 0xFFFF = free */
+extern TimSprite g_EffectSheets[4];    /* 80055FCC */
+extern u16 g_SfxSlots[][4];            /* 8006EEE8 +0 vab | 0x8000, 0xFFFF = free */
 extern s16 g_CameraRot[3];             /* 8005E500 (Likely: the camera's rotation angles) */
 extern MATRIX g_CameraView;            /* 8005E4D0 */
-extern u8 HitA_Frames[8][8];           /* 8004F738 {u8 du, _, u8 dv, _, s16 w, s16 h} per frame */
+extern HitFrame HitA_Frames[];          /* 8004F738 */
 extern s32 HitA_SmallClut[];           /* 8004F754 CLUT row per frame of the 16x16 sparks */
-extern u8 HitB_Frames[8][8];           /* 8004F6F8 same layout as HitA_Frames */
+extern HitFrame HitB_Frames[8];        /* 8004F6F8 */
 extern s16 Burst_LevelSize[5];         /* 8004F748 ids 15..19: size x stage scale / 256 */
 extern s32 g_BurstFan[16][4];          /* 8005E568 Effect_DrawBurstFan's 16 rim points {x, y, _, _} (screen) */
 
 int Sfx_Play(int id, int volL, int volR, int pitch);                      /* 8002D230 */
-void Sprite3D_DrawFT4(int r, int g, int b, SVECTOR *pos, int u, int v, int clut, int w, int h,  /* 8002DDE4 */
-                      int tpage, int scale, int mode, void *ot);
-void Sprite3D_DrawFT4Mirror(int r, int g, int b, SVECTOR *pos, int u, int v, int clut, int w, int h,  /* 8002E064 */
-                            int tpage, int scale, int mode, void *ot);
+void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage,   /* 8002DDE4 */
+                      s32 size, s32 mode, u32 *ot);
+void Sprite3D_DrawFT4Mirror(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, u16 clut, s32 w, s32 h,         /* 8002E064 */
+                            u16 tpage, s32 size, s32 mode, u32 *ot);
 void Vec_ScaleToShort(s32 *in, s32 *out);   /* 80035CFC libgte-style (GTE SQR + 80035C9C): Speculative name */
-int Vec_CrossY(s32 *a, s32 *b);             /* 80035C48 libgte-style (GTE OP): returns one product component, Speculative */
+int Gte_Dot(s32 *a, s32 *b);                /* 80035C48 */
 void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);   /* 8004572C */
 void SetRotMatrix(MATRIX *m);                         /* 80045F4C */
 void SetTransMatrix(MATRIX *m);                       /* 80045FDC */
@@ -89,23 +101,36 @@ void Effect_BurstSpawnB(u8 *actor, int n);  /* 8001B9C0 ids 12..14's sparks, bur
 #define FX(a)          ((u8 *)(a) + 0x15A0)
 #define NODE(a)        ((u8 *)UW(a, 0x28) + B(a, 0x80A) * 0xB0)          /* the effect anchor node */
 #define NODE_X(a)      (W(NODE(a), 0x40) + H(NODE(a), 0x2E) * 2)
-#define HUD0_U         B(g_HudSprites, 0x0E)
-#define HUD0_V         B(g_HudSprites, 0x0F)
-#define HUD0_TPAGE     UH(g_HudSprites, 0x16)
-#define HUD1_CLUT      UH(g_HudSprites, 0x30 + 0x14)
+#define HUD0_U         g_EffectSheets[0].u
+#define HUD0_V         g_EffectSheets[0].v
+#define HUD0_TPAGE     g_EffectSheets[0].tpage
+#define HUD1_CLUT      g_EffectSheets[1].clut
 
 typedef struct { u8 unk_00[0x2E]; s16 move_x, unk_30[2], move_y, unk_36[2], move_z, unk_3C[2]; s32 pos[3]; u8 unk_4C[0x64]; } EffectNode;  /* 0xB0 */
 typedef struct {                       /* 0x30 */
     s32 x, y, z;
     u8 unk_0C[0x14];
-    s16 bright, angle, radius, age, size;
-    u8 unk_2A[2], frame, blend, unk_2E, on;
+    s16 bright, angle, radius, age, size, unk_2A;
+    u8 frame, blend, phase, on;
 } EffectSpark;
-typedef struct { EffectSpark spark[8]; s16 state; u8 unk_182, count; } HitEffect;
+typedef struct { EffectSpark spark[8]; s16 state; u8 variant, sounding; s16 id; } HitEffect;
 typedef struct {
     u8 kind, unk_01[3], id, side, unk_06[0x22];
     EffectNode *nodes;                 /* +0x28 */
-    u8 unk_2C[0x7DE], anchor_node, unk_80B[0xD95];
+    u8 unk_2C[0x7DE], anchor_node, unk_80B[5];
+    s32 pos[3];                        /* +0x810 */
+    u8 unk_81C[0xCA0];
+    s32 height, unk_14C0;              /* +0x14BC */
+    MATRIX root;                       /* +0x14C4 */
+    u8 unk_14E4[0x44];
+    s32 root_height;                   /* +0x1528 */
+    u8 unk_152C[0x18];
+    u16 shown;                         /* +0x1544 */
+    u8 unk_1546[6];
+    s32 clip;                          /* +0x154C */
+    u8 unk_1550[4];
+    u32 clip_frame;                    /* +0x1554 */
+    u8 unk_1558[0x48];
     HitEffect hit;                     /* +0x15A0 */
 } EffectActor;
 
@@ -160,140 +185,125 @@ void Effect_StartHitA(EffectActor *actor)
         spark[i].y = c[1];
     }
     fx->state = 0;
-    fx->count = 0;
+    fx->sounding = 0;
 }
+
+/* one big spark of Effect_UpdateHitA: its frame from HitA_Frames, with CLUT row clut0 / 64 of the second sheet */
+#define HIT_A_SPRITE(draw, clut0, mode)                                                             \
+    draw(spark[i].bright, spark[i].bright, spark[i].bright, &pos, sheet->u + HitA_Frames[spark[i].frame].u, \
+         sheet->v + HitA_Frames[spark[i].frame].v, pal->clut + clut0, HitA_Frames[spark[i].frame].w, \
+         HitA_Frames[spark[i].frame].h, sheet->tpage, scale, mode, g_OrderingTable)
 
 /* 8001A8AC Effect_UpdateHitA (Likely; effect id 1 per frame): spins the particles out (angle +22, radius growing),
  * fades them after 80 frames, then draws each as a billboard (even: big frame from HitA_Frames, mirrored when the
  * particle moves against the camera; odd: a 16x16 spark) plus an additive copy from age 25; starts sound 0x0E once
  * and forgets it when its voice slot is free again. Ends the effect unless fx+0x17F keeps it. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 23 of 669 words, 216 bytes shorter;
- * open: no exact form found yet. */
-void Effect_UpdateHitA(u8 *actor)
+void Effect_UpdateHitA(EffectActor *actor)
 {
-    s32 c[3], old[3], d[3], rot[3];
-    s32 facing[8];                     /* retail quirk: read uninitialised when nothing was updated (see top) */
-    MATRIX m;
     SVECTOR pos;
-    u8 *fx = FX(actor), *p, *st, *fr;
-    int i, a, r, f, step;
-    u16 step16, scale;
-    s32 x, z, prod;
+    s32 rot[4], d[4], old[4];
+    s32 facing[8];                     /* retail quirk: read uninitialised when nothing was updated (see top) */
+    s32 c[4];
+    MATRIX m;
+    TimSprite *sheet = &g_EffectSheets[0];
+    TimSprite *pal = &g_EffectSheets[1];
+    HitEffect *fx = &actor->hit;
+    EffectSpark *spark = actor->hit.spark;
+    int i;
+    u16 scale;
 
-    EFFECT_ANCHOR(((EffectActor *)actor), c);
-    if (UH(actor, 0x1544) != 0) {
+    EFFECT_ANCHOR(actor, c);
+    if (actor->shown != 0) {
         if (g_PauseFlag == 0 && g_FrameStep != 0) {
             for (i = 0; i < 8; i++) {
-                p = fx + i * 0x30;
-                if (B(p, 0x2F) != 1)
-                    continue;
-                step16 = (u16)g_FrameStep;
-                H(p, 0x26) = UH(p, 0x26) + step16;
-                old[0] = W(p, 0);
-                old[1] = W(p, 4);
-                old[2] = W(p, 8);
-                step = g_FrameStep;
-                H(p, 0x22) = UH(p, 0x22) + step * 22;
-                st = g_StageObject;
-                if (ATTACK_KIND(st) == 11) {
-                    if (B(actor, 5) != g_Stage11Side) {
-                        if (g_FrameCounter & 1)
-                            H(p, 0x24) = UH(p, 0x24) + step16;
+                if (spark[i].on == 1) {
+                    spark[i].age += g_FrameStep;
+                    old[0] = spark[i].x;
+                    old[1] = spark[i].y;
+                    old[2] = spark[i].z;
+                    spark[i].angle += g_FrameStep * 22;
+                    if (g_StageObject->kind == 11) {
+                        if (actor->side != g_Stage11Side) {
+                            if (g_FrameCounter & 1)
+                                spark[i].radius += g_FrameStep;
+                        } else
+                            spark[i].radius += g_FrameStep * 6;
                     } else
-                        H(p, 0x24) = UH(p, 0x24) + step * 6;
-                } else
-                    H(p, 0x24) = UH(p, 0x24) + step * 2;
-                if (!(i & 1)) {
-                    H(p, 0x28) = UH(p, 0x28) + (u16)g_FrameStep;
-                    B(p, 0x2C) = (UH(p, 0x26) >> 3) & 1;
-                } else {
-                    if (((UH(p, 0x26) >> 5) & 1) == 0)
-                        H(p, 0x28) = UH(p, 0x28) + g_FrameStep * 2;
-                    else
-                        H(p, 0x28) = UH(p, 0x28) - (u16)g_FrameStep;
-                    B(p, 0x2C) = (s16)(H(p, 0x26) >> 4) % 6;
-                }
-                if (H(p, 0x26) >= 81) {
-                    B(p, 0x2D) = 2;
-                    H(p, 0x20) = UH(p, 0x20) - g_FrameStep * 4;
-                    if (H(p, 0x20) <= 0) {
-                        H(p, 0x20) = 0;
-                        B(p, 0x2F) = 0;
+                        spark[i].radius += g_FrameStep * 2;
+                    if (!(i & 1)) {
+                        spark[i].size += g_FrameStep;
+                        spark[i].frame = (spark[i].age >> 3) & 1;
+                    } else {
+                        if (!((spark[i].age >> 5) & 1))
+                            spark[i].size += g_FrameStep * 2;
+                        else
+                            spark[i].size -= g_FrameStep;
+                        spark[i].frame = (s16)(spark[i].age >> 4) % 6;
                     }
+                    if (spark[i].age > 80) {
+                        spark[i].blend = 2;
+                        spark[i].bright -= g_FrameStep * 4;
+                        if (spark[i].bright <= 0) {
+                            spark[i].bright = 0;
+                            spark[i].on = 0;
+                        }
+                    }
+                    spark[i].x = (g_SinTable[spark[i].angle & 0xFFF] * spark[i].radius >> 12) + c[0];
+                    spark[i].z = (g_SinTable[(spark[i].angle & 0xFFF) + 0x400] * spark[i].radius >> 12) + c[2];
+                    spark[i].y = c[1];
+                    rot[0] = g_CameraRot[0];
+                    rot[1] = g_CameraRot[1];
+                    rot[2] = g_CameraRot[2];
+                    d[0] = old[0] - spark[i].x;
+                    d[1] = old[1] - spark[i].y;
+                    d[2] = old[2] - spark[i].z;
+                    Vec_ScaleToShort(d, d);
+                    facing[i] = Gte_Dot(d, rot);
                 }
-                a = UH(p, 0x22) & 0xFFF;
-                r = H(p, 0x24);
-                x = (MUL(g_SinTable[a], r) >> 12) + c[0];
-                W(p, 0) = x;
-                d[1] = old[1] - c[1];
-                W(p, 4) = c[1];
-                d[0] = old[0] - x;
-                z = (MUL(g_SinTable[a + 0x400], r) >> 12) + c[2];
-                W(p, 8) = z;
-                rot[0] = g_CameraRot[0];
-                rot[1] = g_CameraRot[1];
-                rot[2] = g_CameraRot[2];
-                d[2] = old[2] - z;
-                Vec_ScaleToShort(d, d);
-                facing[i] = Vec_CrossY(d, rot);
             }
         }
-        CompMatrix(&g_CameraView, (MATRIX *)(actor + 0x14C4), &m);
+        CompMatrix(&g_CameraView, &actor->root, &m);
         SetRotMatrix(&m);
         SetTransMatrix(&m);
         for (i = 0; i < 8; i++) {
-            p = fx + i * 0x30;
-            if (B(p, 0x2F) != 1)
-                continue;
-            pos.x = UH(p, 0);
-            pos.y = UH(p, 4);
-            pos.z = UH(p, 8);
-            st = g_StageObject;
-            prod = MUL(H(p, 0x28), H(st, 4));
-            scale = (u16)(prod >> 8);
-            if (ATTACK_KIND(st) == 11 && B(actor, 5) != g_Stage11Side) {
-                scale = (u16)((prod >> 8) / 10);
-            }
-            if (!(i & 1)) {
-                f = B(p, 0x2C);
-                fr = HitA_Frames[f];
-                if (facing[i] >= 0)
-                    Sprite3D_DrawFT4(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + fr[0]),
-                                     (u8)(HUD0_V + fr[2]), (u16)(HUD1_CLUT + 0x180), H(fr, 4), H(fr, 6),
-                                     HUD0_TPAGE, scale, B(p, 0x2D), g_OrderingTable);
-                else
-                    Sprite3D_DrawFT4Mirror(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + fr[0]),
-                                           (u8)(HUD0_V + fr[2]), (u16)(HUD1_CLUT + 0x180), H(fr, 4), H(fr, 6),
-                                           HUD0_TPAGE, scale, B(p, 0x2D), g_OrderingTable);
-                if (H(p, 0x26) >= 25) {
+            if (spark[i].on == 1) {
+                pos.x = spark[i].x;
+                pos.y = spark[i].y;
+                pos.z = spark[i].z;
+                scale = spark[i].size * g_StageObject->scale >> 8;
+                if (g_StageObject->kind == 11 && actor->side != g_Stage11Side)
+                    scale = (spark[i].size * g_StageObject->scale >> 8) / 10;
+                if (!(i & 1)) {
                     if (facing[i] >= 0)
-                        Sprite3D_DrawFT4(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + fr[0]),
-                                         (u8)(HUD0_V + fr[2]), (u16)(HUD1_CLUT + 0x340), H(fr, 4), H(fr, 6),
-                                         HUD0_TPAGE, scale, 3, g_OrderingTable);
+                        HIT_A_SPRITE(Sprite3D_DrawFT4, 0x180, spark[i].blend);
                     else
-                        Sprite3D_DrawFT4Mirror(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + fr[0]),
-                                               (u8)(HUD0_V + fr[2]), (u16)(HUD1_CLUT + 0x340), H(fr, 4), H(fr, 6),
-                                               HUD0_TPAGE, scale, 3, g_OrderingTable);
+                        HIT_A_SPRITE(Sprite3D_DrawFT4Mirror, 0x180, spark[i].blend);
+                    if (spark[i].age >= 25) {
+                        if (facing[i] >= 0)
+                            HIT_A_SPRITE(Sprite3D_DrawFT4, 0x340, 3);
+                        else
+                            HIT_A_SPRITE(Sprite3D_DrawFT4Mirror, 0x340, 3);
+                    }
+                    if (fx->sounding == 0) {
+                        fx->state = Sfx_Play(0x0E, -1, -1, -1);
+                        fx->sounding = 1;
+                    }
+                    if (g_SfxSlots[fx->state][0] == 0xFFFF)
+                        fx->sounding = 0;
+                } else {
+                    Sprite3D_DrawFT4(spark[i].bright, spark[i].bright, spark[i].bright, &pos, sheet->u + 0x48,
+                                     sheet->v + 0x38, pal->clut + HitA_SmallClut[spark[i].frame] * 64, 16, 16,
+                                     sheet->tpage, scale, spark[i].blend, g_OrderingTable);
+                    if (spark[i].age >= 25)
+                        Sprite3D_DrawFT4(spark[i].bright, spark[i].bright, spark[i].bright, &pos, sheet->u + 0x48,
+                                         sheet->v + 0x38, pal->clut + 0x340, 16, 16, sheet->tpage, scale, 3,
+                                         g_OrderingTable);
                 }
-                if (B(fx, 0x183) == 0) {
-                    H(fx, 0x180) = Sfx_Play(0x0E, -1, -1, -1);
-                    B(fx, 0x183) = 1;
-                }
-                if ((u16)g_SfxSlots[H(fx, 0x180)][0] == 0xFFFF)
-                    B(fx, 0x183) = 0;
-            } else {
-                Sprite3D_DrawFT4(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + 0x48), (u8)(HUD0_V + 0x38),
-                                 (u16)(HUD1_CLUT + (HitA_SmallClut[B(p, 0x2C)] << 6)), 16, 16, HUD0_TPAGE, scale,
-                                 B(p, 0x2D), g_OrderingTable);
-                if (H(p, 0x26) >= 25)
-                    Sprite3D_DrawFT4(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + 0x48),
-                                     (u8)(HUD0_V + 0x38), (u16)(HUD1_CLUT + 0x340), 16, 16, HUD0_TPAGE, scale, 3,
-                                     g_OrderingTable);
             }
         }
     }
-    if (B(fx, 0x17F) == 0)
-        H(fx, 0x184) = 0;
+    if (spark[7].on == 0)
+        fx->id = 0;
 }
 
 /* 80019D20 Effect_StartHitB (Confirmed 2026-12-10; Actor_StartEffect ids 2 and 3,
@@ -339,131 +349,128 @@ void Effect_StartHitB(u8 *actor)
  * and draws it (variant 0: one 32x24 frame; other variants: HitB_Frames animated by age) with an additive copy from
  * age 25. Sound 0x11 starts once. Clip 0x5D (with fx particle 0's +0x2A == 1) cancels it; clip 0x5D before its frame
  * 15 skips the update. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 18 of 525 words, 120 bytes shorter;
- * open: no exact form found yet. */
-void Effect_UpdateHitB(u8 *actor)
+void Effect_UpdateHitB(EffectActor *actor)
 {
-    u8 *fx = FX(actor), *p, *comp, *st, *fr;
-    s32 cx = H(actor, 0x810), prod;
-    int i, k, side, a, r;
-    u16 scale;
+    HitEffect *fx = &actor->hit;
+    EffectSpark *spark = actor->hit.spark;
+    TimSprite *sheet = &g_EffectSheets[0];
+    TimSprite *pal = &g_EffectSheets[1];
     SVECTOR pos;
+    int i;
+    s16 x = actor->pos[0];
+    u16 scale;
 
-    if (H(fx, 0x2A) == 1 && W(actor, 0x154C) == 0x5D) {
-        for (k = 0; k < 8; k++)
-            if (B(fx + k * 0x30, 0x2F) == 1)
-                B(fx + k * 0x30, 0x2F) = 0;
-        H(fx, 0x184) = 0;
+    if (spark[0].unk_2A == 1 && actor->clip == 0x5D) {
+        for (i = 0; i < 8; i++)
+            if (spark[i].on == 1)
+                spark[i].on = 0;
+        fx->id = 0;
     }
-    side = B(actor, 5);
-    comp = g_DancerObjects[side][1];
-    if (comp != 0 && B(comp, 0) == 1)
-        cx = (s32)(((u32)W(g_DancerObjects[side][0], 0x810) + (u32)W(comp, 0x810)) << 15) >> 16;
-    if (W(actor, 0x154C) == 0x5D && (u32)W(actor, 0x1554) < 15)
+    if (SIDE_ACTOR(actor->side, 1) != 0 && SIDE_ACTOR(actor->side, 1)->kind == 1)
+        x = (SIDE_ACTOR(actor->side, 0)->pos[0] + SIDE_ACTOR(actor->side, 1)->pos[0]) >> 1;
+    if (actor->clip == 0x5D && actor->clip_frame < 15)
         return;
     if (g_PauseFlag != 0)
         return;
     if (g_FrameStep == 0)
         return;
     for (i = 0; i < 8; i++) {
-        p = fx + i * 0x30;
-        if (B(p, 0x2F) != 1)
-            continue;
-        if (B(p, 0x2E) == 0) {
-            H(p, 0x26) = UH(p, 0x26) - (u16)g_FrameStep;
-            if (H(p, 0x26) <= 0) {
-                H(p, 0x26) = 0;
-                B(p, 0x2E) = B(p, 0x2E) + 1;
-                W(p, 4) = W(actor, 0x14BC) - W(actor, 0x1528);
-            }
-        } else if (B(p, 0x2E) == 1) {
-            H(p, 0x26) = UH(p, 0x26) + (u16)g_FrameStep;
-            if (!(i & 1))
-                H(p, 0x22) = UH(p, 0x22) - g_FrameStep * 100;
-            else
-                H(p, 0x22) = UH(p, 0x22) + g_FrameStep * 100;
-            if (H(p, 0x26) >= 31) {
-                B(p, 0x2D) = 2;
-                H(p, 0x20) = UH(p, 0x20) - g_FrameStep * 8;
-                if (H(p, 0x20) <= 0) {
-                    k = B(p, 0x2E);
-                    H(p, 0x20) = 0;
-                    B(p, 0x2F) = 0;
-                    B(p, 0x2E) = k + 1;
-                    if (B(fx, 0x17F) == 0)
-                        H(fx, 0x184) = 0;
+        if (spark[i].on == 1) {
+            switch (spark[i].phase) {
+            case 0:
+                spark[i].age -= g_FrameStep;
+                if (spark[i].age <= 0) {
+                    spark[i].age = 0;
+                    spark[i].phase++;
+                    spark[i].y = actor->height - actor->root_height;
                 }
-            }
-            a = UH(p, 0x22) & 0xFFF;
-            r = H(p, 0x24);
-            W(p, 0) = (MUL(g_SinTable[a], r) >> 12) + cx;
-            W(p, 8) = (MUL(g_SinTable[a + 0x400], r) >> 12) + W(actor, 0x818);
-            if (ATTACK_KIND(g_StageObject) == 11 && B(actor, 5) == g_Stage11Side) {
-                if (B(fx, 0x182) == 0)
-                    H(p, 0x28) = UH(p, 0x28) + g_FrameStep * 3;
-                else {
-                    H(p, 0x28) = UH(p, 0x28) + g_FrameStep * 4;
-                    B(p, 0x2C) = (UH(p, 0x26) >> 2) & 7;
+                break;
+            case 1:
+                spark[i].age += g_FrameStep;
+                if (!(i & 1))
+                    spark[i].angle -= g_FrameStep * 100;
+                else
+                    spark[i].angle += g_FrameStep * 100;
+                if (spark[i].age > 30) {
+                    spark[i].blend = 2;
+                    spark[i].bright -= g_FrameStep * 8;
+                    if (spark[i].bright <= 0) {
+                        spark[i].bright = 0;
+                        spark[i].on = 0;
+                        spark[i].phase++;
+                        if (spark[7].on == 0)
+                            fx->id = 0;
+                    }
                 }
-            } else {
-                if (B(fx, 0x182) == 0)
-                    H(p, 0x28) = UH(p, 0x28) + g_FrameStep * 2;
-                else {
-                    H(p, 0x28) = UH(p, 0x28) + g_FrameStep * 3;
-                    B(p, 0x2C) = (UH(p, 0x26) >> 2) & 7;
-                }
-            }
-            if (ATTACK_KIND(g_StageObject) == 11) {
-                if (B(actor, 5) != g_Stage11Side) {
-                    W(p, 4) = W(p, 4) + g_FrameStep * 4;
-                    H(p, 0x24) = UH(p, 0x24) + g_FrameStep * 4;
+                spark[i].x = (g_SinTable[spark[i].angle & 0xFFF] * spark[i].radius >> 12) + x;
+                spark[i].z = (g_SinTable[(spark[i].angle & 0xFFF) + 0x400] * spark[i].radius >> 12) + actor->pos[2];
+                if (g_StageObject->kind == 11 && actor->side == g_Stage11Side) {
+                    if (fx->variant == 0)
+                        spark[i].size += g_FrameStep * 3;
+                    else {
+                        spark[i].size += g_FrameStep * 4;
+                        spark[i].frame = (spark[i].age >> 2) & 7;
+                    }
                 } else {
-                    W(p, 4) = W(p, 4) + g_FrameStep * 64;
-                    H(p, 0x24) = UH(p, 0x24) + g_FrameStep * 32;
+                    if (fx->variant == 0)
+                        spark[i].size += g_FrameStep * 2;
+                    else {
+                        spark[i].size += g_FrameStep * 3;
+                        spark[i].frame = (spark[i].age >> 2) & 7;
+                    }
                 }
-            } else {
-                W(p, 4) = W(p, 4) + g_FrameStep * 16;
-                H(p, 0x24) = UH(p, 0x24) + g_FrameStep * 12;
+                if (g_StageObject->kind == 11) {
+                    if (actor->side != g_Stage11Side) {
+                        spark[i].y += g_FrameStep * 4;
+                        spark[i].radius += g_FrameStep * 4;
+                    } else {
+                        spark[i].y += g_FrameStep * 64;
+                        spark[i].radius += g_FrameStep * 32;
+                    }
+                } else {
+                    spark[i].y += g_FrameStep * 16;
+                    spark[i].radius += g_FrameStep * 12;
+                }
+                break;
             }
-        }
-        if (B(p, 0x2E) == 0)
-            continue;
-        pos.x = UH(p, 0);
-        pos.y = UH(p, 4);
-        pos.z = UH(p, 8);
-        st = g_StageObject;
-        prod = MUL(H(p, 0x28), H(st, 4));
-        scale = (u16)(prod >> 8);
-        if (ATTACK_KIND(st) == 11) {
-            if (B(actor, 5) == g_Stage11Side)
-                scale = (u16)(prod >> 9);
-            else
-                scale = (u16)((prod >> 8) / 14);
-        }
-        if (B(fx, 0x182) == 0) {
-            Sprite3D_DrawFT4(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + 0x60), (u8)(HUD0_V + 0x40),
-                             (u16)(HUD1_CLUT + (B(fx, 0x182) << 6)), 32, 24, HUD0_TPAGE, scale, B(p, 0x2D),
-                             g_OrderingTable);
-            if (H(p, 0x26) >= 25) {
-                k = (u8)(UH(p, 0x20) >> 1);
-                Sprite3D_DrawFT4(k, k, k, &pos, (u8)(HUD0_U + 0x60), (u8)(HUD0_V + 0x40), (u16)(HUD1_CLUT + 0x340),
-                                 32, 24, HUD0_TPAGE, scale, 3, g_OrderingTable);
-            }
-        } else {
-            fr = HitB_Frames[B(p, 0x2C)];
-            Sprite3D_DrawFT4(B(p, 0x20), B(p, 0x20), B(p, 0x20), &pos, (u8)(HUD0_U + fr[0]), (u8)(HUD0_V + fr[2]),
-                             (u16)(HUD1_CLUT + (B(fx, 0x182) << 6)), H(fr, 4), H(fr, 6), HUD0_TPAGE, scale,
-                             B(p, 0x2D), g_OrderingTable);
-            if (H(p, 0x26) >= 25) {
-                k = (u8)(UH(p, 0x20) >> 1);
-                Sprite3D_DrawFT4(k, k, k, &pos, (u8)(HUD0_U + fr[0]), (u8)(HUD0_V + fr[2]), (u16)(HUD1_CLUT + 0x340),
-                                 H(fr, 4), H(fr, 6), HUD0_TPAGE, scale, 3, g_OrderingTable);
+            if (spark[i].phase != 0) {
+                pos.x = spark[i].x;
+                pos.y = spark[i].y;
+                pos.z = spark[i].z;
+                scale = spark[i].size * g_StageObject->scale >> 8;
+                if (g_StageObject->kind == 11) {
+                    if (actor->side != g_Stage11Side)
+                        scale = (spark[i].size * g_StageObject->scale >> 8) / 14;
+                    else
+                        scale = spark[i].size * g_StageObject->scale >> 9;
+                }
+                if (fx->variant == 0) {
+                    Sprite3D_DrawFT4(spark[i].bright, spark[i].bright, spark[i].bright, &pos, sheet->u + 0x60,
+                                     sheet->v + 0x40, pal->clut + fx->variant * 64, 32, 24, sheet->tpage, scale,
+                                     spark[i].blend, g_OrderingTable);
+                    if (spark[i].age >= 25)
+                        Sprite3D_DrawFT4(spark[i].bright >> 1, spark[i].bright >> 1, spark[i].bright >> 1, &pos,
+                                         sheet->u + 0x60, sheet->v + 0x40, pal->clut + 0x340, 32, 24, sheet->tpage,
+                                         scale, 3, g_OrderingTable);
+                } else {
+                    Sprite3D_DrawFT4(spark[i].bright, spark[i].bright, spark[i].bright, &pos,
+                                     sheet->u + HitB_Frames[spark[i].frame].u, sheet->v + HitB_Frames[spark[i].frame].v,
+                                     pal->clut + fx->variant * 64, HitB_Frames[spark[i].frame].w,
+                                     HitB_Frames[spark[i].frame].h, sheet->tpage, scale, spark[i].blend,
+                                     g_OrderingTable);
+                    if (spark[i].age >= 25)
+                        Sprite3D_DrawFT4(spark[i].bright >> 1, spark[i].bright >> 1, spark[i].bright >> 1, &pos,
+                                         sheet->u + HitB_Frames[spark[i].frame].u,
+                                         sheet->v + HitB_Frames[spark[i].frame].v, pal->clut + 0x340,
+                                         HitB_Frames[spark[i].frame].w, HitB_Frames[spark[i].frame].h, sheet->tpage,
+                                         scale, 3, g_OrderingTable);
+                }
             }
         }
     }
-    if ((UW(fx, 0x180) & 0xFFFF0000u) == 0) {       /* variant 0 and the sound not started */
+    if (fx->variant == 0 && fx->sounding == 0) {
         Sfx_Play(0x11, -1, -1, -1);
-        B(fx, 0x183) = 1;
+        fx->sounding = 1;
     }
 }
 
@@ -518,7 +525,7 @@ void Effect_StartBurst(u8 *actor)
             const s16 *z = sz[id - 5];
             W(rec, 0x14) = z[0];
             H(rec, 0x1A) = z[1];
-            st = g_StageObject;
+            st = (u8 *)g_StageObject;
             H(rec, 0x1E) = MUL(Burst_LevelSize[id - 5], H(st, 4)) >> 8;
             if (ATTACK_KIND(st) == 11) {
                 if (B(actor, 5) == g_Stage11Side) {

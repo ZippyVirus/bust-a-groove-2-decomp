@@ -132,7 +132,8 @@ void Camera_FeverShots(s32 *winner, VEC4 *offset)
 }
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 293 of 325 words, same size, same instructions. Retail keeps offset, the step's address
- * and count in s2, s3, s4; here count comes first. About 2,000 forms of the shot choice at the end were tried. */
+ * and count in s2, s3, s4; here count comes first. About 4,000 forms were tried; do {} while (0)
+ * around the switch and around the last five statements moves offset to s2 (313 words), step and count stay swapped. */
 /* 80015BC0 Camera_FeverMode2Shots (Confirmed): the other Fever mode runs one of three scripts: who is in the picture
  * and for how many beats; after the script one closing shot. Player 2's shots are mirrored. */
 void Camera_FeverMode2Shots(s32 *winner, VEC4 *offset)

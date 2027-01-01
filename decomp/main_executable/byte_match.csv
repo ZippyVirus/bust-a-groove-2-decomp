@@ -122,8 +122,8 @@ Effect_UpdateBurst17,284,284,71,71,yes
 Effect_UpdateBurst18,268,268,67,67,yes
 Effect_UpdateBurst19,284,284,71,71,yes
 Effect_UpdateCounterRing,500,500,125,125,yes
-Effect_UpdateHitA,2676,2460,23,669,no
-Effect_UpdateHitB,2100,1980,18,525,no
+Effect_UpdateHitA,2676,2676,669,669,yes
+Effect_UpdateHitB,2100,2100,525,525,yes
 Exe_8004BD18,120,108,8,30,no
 Exe_FrameUpdateA,2100,1888,51,525,no
 Exe_FrameUpdateB,828,828,207,207,yes
