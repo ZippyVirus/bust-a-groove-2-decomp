@@ -1,6 +1,6 @@
 # Byte-exact match of Title and Options (PROGRESS)
 
-Result: 56 of 56 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
+Result: 70 of 70 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
 assembled through maspsx), give the retail bytes. Per function: `byte_match.csv`. The general method is in
 `decomp/game_flow/PROGRESS.md`, "How it works"; the first list of patterns is in `decomp/character_select/PROGRESS.md`.
 
@@ -24,6 +24,10 @@ build a 32-bit address in two halves. The instruction after a jump, its *delay s
   repeated expressions keeps them in a hash table keyed by the symbol's name, so the name sets the order in which they are
   numbered, and the numbering breaks ties when registers are handed out. The variable is `g_GameState` here and
   `g_GlobalState` in the other components. This shows that the lost name was another one, not that it was `g_GameState`.
+- **The same rule in `Logos_DrawOne`:** the frame counter at `8005E7C0` is `g_FlowSubStep` elsewhere. Under that name two addresses
+  swap their registers (8 words); under 8 of 20 other names, `g_FlowTime` among them, they do not.
+- **A pointer set before a loop is kept over it.** `Logos_Init` passes `&info` to one call behind a loading loop. Written in the
+  call, the address is made there. With `info_at = info;` before the loop it gets `s2` and a saved register, as in retail.
 - **One assignment per branch raises a variable's weight.** In `Ranking_DrawTable` retail keeps `light` in `s4` and spills
   `y`. The compiler ranks variables by how often they are used against how long they live. With `light = glow; light +=
   0x50;` written in each branch, `light` counts more uses, wins `s4`, and the compiler merges the equal code afterwards.
@@ -44,6 +48,9 @@ build a 32-bit address in two halves. The instruction after a jump, its *delay s
   `extern` variables was the largest step for the 11 options routines (0 exact before).
 - **One struct where retail works from one base.** `g_Options` (`80191AB8`) is a struct because retail reaches its fields
   from one address; variables that get their own `lui` each are separate symbols.
+- **`(&table[0])[i]` is not `table[i]`.** Both read the same element, but the first takes the table's address before the index
+  and so swaps the two `lui` (`Logos_DrawOne`, 2 words to 0). `(&table[1])[i]` instead of `table[i + 1]` gives one moved base address.
+- **`w * 3 << 6`, not `w * 192`,** keeps the factor with the strip's width (`STRIP_WORDS` in `movie_player.c`).
 - **Parameter types come from the callee's prologue.** Colours are `u8`, sizes `int` or `s16`; a wrong width adds or removes
   a sign extension at every call.
 - **A named partial sum keeps the grouping.** `top = g_RankingSlide + 0x42; y = i * 0x14 + top;` keeps retail's extra
@@ -80,6 +87,7 @@ build a 32-bit address in two halves. The instruction after a jump, its *delay s
 - **Sums taken before the first test.** `Options_SliderInput` reads both pads for both directions into four variables first.
 - **A 1 that is already in a register.** `Options_PopupOnOff` sets `on = 1` before the button test. Literal ones are loaded at
   each use (19 rows to 0).
+- **A retry with `goto` loads its constant at every turn;** a `do ... while` keeps it in a register (`Movie_Start`).
 - **A loop that clears bytes runs backwards.** `for (i = 0; i < 20; i++) row[i] = 0;` counts down from 19 in the binary, so a
   descending loop in the listing can be an ascending one in the source.
 

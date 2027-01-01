@@ -1,9 +1,9 @@
 # Title and Options
 
 BUST2.BIN row 2, loaded at `0x8008F6C0` (12-byte DBI header, 57,577 bytes of body). Its code is
-`0x8008F92C..0x8009BB78` (49,740 bytes). The high score table and name entry are the 19 routines from
-`0x8008FF38` to `0x800924A8`; `src/title_retail/ranking.c` holds all of them in C. The title screen and the options are in
-C too (below). The logos and the opening movie are still assembly.
+`0x8008F858..0x8009BB78` (49,952 bytes): 70 own routines without a gap (47,148 bytes), all in C, and a library. The high score table and name entry are the 19 routines from
+`0x8008FF38` to `0x800924A8`; `src/title_retail/ranking.c` holds all of them in C. The title screen,
+the options, the logos and the opening movie follow below.
 
 ```sh
 python tools/bag2_decomp.py split title_retail
@@ -86,21 +86,46 @@ the volume sliders) and `options_menu.c` (set-up, frame routine, main list, memo
 - Popup state 5 (`800959CC`) draws two words and a cursor but has no choice. No options routine sets it.
 - Leaving with changed settings goes through the auto save (main state 0x20) when it is on.
 
+## Logos and movies
+
+`logos.c`, `opening.c` and `movie_player.c`, 14 routines:
+
+| Address | Name | Work |
+| --- | --- | --- |
+| `8008F858` | `Logos_Init` | main state 2: archive row 9, eight logo halves |
+| `8008F92C` | `Logos_Update` | main state 3, one frame |
+| `8008F9B0` | `Logos_PlayMovie` | a logo that is a movie; nothing calls it and its file name is empty |
+| `8008FA48` | `Logos_DrawOne` | 60 frames in from black, 60 still, 60 out |
+| `8008FEF8` | `Logos_Finish` | on to main state 4 |
+| `800924A8`, `800924F0` | `Opening_Init`, `Opening_Update` | main states 4 and 5: the opening movie, Start skips it |
+| `80097E80`, `800981B8`, `800982EC` | `Movie_Start`, `Movie_Update`, `Movie_Stop` | the player's interface |
+| `800983D4` | `Movie_StripDone` | called by the MDEC chip for every strip of 16 pixels |
+| `800985A4`, `8009862C`, `80098764` | `Movie_NextVlc`, `Movie_NextFrame`, `Movie_Sync` | unpack a frame, find the next one, wait for the picture |
+
+- The opening ends at frame 921. After the whole movie the title is main state 8, after a skip 6: another song and a shorter
+  wait before the demo.
+- A movie picture is 320 x 240 pixels of three bytes. Video memory counts in two-byte units, so the picture is 480 units wide
+  and a strip of 16 pixels is 24.
+- The player needs 289,280 bytes of `g_RankingArchive`'s area: two code buffers of 64 KB, one strip (23,040 bytes), the unpacker's
+  table (69,632) and a ring of 32 sectors of 2,048 bytes behind them.
+
 ## Evidence
 
 ```sh
-python tools/overlay_score.py title --sources title_screen.c options.c options_draw.c options_menu.c
+python tools/overlay_score.py title --sources title_screen.c options.c options_draw.c options_menu.c logos.c opening.c movie_player.c
 python tools/overlay_diff.py title --states 2000        # tools/title_units/
 ```
 
-- **Byte-exact:** all 37 routines of the four files.
-- **Behaviour:** all 37 give the same memory, calls and results as the retail bytes on 2,000 generated states each. The
+- **Byte-exact:** all 51 routines of the seven files.
+- **Behaviour:** all 51 give the same memory, calls and results as the retail bytes on 2,000 generated states each. The
   states are synthetic and called routines are replaced by stand-ins. Deliberate mistakes in the C are noticed, among
-  them each exit of the menu that was tried.
+  them each exit of the menu that was tried and 29 of 30 in the logos and the player; the 30th, `>> 1` for `/ 2` of a width, changes
+  nothing because a width is never negative.
+- The player's waits give up after 0x800000 tries. The tests run both sides with a wait of 5; the byte match shows the constant.
 
-## Not in C
+## Library code, named but not in C
 
-- The logos before the title: `8008F92C`, `8008F9B0`, `8008FA48`, `8008FEF8` (1,548 bytes).
-- The opening movie and its player: `800924A8`, `800924F0`, `80097E80`, `800981B8` to `800987F8` (2,612 bytes).
-- `8009B084` to `8009BB78` (2,804 bytes): PsyQ's LIBPRESS, the movie decompression library (Likely, from its error texts).
-  It is library code and will be named, not rewritten.
+`8009B084` to `8009BB78` (2,804 bytes) is PsyQ's LIBPRESS, the movie decompression library (Confirmed). The modules `LIBPRESS`,
+`VLC_C` and `BUILD` of `LIBPRESS.LIB` 4.6 and 4.7, in which they are the same, equal the retail bytes in all 704 words, apart from
+the fields the linker fills in (130 of the words). The last three words are padding. The versions 3.5, 4.4 and 4.5 differ.
+The seven static helpers (`MDEC_...`) have no name in the library file; theirs come from the error texts and are Likely.

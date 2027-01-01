@@ -11,7 +11,8 @@ extern s32 g_LogoSprite;        /* 801919F0 left half of the current logo, 0 2 4
 extern TimSprite g_LogoSprites[];       /* 8009BB84 eight halves, filled from archive row 9 */
 
 u32 Archive_LoadEntrySize(int entry, void *dest);       /* 8001F6C0 */
-void Tile_AddRect(const s16 *rect, const u8 *rgb_mode, u32 *ot);        /* 8002E96C a flat rectangle; 4th byte: blend mode + 1 */
+/* A flat rectangle. The 4th byte of `rgb_mode` is the blend mode + 1. */
+void Tile_AddRect(const s16 *rect, const u8 *rgb_mode, u32 *ot);        /* 8002E96C */
 void Display_SetSize(int w, int h);             /* 8001ED78 */
 void Frame_EndCleanup(void);                    /* 8002C9CC */
 void Movie_Start(const char *name, u8 *buffer, u32 end_frame);          /* 80097E80 */

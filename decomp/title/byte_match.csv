@@ -1,4 +1,16 @@
 name,retail_size,built_size,matching_words,total_words,exact
+Logos_DrawOne,1200,1200,300,300,yes
+Logos_Finish,64,64,16,16,yes
+Logos_Init,212,212,53,53,yes
+Logos_PlayMovie,152,152,38,38,yes
+Logos_Update,132,132,33,33,yes
+Movie_NextFrame,312,312,78,78,yes
+Movie_NextVlc,136,136,34,34,yes
+Movie_Start,824,824,206,206,yes
+Movie_Stop,232,232,58,58,yes
+Movie_StripDone,464,464,116,116,yes
+Movie_Sync,148,148,37,37,yes
+Movie_Update,308,308,77,77,yes
 NameEntry_IndexOf,92,92,23,23,yes
 NameEntry_Init,252,252,63,63,yes
 NameEntry_InsertRecord,320,320,80,80,yes
@@ -7,6 +19,8 @@ NameEntry_PickEnd,604,604,151,151,yes
 NameEntry_PickLetter,1320,1320,330,330,yes
 NameEntry_Step,260,260,65,65,yes
 NameEntry_Update,448,448,112,112,yes
+Opening_Init,72,72,18,18,yes
+Opening_Update,116,116,29,29,yes
 Options_CloseAudio,52,52,13,13,yes
 Options_DrawBlendRect,404,404,101,101,yes
 Options_DrawCursor,964,964,241,241,yes

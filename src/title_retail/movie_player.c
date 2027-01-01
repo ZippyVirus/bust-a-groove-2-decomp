@@ -93,7 +93,9 @@ void Movie_Sync(DecEnv *dec, int mode);         /* 80098764 */
 #define CdlModeRT       0x40
 #define CdlModeSpeed    0x80
 #define CdlModeStream   0x100
+#ifndef WAIT_TIME               /* the behaviour tests use a shorter one */
 #define WAIT_TIME       0x800000        /* tries before giving up */
+#endif
 #define DEC_RGB24       1
 
 #define setRECT(r, _x, _y, _w, _h) (r)->x = (_x), (r)->y = (_y), (r)->w = (_w), (r)->h = (_h)
