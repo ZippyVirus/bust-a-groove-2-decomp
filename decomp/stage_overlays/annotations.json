@@ -405,7 +405,7 @@
           "entry": "801E08C4",
           "name": "Stage12_DrawCredits",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters (src/stage_overlays_retail/tv_studio/tv_studio_credits.c, run against the retail bytes by tools/tv_studio_credits_diff.py). Functional equivalence; no byte match."
+          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters. src/stage_overlays_retail/tv_studio/tv_studio_credits.c, byte-exact with CC1PSX 2.95.2 -O2 -G0 (2027-01-01); same results on generated states (tools/tv_studio_credits_diff.py)."
         },
         {
           "entry": "801E0EAC",

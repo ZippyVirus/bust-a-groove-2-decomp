@@ -1,6 +1,6 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 86 of 94 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 88 of 95 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -11,7 +11,6 @@ Byte match: 86 of 94 functions (`byte_match.csv`, `python tools/overlay_score.py
 | `ShortyFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, hand-written assembly in retail (`$t` registers, a wait loop on `$at`). |
 | `ShortyFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, hand-written assembly like `LightRow`. |
 | `ShortyStage_Update` | 40 differing rows, 8 bytes longer | Retail copies a rotation as five words through `$t0`-`$t3`, an assembler macro. The source here stays plain C. |
-| `Stage12_DrawCredits` | 2 of 378 words, 452 bytes shorter | Written for behaviour only; no attempt at identical bytes has been made yet. |
 
 ## How C becomes these bytes
 
@@ -60,6 +59,13 @@ still change it. This solved the last large functions.
 - **`addPrim` uses PsyQ's bit fields** (24-bit address, 8-bit length), not masks written by hand.
 - **`a = b = value`** stores into `b` first.
 - **Change the field, then test the field:** `f -= x; if (f < 1)`.
+- **`a - (b - 2)` is rewritten to `(a + 2) - b`.** Where retail forms `b - 2` first, both halves are locals, `a` before `b`:
+  `width = g.w; tuck = g.kern - 2; step = width - tuck;` (`Stage12_DrawCredits`).
+- **Code that stands twice in retail was written twice.** `Stage12_DrawCredits` fills its packet in three places. One shared
+  inline function gave 1,060 bytes against 1,512.
+- **An index with its own local** (`i = c - 0xB1; &table[i + 1]`) keeps the subtraction. Written inside the brackets, it is
+  folded into the table's address.
+- **A byte read twice from memory** is a local that is assigned twice (`next = *s`), once before the calls and once after.
 - **`-x + C` is not `C - x`.** The first makes a negation and an addition.
 - **`sin * 0x400 >> 12` is not `sin >> 2`.** The first loads a signed halfword and shifts once. The second makes a
   pair of shifts.

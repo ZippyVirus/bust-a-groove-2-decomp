@@ -18,7 +18,7 @@ python -m unittest shorty_stage_diff                    # (from tools/) the unit
 - **Behaviour:** Shorty's 77 pass (60 states each) and Comet's 4 (150 states each). The credits routine passes 284 states,
   241 of which draw letters, with a made-up font record. For the other two stages the retail executable installs and runs the stage first, so states are
   variations of a real scene, not captured play.
-- **Byte-exact:** 87 of 95 (`byte_match.csv`). `PROGRESS.md` lists the open eight and the source patterns.
+- **Byte-exact:** 88 of 95 (`byte_match.csv`). `PROGRESS.md` lists the open seven and the source patterns.
 - **Ledger:** `retail_ledger.csv`.
 - **Not in C / not counted:** the camera routine (BAG2CE's `shorty_camera_retail.c` has no proof unit), the other
   stages' readable files (no retail proof), and `robo_z_gold/`, older work with its own evidence and README.
