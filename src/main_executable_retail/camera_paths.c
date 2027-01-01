@@ -99,7 +99,7 @@ void Camera_PlayPathUnscaled(CamPath *path, s32 speed, VEC4 *offset)
 }
 
 /* 80014328 Camera_PlaySlot (Confirmed): slots below 0x100 are the stage's own paths, from 0x100 on the shared list
- * (the Fever package). Stages 0, 3 and 7 scale their paths per slot, stage 11 its Fever paths by 0x299. */
+ * (the Fever package). Stages 0, 3 and 7 scale their paths per slot, stage 11 its paths of Fever mode 1 by 0x299. */
 void Camera_PlaySlot(u32 slot, s32 speed, VEC4 *offset)
 {
     u16 scale = 0x100;

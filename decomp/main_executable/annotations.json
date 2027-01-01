@@ -1266,7 +1266,7 @@
       "address": "80014328",
       "name": "Camera_PlaySlot",
       "confidence": "Confirmed",
-      "evidence": "Slots below 0x100 are the stage's own paths, from 0x100 on the shared list (the Fever package). Stages 0, 3 and 7 scale their paths per slot, stage 11 its Fever paths by 0x299. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "Slots below 0x100 are the stage's own paths, from 0x100 on the shared list (the Fever package). Stages 0, 3 and 7 scale their paths per slot, stage 11 its paths of Fever mode 1 by 0x299. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "8001467C",
@@ -1476,13 +1476,13 @@
       "address": "80018584",
       "name": "ScreenFlash_Start",
       "confidence": "Confirmed",
-      "evidence": "A flash to white, added to the picture in five frames. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "A flash: white is added to the picture, brighter for four frames, and gone in the fifth. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "800185AC",
       "name": "ScreenFade_Update",
       "confidence": "Confirmed",
-      "evidence": "Mode 1 fades out, 2 fades in and ends at full, 3 holds. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+      "evidence": "Mode 1 lowers the level to 0, 2 raises it and clears it when it passes 0x100, 3 holds it. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
     },
     {
       "address": "80018680",

@@ -185,7 +185,8 @@ void ScreenFade_Reset(void)
     g_ScreenFade.pad = 0;
 }
 
-/* 80018584 ScreenFlash_Start (Confirmed): a flash to white, added to the picture in five frames. */
+/* 80018584 ScreenFlash_Start (Confirmed): a flash: white is added to the picture, brighter for four frames,
+ * and gone in the fifth. */
 void ScreenFlash_Start(void)
 {
     g_ScreenFade.blend = 1;
@@ -194,7 +195,8 @@ void ScreenFlash_Start(void)
     g_ScreenFade.mode = 2;
 }
 
-/* 800185AC ScreenFade_Update (Confirmed): mode 1 fades out, 2 fades in and ends at full, 3 holds. */
+/* 800185AC ScreenFade_Update (Confirmed): mode 1 lowers the level to 0, 2 raises it and clears it when it
+ * passes 0x100, 3 holds it. */
 void ScreenFade_Update(void)
 {
     switch (g_ScreenFade.mode) {
