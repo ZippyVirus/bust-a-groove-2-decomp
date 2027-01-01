@@ -29,6 +29,29 @@ function,80097920,Options_PopupInputDown,168,C,synthetic
 function,80095E90,Options_DrawCursor,964,C,synthetic
 function,80096990,Options_DrawPopupFrame,1732,C,synthetic
 function,8009387C,Sound_OptionsPage,4600,C,synthetic
-function,80098A5C,Title_Update,412,C,byte-identical to retail
-function,80098BF8,Title_FadeInUpdate,688,C,byte-identical to retail
-function,80098EA8,Title_LogoDropUpdate,2756,C,byte-identical to retail
+function,80098A5C,Title_Update,412,C,synthetic
+function,80098BF8,Title_FadeInUpdate,688,C,synthetic
+function,80098EA8,Title_LogoDropUpdate,2756,C,synthetic
+function,800987F8,Title_Init,612,C,synthetic
+function,8009996C,Title_MenuUpdate,4936,C,synthetic
+function,8009ACB4,Title_DrawMirroredQuad,408,C,synthetic
+function,8009AE4C,Title_DrawLogoWobble,568,C,synthetic
+function,800979C8,Options_DrawScaled,500,C,synthetic
+function,80097BBC,Options_DrawSolidRect,304,C,synthetic
+function,80097CEC,Options_DrawBlendRect,404,C,synthetic
+function,800963D0,Options_DrawPanel,56,C,synthetic
+function,80096408,Options_DrawPanelLayer,1416,C,synthetic
+function,80095C6C,Options_DrawHeading,548,C,synthetic
+function,800972B4,Options_DrawSlider,644,C,synthetic
+function,80097054,Options_SliderInput,608,C,synthetic
+function,80092564,Options_Init,656,C,synthetic
+function,800927F4,Options_CloseAudio,52,C,synthetic
+function,80092828,Options_Update,2292,C,synthetic
+function,8009311C,Options_MainList,1888,C,synthetic
+function,80094A74,Options_MemoryCardPage,64,C,synthetic
+function,80094AB4,Options_MemoryCardMenu,1772,C,synthetic
+function,800951A0,Options_PopupUpdate,64,C,synthetic
+function,800951E0,Options_PopupClosed,8,C,synthetic
+function,800952DC,Options_PopupOnOff,964,C,synthetic
+function,800956A0,Options_PopupSound,812,C,synthetic
+function,800959CC,Options_PopupUnused,672,C,synthetic

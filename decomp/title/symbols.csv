@@ -93,8 +93,8 @@ Title and Options,80191C3C,g_TitleSubstate,global,Confirmed,index into g_TitleSt
 Title and Options,80191CC0,g_TitleTwoPads,global,Confirmed,1 when both ports hold a pad of type 4 or 7
 Title and Options,80098BF8,Title_FadeInUpdate,function,Confirmed,title substate 0: fade in with the side borders; byte-identical to retail
 Title and Options,80098EA8,Title_LogoDropUpdate,function,Confirmed,title substate 1: logo and rows move in then the picture shakes; byte-identical to retail
-Title and Options,8009ACB4,Title_DrawMirroredQuad,function,Likely,textured quad flipped left to right; called by Title_LogoDropUpdate for the right border
-Title and Options,8009AE4C,Title_DrawLogoWobble,function,Likely,stretched textured quad; called by Title_LogoDropUpdate for the logo halves and the five rows
+Title and Options,8009ACB4,Title_DrawMirroredQuad,function,Confirmed,textured quad flipped left to right; called by Title_LogoDropUpdate for the right border
+Title and Options,8009AE4C,Title_DrawLogoWobble,function,Confirmed,stretched textured quad; called by Title_LogoDropUpdate for the logo halves and the five rows
 Title and Options,8009C638,g_TitleSprites,global,Confirmed,48-byte texture records: 0 rows; 1 and 2 logo halves; 5 side art
 Title and Options,8009C78C,g_TitleRowStretch,global,Confirmed,u16 by frame: added to the height of each row
 Title and Options,8009C7E4,g_TitleRowDrop,global,Confirmed,u16 by frame: added to the y of rows 1 to 4; twice for rows 3 and 4
@@ -107,3 +107,78 @@ Title and Options,80191CB8,g_TitleShakeAngle,global,Confirmed,+0x400 per frame
 Title and Options,80191CBC,g_TitleShakeSize,global,Confirmed,-2 per frame down to 0
 Title and Options,80191CD4,g_TitleLogoSettle,global,Confirmed,shift that divides the squash of the logo; up to 10
 Title and Options,80191CE0,g_TitleRowX,global,Confirmed,s16 x of the five rows
+Title and Options,800987F8,Title_Init,function,Confirmed,main states 6 and 8: loads the pictures; starts the song (track 12 or 30) and clears the variables
+Title and Options,8009996C,Title_MenuUpdate,function,Confirmed,title step 2: the five rows; cursor; demo after the idle time; fade out and the hand-over to the chosen mode
+Title and Options,800979C8,Options_DrawScaled,function,Confirmed,stretched textured quad; by default from its upper left corner
+Title and Options,80097BBC,Options_DrawSolidRect,function,Confirmed,flat rectangle in one of the two ordering tables
+Title and Options,80097CEC,Options_DrawBlendRect,function,Confirmed,blended rectangle with its draw-mode packet
+Title and Options,800963D0,Options_DrawPanel,function,Confirmed,panel and its shadow
+Title and Options,80096408,Options_DrawPanelLayer,function,Confirmed,four corners and five rectangles
+Title and Options,80095C6C,Options_DrawHeading,function,Confirmed,the page title sprite
+Title and Options,800972B4,Options_DrawSlider,function,Confirmed,volume bar and its segments
+Title and Options,80097054,Options_SliderInput,function,Confirmed,Left and Right change a volume with repeat
+Title and Options,80092564,Options_Init,function,Confirmed,main state 0x14: pictures; sounds; song; cleared variables; copy of the save block
+Title and Options,800927F4,Options_CloseAudio,function,Confirmed,closes the sound bank
+Title and Options,80092828,Options_Update,function,Confirmed,main state 0x15: popup; flash; page; lamps; way out
+Title and Options,8009311C,Options_MainList,function,Confirmed,submenu 0
+Title and Options,80094A74,Options_MemoryCardPage,function,Confirmed,submenu 2: dispatch by g_FlowStep
+Title and Options,80094AB4,Options_MemoryCardMenu,function,Confirmed,memory card step 0
+Title and Options,800951A0,Options_PopupUpdate,function,Confirmed,dispatch by popup state
+Title and Options,800951E0,Options_PopupClosed,function,Confirmed,popup state 0; empty
+Title and Options,800952DC,Options_PopupOnOff,function,Confirmed,popup states 2 and 3: vibration and auto save
+Title and Options,800956A0,Options_PopupSound,function,Confirmed,popup state 4: stereo or monaural
+Title and Options,800959CC,Options_PopupUnused,function,Confirmed,popup state 5: two words and a cursor without a choice; no options routine sets this state
+Main Executable,8006EEE8,g_SfxSlots,global,Confirmed,sound 0xFFFF = the slot is free
+Title BSS,80191AB8,g_Options,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B18,g_OptionsFrame,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B1C,g_BgmTestIndex,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B1E,g_VoiceIndex,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B20,g_VoiceHandle,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B28,g_OptionsRepeating,global,Confirmed,0: 1 = the held direction has moved the cursor once
+Title BSS,80191B30,g_OptionsHoldTimer,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B38,g_SoundRepeat,global,Confirmed,4 and 5 = the slider; left and right
+Title BSS,80191B50,g_OptionsCursorMode,global,Confirmed,0 = still; 1 = moving; 2 = chosen
+Title BSS,80191B54,g_OptionsCursorTick,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B5C,g_OptionsUnknownB5C,global,Unknown,declared in bag2_options.h
+Title BSS,80191BE4,g_OptionsTransitionOn,global,Confirmed,declared in bag2_options.h
+Title BSS,80191BE8,g_OptionsBrightening,global,Confirmed,declared in bag2_options.h
+Title BSS,80191BEC,g_OptionsBrightness,global,Confirmed,declared in bag2_options.h
+Title BSS,80191B60,g_OptionsSaveBefore,global,Confirmed,as it was when the options opened
+Title and Options,8009BEF8,g_OptionsSprites,data,Confirmed,declared in bag2_options.h
+Title and Options,8009C3A8,g_OptionsArchiveEntry,data,Confirmed,declared in bag2_options.h
+Title and Options,8009C564,g_OptionsPages,data,Confirmed,by submenu
+Title and Options,8009C578,g_MemoryCardSteps,data,Confirmed,by g_FlowStep: menu; save; load; auto save
+Title and Options,8009C588,g_OptionsPopupSteps,data,Confirmed,by popup: closed; opening; vibration; auto save; sound; unused
+Title and Options,8009C5A0,g_OptionsHeadingPos,data,Confirmed,by menu
+Title and Options,8009C5D0,g_OptionsHeadingTexture,data,Confirmed,offset in the heading sheet
+Title and Options,8009C600,g_OptionsHeadingSize,data,Confirmed,declared in bag2_options.h
+Title and Options,8009C3C4,g_OptionsLabelPos,data,Confirmed,by menu and row
+Title and Options,8009C454,g_OptionsCursorPos,data,Confirmed,by menu and row
+Title and Options,8009C4E4,g_VoiceNames,data,Confirmed,declared in bag2_options.h
+Title and Options,8009C4FC,g_OptionsLampPalette,data,Confirmed,the three lamps at the right run through it
+Title and Options,8009C51C,g_OptionsCursorWidth,data,Confirmed,declared in bag2_options.h
+Title and Options,8009C540,g_OptionsCursorHeight,data,Confirmed,declared in bag2_options.h
+Title and Options,8009C570,g_VoiceSfx,data,Confirmed,declared in bag2_options.h
+Main Executable,8006EFA8,g_SeVolume,global,Confirmed,declared in bag2_options.h
+Main Executable,800606FC,g_PadStatus,global,Confirmed,low byte 0 = answered; bits 12..15 = pad type
+Title BSS,80191C34,g_TitleIdleSeconds,global,Confirmed,without input; the demo starts after this long
+Title BSS,80191C38,g_TitleUnknownC38,global,Unknown,only cleared
+Title BSS,80191C40,g_TitleCursor,global,Confirmed,0 1 player; 1 2 players; 2 practice; 3 dance view; 4 options
+Title BSS,80191C4C,g_TitleChosen,global,Confirmed,1 a row was chosen; 0 nobody did anything
+Title BSS,80191C60,g_TitleX,global,Unknown,only cleared
+Title BSS,80191CC4,g_TitleUnknownCC4,global,Unknown,only cleared
+Title BSS,80191CC8,g_TitleRepeat,global,Confirmed,frames Up and Down have been held
+Title BSS,80191CD0,g_TitleSoundBanks,global,Confirmed,handle of the title's sound bank
+Title BSS,80191CD8,g_TitleConfirmSfx,global,Confirmed,sound slot of the decide sound
+Title and Options,8009C788,g_TitleArchiveEntry,data,Confirmed,BUST2.BIN row of the title's pictures
+Title and Options,8008F76C,Options_LabelSoundOption,data,Confirmed,declared in options_menu.c
+Title and Options,8008F77C,Options_LabelMemoryCard,data,Confirmed,declared in options_menu.c
+Title and Options,8008F788,Options_LabelVibration,data,Confirmed,declared in options_menu.c
+Title and Options,8008F7C8,Options_LabelSaveData,data,Confirmed,declared in options_menu.c
+Title and Options,8008F7D4,Options_LabelLoadData,data,Confirmed,declared in options_menu.c
+Title and Options,8008F7E0,Options_LabelAutoSave,data,Confirmed,declared in options_menu.c
+Title and Options,8008F794,Sound_LabelSound,data,Confirmed,declared in options.c
+Title and Options,8008F79C,Sound_LabelBgmVolume,data,Confirmed,declared in options.c
+Title and Options,8008F7A8,Sound_LabelBgmTest,data,Confirmed,declared in options.c
+Title and Options,8008F7B4,Sound_LabelSeVolume,data,Confirmed,declared in options.c
+Title and Options,8008F7C0,Sound_LabelSeTest,data,Confirmed,declared in options.c

@@ -1,6 +1,6 @@
 # Byte-exact match of Title and Options (PROGRESS)
 
-Result: 33 of 33 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
+Result: 56 of 56 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
 assembled through maspsx), give the retail bytes. Per function: `byte_match.csv`. The general method is in
 `decomp/game_flow/PROGRESS.md`, "How it works"; the first list of patterns is in `decomp/character_select/PROGRESS.md`.
 
@@ -56,6 +56,32 @@ build a 32-bit address in two halves. The instruction after a jump, its *delay s
 - **Repeated code was a macro.** Sprite, menu-move and input blocks occur in full at each use, so they are macros
   (`SPRITE_ADD`, `MENU_MOVE`, `MENU_INPUT`); a helper function would leave a call that retail does not have.
 - **Retail quirks stay.** Holding Left in the BGM test checks track 11 before track 6, the reverse of the pressed case.
+
+### Order of independent stores
+
+- **A run of stores can come out dealt into two rows.** In `Title_Init` 16 variables are set and then `g_GlobalState` is
+  counted up. The scheduler (the compiler pass that reorders instructions) places the load of `g_GlobalState` in the
+  middle, with some stores before it and the others after it. Each row keeps the order of the source, but neighbours in
+  the source land in different rows. Reading the retail order as the source order gave 18 wrong rows, and random search
+  from there stopped at 6. What worked: compile any order once, note which *positions* land in which row, put the retail
+  rows back into those positions, and search from there (0 rows after 964 variants).
+- **The order around a quad** in `Options_DrawScaled` is the one of `Title_DrawLogoWobble`: colours, texture corners,
+  page, palette, then x and y corner by corner. Try a sister routine's order before searching.
+
+### Addresses of packets
+
+- **Link a second packet through the first one's pointer.** In `Options_DrawBlendRect` the draw-mode packet lies behind the
+  rectangle. Retail builds its address from the rectangle's: `OT_LINK(ot, p + 1)`, not `OT_LINK(ot, mode)` (25 rows to 0).
+- **The same link written in both branches** (`if (on_top == 0) OT_LINK(back, p) else OT_LINK(front, p)`) is merged by the
+  compiler, and only its first instructions stay double. One link after choosing a table in a variable gives other code.
+
+### Values read early
+
+- **Sums taken before the first test.** `Options_SliderInput` reads both pads for both directions into four variables first.
+- **A 1 that is already in a register.** `Options_PopupOnOff` sets `on = 1` before the button test. Literal ones are loaded at
+  each use (19 rows to 0).
+- **A loop that clears bytes runs backwards.** `for (i = 0; i < 20; i++) row[i] = 0;` counts down from 19 in the binary, so a
+  descending loop in the listing can be an ascending one in the source.
 
 ## How a function was matched
 

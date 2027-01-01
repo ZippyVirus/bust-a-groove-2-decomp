@@ -7,9 +7,6 @@ extern const char Sound_LabelBgmTest[];     /* 8008F7A8 */
 extern const char Sound_LabelSeVolume[];    /* 8008F7B4 */
 extern const char Sound_LabelSeTest[];   /* 8008F7C0 */
 
-#define PRESSED(bit) ((g_PadWords[0].pressed & (bit)) || (g_PadWords[1].pressed & (bit)))
-#define HELD(bit)    ((g_PadWords[0].held & (bit)) || (g_PadWords[1].held & (bit)))
-
 void Options_PopupAnimateOpen(void)
 {
     if (g_Options.popup_armed != 0) {
@@ -74,7 +71,7 @@ int Options_TransitionAtPeak(void)
         g_Options.row[menu] = (wrapped);                                            \
     else                                                                            \
         g_Options.row[menu] step;                                                   \
-    g_OptionsRepeating = (repeating);                                               \
+    g_OptionsRepeating[0] = (repeating);                                               \
     g_OptionsHoldTimer[0] = 0;                                                      \
     g_OptionsHoldTimer[1] = 0;                                                      \
     mode = 1;                                                                       \
@@ -92,7 +89,7 @@ int Options_TransitionAtPeak(void)
     if (pressed) {                                                                  \
         MENU_MOVE(at_end, wrapped, step, 0)                                         \
     } else if (held) {                                                              \
-        if (g_OptionsHoldTimer[0]++ >= 20 - g_OptionsRepeating * 10) {              \
+        if (g_OptionsHoldTimer[0]++ >= 20 - g_OptionsRepeating[0] * 10) {              \
             MENU_MOVE(at_end, wrapped, step, 1)                                     \
         }                                                                           \
     }
@@ -233,9 +230,9 @@ void Sound_OptionsPage(void)
         g_Options.popup_step_w = 17;
         g_Options.popup_step_h = 2;
         if (g_SoundMode == 1)
-            g_Options.popup_choice = 0;
+            g_Options.row[5] = 0;
         else
-            g_Options.popup_choice = 1;
+            g_Options.row[5] = 1;
         Sfx_Play(0x201, -1, -1, -1);
     }
     if (g_Options.popup == 0 && g_OptionsTransitionOn == 0) {
@@ -244,15 +241,11 @@ void Sound_OptionsPage(void)
     }
     Options_DrawCursor(1);
 
-/* `palette` is one variable of the whole function: a new one in each block gives other registers. */
-#define LABEL(k, text)                                                                                  \
-    palette = g_Options.row[1] == (k) ? 6 : 5;                                                          \
-    Font_DrawText(0x80, 0x80, 0x80, g_OptionsLabelPos[1][k].x, g_OptionsLabelPos[1][k].y, palette, 0, 1, text)
-    LABEL(0, Sound_LabelSound);
-    LABEL(1, Sound_LabelBgmVolume);
-    LABEL(2, Sound_LabelBgmTest);
-    LABEL(3, Sound_LabelSeVolume);
-    LABEL(4, Sound_LabelSeTest);
+    MENU_LABEL(1, 0, Sound_LabelSound);
+    MENU_LABEL(1, 1, Sound_LabelBgmVolume);
+    MENU_LABEL(1, 2, Sound_LabelBgmTest);
+    MENU_LABEL(1, 3, Sound_LabelSeVolume);
+    MENU_LABEL(1, 4, Sound_LabelSeTest);
 
 #define SONG g_OptionsSprites[g_BgmTestOrder[g_BgmTestIndex] + 12]
     SPRITE_ADD(SONG, 0x80, 0x80, 0x80, 228, 119, SONG.u, SONG.v, SONG.clut, 192, 20);

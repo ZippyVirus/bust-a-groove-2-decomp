@@ -1,9 +1,9 @@
-# Title and Options: ranking and name entry
+# Title and Options
 
 BUST2.BIN row 2, loaded at `0x8008F6C0` (12-byte DBI header, 57,577 bytes of body). Its code is
 `0x8008F92C..0x8009BB78` (49,740 bytes). The high score table and name entry are the 19 routines from
-`0x8008FF38` to `0x800924A8`; `src/title_retail/ranking.c` holds all of them in C. The options helpers and the title
-screen's frame and arrival are in C too (below). The logos before the table and the other menus are still assembly.
+`0x8008FF38` to `0x800924A8`; `src/title_retail/ranking.c` holds all of them in C. The title screen and the options are in
+C too (below). The logos and the opening movie are still assembly.
 
 ```sh
 python tools/bag2_decomp.py split title_retail
@@ -43,30 +43,64 @@ frame edge, so they are 30 texels apart. Only the frame colour differs between t
 
 ## Title screen
 
-`src/title_retail/title_screen.c` holds three routines, all byte-exact:
+`src/title_retail/title_screen.c` holds the whole screen, seven routines:
 
 | Address | Name | Work |
 | --- | --- | --- |
-| `80098A5C` | `Title_Update` | one frame: runs the current step and draws the blue background, x 0 to 512 |
-| `80098BF8` | `Title_FadeInUpdate` | the fade in: side borders under a full-screen subtracting quad |
-| `80098EA8` | `Title_LogoDropUpdate` | the arrival: borders, logo halves, the five rows, their drop and wobble |
+| `800987F8` | `Title_Init` | main states 6 and 8: pictures, song, cleared variables |
+| `80098A5C` | `Title_Update` | main states 7 and 9, one frame: runs the current step, draws the blue background, x 0 to 512 |
+| `80098BF8` | `Title_FadeInUpdate` | step 0, the fade in: side borders under a full-screen subtracting quad |
+| `80098EA8` | `Title_LogoDropUpdate` | step 1, the arrival: borders, logo halves, the five rows, their drop and wobble |
+| `8009996C` | `Title_MenuUpdate` | step 2, the menu: cursor, idle time, fade out, hand-over to the chosen mode |
+| `8009ACB4` | `Title_DrawMirroredQuad` | the right border: the left one's picture, flipped |
+| `8009AE4C` | `Title_DrawLogoWobble` | a stretched picture with one side held in place |
+
+### From the menu into a mode
+
+The choice is made in one frame and carried out later. Cross or Start sets `g_TitleLeaving`, `g_TitleChosen` and
+`g_ActiveSide` (the pad that pressed), plays the decide sound and fades the song out over 30 frames. The next mode is set
+only when the screen is black, the song has stopped and the sound's slot is free again:
+
+| Row | Set-up call | `g_NextState` | `g_GameType` | Overlay |
+| --- | --- | --- | --- | --- |
+| 0, 1 player | `Campaign_InitNewRun` | 12 | 1 | 2, Character Select |
+| 1, 2 players | `Title_InitOtherModes` | 16 | 2 | 2 |
+| 2, practice | `Title_InitOtherModes` | 12 | 3 | 2 |
+| 3, dance view | `Title_InitOtherModes` | 12 | 4 | 2 |
+| 4, options | none | main state 0x14 | unchanged | the same overlay |
+| nobody pressed anything | none | 10, the demo | unchanged | 0 |
+
+Main state 0x21 then loads the overlay and goes on with `g_NextState`. Row 1 needs two pads and row 3 a saved dance view
+(`g_SaveFlags.dance_view`); the cursor steps over a locked row, which is drawn at half brightness. The idle time is 22
+seconds in state 7, and 4 more once its song has ended. In state 9, after the opening movie played to its end, it is 14.
+
+## Options
+
+Three files: `options.c` (popup opening, cursor, panel flash, input, sound page), `options_draw.c` (drawing helpers and
+the volume sliders) and `options_menu.c` (set-up, frame routine, main list, memory card menu, popups), 30 routines.
+
+- The screen is driven by three function tables: `g_OptionsPages` (`8009C564`) by submenu, `g_MemoryCardSteps`
+  (`8009C578`) by `g_FlowStep`, `g_OptionsPopupSteps` (`8009C588`) by popup state. Save, load and the auto save set-up are
+  resident routines of the main executable.
+- `g_Options.row` has 20 entries: rows 0 to 2 belong to the submenus, row `popup + 1` to an open popup.
+- Popup state 5 (`800959CC`) draws two words and a cursor but has no choice. No options routine sets it.
+- Leaving with changed settings goes through the auto save (main state 0x20) when it is on.
+
+## Evidence
 
 ```sh
-python tools/overlay_score.py title --sources title_screen.c options.c
+python tools/overlay_score.py title --sources title_screen.c options.c options_draw.c options_menu.c
+python tools/overlay_diff.py title --states 2000        # tools/title_units/
 ```
 
-The evidence is the byte comparison; no separate behaviour test was run. The menu that follows the arrival
-(`8009996C`) is not here yet.
+- **Byte-exact:** all 37 routines of the four files.
+- **Behaviour:** all 37 give the same memory, calls and results as the retail bytes on 2,000 generated states each. The
+  states are synthetic and called routines are replaced by stand-ins. Deliberate mistakes in the C are noticed, among
+  them each exit of the menu that was tried.
 
-## Options menu and sound page
+## Not in C
 
-`src/title_retail/options.c` holds 11 routines: the popup, cursor, panel flash and input helpers
-(`800951E8..80097938`) and the sound page `Sound_OptionsPage` (`8009387C`).
-
-```sh
-python tools/overlay_diff.py title                     # 2,000 generated states per routine: tools/title_units/
-python tools/overlay_score.py title --sources options.c
-```
-
-All 11 are byte-exact. The states are synthetic. Not in C: `Options_Init`, `Options_Update` and the other
-pages, which BAG2CE only has as CE rewrites or raw decompiler output.
+- The logos before the title: `8008F92C`, `8008F9B0`, `8008FA48`, `8008FEF8` (1,548 bytes).
+- The opening movie and its player: `800924A8`, `800924F0`, `80097E80`, `800981B8` to `800987F8` (2,612 bytes).
+- `8009B084` to `8009BB78` (2,804 bytes): PsyQ's LIBPRESS, the movie decompression library (Likely, from its error texts).
+  It is library code and will be named, not rewritten.
