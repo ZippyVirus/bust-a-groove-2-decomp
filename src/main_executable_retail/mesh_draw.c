@@ -326,15 +326,6 @@ extern Renderer MeshPrim_28; /* 80037DF8 */
 extern Renderer MeshPrim_29; /* 80037EB8 */
 extern Renderer MeshPrim_30; /* 80037F98 */
 extern Renderer MeshPrim_31; /* 8003804C */
-static Renderer *const k_Renderer[32] = {
-    MeshPrim_00, MeshPrim_01, MeshPrim_02, MeshPrim_03, MeshPrim_04, MeshPrim_05, MeshPrim_06, MeshPrim_07,
-    MeshPrim_08, MeshPrim_09, MeshPrim_10, MeshPrim_11, MeshPrim_12, MeshPrim_13, MeshPrim_14, MeshPrim_15,
-    MeshPrim_16, MeshPrim_17, MeshPrim_18, MeshPrim_19, MeshPrim_20, MeshPrim_21, MeshPrim_22, MeshPrim_23,
-    MeshPrim_24, MeshPrim_25, MeshPrim_26, MeshPrim_27, MeshPrim_28, MeshPrim_29, MeshPrim_30, MeshPrim_31,
-};
-static const u8 k_TypeOrder[32] = { 0, 6, 2, 4, 8, 1, 7, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-                                    22, 23, 24, 25, 26, 27, 28, 29, 30, 31 };
-
 /* ------------------------------------------------------------------------------------------------------------
  * 80029588 Mesh_Draw (retail C, frame 0x848: z buffer at sp+0x20 when the scratchpad's 128 entries are too few).
  * Transform (vertex xy to the scratchpad 1F800000, depths to 1F800200 or the stack), light (lit + normal_base), copy
@@ -346,37 +337,69 @@ static const u8 k_TypeOrder[32] = { 0, 6, 2, 4, 8, 1, 7, 3, 5, 9, 10, 11, 12, 13
  * called, also for a count of 0 (each returns at once).
  */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 441 words, 1152 bytes shorter;
- * open: no exact form found yet. */
+#define SCRATCH_XY ((u32 *)0x1F800000)
+#define SCRATCH_Z  ((u32 *)0x1F800200)
+/* The calls are written out one after another in retail: a loop over a table would cost a few cycles per type and mesh. */
+#define DRAW_TYPE(type, draw)                                                                                   \
+    packets = draw(mesh->count[type], packets, mesh->prims[type], SCRATCH_XY, z, lit, g_OrderingTable - 0x60)
+
 u8 *Mesh_Draw(Mesh *mesh, u8 *packets, s32 third, u32 *shared_xy, u16 *shared_z, u32 *lit)
 {
-    u32 *xy = (u32 *)0x1F800000;
+    u32 *xy = SCRATCH_XY;
+    u32 *z, *depths;                    /* the same place; retail keeps it twice */
     u32 z_stack[0x200];
-    u32 *z = mesh->nverts + mesh->ncopy_in < 0x81 ? (u32 *)0x1F800200 : z_stack;
+    const u32 *verts = mesh->verts;
     int k;
 
-    Mesh_TransformVertices(mesh->verts, xy, z, mesh->nverts);
+    if (mesh->nverts + mesh->ncopy_in > 0x80) {
+        z = z_stack;
+        depths = z;
+    } else {
+        depths = SCRATCH_Z;
+        z = SCRATCH_Z;
+    }
+    Mesh_TransformVertices(verts, SCRATCH_XY, depths, mesh->nverts);
     Mesh_LightNormals(mesh->normal_groups, lit + mesh->normal_base, mesh->groups_a, mesh->groups_b);
     for (k = 0; k < mesh->ncopy_out; k++) {
-        u32 w = mesh->copy_out[k];
-
-        shared_xy[w >> 16] = xy[w & 0xFF];
-        w = mesh->copy_out[k];
-        shared_z[w >> 16] = *(u16 *)&z[w & 0xFF];
+        shared_xy[mesh->copy_out[k] >> 16] = xy[mesh->copy_out[k] & 0xFF];
+        shared_z[mesh->copy_out[k] >> 16] = z[mesh->copy_out[k] & 0xFF];
     }
     for (k = 0; k < mesh->ncopy_in; k++) {
-        u32 w = mesh->copy_in[k];
-
-        xy[w >> 16] = shared_xy[w & 0xFFFF];
-        w = mesh->copy_in[k];
-        z[w >> 16] = (s16)shared_z[w & 0xFFFF];
+        xy[mesh->copy_in[k] >> 16] = shared_xy[mesh->copy_in[k] & 0xFFFF];
+        z[mesh->copy_in[k] >> 16] = (s16)shared_z[mesh->copy_in[k] & 0xFFFF];
     }
-    for (k = 0; k < 32; k++) {
-        int type = k_TypeOrder[k];
-
-        packets = k_Renderer[type](mesh->count[type], packets, mesh->prims[type], (u32 *)0x1F800000, z, lit,
-                                   g_OrderingTable - 0x60);
-    }
+    DRAW_TYPE(0, MeshPrim_00);
+    DRAW_TYPE(6, MeshPrim_06);
+    DRAW_TYPE(2, MeshPrim_02);
+    DRAW_TYPE(4, MeshPrim_04);
+    DRAW_TYPE(8, MeshPrim_08);
+    DRAW_TYPE(1, MeshPrim_01);
+    DRAW_TYPE(7, MeshPrim_07);
+    DRAW_TYPE(3, MeshPrim_03);
+    DRAW_TYPE(5, MeshPrim_05);
+    DRAW_TYPE(9, MeshPrim_09);
+    DRAW_TYPE(10, MeshPrim_10);
+    DRAW_TYPE(11, MeshPrim_11);
+    DRAW_TYPE(12, MeshPrim_12);
+    DRAW_TYPE(13, MeshPrim_13);
+    DRAW_TYPE(14, MeshPrim_14);
+    DRAW_TYPE(15, MeshPrim_15);
+    DRAW_TYPE(16, MeshPrim_16);
+    DRAW_TYPE(17, MeshPrim_17);
+    DRAW_TYPE(18, MeshPrim_18);
+    DRAW_TYPE(19, MeshPrim_19);
+    DRAW_TYPE(20, MeshPrim_20);
+    DRAW_TYPE(21, MeshPrim_21);
+    DRAW_TYPE(22, MeshPrim_22);
+    DRAW_TYPE(23, MeshPrim_23);
+    DRAW_TYPE(24, MeshPrim_24);
+    DRAW_TYPE(25, MeshPrim_25);
+    DRAW_TYPE(26, MeshPrim_26);
+    DRAW_TYPE(27, MeshPrim_27);
+    DRAW_TYPE(28, MeshPrim_28);
+    DRAW_TYPE(29, MeshPrim_29);
+    DRAW_TYPE(30, MeshPrim_30);
+    DRAW_TYPE(31, MeshPrim_31);
     return packets;
 }
 

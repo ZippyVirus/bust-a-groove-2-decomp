@@ -209,7 +209,7 @@ MeshPrim_Type7,316,392,1,98,no
 MeshPrim_Type8,352,464,0,116,no
 MeshPrim_Type9,424,544,0,136,no
 Mesh_BuildPackets,7720,7324,137,1930,no
-Mesh_Draw,1764,612,0,441,no
+Mesh_Draw,1764,1764,441,441,yes
 Mesh_Fixup,844,844,211,211,yes
 Mesh_LightNormals,516,644,4,161,no
 Mesh_TransformVertices,204,260,1,65,no
