@@ -1,5 +1,5 @@
 /*
- * pose_matrices.c -- small node-tree and joint-matrix helpers (Main Executable 800129DC, 800135AC, 80027AB0,
+ * pose_matrices.c -- small node-tree and joint-matrix helpers (Main Executable 800129DC, 800135AC,
  * 80029F88/80029FE4).
  *
  * RETAIL RECONSTRUCTION (vanilla USA SLUS_011.59), read in Ghidra over MCP 2026-12-08 and proven equal to the untouched retail bytes
@@ -10,9 +10,8 @@
  * t[0] = 0x80000000 (the most negative int, never a real position), and Pose_CopyValidMatrices copies
  * only the marked-valid slots, so joints a clip does not animate keep their previous matrix.
  *
- * Two of the tree walkers are GNU C nested functions in retail (v0 = static chain, as in
- * model_tree.c): Model_CountNodes's walker increments the parent's local counter through it, and
- * Model_ScreenMatrices receives one it never reads (its parent function is not reconstructed here).
+ * Model_CountNodes's tree walker is a GNU C nested function in retail (v0 = static chain, as in
+ * model_tree.c): it increments the parent's local counter through it.
  */
 
 typedef unsigned char  u8;
@@ -34,11 +33,8 @@ typedef struct Node {                   /* 0xB0 bytes, model_tree.c */
     u8 rest[0x14];
 } Node;
 
-extern MATRIX g_CameraView;             /* 8005E4D0 */
-
 void    RotMatrixZYX(void *angles, MATRIX *m);                  /* 8001EEF8 */
 void    Copy32Bytes(void *dst, const void *src);                /* 8001F0C8 */
-MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);         /* 8004572C */
 
 #define POSE_JOINTS   30
 #define JOINT_UNSET   ((s32)0x80000000)
@@ -79,21 +75,6 @@ void Pose_CopyValidMatrices(MATRIX *src, MATRIX *dst)
     for (i = 0; i < POSE_JOINTS; i++)
         if (src[i].t[0] != JOINT_UNSET)
             Copy32Bytes(&dst[i], &src[i]);
-}
-
-/* ------------------------------------------------------------------------ */
-/* 80027AB0  Model_ScreenMatrices                        Confirmed           */
-/* screen = camera x world for every node of the subtree (after the camera
- * moved). Retail: a nested function; its static chain (v0) is unused.        */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 24 words, 16 bytes shorter;
- * a nested function whose outer function is not reconstructed. */
-void Model_ScreenMatrices(Node *node)
-{
-    if (node == 0)
-        return;
-    CompMatrix(&g_CameraView, &node->world, &node->screen);
-    Model_ScreenMatrices(node->sibling);
-    Model_ScreenMatrices(node->child);
 }
 
 /* ------------------------------------------------------------------------ */

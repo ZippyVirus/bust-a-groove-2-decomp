@@ -8,8 +8,8 @@ Actor_GetCameraTarget,132,132,33,33,yes
 Actor_GetWorldCenter,164,164,41,41,yes
 Actor_LoadCompanion,840,844,11,211,no
 Actor_LoadModelPackage,1132,1972,4,493,no
-Actor_PoseAndDraw,516,2324,24,581,no
-Actor_RequestClip,796,5720,1,1430,no
+Actor_PoseAndDraw,2364,2324,48,591,no
+Actor_RequestClip,5496,5496,1374,1374,yes
 Actor_SendClipEvent,80,80,20,20,yes
 Actor_SendEvent,180,180,45,45,yes
 Actor_StartEffect,196,196,49,49,yes
@@ -204,7 +204,7 @@ Model_DrawTreeTypedEntry,56,56,14,14,yes
 Model_LinkNodes,288,288,72,72,yes
 Model_LoadNode,328,328,82,82,yes
 Model_ResetRowScale,32,32,8,8,yes
-Model_ScreenMatrices,96,80,2,24,no
+Model_ScreenMatrices,96,96,24,24,yes
 MulMatrix0,268,40,0,67,no
 Object_BuildMatrices,380,380,95,95,yes
 PadIrq_ResetJoyCtrl,104,68,1,26,no

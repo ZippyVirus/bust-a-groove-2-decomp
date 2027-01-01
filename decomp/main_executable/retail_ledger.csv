@@ -176,7 +176,7 @@ function,80027190,Dialog_DrawFrame,1788,C,synthetic
 function,8002788C,Prim_DrawTexturedQuad,500,C,synthetic
 function,80027A80,Actor_GetAnimStatus,48,C,synthetic
 function,80027AB0,Model_ScreenMatrices,96,C,synthetic
-function,80027B10,Actor_RequestClip,796,C,synthetic
+function,80027B10,Actor_RequestClip,5496,C,synthetic
 function,80029088,Actor_BindData,1280,C,synthetic
 function,80029588,Mesh_Draw,1068,C,synthetic
 function,80029C6C,Model_DrawTree,224,C,synthetic
@@ -198,7 +198,7 @@ function,8002AA5C,Anim_FitStep,332,C,synthetic
 function,8002B63C,Side_SetBaseMatrix,104,C,synthetic
 function,8002BB14,ModelTree_ScaleY,164,C,synthetic
 function,8002BBB8,Actor_DrawShadow,552,C,synthetic
-function,8002BEB4,Actor_PoseAndDraw,516,C,synthetic
+function,8002BEB4,Actor_PoseAndDraw,2364,C,synthetic
 function,8002C7F0,Frame_Begin,476,C,synthetic
 function,8002C9CC,Frame_EndCleanup,84,C,synthetic
 function,8002CA20,Frame_ResetGraphics,124,C,synthetic

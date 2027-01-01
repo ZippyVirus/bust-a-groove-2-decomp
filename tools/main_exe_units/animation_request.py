@@ -1,4 +1,5 @@
-"""main_exe_diff unit: Actor_RequestClip 80027B10 (src/main_executable_retail/animation_request.c).
+"""main_exe_diff unit: Actor_RequestClip 80027B10 with its nested node walker Model_ScreenMatrices 80027AB0
+(src/main_executable_retail/animation_request.c).
 
 State (one dancer's request as play makes it). Fixed free RAM 0x80150000..0x8016FFFF holds the fabricated records;
 the controllers, flags and globals sit at their retail addresses:
@@ -18,7 +19,7 @@ the controllers, flags and globals sit at their retail addresses:
   clip tables     one shared clip length table (u16 x 256, 1..600) and descriptor table (frames 1..400, often < 4)
   globals         g_GameType 1..5, g_FrameStep 0..4, g_floor_hidden -1/0/1, the five pair flag pairs 0/1,
                   g_StageObject (kind 11 half the time, scale 0x80..0x200), g_Stage11Side 0/1, the four hand-node
-                  bytes 0..22, g_CameraView / g_PairTarget random
+                  bytes 18..22 (after nodes 14 / 17 that get them as a child, so the tree never loops), g_CameraView / g_PairTarget random
   arguments       mode 0 / 1 / 5 (callers) and rarely 2; clip from every range (logical 0..42, 43..49, 50..99, states
                   100..199 with the dance-start / staged / 0x84 / 106 entries weighted, two-part 200..207, 208..299,
                   >= 300, rarely -1); speed 0x1000 or random; clip_param 0xF8000000, 0, 1..20 or 1..3000
@@ -29,9 +30,9 @@ reaches it.
 
 Stubs (recorded calls with argument widths): Actor_SetClip 8002ABA8 (the clip start, its own routine);
 CompMatrix 8004572C, SetColorMatrix 80045FAC, SetBackColor 8004603C, LoadAverage12 800479DC (PsyQ GTE: unicorn has no
-COP2); Model_ScreenMatrices 80027AB0 (GTE through CompMatrix), Model_DrawTreeEntry 80029D4C, Actor_DrawShadow
+COP2); Model_DrawTreeEntry 80029D4C, Actor_DrawShadow
 8002BBB8 (draw paths). Stack-pointer arguments are recorded with width 0 (frames differ); instead the models copy
-what they receive into LOG (compared RAM): the camera matrix 80027AB0 sees, the shadow scale vector and matrix.
+what they receive into LOG (compared RAM): the shadow scale vector and matrix.
 CompMatrix writes a deterministic function of its inputs to m2; LoadAverage12 writes (v0 * p0 + v1 * p1) >> 12
 (a model, not the GTE's exact saturation: it only has to depend on its inputs). Copy32Bytes 8001F0C8 and
 Pose_CopyValidMatrices 800135AC run natively (plain memory copies).
@@ -93,11 +94,16 @@ def _actor(rng, kind, side, nodes):
     return a
 
 
-def _nodes(rng):
+def _nodes(rng, base):
     n = _rand_bytes(rng, 32 * NODE)
+    free = [0x94, 0x98]                                         # open link fields; every link goes to a later node
     for k in range(32):
         struct.pack_into('<iii', n, k * NODE + 0x40, rng.randrange(-0x1000, 0x1000), rng.randrange(-0x2000, 0x6000),
                          rng.randrange(-0x1000, 0x1000))
+        struct.pack_into('<II', n, k * NODE + 0x94, 0, 0)
+        if 0 < k < 23:
+            struct.pack_into('<I', n, free.pop(rng.randrange(len(free))), base + k * NODE)
+            free += [k * NODE + 0x94, k * NODE + 0x98]
     return n
 
 
@@ -136,8 +142,8 @@ def state(rng):
         x = struct.unpack_from('<i', a, 0x810 + 4 * k)[0]
         struct.pack_into('<i', p, 0x810 + 4 * k, x + rng.randrange(-0x800, 0x800))
     data += [(ACTOR, a), (PARTNER, p), (OTHER0, _actor(rng, rng.randrange(18), 1 - side, NODES_P)),
-             (OTHER1, _actor(rng, rng.randrange(18), 1 - side, NODES_P)), (NODES_A, _nodes(rng)),
-             (NODES_P, _nodes(rng))]
+             (OTHER1, _actor(rng, rng.randrange(18), 1 - side, NODES_P)), (NODES_A, _nodes(rng, NODES_A)),
+             (NODES_P, _nodes(rng, NODES_P))]
     # clip tables
     lens = bytearray()
     for _ in range(256):
@@ -176,7 +182,7 @@ def state(rng):
     add(0x8006EE8C, rng.randrange(5), 4)                           # g_FrameStep
     add(0x8005E53C, rng.choice([-1, 0, 1, 1]), 4)                  # g_floor_hidden
     for adr in (0x801D03B7, 0x801D03B8, 0x801D7A0B, 0x801D7A0C):   # pair hand nodes
-        add(adr, rng.randrange(23), 1)
+        add(adr, rng.randrange(18, 23), 1)
     clip = _clip(rng) if mode else rng.choice([0, 0, _clip(rng)])
     param = rng.choice([0xF8000000, 0xF8000000, 0, rng.randrange(1, 21), rng.randrange(1, 3000)])
     args = [CTRL_BASE + 0x98 * side, mode, clip, rng.choice([0x1000, 0x1000, rng.randrange(0x10000)]), param]
@@ -196,11 +202,6 @@ def comp_matrix(uc, regs):
     m0, m1 = _rd(uc, regs[0], 32), _rd(uc, regs[1], 32)
     _wr(uc, regs[2], bytes((x + 3 * y + i) & 0xFF for i, (x, y) in enumerate(zip(m0, m1))))
     return regs[2]
-
-
-def screen_matrices(uc, regs):
-    _wr(uc, LOG, _rd(uc, 0x8005E4D0, 32))                      # the camera matrix the node walk would use
-    return 0
 
 
 def draw_shadow(uc, regs):
@@ -226,7 +227,6 @@ STUBS = {
     'SetColorMatrix': (0x80045FAC, (32,)),
     'SetBackColor': (0x8004603C, (32, 32, 32)),
     'LoadAverage12': (0x800479DC, (32, 32, 32, 32, 32), load_average12),
-    'Model_ScreenMatrices': (0x80027AB0, (32,), screen_matrices),
     'Model_DrawTreeEntry': (0x80029D4C, (32,)),
     'Actor_DrawShadow': (0x8002BBB8, (32, 0, 0), draw_shadow),
 }
@@ -234,5 +234,5 @@ STUBS = {
 
 UNITS = [
     # void routine: callers never read v0 (match_frame.c / match_flow.c declare it void), so ret=0 masks v0
-    dict(name='Actor_RequestClip', entry=0x80027B10, source=SRC, ret=0, state=state, stubs=STUBS),
+    dict(name='Actor_RequestClip', nested=[0x80027AB0], entry=0x80027B10, source=SRC, ret=0, state=state, stubs=STUBS),
 ]

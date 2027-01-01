@@ -1,8 +1,8 @@
 """main_exe_diff units: node-tree and joint-matrix helpers (src/main_executable_retail/pose_matrices.c).
 
-Retail reconstruction of Pose_SampleMatrices 800129DC, Pose_CopyValidMatrices 800135AC, Model_ScreenMatrices 80027AB0
-and Model_CountNodes 80029FE4 (with its nested walker 80029F88). RotMatrixZYX and CompMatrix (GTE) are stubs that
-record their inputs and write a deterministic stand-in output; Copy32Bytes runs for real.
+Retail reconstruction of Pose_SampleMatrices 800129DC, Pose_CopyValidMatrices 800135AC
+and Model_CountNodes 80029FE4 (with its nested walker 80029F88). RotMatrixZYX is a stub that
+records its inputs and writes a deterministic stand-in output; Copy32Bytes runs for real.
 """
 from pathlib import Path
 
@@ -16,20 +16,13 @@ def _rd(uc, a, n):
     return bytes(uc.mem_read(a & 0x1FFFFFFF, n))
 
 
-def m_comp(uc, regs):
-    a, b = _rd(uc, regs[0], 32), _rd(uc, regs[1], 32)
-    uc.mem_write(regs[2] & 0x1FFFFFFF, bytes((x + 3 * y + i) & 0xFF for i, (x, y) in enumerate(zip(a, b))))
-    return regs[2]
-
-
 def m_rot(uc, regs):                    # writes the 3x3 part (18 bytes), like the real routine
     a = _rd(uc, regs[0], 8)
     uc.mem_write(regs[1] & 0x1FFFFFFF, bytes((a[i % 8] * 7 + i) & 0xFF for i in range(18)))
     return 0
 
 
-STUBS = {'CompMatrix': (0x8004572C, (('mem', 32), ('mem', 32), 32), m_comp),
-         'RotMatrixZYX': (0x8001EEF8, (('mem', 8), 32), m_rot)}
+STUBS = {'RotMatrixZYX': (0x8001EEF8, (('mem', 8), 32), m_rot)}
 
 
 def _tree(rng, add, n):
@@ -73,14 +66,6 @@ def copy_state(rng):
     return dict(mem=mem, args=[SRCM, OUT])
 
 
-def screen_state(rng):
-    mem = []
-    add = lambda a, v, n: mem.append((a, v, n))
-    _tree(rng, add, rng.choice([1, 3, 12, rng.randrange(1, 13)]))
-    add(0x8005E4D0, rng.randrange(1 << 256), 32)
-    return dict(mem=mem, args=[rng.choice([NODES, NODES, 0])], regs={'v0': rng.randrange(1 << 32)})
-
-
 def count_state(rng):
     mem = []
     add = lambda a, v, n: mem.append((a, v, n))
@@ -93,6 +78,5 @@ def count_state(rng):
 UNITS = [
     dict(name='Pose_SampleMatrices', entry=0x800129DC, source=SRC, ret=0, state=sample_state, stubs=STUBS),
     dict(name='Pose_CopyValidMatrices', entry=0x800135AC, source=SRC, ret=0, state=copy_state),
-    dict(name='Model_ScreenMatrices', entry=0x80027AB0, source=SRC, ret=0, state=screen_state, stubs=STUBS),
     dict(name='Model_CountNodes', nested=[0x80029F88], entry=0x80029FE4, source=SRC, ret=32, state=count_state),
 ]
