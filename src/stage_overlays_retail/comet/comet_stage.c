@@ -50,8 +50,8 @@ void CometStage_Setup(StageRecordHead *stage)                           /* 801DB
     CometVisitors_Init();
     CometScreen_Init();
     CometTex_ResetScroll();
-    Comet_801E0378();
-    Comet_801E0AE4();
+    CometSigns_Init();
+    CometBulbs_Init();
     CometLamps_Init();
     Comet_801E156C();
     g_CometGateState = 0;
@@ -125,10 +125,10 @@ void CometStage_DrawEffects(StageRecordHead *stage)                     /* 801DB
         else CometDebris_Draw();
     }
     if (stage->visible[2] == 1) {
-        Comet_801E0BDC();
-        Comet_801E0FC4();
+        CometBulbs_StepA();
+        CometBulbs_StepB();
     }
-    Comet_801E05D8();
+    CometSigns_Step();
 }
 
 void CometStage_TurnNode21(void)                                        /* 801DBC3C */

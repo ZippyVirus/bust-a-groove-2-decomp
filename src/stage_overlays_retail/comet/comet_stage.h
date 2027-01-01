@@ -122,6 +122,75 @@ void SetPolyF4(void *p);                                          /* 8004AE4C */
 s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);                      /* 8004ACFC */
 void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);      /* 8004AF6C */
 
+/* one of the 21 lamps at the vertices 6 to 26 of node 18 */
+typedef struct {                /* 0x18 bytes */
+    SVECTOR pos;                /* +0x00 */
+    u8 r, g, b;                 /* +0x08 */
+    u8 pad0b;
+    s16 xscale, yscale;         /* +0x0C */
+    s16 kind;                   /* +0x10 its picture */
+    s16 palette;                /* +0x12 */
+    s16 bias;                   /* +0x14 ordering-table entries */
+    s16 pad16;
+} CometLamp;
+
+/* the sliding puzzle on the big screen */
+typedef struct {                /* 0x10 bytes */
+    s16 steps;                  /* +0x00 steps of the move so far; 3 end it */
+    s16 state;                  /* +0x02 0..3 a move and its direction, 4 waits */
+    s16 skip;                   /* +0x04 1 in every other frame */
+    s16 turn;                   /* +0x06 place in g_CometScreenOrder */
+    s16 wait;                   /* +0x08 */
+    s16 unused0a;
+    s8 room[4];                 /* +0x0C moves made, per direction; a direction stops at 2 */
+} CometScreen;
+
+/* a sign that flickers because its palette is exchanged */
+typedef struct {                /* 0x12 bytes */
+    s16 phase;                  /* +0x00 */
+    s16 count;                  /* +0x02 */
+    s16 timer;                  /* +0x04 */
+    s16 from[2];                /* +0x06 the two palettes, as rows below the sheets' first one */
+    s16 to;                     /* +0x0A the palette row that is overwritten */
+    s16 sheet;                  /* +0x0C */
+    s16 state;                  /* +0x0E 0 waits, 1 flickers */
+    s16 unused10;
+} CometSign;
+
+/* a bulb of the two frames of running lights */
+typedef struct {                /* 0x14 bytes */
+    SVECTOR pos;                /* +0x00 */
+    s16 lit;                    /* +0x08 */
+    s16 timer;                  /* +0x0A */
+    s16 shade;                  /* +0x0C */
+    s16 count;                  /* +0x0E */
+    s16 index;                  /* +0x10 */
+    s16 state;                  /* +0x12 -1 start, 0 all blink, 1 dark, 2 light up in turn, 3 go out in turn */
+} CometBulb;
+typedef struct {                /* what the bulbs of a frame share */
+    s16 bulbs;                  /* +0x00 */
+    s16 unused02;
+    s16 wave;                   /* +0x04 1 = the last bulb is lit, 2 = it is dark again */
+    s16 rounds;                 /* +0x06 */
+} CometFrame;
+
+extern CometLamp g_CometLamps[21];          /* 801E68E4 */
+extern ShortyRect g_CometLampRects[5];      /* 801E3E14 */
+extern s16 g_CometLampKinds[22];            /* 801E3E90 */
+extern s16 g_CometLampWidths[18];           /* 801E3EBC */
+extern s16 g_CometLampHeights[22];          /* 801E3EE0 */
+extern CometScreen g_CometScreen;           /* 801E6524 */
+extern s32 g_CometScreenOrder[16];          /* 801E3F0C */
+typedef struct { s16 y, x; } CometScroll;
+extern CometScroll g_CometScroll;           /* 801E6ADC */
+extern CometSign g_CometSigns[7];           /* 801E6534 */
+extern TimSprite *g_CometSignSheets[7];     /* 801E4454 */
+extern CometBulb g_CometBulbsA[24];         /* 801E65B4 */
+extern CometBulb g_CometBulbsB[16];         /* 801E6794 */
+extern CometFrame g_CometFrames[2];         /* 801E68D4 */
+extern VECTOR g_CometFrameCornersA[4];      /* 801E3F4C */
+extern VECTOR g_CometFrameCornersB[4];      /* 801E3F8C */
+extern s32 g_CometFrameCornerB[4];          /* 801E3FCC the corners' bulbs */
 extern CometFigure g_CometParade[11];       /* 801E5094 */
 extern CometPuff g_CometPuffs[2][25];       /* 801E4634 */
 extern CometDebris g_CometDebris[10];       /* 801E4F04 */
@@ -186,15 +255,19 @@ void CometVisitors_DrawShadow(s32 i);                             /* 801DF2EC */
 void CometBillboard_TurnedCam(u8 r, u8 g, u8 b, SVECTOR *pos, /* 801E28A0 */
      u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, u16 angle, s32 semi, u32 *ot);
 void CometTex_ResetScroll(void);                                  /* 801DF720 */
+void CometTex_Scroll(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 speed, s32 dir);     /* 801DF734 */
+void CometBillboard_Base(u8 r, u8 g, u8 b, SVECTOR *pos, /* 801DFD2C */
+     u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 xscale, s32 yscale, s32 semi, u32 *ot);
+void CometBulb_Step(CometBulb *b, CometFrame *f);                 /* 801E1394 */
 void CometLamps_Init(void);                                       /* 801DF9FC */
 void CometLamps_Draw(void);                                       /* 801DFBC8 */
 void CometScreen_Init(void);                                      /* 801DFF8C */
 void CometScreen_Step(void);                                      /* 801E0024 */
-void Comet_801E0378(void);                                        /* 801E0378 */
-void Comet_801E05D8(void);                                        /* 801E05D8 */
-void Comet_801E0AE4(void);                                        /* 801E0AE4 */
-void Comet_801E0BDC(void);                                        /* 801E0BDC */
-void Comet_801E0FC4(void);                                        /* 801E0FC4 */
+void CometSigns_Init(void);                                       /* 801E0378 */
+void CometSigns_Step(void);                                       /* 801E05D8 */
+void CometBulbs_Init(void);                                       /* 801E0AE4 */
+void CometBulbs_StepA(void);                                      /* 801E0BDC */
+void CometBulbs_StepB(void);                                      /* 801E0FC4 */
 void Comet_801E156C(void);                                        /* 801E156C */
 void Comet_801E15F8(void);                                        /* 801E15F8 */
 void Comet_801E2360(void);                                        /* 801E2360 */
