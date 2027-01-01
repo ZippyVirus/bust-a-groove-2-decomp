@@ -4,7 +4,8 @@ Writes decomp/<component>/byte_match.csv; a source CC1PSX does not compile is re
 
     python tools/overlay_score.py character_select
     python tools/overlay_score.py title --sources options.c     (keeps the other sources' rows)
-    python tools/overlay_score.py character_overlays            (each function at the copy its ledger row names)
+    python tools/overlay_score.py character_overlays            (each function at the copy its ledger row names, and
+                                                                 whole characters for both sides: side_ledger.csv)
     python tools/overlay_score.py stage_overlays                (Shorty's stage, Comet's billboards, the credits)
 """
 import argparse
@@ -26,22 +27,65 @@ def component_jobs(component, sources, ledger):
             for source in ([src / n for n in sources] if sources else sorted(src.glob('*.c')))]
 
 
+def side_jobs(units, load):
+    """Whole characters (tools/character_overlays_units/_characters.py): all routines of a side at once.
+    [(source, {routine: (address, bytes)}, RAM image, overlay base, where the source's own constants are)]"""
+    jobs = {}
+    for u in units:
+        if 'character' in u:
+            job = jobs.setdefault((u['source'], u['ovl_base']), (u['source'], {}, load(u), u['ovl_base'], u['constants']))
+            job[1][u['symbol']] = (u['entry'], u['size'])
+    return list(jobs.values())
+
+
+def side_rows(jobs, work):
+    """(side_ledger.csv's rows, byte_match.csv's rows): every routine of every whole character, for P1 and for P2."""
+    sides, scored = [], []
+    for source, names, image, ovl_base, constants in jobs:
+        s.main_exe_diff.executable = lambda: bytes(image[s.EXE_BASE & 0x1FFFFF:])
+        s.RODATA[source.stem] = constants
+        try:
+            rows = {r['name']: r for r in s.score(source, names, work, ovl_base)}
+        finally:
+            del s.RODATA[source.stem]
+        first = ovl_base == 0x801CC510
+        scored += rows.values() if first else ()
+        for name, (address, size) in names.items():
+            r = rows.get(name)
+            sides.append(dict(character=source.parent.name, side='P1' if first else 'P2', address=f'{address:08X}',
+                              name=name, bytes=size, state='missing' if r is None else 'exact' if r['exact'] else
+                              'NONMATCHING', matching_words=r['matching_words'] if r else 0,
+                              total_words=r['total_words'] if r else size // 4))
+    return sides, scored
+
+
+def write_sides(path, rows):
+    with path.open('w', encoding='utf-8', newline='') as f:
+        out = csv.DictWriter(f, rows[0], lineterminator='\n')
+        out.writeheader()
+        out.writerows(rows)
+
+
 def copy_jobs(ledger):
-    """The same for the character overlays: each ledger function in the overlay copy at its ledger address."""
+    """The same for the character overlays: (the jobs for each single ledger function in the overlay copy at its ledger
+    address, the jobs for whole characters)."""
     import overlay_copies_diff as copies
-    units = {}
-    for u in copies.load_units():
+    every, units = copies.load_units(), {}
+    for u in every:
+        if 'character' in u:
+            continue
         name = u.get('symbol', u['name'])
         if ledger.get(name, (0,))[0] == u['entry']:
             units.setdefault(name, u)
     base, archive = copies.m.base_image(), copies.m.project_file('extracted/USA/BUST2.BIN').read_bytes()
-    jobs = []
-    for name, u in sorted(units.items()):
+
+    def load(u):
         image = bytearray(base)
         body, at = copies.copy_code(archive, u['overlay']), u['ovl_base'] & 0x1FFFFF
         image[at:at + len(body)] = body
-        jobs.append((u['source'], {name: ledger[name]}, image, u['ovl_base']))
-    return jobs
+        return image
+    return ([(u['source'], {name: ledger[name]}, load(u), u['ovl_base']) for name, u in sorted(units.items())],
+            side_jobs(every, load))
 
 
 def stage_jobs(ledger):
@@ -66,9 +110,9 @@ def main():
     folder = s.ROOT / 'decomp' / component
     with (folder / 'retail_ledger.csv').open(encoding='utf-8', newline='') as f:
         ledger = {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
-    rows, failed = [], []
+    rows, failed, whole = [], [], []
     if component == 'character_overlays':
-        jobs = copy_jobs(ledger)
+        jobs, whole = copy_jobs(ledger)
     elif component == 'stage_overlays':
         jobs = stage_jobs(ledger)
     else:
@@ -80,6 +124,12 @@ def main():
                 rows += s.score(source, names, Path(work), ovl_base)
             except (SystemExit, subprocess.CalledProcessError) as ex:
                 failed.append(f'{source.name}: {str(ex)[:600]}')
+        if whole:
+            sides, scored = side_rows(whole, Path(work))
+            write_sides(folder / 'side_ledger.csv', sides)
+            rows = sorted(rows + scored, key=lambda r: r['name'])
+            print(f'whole characters: {sum(r["state"] == "exact" for r in sides)} of {len(sides)} routines exact, '
+                  'P1 and P2 counted apart (side_ledger.csv)')
     kept = match_report.merge_csv(folder / 'byte_match.csv', rows) if args.sources else rows
     (folder / 'byte_match.csv').write_bytes(match_report.format_csv(kept).encode('utf-8'))
     exact = sum(r['exact'] for r in rows)

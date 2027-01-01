@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 47 of 50 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 71 of 74 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -58,6 +58,20 @@ Each pattern below was confirmed by at least one function that became exact.
   `d = &array[i]` at the top of the body gives one moving pointer.
 - **Constants:** `(h << 1) / 14` divides by 14, while `h * 2 / 14` is reduced to `h / 7`. `/ 14` is a multiplication
   by 0x92492493. `(sin * 0x80) >> 12` is not `sin >> 5`: the first loads a signed halfword and shifts it by 5.
+
+### From Strike, the first whole character
+
+- **Locals lie on the stack in the order they are declared.** The offsets from `sp` in the listing give that order, which
+  also decides what an array read past its end finds.
+- **The primitive pointer:** `poly = (*(POLY_FT4 **)&g_PrimNext)++`. Reading and adding in two statements costs a register.
+- **PsyQ's macros, in the order the stores show:** `setRGB0`, `setUV4`, `setXY4`, then `addPrim`.
+- **No counter beside a counter.** A value that grows by 12 for each ring is `ring * 12` in the source; the compiler makes
+  the second counter itself. A hand-written one gives other registers.
+- **`for (s = array, i = 0; ...)`:** the order in the loop's head is the order of the two instructions.
+- **A sign as 0 or 1:** `(x - 3) >> 15 & 1` for a halfword. `n += (over = (u32)(a - b) >> 31)`, tested in the next line,
+  matched where `over = a - b < 0; n += over;` and some 50 other spellings stopped at 104 of 128 words.
+- **`SVECTOR *p = v` beside uses of `v[0]`** keeps the array's address in a register over the calls.
+- **The same assignment in both branches** stays twice in the source; the compiler merges the ends itself.
 
 ### Byte-exact is not enough by itself
 

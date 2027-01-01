@@ -1,8 +1,11 @@
-"""Behaviour proof of the character overlays' C (src/character_overlays_retail/setup, routines) against retail.
+"""Behaviour proof of the character overlays' C (src/character_overlays_retail/) against retail.
 
 Every character's code overlay exists as separate copies (P1 at 801CC510, P2 at 801D3B64, two costumes). A unit in
 tools/character_overlays_units/ names one routine of one copy; the same C is compiled with that copy's base
 (-DOVL_BASE), and runs beside the copy's retail bytes under tools/main_exe_diff.py.
+
+`undefined=[(address, bytes)]` in a unit names bytes whose value C does not define, such as a copied struct's unset pad:
+retail stores what lay on its stack there. They are left out of the comparison, and the unit file says why.
 
     python tools/overlay_copies_diff.py [--units Heat_Setup_C1_P1,...] [--states N]
 """
@@ -20,6 +23,43 @@ sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(UNIT_DIR))
 import main_exe_diff as m  # noqa: E402
 from _copies import COPIES  # noqa: E402
+
+
+class Machine(m.Machine):
+    """A side whose undefined bytes read as 0 in the result."""
+    undefined = ()
+
+    def run(self, state):
+        out = super().run(state)
+        if self.undefined:
+            out['ram'] = out['ram'].copy()
+            for address, count in self.undefined:
+                out['ram'][address & 0x1FFFFF:(address & 0x1FFFFF) + count] = 0
+        return out
+
+
+def compile_once(compile_unit):
+    """`compile_unit`, with one compilation for all the units that use the same source, flags and base."""
+    done = {}
+
+    def compiled(src, work, cflags=(), ovl_base=None):
+        key = Path(src), Path(src).read_bytes(), tuple(cflags), ovl_base
+        if key not in done:
+            done[key] = compile_unit(src, work, cflags, ovl_base)
+        return done[key]
+    return compiled
+
+
+m.Machine, m.compile_unit = Machine, compile_once(m.compile_unit)
+
+
+def run_unit(unit, states, work, archive, base):
+    """None when the unit's routine behaves as its retail copy, else what differs."""
+    image = bytearray(base)
+    body, at = copy_code(archive, unit['overlay']), unit['ovl_base'] & 0x1FFFFF
+    image[at:at + len(body)] = body
+    Machine.undefined = unit.get('undefined', ())
+    return m.run_unit(unit, states, work, image)
 
 
 def load_units():
@@ -69,10 +109,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='overlay_copies_diff_') as work:
         for u in units:
             try:
-                image = bytearray(base)
-                body, at = copy_code(archive, u['overlay']), u['ovl_base'] & 0x1FFFFF
-                image[at:at + len(body)] = body
-                problem = m.run_unit(u, a.states, Path(work), image)
+                problem = run_unit(u, a.states, Path(work), archive, base)
             except (RuntimeError, SystemExit, KeyError, IndexError, subprocess.CalledProcessError) as ex:
                 problem = f'error: {ex!r}'
             failed += problem is not None

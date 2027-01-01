@@ -3,6 +3,7 @@ annotations.json and the NONMATCHING comment above every inexact function.
 
     python tools/overlay_ledger.py character_select              (after tools/overlay_score.py)
     python tools/overlay_ledger.py title options.c               (comments in that file only)
+    python tools/overlay_ledger.py character_overlays            (whole characters too: see HOW_TO_ADD.md there)
 """
 import csv
 import json
@@ -12,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = re.compile(r'/\* NONMATCHING \(CC1PSX[^\n]*\*/\n')
+VARIABLE = re.compile(r'^extern [^(;]*?(\w+)(?:\[\w+\])*;\s*/\* ovl\+0x([0-9A-F]+) ?(.*?) ?\*/', re.M)
 STAGES = {
     'robo_z_gold': (241, 'Robo-Z Gold'),
     'shorty': (242, 'Shorty'),
@@ -74,6 +76,24 @@ def add_names(doc, rows, proof, folder_of=None):
                                                     evidence=proof) for r in new)
 
 
+def add_character(doc, folder, rows):
+    """Name a whole character's routines (`rows` of side_ledger.csv, P1) and the variables of its header."""
+    copy = f'{folder.name.replace("_", " ").title()} - Costume 1 - P1'
+    proof = (f'tools/character_overlays_units/{folder.name}.py: retail MIPS of both sides versus this C on generated '
+             'states (tools/overlay_copies_diff.py).')
+    new = {r['address']: dict(address=r['address'], component=copy, name=r['name'], confidence='Confirmed',
+                              evidence=proof) for r in rows}
+    data = {}
+    for name, offset, text in VARIABLE.findall((folder / f'{folder.name}.h').read_text(encoding='utf-8')):
+        address = f'{0x801CC510 + int(offset, 16):08X}'
+        data[address] = dict(address=address, component=copy, name=name,
+                             confidence='Likely' if '(Likely)' in text else 'Confirmed',
+                             evidence=' '.join(f'src/character_overlays_retail/{folder.name}/{folder.name}.h: '
+                                               f'{text}'.split()).rstrip(',:'))
+    for key, found in (('functions', new), ('globals', data)):
+        doc[key] = [e for e in doc.get(key, []) if e['component'] != copy] + [found[a] for a in sorted(found)]
+
+
 def main(component, *sources):
     folder = ROOT / 'decomp' / component
     with (folder / 'byte_match.csv').open(encoding='utf-8', newline='') as f:
@@ -91,6 +111,16 @@ def main(component, *sources):
         schema=1, about=f'Retail routines of the USA {component.replace("_", " ")} overlay.', externals=[])
     src = ROOT / 'src' / f'{component}_retail'
     folder_of = (lambda name: stage_folder(name, src)) if component == 'stage_overlays' else None
+    sides = folder / 'side_ledger.csv'
+    if sides.exists():
+        with sides.open(encoding='utf-8', newline='') as f:
+            whole = [r for r in csv.DictReader(f) if r['side'] == 'P1']
+        for name in sorted({r['character'] for r in whole}):
+            mine = [r for r in whole if r['character'] == name]
+            add_character(doc, src / name, mine)
+            source = src / name / 'overlay.c'
+            source.write_bytes(mark(source.read_text(encoding='utf-8'),
+                                    {r['name']: scores[r['name']] for r in mine}).encode('utf-8'))
     add_names(doc, rows, proof, folder_of=folder_of)
     path.write_bytes((json.dumps(doc, indent=2) + '\n').encode('utf-8'))
     for source in [src / n for n in sources] or src.glob('*.c'):

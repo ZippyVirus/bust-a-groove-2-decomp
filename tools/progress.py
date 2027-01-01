@@ -27,8 +27,9 @@ TITLE_TEXT_BYTES = 0xC4B8 - 0x198
 # Overlays proven by tools/overlay_diff.py: (table name, decomp folder, code bytes of the retail overlay).
 OVERLAYS = (
     ('Character Select', 'character_select', 0x69FC - 0xAC), ('Endings', 'endings', 0x800956AC - 0x8008F858),
-    # one copy per distinct module: 18 character builds at P1, costume 1, and the shared ending host
-    ('Character overlays', 'character_overlays', 271136),
+    # one copy per distinct module: the code of 18 characters at P1, costume 1, and of the shared ending host, from the end
+    # of each one's constants to its data block (until 2027-01-01: 271136, without the functions nobody had found yet)
+    ('Character overlays', 'character_overlays', 274400),
     # one copy of each of the 13 stage modules
     ('Stage overlays', 'stage_overlays', 443012),
 )

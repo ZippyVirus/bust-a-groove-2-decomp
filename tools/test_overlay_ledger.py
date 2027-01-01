@@ -23,6 +23,22 @@ class Mark(unittest.TestCase):
             entries = doc['sections'][0]['functions'] if 'sections' in doc else doc['externals']
             self.assertEqual([e['name'] for e in entries], ['A', 'B'])
 
+    def test_a_whole_character_replaces_its_own_names_only(self):
+        other = dict(address='801CC520', component='Kelly - Costume 1 - P1', name='Kelly_Setup')
+        old = dict(address='801CC520', component='Strike - Costume 1 - P1', name='Strike_Old')
+        doc = dict(functions=[other, old])
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / 'strike'
+            folder.mkdir()
+            (folder / 'strike.h').write_text('extern s16 state[2][8];  /* ovl+0x0010 what runs */\n'
+                                             'extern u8 held;  /* ovl+0x0004 in the hand (Likely) */\n'
+                                             'void Strike_New(void);  /* ovl+0x0020 */\n', encoding='utf-8')
+            for _ in range(2):
+                overlay_ledger.add_character(doc, folder, [dict(address='801CC530', name='Strike_New')])
+        self.assertEqual([e['name'] for e in doc['functions']], ['Kelly_Setup', 'Strike_New'])
+        self.assertEqual([(e['name'], e['address'], e['confidence']) for e in doc['globals']],
+                         [('held', '801CC514', 'Likely'), ('state', '801CC520', 'Confirmed')])
+
     def test_stage_sections_route_create_once_and_are_idempotent(self):
         doc = dict(sections=[
             dict(component='Robo-Z Gold', program='BUST2.BIN entry 241 item 0, loaded at 801DB1B8', functions=[]),

@@ -1,0 +1,157 @@
+"""The whole characters under src/character_overlays_retail/<name>/: what the behaviour units and the scorer leave open.
+
+A character takes one entry in CHARACTERS. Its routines' behaviour: tools/overlay_copies_diff.py; its bytes:
+tools/overlay_score.py character_overlays.
+"""
+import csv
+from pathlib import Path
+import re
+import struct
+import subprocess
+import tempfile
+import unittest
+
+import overlay_copies_diff as copies
+import main_exe_diff
+from bag2_decomp import compile_psyq, toolchain
+import strike
+
+ROOT = Path(__file__).resolve().parents[1]
+BASES = {'P1': 0x801CC510, 'P2': 0x801D3B64}
+# the executable's tables of each character's routines: (address, rows for each side)
+TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x800565DC, 19), 'attack': (0x80056674, 18),
+          'pre_pose': (0x80052CE0, 19), 'post_pose': (0x80052D78, 19)}
+
+CHARACTERS = {
+    'strike': dict(
+        id=1, disc='Strike', routines=strike.ROUTINES, units=strike.UNITS, data=(0x30CC, 0x3E16),
+        tables=dict(setup='Strike_NodeMap', init='Strike_Setup', event='Strike_Event', attack='Strike_AttackEvent',
+                    pre_pose='Strike_PrePose', post_pose='Strike_PostPose'),
+        # one wrong detail for each routine; its unit must notice. PrePose is empty.
+        broken={
+            'Strike_GetActors': ('out[3] = g_DancerObjects[a->side ^ 1][1]', 'out[3] = g_DancerObjects[a->side][1]'),
+            'Strike_SwapActors': ('actors[3] = t;', 'actors[2] = t;'),
+            'Strike_AttackReset': ('strike_elapsed[0] = strike_elapsed[1] = 0;', 'strike_elapsed[0] = 0;'),
+            'Strike_AttackStart': ('strike_stage_event = 0;', ''),
+            'Strike_AttackUpdate': ('strike_stage_event == 1 &&', ''),
+            'Strike_AttackIdle': ('return 1;', 'return 0;'),
+            'Strike_AttackCrack': ('strike_unused[slot] = 0;', ''),
+            'Strike_AttackJudge': ('strike_actor[0]->side == 1', 'strike_actor[0]->side == 0'),
+            'Strike_AttackShatter': ('strike_elapsed[slot] < 12', 'strike_elapsed[slot] < 13'),
+            'Strike_AttackWait': ('> 64', '> 65'),
+            'Strike_AttackEnd': ('strike_state[slot] = 0;', 'strike_state[slot] = 1;'),
+            'Strike_AttackCounter': ('{0, 0, 512, 240}', '{0, 0, 512, 239}'),
+            'Strike_CrackDraw': ('depth < 0x1060', 'depth < 0x1061'),
+            'Strike_SparksDraw': ('s->frame++;', 's->frame += 2;'),
+            'Strike_SparkSpawn': ('i == SPARKS', 'i == SPARKS - 1'),
+            'Strike_ShardsInit': ('CLAMP(p->vx, 511);', 'CLAMP(p->vx, 510);'),
+            'Strike_ShardsDraw': ('i < 55', 'i < 56'),
+            'Strike_ShardsScatter': ('s->x - 256 < 320', 's->x - 256 < 330'),
+            'Strike_NodeMap': ('part[14] = 20', 'part[14] = 21'),
+            'Strike_ArmSpinA': ('-angle', 'angle'),
+            'Strike_ArmSpinB': ('strike_arm_b', 'strike_arm_a'),
+            'Strike_PaletteRowA': ('t->clut_y + 8', 't->clut_y + 9'),
+            'Strike_PaletteRowB': ('strike_row_b = version;', ''),
+            'Strike_Event': ('strike_face = 0xFF;', 'strike_face = 0;'),
+            'Strike_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Strike_PostPose': ('g_FrameStep * 196', 'g_FrameStep * 195'),
+            'Strike_Setup': ('strike_part_b = 43;', 'strike_part_b = 42;'),
+        }),
+}
+
+
+def body(archive, disc, side, costume=1):
+    return copies.copy_code(archive, f'{disc} - Costume {costume} - {side}')
+
+
+def data_block(folder, base, offset, work):
+    """data.c, built with the retail compiler for one side: (its constants, its data block)."""
+    source, tools = folder / 'data.c', toolchain()
+    obj, ld, elf = work / 'data.o', work / 'data.ld', work / 'data.elf'
+    compile_psyq(source, obj, includes=[folder], defines=[f'OVL_BASE=0x{base:08X}u'])
+    known = main_exe_diff.addresses(main_exe_diff.source_text(source), base)
+    names = subprocess.run([str(tools['nm']), '-u', str(obj)], capture_output=True, text=True, check=True).stdout.split()
+    ld.write_text(''.join(f'{n} = 0x{known[n]:08X};\n' for n in names if n != 'U') + f'SECTIONS {{ .rodata 0x{base:08X} : '
+                  f'{{ *(.rodata*) }} .data 0x{base + offset:08X} : {{ *(.data*) }} /DISCARD/ : {{ *(*) }} }}\n',
+                  encoding='utf-8')
+    subprocess.run([str(tools['ld']), '-EL', '-T', str(ld), '-o', str(elf), str(obj)], check=True)
+    out = []
+    for section in ('.rodata', '.data'):
+        subprocess.run([str(tools['objcopy']), '-O', 'binary', '-j', section, str(elf), str(work / 'x.bin')], check=True)
+        out.append((work / 'x.bin').read_bytes())
+    return out
+
+
+class WholeCharacters(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.archive = copies.m.project_file('extracted/USA/BUST2.BIN').read_bytes()
+        cls.ram = copies.m.base_image()
+
+    def test_both_costumes_are_the_same_bytes(self):
+        for name, ch in CHARACTERS.items():
+            for side in BASES:
+                with self.subTest(name, side=side):
+                    self.assertEqual(body(self.archive, ch['disc'], side), body(self.archive, ch['disc'], side, 2))
+
+    def test_the_data_block_is_retails(self):
+        with tempfile.TemporaryDirectory(prefix='character_data_') as work:
+            for name, ch in CHARACTERS.items():
+                for side, base in BASES.items():
+                    with self.subTest(name, side=side):
+                        retail = body(self.archive, ch['disc'], side)
+                        constants, data = data_block(ROOT / 'src/character_overlays_retail' / name, base,
+                                                     ch['data'][0], Path(work))
+                        self.assertEqual(constants, retail[:len(constants)])
+                        self.assertEqual(data, retail[slice(*ch['data'])])
+
+    def test_the_executable_calls_these_routines(self):
+        for name, ch in CHARACTERS.items():
+            for number, base in enumerate(BASES.values()):
+                for table, routine in ch['tables'].items():
+                    with self.subTest(name, side=number, table=table):
+                        address, rows = TABLES[table]
+                        at = (address + 4 * (number * rows + ch['id'])) & 0x1FFFFF
+                        self.assertEqual(struct.unpack_from('<I', self.ram, at)[0], base + ch['routines'][routine])
+
+    def test_the_ledgers_have_every_routine(self):
+        folder = ROOT / 'decomp/character_overlays'
+        with (folder / 'retail_ledger.csv').open(encoding='utf-8', newline='') as f:
+            once = {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
+        with (folder / 'side_ledger.csv').open(encoding='utf-8', newline='') as f:
+            sides = {(r['name'], int(r['address'], 16)): int(r['bytes']) for r in csv.DictReader(f)}
+        for name, ch in CHARACTERS.items():
+            for u in ch['units']:
+                with self.subTest(name, routine=u['name']):
+                    self.assertEqual(sides[u['symbol'], u['entry']], u['size'])
+                    if u['side'] == 0:
+                        self.assertEqual(once[u['symbol']], (u['entry'], u['size']))
+
+    def test_a_broken_routine_fails_its_unit(self):
+        for name, ch in CHARACTERS.items():
+            source = ROOT / 'src/character_overlays_retail' / name / 'overlay.c'
+            text = source.read_text(encoding='utf-8')
+            untested = {u['symbol'] for u in ch['units'] if u['symbol'] not in ch['broken']}
+            self.assertEqual(untested, {r for r in ch['routines'] if r.endswith('_PrePose')})
+            with tempfile.TemporaryDirectory(prefix='character_broken_') as work:
+                # beside a copy of the headers, so that the includes still work
+                folder = Path(work) / 'src' / name
+                folder.mkdir(parents=True)
+                for header in (source.parent.parent / 'character.h', *source.parent.glob('*.h')):
+                    at = folder if header.parent == source.parent else folder.parent
+                    (at / header.name).write_bytes(header.read_bytes())
+                for u in (u for u in ch['units'] if u['symbol'] in ch['broken']):
+                    with self.subTest(u['name']):
+                        routine, (right, wrong) = u['symbol'], ch['broken'][u['symbol']]
+                        start, end = re.search(rf'^[^\n;]*\b{routine}\([^;{{]*\)\n\{{.*?^\}}', text, re.M | re.S).span()
+                        self.assertIn(right, text[start:end])
+                        bad = folder / f'{routine}.c'
+                        bad.write_text(text[:start] + text[start:end].replace(right, wrong, 1) + text[end:],
+                                       encoding='utf-8')
+                        problem = copies.run_unit(dict(u, source=bad), 200, Path(work), self.archive, self.ram)
+                        self.assertIsNotNone(problem)
+                        self.assertRegex(problem, '^state ', 'it must fail by its behaviour')
+
+
+if __name__ == '__main__':
+    unittest.main()

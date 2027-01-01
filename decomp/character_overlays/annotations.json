@@ -43,6 +43,279 @@
       "name": "g_RoboZGoldBss",
       "confidence": "Confirmed",
       "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x5A70. struct RoboBss (0x1BE2, offset-asserted): hands, channels +0x8, ball +0xE0, particles +0x110, bolts +0x390, actors +0x430, flash +0x440, motion +0x451, smoke +0x460, rings +0xF60, sparks +0x18E0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboBss: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
+    },
+    {
+      "address": "801CF5DC",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_centre",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the screen's centre: x, y (two more words are 0)"
+    },
+    {
+      "address": "801CF5E4",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_sfx_slot",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: sound slots, other ones for each side"
+    },
+    {
+      "address": "801CF5E8",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_tex",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the side's own texture records"
+    },
+    {
+      "address": "801CF5EC",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_state_fn",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0320",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_row_a_from",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: palette row A: where its two versions are"
+    },
+    {
+      "address": "801D0324",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_row_b_from",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0328",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_row_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the version palette row A shows, 0xFF = none yet"
+    },
+    {
+      "address": "801D0329",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_row_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D032A",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_face",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the face shown, 0xFF = none yet"
+    },
+    {
+      "address": "801D032B",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_spin_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: nonzero: arm A spins"
+    },
+    {
+      "address": "801D032C",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_spin_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D032E",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_spin_a_angle",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0330",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_spin_b_angle",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0332",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_arm_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0333",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_arm_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0334",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the node that draws hand A"
+    },
+    {
+      "address": "801D0335",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_a1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: and its three shapes"
+    },
+    {
+      "address": "801D0336",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_a2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0337",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_a3",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0338",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0339",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_b1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D033A",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_b2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D033B",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_hand_b3",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D033C",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_held_a",
+      "confidence": "Likely",
+      "evidence": "src/character_overlays_retail/strike/strike.h: what hand A can hold (Likely)"
+    },
+    {
+      "address": "801D033D",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_held_b1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the same for hand B"
+    },
+    {
+      "address": "801D033E",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_held_b2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: and a second one: the crack opens there"
+    },
+    {
+      "address": "801D033F",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_part_first",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the node of body part 0"
+    },
+    {
+      "address": "801D0340",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_part_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: of hand A's part"
+    },
+    {
+      "address": "801D0341",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_part_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: and of hand B's"
+    },
+    {
+      "address": "801D0348",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_spark",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0948",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_state",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: index into strike_state_fn"
+    },
+    {
+      "address": "801D0950",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_elapsed",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: frames in this state"
+    },
+    {
+      "address": "801D0958",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_duration",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0960",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_unused",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: only ever cleared"
+    },
+    {
+      "address": "801D0968",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: attacker, its companion, target, its companion"
+    },
+    {
+      "address": "801D0978",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_shard",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: one set for each slot"
+    },
+    {
+      "address": "801D0F78",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_stage_event",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: 1: stage 11 still has to answer the hit"
+    },
+    {
+      "address": "801D0F79",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_shown_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h: the node each hand shows"
+    },
+    {
+      "address": "801D0F7A",
+      "component": "Strike - Costume 1 - P1",
+      "name": "strike_shown_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/strike/strike.h"
     }
   ],
   "externals": [
@@ -1050,34 +1323,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CE250",
-      "component": "Strike - Costume 1 - P1",
-      "name": "Strike_PaletteRowA",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CE300",
-      "component": "Strike - Costume 1 - P1",
-      "name": "Strike_PaletteRowB",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CE3B0",
-      "component": "Strike - Costume 1 - P1",
-      "name": "Strike_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CEE68",
-      "component": "Strike - Costume 1 - P1",
-      "name": "Strike_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801CC654",
       "component": "Sushi Boy - Costume 1 - P1",
       "name": "SushiBoy_DrawTrail",
@@ -1139,6 +1384,202 @@
       "name": "Tsutomu_Setup",
       "confidence": "Confirmed",
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
+    },
+    {
+      "address": "801CC520",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC59C",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5C0",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC638",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC720",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC7FC",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackIdle",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC804",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackCrack",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCA04",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCC3C",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackShatter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCDCC",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackWait",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCE48",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackEnd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCE64",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackCounter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD098",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_CrackDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD540",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_SparksDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD668",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_SparkSpawn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD718",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_ShardsInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDC34",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_ShardsDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDEFC",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_ShardsScatter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDF88",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE188",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_ArmSpinA",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE1EC",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_ArmSpinB",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE250",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_PaletteRowA",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE300",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_PaletteRowB",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE3B0",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED50",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED78",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED80",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEE68",
+      "component": "Strike - Costume 1 - P1",
+      "name": "Strike_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     }
   ]
 }

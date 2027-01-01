@@ -1,4 +1,4 @@
-"""prove_exe units: Setup of the Heat, Strike, Tsutomu, Shorty and Pander overlays (NEW CE 2026-11-26).
+"""prove_exe units: Setup of the Heat, Tsutomu, Shorty and Pander overlays (NEW CE 2026-11-26).
 
 decomp/character_overlays/setup/<name>_setup.c, one C per character compiled at each copy's base (P1 801CC510, P2
 801D3B64; costume 1 and 2 copies alike), the pattern of character_setups.py. Overlay callees are stubs at base +
@@ -25,9 +25,6 @@ CHARACTERS = {
              [(0x3C80, {'Heat_Event': (0x2FDC, (32, 32)), 'Heat_Ovl38FC': (0x38FC, (32, 32)),
                         'Heat_Ovl00A4': (0xA4, ()), 'Heat_Ovl2778': (0x2778, (32,))})] * 2,
              (0x4E40, 0x14), {}, None),
-    'Strike': ('strike_setup.c', 'Strike_Setup',
-               [(0x2958, {'Strike_Event': (0x1EA0, (32, 32)), 'Strike_Ovl00B0': (0xB0, (32,))})] * 2,
-               (0x3E18, 0x1A), {}, None),
     'Tsutomu': ('tsutomu_setup.c', 'Tsutomu_Setup',
                 [(0x32BC, {'Tsutomu_Event': (0x2B44, (32, 32)), 'Tsutomu_Ovl30B4': (0x30B4, (32, 32)),
                            'Tsutomu_Ovl2A28': (0x2A28, (32,)), 'Tsutomu_Ovl04BC': (0x4BC, ())}),
