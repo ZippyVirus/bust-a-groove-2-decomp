@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Title and Options overlay, USA BUST2.BIN row 2, loaded at 8008F6C0: the ranking screen and name entry. Retail only.",
+  "about": "Title and Options overlay, USA BUST2.BIN row 2, loaded at 8008F6C0: ranking, name entry, options and title screen. Retail only.",
   "sections": [
     {
       "component": "Title and Options",
@@ -184,6 +184,162 @@
           "name": "Sound_OptionsPage",
           "confidence": "Confirmed",
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py title."
+        },
+        {
+          "entry": "80098A5C",
+          "name": "Title_Update",
+          "confidence": "Confirmed",
+          "comment": "Title frame routine: runs the substate of 8009C810 then links the blue background; checks both pads."
+        },
+        {
+          "entry": "80098BF8",
+          "name": "Title_FadeInUpdate",
+          "confidence": "Confirmed",
+          "comment": "Title substate 0: fade in with the side borders; byte-identical to retail."
+        },
+        {
+          "entry": "80098EA8",
+          "name": "Title_LogoDropUpdate",
+          "confidence": "Confirmed",
+          "comment": "Title substate 1: logo and rows move in then the picture shakes; byte-identical to retail."
+        },
+        {
+          "entry": "800987F8",
+          "name": "Title_Init",
+          "confidence": "Confirmed",
+          "comment": "Main states 6 and 8: loads the pictures, starts the song (track 12 or 30) and clears the variables."
+        },
+        {
+          "entry": "8009996C",
+          "name": "Title_MenuUpdate",
+          "confidence": "Confirmed",
+          "comment": "Title step 2: the five rows; cursor, demo after the idle time, fade out and the hand-over to the chosen mode."
+        },
+        {
+          "entry": "8009ACB4",
+          "name": "Title_DrawMirroredQuad",
+          "confidence": "Confirmed",
+          "comment": "Textured quad flipped left to right."
+        },
+        {
+          "entry": "8009AE4C",
+          "name": "Title_DrawLogoWobble",
+          "confidence": "Confirmed",
+          "comment": "Stretched textured quad with an anchored side."
+        },
+        {
+          "entry": "800979C8",
+          "name": "Options_DrawScaled",
+          "confidence": "Confirmed",
+          "comment": "Stretched textured quad, by default from its upper left corner."
+        },
+        {
+          "entry": "80097BBC",
+          "name": "Options_DrawSolidRect",
+          "confidence": "Confirmed",
+          "comment": "Flat rectangle in one of the two ordering tables."
+        },
+        {
+          "entry": "80097CEC",
+          "name": "Options_DrawBlendRect",
+          "confidence": "Confirmed",
+          "comment": "Blended rectangle with its draw-mode packet."
+        },
+        {
+          "entry": "800963D0",
+          "name": "Options_DrawPanel",
+          "confidence": "Confirmed",
+          "comment": "Panel and its shadow."
+        },
+        {
+          "entry": "80096408",
+          "name": "Options_DrawPanelLayer",
+          "confidence": "Confirmed",
+          "comment": "Four corners and five rectangles."
+        },
+        {
+          "entry": "80095C6C",
+          "name": "Options_DrawHeading",
+          "confidence": "Confirmed",
+          "comment": "The page title sprite."
+        },
+        {
+          "entry": "800972B4",
+          "name": "Options_DrawSlider",
+          "confidence": "Confirmed",
+          "comment": "Volume bar and its segments."
+        },
+        {
+          "entry": "80097054",
+          "name": "Options_SliderInput",
+          "confidence": "Confirmed",
+          "comment": "Left and Right change a volume with repeat."
+        },
+        {
+          "entry": "80092564",
+          "name": "Options_Init",
+          "confidence": "Confirmed",
+          "comment": "Main state 0x14: pictures, sounds, song, cleared variables, copy of the save block."
+        },
+        {
+          "entry": "800927F4",
+          "name": "Options_CloseAudio",
+          "confidence": "Confirmed",
+          "comment": "Closes the sound bank."
+        },
+        {
+          "entry": "80092828",
+          "name": "Options_Update",
+          "confidence": "Confirmed",
+          "comment": "Main state 0x15: popup, flash, page, lamps, way out."
+        },
+        {
+          "entry": "8009311C",
+          "name": "Options_MainList",
+          "confidence": "Confirmed",
+          "comment": "Submenu 0."
+        },
+        {
+          "entry": "80094A74",
+          "name": "Options_MemoryCardPage",
+          "confidence": "Confirmed",
+          "comment": "Submenu 2: dispatch by g_FlowStep."
+        },
+        {
+          "entry": "80094AB4",
+          "name": "Options_MemoryCardMenu",
+          "confidence": "Confirmed",
+          "comment": "Memory card step 0."
+        },
+        {
+          "entry": "800951A0",
+          "name": "Options_PopupUpdate",
+          "confidence": "Confirmed",
+          "comment": "Dispatch by popup state."
+        },
+        {
+          "entry": "800951E0",
+          "name": "Options_PopupClosed",
+          "confidence": "Confirmed",
+          "comment": "Popup state 0, empty."
+        },
+        {
+          "entry": "800952DC",
+          "name": "Options_PopupOnOff",
+          "confidence": "Confirmed",
+          "comment": "Popup states 2 and 3: vibration and auto save."
+        },
+        {
+          "entry": "800956A0",
+          "name": "Options_PopupSound",
+          "confidence": "Confirmed",
+          "comment": "Popup state 4: stereo or monaural."
+        },
+        {
+          "entry": "800959CC",
+          "name": "Options_PopupUnused",
+          "confidence": "Confirmed",
+          "comment": "Popup state 5: two words and a cursor without a choice; no options routine sets this state."
         }
       ],
       "labels": [
@@ -312,6 +468,402 @@
           "name": "g_DigitV",
           "confidence": "Confirmed",
           "comment": "Written only."
+        },
+        {
+          "address": "80191AB8",
+          "name": "g_Options",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B18",
+          "name": "g_OptionsFrame",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B1C",
+          "name": "g_BgmTestIndex",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B1E",
+          "name": "g_VoiceIndex",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B20",
+          "name": "g_VoiceHandle",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B28",
+          "name": "g_OptionsRepeating",
+          "confidence": "Confirmed",
+          "comment": "0: 1 = the held direction has moved the cursor once."
+        },
+        {
+          "address": "80191B30",
+          "name": "g_OptionsHoldTimer",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B38",
+          "name": "g_SoundRepeat",
+          "confidence": "Confirmed",
+          "comment": "4 and 5 = the slider, left and right."
+        },
+        {
+          "address": "80191B50",
+          "name": "g_OptionsCursorMode",
+          "confidence": "Confirmed",
+          "comment": "0 = still, 1 = moving, 2 = chosen."
+        },
+        {
+          "address": "80191B54",
+          "name": "g_OptionsCursorTick",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B5C",
+          "name": "g_OptionsUnknownB5C",
+          "confidence": "Unknown",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191BE4",
+          "name": "g_OptionsTransitionOn",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191BE8",
+          "name": "g_OptionsBrightening",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191BEC",
+          "name": "g_OptionsBrightness",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191B60",
+          "name": "g_OptionsSaveBefore",
+          "confidence": "Confirmed",
+          "comment": "As it was when the options opened."
+        },
+        {
+          "address": "8009BEF8",
+          "name": "g_OptionsSprites",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C3A8",
+          "name": "g_OptionsArchiveEntry",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C564",
+          "name": "g_OptionsPages",
+          "confidence": "Confirmed",
+          "comment": "By submenu."
+        },
+        {
+          "address": "8009C578",
+          "name": "g_MemoryCardSteps",
+          "confidence": "Confirmed",
+          "comment": "By g_FlowStep: menu, save, load, auto save."
+        },
+        {
+          "address": "8009C588",
+          "name": "g_OptionsPopupSteps",
+          "confidence": "Confirmed",
+          "comment": "By popup: closed, opening, vibration, auto save, sound, unused."
+        },
+        {
+          "address": "8009C5A0",
+          "name": "g_OptionsHeadingPos",
+          "confidence": "Confirmed",
+          "comment": "By menu."
+        },
+        {
+          "address": "8009C5D0",
+          "name": "g_OptionsHeadingTexture",
+          "confidence": "Confirmed",
+          "comment": "Offset in the heading sheet."
+        },
+        {
+          "address": "8009C600",
+          "name": "g_OptionsHeadingSize",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C3C4",
+          "name": "g_OptionsLabelPos",
+          "confidence": "Confirmed",
+          "comment": "By menu and row."
+        },
+        {
+          "address": "8009C454",
+          "name": "g_OptionsCursorPos",
+          "confidence": "Confirmed",
+          "comment": "By menu and row."
+        },
+        {
+          "address": "8009C4E4",
+          "name": "g_VoiceNames",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C4FC",
+          "name": "g_OptionsLampPalette",
+          "confidence": "Confirmed",
+          "comment": "The three lamps at the right run through it."
+        },
+        {
+          "address": "8009C51C",
+          "name": "g_OptionsCursorWidth",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C540",
+          "name": "g_OptionsCursorHeight",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C570",
+          "name": "g_VoiceSfx",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "80191C3C",
+          "name": "g_TitleSubstate",
+          "confidence": "Confirmed",
+          "comment": "0 fade in, 1 logo drop, 2 menu."
+        },
+        {
+          "address": "80191CC0",
+          "name": "g_TitleTwoPads",
+          "confidence": "Confirmed",
+          "comment": "Both ports hold a pad."
+        },
+        {
+          "address": "8009C810",
+          "name": "g_TitleSteps",
+          "confidence": "Confirmed",
+          "comment": "By substate."
+        },
+        {
+          "address": "80191C30",
+          "name": "g_TitleDanceViewSum",
+          "confidence": "Confirmed",
+          "comment": "0 = Dance View is still locked."
+        },
+        {
+          "address": "80191C34",
+          "name": "g_TitleIdleSeconds",
+          "confidence": "Confirmed",
+          "comment": "Without input, the demo starts after this long."
+        },
+        {
+          "address": "80191C38",
+          "name": "g_TitleUnknownC38",
+          "confidence": "Unknown",
+          "comment": "Only cleared."
+        },
+        {
+          "address": "80191C40",
+          "name": "g_TitleCursor",
+          "confidence": "Confirmed",
+          "comment": "0 1 player, 1 2 players, 2 practice, 3 dance view, 4 options."
+        },
+        {
+          "address": "80191C44",
+          "name": "g_TitleFade",
+          "confidence": "Confirmed",
+          "comment": "Brightness taken off the screen, 255..0 on the way in."
+        },
+        {
+          "address": "80191C48",
+          "name": "g_TitleLeaving",
+          "confidence": "Confirmed",
+          "comment": "A choice was made, or the title waited too long."
+        },
+        {
+          "address": "80191C4C",
+          "name": "g_TitleChosen",
+          "confidence": "Confirmed",
+          "comment": "1 a row was chosen, 0 nobody did anything."
+        },
+        {
+          "address": "80191C50",
+          "name": "g_TitleDropSpeed",
+          "confidence": "Confirmed",
+          "comment": "Pixels per frame, +1 every frame."
+        },
+        {
+          "address": "80191C60",
+          "name": "g_TitleX",
+          "confidence": "Unknown",
+          "comment": "Only cleared."
+        },
+        {
+          "address": "80191C90",
+          "name": "g_TitleY",
+          "confidence": "Confirmed",
+          "comment": "0 = the logo, which falls to 25; 1 = the rows, which rise to 104."
+        },
+        {
+          "address": "80191CB8",
+          "name": "g_TitleShakeAngle",
+          "confidence": "Confirmed",
+          "comment": "A quarter turn per frame."
+        },
+        {
+          "address": "80191CBC",
+          "name": "g_TitleShakeSize",
+          "confidence": "Confirmed",
+          "comment": "-2 every frame."
+        },
+        {
+          "address": "80191CC4",
+          "name": "g_TitleUnknownCC4",
+          "confidence": "Unknown",
+          "comment": "Only cleared."
+        },
+        {
+          "address": "80191CC8",
+          "name": "g_TitleRepeat",
+          "confidence": "Confirmed",
+          "comment": "Frames Up and Down have been held."
+        },
+        {
+          "address": "80191CD0",
+          "name": "g_TitleSoundBanks",
+          "confidence": "Confirmed",
+          "comment": "Handle of the title's sound bank."
+        },
+        {
+          "address": "80191CD4",
+          "name": "g_TitleLogoSettle",
+          "confidence": "Confirmed",
+          "comment": "Shift that divides the logo's squash, up to 10."
+        },
+        {
+          "address": "80191CD8",
+          "name": "g_TitleConfirmSfx",
+          "confidence": "Confirmed",
+          "comment": "Sound slot of the decide sound."
+        },
+        {
+          "address": "80191CE0",
+          "name": "g_TitleRowX",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8009C638",
+          "name": "g_TitleSprites",
+          "confidence": "Confirmed",
+          "comment": "0 rows, 1 and 2 logo halves, 5 side art."
+        },
+        {
+          "address": "8009C788",
+          "name": "g_TitleArchiveEntry",
+          "confidence": "Confirmed",
+          "comment": "BUST2.BIN row of the title's pictures."
+        },
+        {
+          "address": "8009C78C",
+          "name": "g_TitleRowStretch",
+          "confidence": "Confirmed",
+          "comment": "By frame: added to a row's height."
+        },
+        {
+          "address": "8009C7E4",
+          "name": "g_TitleRowDrop",
+          "confidence": "Confirmed",
+          "comment": "By frame: added to a row's y."
+        },
+        {
+          "address": "8008F76C",
+          "name": "Options_LabelSoundOption",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F77C",
+          "name": "Options_LabelMemoryCard",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F788",
+          "name": "Options_LabelVibration",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F7C8",
+          "name": "Options_LabelSaveData",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F7D4",
+          "name": "Options_LabelLoadData",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F7E0",
+          "name": "Options_LabelAutoSave",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F794",
+          "name": "Sound_LabelSound",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F79C",
+          "name": "Sound_LabelBgmVolume",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F7A8",
+          "name": "Sound_LabelBgmTest",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F7B4",
+          "name": "Sound_LabelSeVolume",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
+        },
+        {
+          "address": "8008F7C0",
+          "name": "Sound_LabelSeTest",
+          "confidence": "Confirmed",
+          "comment": "Used by the routines in C; the type and the place are read from their instructions."
         }
       ]
     }

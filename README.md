@@ -2,7 +2,7 @@
 
 This repository contains retail decompilations of Bust a Groove 2 for PlayStation (USA, SLUS-01159). Game Flow covers matches, scoring, HUD, pause, continue, game over, and the hand-off to the ending, with all 109 routines written in C. Its behavior was checked by a differential harness and a cold-booted disc that plays to the credits; the build does not yet match the retail bytes.
 
-The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3. The [high score screen and name entry](decomp/title/coverage.md) are in C too: all 19 routines are byte-exact.
+The retail [Dance View setup routines](decomp/dance_view/coverage.md) and [pad-judgement routines](decomp/main_executable/coverage.md) have standalone behavioral checks under GCC 12.3. The [high score screen and name entry](decomp/title/coverage.md) are in C too, and so are the title screen and the options: all 56 routines are byte-exact.
 
 You need your own copy of the game; this repository contains no game data.
 
@@ -13,20 +13,20 @@ You need your own copy of the game; this repository contains no game data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
 | Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
-| Title and Options | 33 reconstructed | 49,740 | 45.3% | 0.0% | 37.5% | 33 of 33 functions, 45.3% of bytes |
+| Title and Options | 56 reconstructed | 49,740 | 86.0% | 0.0% | 86.0% | 56 of 56 functions, 86.0% of bytes |
 | Main program | 253 reconstructed | 251,532 | 44.8% | 0.0% | 44.8% | 159 of 253 functions, 18.4% of bytes |
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
 | Endings | 8 reconstructed | 24,148 | 42.9% | 0.0% | 42.9% | 7 of 8 functions, 14.0% of bytes |
 | Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 47 of 50 functions, 16.1% of bytes |
 | Stage overlays | 95 reconstructed | 443,012 | 10.1% | 0.0% | 10.1% | 87 of 95 functions, 8.9% of bytes |
-| Whole game | - | 1,135,144 | 28.6% | 4.0% | 23.7% | 19.2% |
+| Whole game | - | 1,135,144 | 30.4% | 4.0% | 25.8% | 21.0% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the
 same kind of test (`python tools/overlay_diff.py character_select`).
 
 The [character overlays](decomp/character_overlays/coverage.md), [Shorty's stage](decomp/stage_overlays/coverage.md),
-[options menu](decomp/title/coverage.md) and parts of the [endings](decomp/endings/coverage.md) are in C too, each with a
+[title and options](decomp/title/coverage.md) and parts of the [endings](decomp/endings/coverage.md) are in C too, each with a
 differential proof named in its coverage note.
 
 **Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ
