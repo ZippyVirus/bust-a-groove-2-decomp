@@ -48,6 +48,7 @@ void CometLamps_Init(void)                                              /* 801DF
 
 void CometLamps_Draw(void)                                              /* 801DFBC8 */
 {
+    TimSprite *sheet = &g_CometSheets[4];
     CometLamp *l;
     s16 i;
 
@@ -55,10 +56,10 @@ void CometLamps_Draw(void)                                              /* 801DF
     SetTransMatrix(&g_CameraView);
     l = g_CometLamps;
     for (i = 0; i < 21; i++) {
-        CometBillboard_Base(l->r, l->g, l->b, &l->pos, g_CometSheets[4].u + g_CometLampRects[l->kind].u,
-                            g_CometSheets[4].v + g_CometLampRects[l->kind].v, g_CometSheets[4].clut + l->palette * 0x40,
-                            g_CometSheets[4].u + g_CometLampRects[l->kind].w,
-                            g_CometSheets[4].v + g_CometLampRects[l->kind].h, g_CometSheets[4].tpage, l->xscale, l->yscale,
+        CometBillboard_Base(l->r, l->g, l->b, &l->pos, sheet->u + g_CometLampRects[l->kind].u,
+                            sheet->v + g_CometLampRects[l->kind].v, sheet->clut + l->palette * 0x40,
+                            sheet->u + g_CometLampRects[l->kind].w,
+                            sheet->v + g_CometLampRects[l->kind].h, sheet->tpage, l->xscale, l->yscale,
                             0, g_OrderingTable + l->bias);
         l++;
     }

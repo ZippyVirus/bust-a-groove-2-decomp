@@ -43,6 +43,9 @@ still change it. This solved the last large functions.
 - **Indexes, not pointers moved by hand.** `cur[i].vx` and `q[i].x0` in `for (i = 0; i < 32; i++)`. The compiler makes the
   moving pointers itself and turns the end test into a signed pointer comparison, which is the sign to look for. With
   pointers written by hand it keeps a value that retail reads twice (`StudioFloor_Draw`, `ShortyFloor_Draw`).
+- **A loop that keeps `i + 1` from the top of its body** has a second local: `for (row = 0; row < 4; row = next) { next = row
+  + 1; ... }`, with other counters in the loops before and after it. That also made the compiler share an address half
+  through the whole function (`CometFirework_Step`, 91 rows to 0).
 - **`i << 2 >> 2` as an index is a stand-in.** In the last loop of `Studio_DrawCone` it gives the exact bytes, and plain `i`
   does not. It has the same value, but the original source surely had something else there.
 - **One moving pointer or two.** `p = &s->prop[i]` at the top of the body gives one pointer for the fields and the call.
@@ -89,6 +92,13 @@ still change it. This solved the last large functions.
 - **`-x + C` is not `C - x`.** The first makes a negation and an addition.
 - **`sin * 0x400 >> 12` is not `sin >> 2`.** The first loads a signed halfword and shifts once. The second makes a
   pair of shifts.
+- **`x * 0x400 >> 12` for a quarter** also shows in plain coordinates: `lh` and one shift, where `x >> 2` stored in an `s16`
+  gives `lhu` and two shifts (`CometVisitors_Init`, `CometStage_Sway`).
+- **`a + C + (w - x)`** keeps `(w - x) + C` together. `a + (w - x + C)` is rewritten to `(a + C) + (w - x)` (`CometTex_Scroll`).
+- **A sheet used by a loop** is a pointer set at the top (`sheet = &g_CometSheets[4]`). Where retail forms the table's address
+  a second time, a second pointer is set inside the loop (`CometSigns_Init`).
+- **A record pointer declared before a matrix with an initialiser** is computed before the matrix is filled
+  (`CometVisitors_DrawShadow`).
 - **The order of a sum** decides which operand is loaded first: `sz[b] + ((sz[a] + sz[c]) >> 1)`.
 - **The order of plain assignments shows in the machine code.** A search that moves one line at a time and scores each
   order found `CometRocket_InitCrash`, `CometRocket_InitLaunch` and `CometFirework_Init` within seconds.
@@ -118,9 +128,11 @@ still change it. This solved the last large functions.
 
 - Comet's stage: 77 of its 81 function ends lie outside the ledger, which holds only the four billboard routines. Three
   of the ends are early returns, so it has 78 functions. In progress on dev/comet-stage-20270101, no ledger rows yet.
-  Exact: `comet_stage.c` (9), `comet_rocket.c` (9), `comet_parade.c` (4), `comet_cannon.c` (4), `comet_debris.c` (3),
-  `comet_floor.c` (Draw and Init; two hand-written GTE helpers as in the other copies), and five of the six routines in
-  `comet_firework.c` (`CometFirework_Step`: 91 differing rows, equal size). Not started: 801DDCF4 and up, except these.
+  Exact, 56 of them: `comet_stage.c` (9), `comet_rocket.c` (9), `comet_parade.c` (4), `comet_cannon.c` (4),
+  `comet_debris.c` (3), `comet_floor.c` (Draw and Init; two hand-written GTE helpers as in the other copies),
+  `comet_firework.c` (6), `comet_gate.c` (6), `comet_lamps.c` (2), `comet_screen.c` (11). Not started, 16 routines:
+  801E156C, 15F8, 16FC, 18C4, 1C88, 1CE4, 1E48, 1E78, 1F58, 1FA4, 2050, 220C (source: `shorty/stepper.c`), 2360, 2C5C,
+  2FE8 and 30B8.
 - The other stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
 
 Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).

@@ -22,10 +22,10 @@
 
 void CometStage_Sway(void)                                              /* 801DF648 */
 {
-    g_StageObject->object[3].m[0][1] = SIN(g_CometSway.vx) >> 3;
-    g_StageObject->object[4].m[0][1] = SIN(g_CometSway.vx) >> 3;
-    g_StageObject->scale[3].vy = (COS(g_CometSway.vy) >> 6) + 0x440;
-    g_StageObject->scale[4].vy = (COS(g_CometSway.vy) >> 6) + 0x440;
+    g_StageObject->object[3].m[0][1] = SIN(g_CometSway.vx) * 0x200 >> 12;
+    g_StageObject->object[4].m[0][1] = SIN(g_CometSway.vx) * 0x200 >> 12;
+    g_StageObject->scale[3].vy = (COS(g_CometSway.vy) * 0x40 >> 12) + 0x440;
+    g_StageObject->scale[4].vy = (COS(g_CometSway.vy) * 0x40 >> 12) + 0x440;
     g_CometSway.vy += g_FrameStep << 6;
     g_CometSway.vx += g_FrameStep << 5;
 }
@@ -38,44 +38,45 @@ void CometTex_ResetScroll(void)                                         /* 801DF
 
 void CometTex_Scroll(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 speed, s32 dir)      /* 801DF734 */
 {
+    CometScroll *s = &g_CometScroll;
     RECT a, b, c, d;
 
     x >>= 2;
     w >>= 2;
     switch (dir) {
     case 0:
-        g_CometScroll.y += speed * 4;
-        if (g_CometScroll.y >= h) g_CometScroll.y = 0;
+        s->y += speed * 4;
+        if (s->y >= h) s->y = 0;
         break;
     case 1:
-        g_CometScroll.y -= speed * 4;
-        if (g_CometScroll.y <= 0) g_CometScroll.y = h;
+        s->y -= speed * 4;
+        if (s->y <= 0) s->y = h;
         break;
     case 2:
-        g_CometScroll.x += speed;
-        if (g_CometScroll.x >= w) g_CometScroll.x = 0;
+        s->x += speed;
+        if (s->x >= w) s->x = 0;
         break;
     case 3:
-        g_CometScroll.x -= speed;
-        if (g_CometScroll.x <= 0) g_CometScroll.x = w;
+        s->x -= speed;
+        if (s->x <= 0) s->x = w;
         break;
     }
     a.x = row->pixel_rect.x + x;
     a.y = row->pixel_rect.y + y;
-    a.w = g_CometScroll.x;
-    a.h = g_CometScroll.y;
-    b.x = row->pixel_rect.x + x + g_CometScroll.x;
+    a.w = s->x;
+    a.h = s->y;
+    b.x = row->pixel_rect.x + x + s->x;
     b.y = row->pixel_rect.y + y;
-    b.w = w - g_CometScroll.x;
-    b.h = g_CometScroll.y;
+    b.w = w - s->x;
+    b.h = s->y;
     c.x = row->pixel_rect.x + x;
-    c.y = row->pixel_rect.y + y + g_CometScroll.y;
-    c.w = g_CometScroll.x;
-    c.h = h - g_CometScroll.y;
-    d.x = row->pixel_rect.x + x + g_CometScroll.x;
-    d.y = row->pixel_rect.y + y + g_CometScroll.y;
-    d.w = w - g_CometScroll.x;
-    d.h = h - g_CometScroll.y;
+    c.y = row->pixel_rect.y + y + s->y;
+    c.w = s->x;
+    c.h = h - s->y;
+    d.x = row->pixel_rect.x + x + s->x;
+    d.y = row->pixel_rect.y + y + s->y;
+    d.w = w - s->x;
+    d.h = h - s->y;
     if (c.w <= 0) c.w = 1;
     if (d.w <= 0) d.w = 1;
     if (c.h <= 0) c.h = 1;
@@ -84,10 +85,10 @@ void CometTex_Scroll(TimSprite *row, s32 x, s32 y, s32 w, s32 h, s32 speed, s32 
     if (b.h <= 0) b.h = 1;
     if (a.w <= 0) a.w = 1;
     if (b.w <= 0) b.w = 1;
-    MoveImage(&a, g_CometSheets[2].pixel_rect.x + (w - g_CometScroll.x + 0x23),
-              g_CometSheets[2].pixel_rect.y + (h - g_CometScroll.y + 0x7F));
-    MoveImage(&b, g_CometSheets[2].pixel_rect.x + 0x23, g_CometSheets[2].pixel_rect.y + (h - g_CometScroll.y + 0x7F));
-    MoveImage(&c, g_CometSheets[2].pixel_rect.x + (w - g_CometScroll.x + 0x23), g_CometSheets[2].pixel_rect.y + 0x7F);
+    MoveImage(&a, g_CometSheets[2].pixel_rect.x + 0x23 + (w - s->x),
+              g_CometSheets[2].pixel_rect.y + 0x7F + (h - s->y));
+    MoveImage(&b, g_CometSheets[2].pixel_rect.x + 0x23, g_CometSheets[2].pixel_rect.y + 0x7F + (h - s->y));
+    MoveImage(&c, g_CometSheets[2].pixel_rect.x + 0x23 + (w - s->x), g_CometSheets[2].pixel_rect.y + 0x7F);
     MoveImage(&d, g_CometSheets[2].pixel_rect.x + 0x23, g_CometSheets[2].pixel_rect.y + 0x7F);
 }
 
@@ -200,6 +201,8 @@ void CometSigns_Init(void)                                              /* 801E0
     s16 sheet[7] = { 0, 0, 0, 5, 1, 0, 2 };
     CometSign *s = g_CometSigns;
     RECT r;
+    TimSprite *first;
+    TimSprite *t;
     s16 i;
 
     for (i = 0; i < 7; i++) {
@@ -213,13 +216,15 @@ void CometSigns_Init(void)                                              /* 801E0
         s->sheet = sheet[i];
         s++;
     }
+    first = g_CometSheets;
     s = g_CometSigns;
     for (i = 0; i < 7; i++) {
-        r.x = g_CometSheets[0].clut_rect.x;
-        r.y = g_CometSheets[0].clut_rect.y + s->from[1];
+        t = &g_CometSheets[s->sheet];
+        r.x = first->clut_rect.x;
+        r.y = first->clut_rect.y + s->from[1];
         r.w = 16;
         r.h = 1;
-        MoveImage(&r, g_CometSheets[s->sheet].clut_rect.x, g_CometSheets[s->sheet].clut_rect.y + s->to);
+        MoveImage(&r, t->clut_rect.x, t->clut_rect.y + s->to);
         s++;
     }
 }
@@ -227,6 +232,7 @@ void CometSigns_Init(void)                                              /* 801E0
 void CometSigns_Step(void)                                              /* 801E05D8 */
 {
     CometSign *s = g_CometSigns;
+    TimSprite *first = &g_CometSheets[0];
     RECT r;
     s16 i;
 
@@ -240,8 +246,8 @@ void CometSigns_Step(void)                                              /* 801E0
             }
             break;
         case 1:
-            r.x = g_CometSheets[0].clut_rect.x;
-            r.y = g_CometSheets[0].clut_rect.y + s->from[s->phase];
+            r.x = first->clut_rect.x;
+            r.y = first->clut_rect.y + s->from[s->phase];
             r.w = 16;
             r.h = 1;
             MoveImage(&r, g_CometSignSheets[i]->clut_rect.x, g_CometSignSheets[i]->clut_rect.y + s->to);
@@ -284,22 +290,23 @@ void CometBulbs_Init(void)                                              /* 801E0
         g_CometBulbsB[i].index = i;
         g_CometBulbsB[i].state = -1;
     }
-    g_CometFrames[0].bulbs = 24;
-    g_CometFrames[0].unused02 = -1;
     g_CometFrames[0].wave = 0;
+    g_CometFrames[0].unused02 = -1;
+    g_CometFrames[0].bulbs = 24;
     g_CometFrames[0].rounds = 6;
-    g_CometFrames[1].bulbs = 16;
-    g_CometFrames[1].unused02 = -1;
     g_CometFrames[1].wave = 0;
+    g_CometFrames[1].unused02 = -1;
+    g_CometFrames[1].bulbs = 16;
     g_CometFrames[1].rounds = 3;
 }
 
-#define DRAW_BULB(b) Sprite3D_DrawFT4((b)->shade, (b)->shade, (b)->shade, &(b)->pos, g_CometSheets[4].u + 0xA8, \
-    g_CometSheets[4].v + 0x50, g_CometSheets[4].clut + 0x100, g_CometSheets[4].u + 0x38, g_CometSheets[4].v + 0x38, \
-    g_CometSheets[4].tpage, 0x23, 2, g_OrderingTable)
+#define DRAW_BULB(b) Sprite3D_DrawFT4((b)->shade, (b)->shade, (b)->shade, &(b)->pos, sheet->u + 0xA8, \
+    sheet->v + 0x50, sheet->clut + 0x100, sheet->u + 0x38, sheet->v + 0x38, \
+    sheet->tpage, 0x23, 2, g_OrderingTable)
 
 void CometBulbs_StepA(void)                                             /* 801E0BDC */
 {
+    TimSprite *sheet = &g_CometSheets[4];
     VECTOR at;
     s32 corner[4] = { 0, 4, 12, 16 };
     SVECTOR way[4];
@@ -350,6 +357,7 @@ void CometBulbs_StepA(void)                                             /* 801E0
 
 void CometBulbs_StepB(void)                                             /* 801E0FC4 */
 {
+    TimSprite *sheet = &g_CometSheets[4];
     VECTOR at;
     SVECTOR way[4];
     CometBulb *b = g_CometBulbsB;
@@ -361,9 +369,9 @@ void CometBulbs_StepB(void)                                             /* 801E0
         at.vx += n->world.t[0];
         at.vy += n->world.t[1];
         at.vz += n->world.t[2];
-        b[g_CometFrameCornerB[i]].pos.vx = at.vx;
-        b[g_CometFrameCornerB[i]].pos.vy = at.vy;
-        b[g_CometFrameCornerB[i]].pos.vz = at.vz;
+        g_CometBulbsB[g_CometFrameCornerB[i]].pos.vx = at.vx;
+        g_CometBulbsB[g_CometFrameCornerB[i]].pos.vy = at.vy;
+        g_CometBulbsB[g_CometFrameCornerB[i]].pos.vz = at.vz;
     }
     way[0].vx = (b[4].pos.vx - b[0].pos.vx) >> 2;
     way[0].vy = (b[4].pos.vy - b[0].pos.vy) >> 2;
