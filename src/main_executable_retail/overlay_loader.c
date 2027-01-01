@@ -46,30 +46,24 @@ void Overlay_Install(const u32 *dbi, u8 *dest);             /* 8001F7E0 */
  * index. At the call the stack pointer is near 0x801FFFxx, so the frame spans about 0x801E6F00..0x801FFFxx:
  * harmless, because the previous mode's data there is dead and the next mode has not loaded anything yet.
  *
- * The frame layout is the routine's observable behaviour (the staging buffers' absolute addresses): outgoing
- * argument words at sp+0, the buffer at sp+0x10, ra/s0..s2 in the top 16 bytes. The C keeps the frame size and the
- * buffer offset (the proof logs each buffer's distance below the caller's stack pointer). */
-#define MODE_FRAME 0x15068
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 54 words, same size;
- * order of the address loads. */
+ * The frame: outgoing argument words at sp+0, `body` at sp+0x10, `file` at sp+0xA830, the work word at sp+0x15050, s0..s2
+ * and ra in the top 16 bytes. The proof logs each buffer's distance below the caller's stack pointer. */
 void Mode_LoadOverlay(u32 mode)
 {
-    /* sp+0x10 up to the 8-byte slot GCC -O2 keeps for the packed pointer, then ra/s0..s2: the frame is MODE_FRAME */
-    u8 frame[MODE_FRAME - 0x28];
-    const u16 *row = &g_ModeEntry[mode];      /* re-read after every load */
+    u8 body[0xA820]; u8 file[0xA820]; u32 work;
 
     if (mode < 5) {
         do
-            Archive_LoadEntry(*row, frame);
-        while (!IsDbiMagic(frame));
+            Archive_LoadEntry(g_ModeEntry[mode], body);
+        while (!IsDbiMagic(body));
     } else {
-        u8 *packed = frame + (0xA830 - 0x10); /* sp+0xA830 */
+        u8 *packed = file;
         do
-            Archive_LoadEntry(*row, packed);
+            Archive_LoadEntry(g_ModeEntry[mode], packed);
         while (!IsBpeMagic(packed));
-        Bpe_Decompress(packed, frame, frame + (0x15050 - 0x10));   /* work at sp+0x15050 */
+        Bpe_Decompress(packed, body, &work);
     }
-    Overlay_Install((const u32 *)frame, g_OverlayBase);
+    Overlay_Install((const u32 *)body, g_OverlayBase);
 }
 
 /* 8002A798  ModeChange_Run: one step of the main loop's state machine, the change to another game mode. The music stops,
