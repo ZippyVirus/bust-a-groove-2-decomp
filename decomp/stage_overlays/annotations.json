@@ -106,6 +106,48 @@
       "name": "g_CreditPictures",
       "confidence": "Confirmed",
       "evidence": "RETAIL-2026-12-30-CREDITS: dx, dy, blend of character 0xB1, the ENIX logo."
+    },
+    {
+      "address": "801E0FD4",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_StoryCometSheet",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-01-STORY: Texture record of the hopping picture: u, v at +0E, CLUT and page at +14."
+    },
+    {
+      "address": "801E2674",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_StoryCometPicture",
+      "confidence": "Unknown",
+      "evidence": "RETAIL-2027-01-01-STORY: Its address is stored at +6C and +70 of the picture's record; no reader seen."
+    },
+    {
+      "address": "801E5BB4",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_StoryPanderVolume",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-01-STORY: The level of 80080BA0 before event 2, for event 3."
+    },
+    {
+      "address": "801E5C48",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_StoryShortySheet",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-01-STORY: Texture record of the picture at the companion."
+    },
+    {
+      "address": "801E7820",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_StoryShortyRects",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-01-STORY: Its frames, 6 bytes each: u, v, width, height."
+    },
+    {
+      "address": "801E7868",
+      "component": "Ending TV studio (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_StoryShortySeats",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-01-STORY: Three points (x, y, z) for the companion, seen from the host's part: (0, 152, -48), (0, 40, 120), (36, -96, 80)."
     }
   ],
   "sections": [
@@ -330,6 +372,138 @@
       "program": "BUST2.BIN entry 245 item 0, loaded at 801DB1B8",
       "functions": [
         {
+          "entry": "801DC018",
+          "name": "StoryComet_Event",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: Events of Comet's story ending (g_EndingHandler[2], 80099908), jump table 801DB1C4: 1 starts the three falling things 8 frames apart, 2-8 hide the host and start the hopping picture, 3 / 4 set its height, 5 / 6 its speed, 9 ends it. src/stage_overlays_retail/tv_studio/story_comet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC150",
+          "name": "StoryComet_Unused",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Empty routine between the event handler and the frame routine; no reference to it found. src/stage_overlays_retail/tv_studio/story_comet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC158",
+          "name": "StoryComet_Update",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Counts frames, draws the falling things whose delay is over and the picture. Once a frame, by what it does; no call of it and no pointer to it found. src/stage_overlays_retail/tv_studio/story_comet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC21C",
+          "name": "StoryComet_DrawFall",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: One of three falling things: placed 0x400 above the host's head, falls, bounces off at 0xD0 above it (sound 0x220B), 1 to the left and 0 and 2 to the right; the last one ends all three. src/stage_overlays_retail/tv_studio/story_comet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC508",
+          "name": "StoryComet_DrawSprite",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: The picture that hops where the host stood: Ending_Wave gives the height, sound 0x220C at each landing, five pictures of 128 x 56. src/stage_overlays_retail/tv_studio/story_comet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC7EC",
+          "name": "StoryHiro_Event",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: Events of Hiro's story ending (g_EndingHandler[8], 80099920): 0 reset, 1 the falling thing. src/stage_overlays_retail/tv_studio/story_hiro.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC844",
+          "name": "StoryHiro_Unused",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Empty routine between the event handler and the frame routine; no reference to it found. src/stage_overlays_retail/tv_studio/story_hiro.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC84C",
+          "name": "StoryHiro_Update",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Draws the falling thing while it is asked for. Once a frame, by what it does; no call of it and no pointer to it found. src/stage_overlays_retail/tv_studio/story_hiro.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC884",
+          "name": "StoryHiro_DrawFall",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: The falling thing: sounds 0x5C00 and 0x5C01 at the hit, then to the left, turning for 30 frames. src/stage_overlays_retail/tv_studio/story_hiro.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCAA0",
+          "name": "StoryKelly_Event",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: Events of Kelly's story ending (g_EndingHandler[4], 80099910): 0 reset, 1 the falling thing, 2 / 3 put model part 1 / 2 in the host's hand. src/stage_overlays_retail/tv_studio/story_kelly.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCB80",
+          "name": "StoryKelly_Unused",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Empty routine between the event handler and the frame routine; no reference to it found. src/stage_overlays_retail/tv_studio/story_kelly.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCB88",
+          "name": "StoryKelly_Update",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Draws the falling thing while it is asked for. Once a frame, by what it does; no call of it and no pointer to it found. src/stage_overlays_retail/tv_studio/story_kelly.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCBC0",
+          "name": "StoryKelly_DrawFall",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: The falling thing: hit at 0x1BA above the head, sound 0x220B, then to the right, turning for 10 frames. src/stage_overlays_retail/tv_studio/story_kelly.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCDC8",
+          "name": "StoryPander_Event",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: Events of Pander's story ending (g_EndingHandler[6], 80099918): 2 keeps the level at 80080BA0 in 801E5BB4, sets it to 0x20 and calls Sound_SetMixLevel(0x20, 0x20); 3 puts it back. src/stage_overlays_retail/tv_studio/story_pander.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCE70",
+          "name": "StoryPander_Unused",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Empty routine between the event handler and the frame routine; no reference to it found. src/stage_overlays_retail/tv_studio/story_pander.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCE78",
+          "name": "StoryPander_Update",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Empty; named by its place, where the other winners have their frame routine. src/stage_overlays_retail/tv_studio/story_pander.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCE80",
+          "name": "StoryShorty_Event",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: Events of Shorty's story ending (g_EndingHandler[5], 80099914), jump table 801DB20C: 1 the falling thing, 2-4 where the companion is, 5 / 6 the picture on / off. src/stage_overlays_retail/tv_studio/story_shorty.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCF3C",
+          "name": "StoryShorty_Unused",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Empty routine between the event handler and the frame routine; no reference to it found. src/stage_overlays_retail/tv_studio/story_shorty.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCF44",
+          "name": "StoryShorty_Update",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-01-STORY: Draws the falling thing; while host and companion are on screen also the companion's place and the picture. Once a frame, by what it does; no call of it and no pointer to it found. src/stage_overlays_retail/tv_studio/story_shorty.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD004",
+          "name": "StoryShorty_DrawFall",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: The falling thing: hit at 0xE0 above the head, sound 0x220B, then to the left, turning for 40 frames. src/stage_overlays_retail/tv_studio/story_shorty.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD210",
+          "name": "StoryShorty_HoldCompanion",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: Puts Shorty's companion, at 3/4 of its size, on the host's head (1-4) or in the host's hand (5) through the seats at 801E7868. src/stage_overlays_retail/tv_studio/story_shorty.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD6F0",
+          "name": "StoryShorty_DrawSprite",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STORY: A picture at the companion's head, 11 frames from the table at 801E7820. src/stage_overlays_retail/tv_studio/story_shorty.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
           "entry": "801DD8E0",
           "name": "Studio_Command",
           "confidence": "Confirmed",
@@ -372,6 +546,18 @@
           "evidence": "RETAIL-2026-12-29-STUDIO: Clears the studio's state record at 801E8EB4. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
         },
         {
+          "entry": "801DE2A4",
+          "name": "Studio_DrawLamps",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: 18 large bulbs in red, green and blue at corners 63..80 of node 1; odd and even ones change places every second frame. src/stage_overlays_retail/tv_studio/tv_studio_lights.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DE4D0",
+          "name": "Studio_DrawBulbs",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: 63 small white bulbs at corners 0..62 of node 1, the running light in the palette, and the blinking sign. Called Studio_DrawAudienceBack before its body was rebuilt. src/stage_overlays_retail/tv_studio/tv_studio_lights.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
           "entry": "801DE878",
           "name": "Studio_StepCrane",
           "confidence": "Confirmed",
@@ -384,16 +570,76 @@
           "evidence": "RETAIL-2026-12-29-STUDIO: Puts the audience back into its first pose. src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
         },
         {
+          "entry": "801DE970",
+          "name": "Studio_AudiencePose1",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Everybody sways; also gives each person a picture, a ring and a bob. src/stage_overlays_retail/tv_studio/tv_studio_audience.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DEB24",
+          "name": "Studio_AudiencePose2",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: The same as pose 1, faster. src/stage_overlays_retail/tv_studio/tv_studio_audience.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DEBE8",
+          "name": "Studio_AudiencePose3",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: The people with pictures 4 and 5 stand still, all others move. src/stage_overlays_retail/tv_studio/tv_studio_audience.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
           "entry": "801DECD8",
           "name": "Studio_DrawPerson",
-          "confidence": "Likely",
-          "evidence": "RETAIL-2026-12-30-AUDIENCE: Only the interface is confirmed, from its call at 801DF818: (u8 person, SVECTOR *at, VECTOR *scale, s32 turn, SVECTOR *body, SVECTOR *head), the last two on the stack. Its body is not rebuilt."
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: (u8 person, SVECTOR *at, VECTOR *scale, s32 turn, SVECTOR *body, SVECTOR *head), the last two on the stack: three flat pictures, the trunk and two parts that turn on it; left out when the feet are off the screen. src/stage_overlays_retail/tv_studio/tv_studio_audience.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
         },
         {
           "entry": "801DF470",
           "name": "Studio_DrawAudienceFront",
           "confidence": "Confirmed",
           "evidence": "RETAIL-2026-12-30-AUDIENCE: The 50 people around the floor. Each stands at seat (801E8388) * (4096 / seats of the ring, 801E8324) on a ring (radius 801E831C, height 801E7D6C), body and head angles swing between two limits, the height bobs between 0xC00 and 0x1000; then one Studio_DrawPerson call (801DF818). src/stage_overlays_retail/tv_studio/tv_studio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results on generated states (tools/tv_studio_stage_diff.py)."
+        },
+        {
+          "entry": "801DF85C",
+          "name": "Studio_UnitFall",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Scales a direction so that it falls by exactly 1.0. src/stage_overlays_retail/tv_studio/tv_studio_cone.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF8B8",
+          "name": "Studio_ClipToFloor",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Moves a point back along its line to height 0. src/stage_overlays_retail/tv_studio/tv_studio_cone.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF948",
+          "name": "Studio_DrawCone",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: The spotlight cone: 16 rays in rings 0x200 apart down to the floor, each ring 8 darker, and 16 triangles for the pool of light. src/stage_overlays_retail/tv_studio/tv_studio_cone.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E026C",
+          "name": "StudioFloor_LightRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Lights the 33 points of a row, three at a time (NCDS). src/stage_overlays_retail/tv_studio/tv_studio_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/tv_studio_floor_diff.py)."
+        },
+        {
+          "entry": "801E02D4",
+          "name": "StudioFloor_ProjectRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Puts the 33 points of a row on the screen (RTPT). src/stage_overlays_retail/tv_studio/tv_studio_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/tv_studio_floor_diff.py)."
+        },
+        {
+          "entry": "801E03CC",
+          "name": "StudioFloor_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Dead code: no call and no pointer leads here. A third copy of the lit floor grid of Comet's and Shorty's stages, 32 x 32 pieces. src/stage_overlays_retail/tv_studio/tv_studio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E06E0",
+          "name": "StudioFloor_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Dead code: makes the packets for both display buffers and returns the first free byte behind them. src/stage_overlays_retail/tv_studio/tv_studio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
         },
         {
           "entry": "801E0860",
@@ -405,7 +651,7 @@
           "entry": "801E08C4",
           "name": "Stage12_DrawCredits",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters (src/stage_overlays_retail/tv_studio/tv_studio_credits.c, run against the retail bytes by tools/tv_studio_credits_diff.py). Functional equivalence; no byte match."
+          "evidence": "RETAIL-2026-12-30-CREDITS: Draws every line of g_CreditLines that is on the screen as SPRT letters. src/stage_overlays_retail/tv_studio/tv_studio_credits.c, byte-exact with CC1PSX 2.95.2 -O2 -G0 (2027-01-01); same results on generated states (tools/tv_studio_credits_diff.py)."
         },
         {
           "entry": "801E0EAC",
