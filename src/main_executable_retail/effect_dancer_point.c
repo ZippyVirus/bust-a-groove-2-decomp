@@ -13,23 +13,22 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
+typedef struct { short vx, vy, vz, pad; } SVECTOR;
 typedef struct { short m[3][3]; int t[3]; } MATRIX;     /* PsyQ MATRIX: t at +0x14 */
-void ApplyMatrixSV(MATRIX *m, const void *v, u16 *r);   /* 80045D7C PsyQ LIBGTE (GTE) */
+SVECTOR *ApplyMatrixSV(MATRIX *m, const void *v, SVECTOR *r); /* 80045D7C PsyQ LIBGTE (GTE) */
 
 extern u8 *g_StageObject;             /* 8008A2C8 Likely */
 extern u8 *g_DancerObjects[2][2];     /* 80060E30 Confirmed: {actor, companion} per side (8-byte stride) */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 36 of 48 words, same size;
- * v0 and v1 alternate differently through the address chain. */
-void Effect_DancerPoint(const u32 *point, u16 *out, int side)
+void Effect_DancerPoint(const u32 *point, SVECTOR *out, int side)
 {
     u8 kind = g_StageObject[0];
     if (kind == 11) {
         MATRIX *m = (MATRIX *)(g_DancerObjects[side][0] + 0x14C4);
         ApplyMatrixSV(m, point, out);
-        out[0] += (u16)m->t[0];
-        out[1] += (u16)m->t[1];
-        out[2] += (u16)m->t[2];
+        out->vx += m->t[0];
+        out->vy += m->t[1];
+        out->vz += m->t[2];
     } else {
         ((u32 *)out)[0] = point[0];
         ((u32 *)out)[1] = point[1];

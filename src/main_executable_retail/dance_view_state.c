@@ -39,7 +39,7 @@ int  Pad_ReadPressedCheckConnected(u32 *pressed);       /* 80035554: 0 = a contr
 int  Font_TextWidth(const char *text, int font);        /* 8001FD40 */
 int  Font_DrawText(int r, int g, int b, int x, int y, int style, int a6, int font, const char *text);  /* 8001F970 */
 void PolyFT4_DrawScaledCentered_Exe(int r, int g, int b, int cx, int cy, u8 u, u8 v, u16 clut, int w, int h, u16 tpage, int scale, int semi, u32 *ot);   /* 8002D68C */
-void DanceView_UpdateScene(void);                       /* 8008FAC4 Dance View overlay */
+int DanceView_UpdateScene(void);                       /* 8008FAC4 Dance View overlay */
 void DanceView_Init(void);                              /* 80091C30 Dance View overlay */
 void DanceView_Start(void);                             /* 80091D5C Dance View overlay */
 
@@ -80,8 +80,6 @@ extern const char g_TextRemoved[];      /* 80010DF8 "REMOVED" */
                                    g_OrderingTableTop + 1)
 
 /* 80034FC8, Likely */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 324 of 329 words, same size;
- * open: v0 and v1 are swapped where g_PauseMenuOpen is read (five instructions). */
 void DanceViewState_Update(void)
 {
     u16 pressed;
