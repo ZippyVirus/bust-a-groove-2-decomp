@@ -275,11 +275,11 @@ Records_IndexPointers,56,56,14,14,yes
 RotMatrixZYX,320,388,4,97,no
 SaveRecord_Bad,72,72,18,18,yes
 Scene_AllocStageWork,268,268,67,67,yes
-Scene_BuildP1,628,632,10,158,no
-Scene_BuildP2,648,652,18,163,no
-Scene_ClearMissingSide,212,212,33,53,no
-Scene_InstallP2Overlay,496,496,81,124,no
-Scene_InstallShared,248,244,2,62,no
+Scene_BuildP1,628,628,157,157,yes
+Scene_BuildP2,648,648,162,162,yes
+Scene_ClearMissingSide,212,212,53,53,yes
+Scene_InstallP2Overlay,496,496,124,124,yes
+Scene_InstallShared,248,248,62,62,yes
 Scene_LoadStep,7332,7332,1832,1833,no
 ScreenFade_Draw,304,304,76,76,yes
 ScreenFade_Reset,36,36,9,9,yes
@@ -322,7 +322,7 @@ Stage_CopyClipLengths,84,84,21,21,yes
 Stage_DrawNode,328,328,82,82,yes
 Stage_DrawNodeList,132,132,33,33,yes
 Stage_GetRigInverse,44,44,11,11,yes
-Stage_Install,700,708,65,177,no
+Stage_Install,700,700,175,175,yes
 Stage_ResetObjectMatrices,192,192,48,48,yes
 Stage_ResetObjects,452,452,113,113,yes
 Stage_RunInit,112,112,28,28,yes
