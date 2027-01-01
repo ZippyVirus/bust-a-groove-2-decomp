@@ -2,8 +2,8 @@
 
 BUST2.BIN row 2, loaded at `0x8008F6C0` (12-byte DBI header, 57,577 bytes of body). Its code is
 `0x8008F92C..0x8009BB78` (49,740 bytes). The high score table and name entry are the 19 routines from
-`0x8008FF38` to `0x800924A8`; `src/title_retail/ranking.c` holds all of them in C. The logos before them and
-the menus after them are still assembly.
+`0x8008FF38` to `0x800924A8`; `src/title_retail/ranking.c` holds all of them in C. The options helpers and the title
+screen's frame and arrival are in C too (below). The logos before the table and the other menus are still assembly.
 
 ```sh
 python tools/bag2_decomp.py split title_retail
@@ -40,6 +40,22 @@ Child 0 is a sound bank. Children 1 to 6 are 4-bit TIMs, in the order of `g_Rank
 
 A face is drawn as 34 x 19 texels: a 26 x 17 picture inside a frame in palette colour 3. Neighbouring faces share a
 frame edge, so they are 30 texels apart. Only the frame colour differs between the three command modes.
+
+## Title screen
+
+`src/title_retail/title_screen.c` holds two routines, both byte-exact:
+
+| Address | Name | Work |
+| --- | --- | --- |
+| `80098A5C` | `Title_Update` | one frame: runs the current step and draws the blue background, x 0 to 512 |
+| `80098EA8` | `Title_LogoDropUpdate` | the arrival: borders, logo halves, the five rows, their drop and wobble |
+
+```sh
+python tools/overlay_score.py title --sources title_screen.c options.c
+```
+
+The evidence is the byte comparison; no separate behaviour test was run. The menu that follows the arrival
+(`8009996C`) is not here yet.
 
 ## Options menu and sound page
 
