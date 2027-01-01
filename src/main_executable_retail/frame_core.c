@@ -37,12 +37,12 @@ extern s32 g_MatchTimer;                /* 8006EE78: VBlanks summed over the unp
 extern s32 g_FrameCounter;              /* 8006EE80: unpaused frames */
 extern u8  g_FrameCounterWrapped;       /* 8006EE7C: set for the frame g_FrameCounter wraps to 0 */
 
-void SetGeomScreen(s32 h);                    /* 8004609C */
+void SetGeomScreen(s32 h);                                        /* 8004609C */
 int  SetGeomOffset(s32 x, s32 y);             /* 8004607C */
-void ClearOTagR(u32 *ot, s32 n);              /* 80048474 */
-void SetDispMask(s32 on);                     /* 80047EF0 */
+void ClearOTagR(u32 *ot, s32 n);                                  /* 80048474 */
+void SetDispMask(s32 on);                                         /* 80047EF0 */
 int  DrawSync(s32 mode);                      /* 80047F88 */
-void PrimBuffer_Reset(void);                  /* 8002D650 */
+void PrimBuffer_Reset(void);                                      /* 8002D650 */
 
 /* 8002C7F0 Frame_Begin, Confirmed. GTE H; this parity's main OT cleared in reverse (OT[-1] included, 0x1001 entries)
  * and its top table (4); the draw heads for Game_Main; the packet buffer. Display: the screen is unmasked when the
@@ -148,7 +148,8 @@ extern u16 g_GameType;                  /* 8005E6A4: 3..5 = no match camera (lhu
 extern u8  g_SectionTurn;               /* 8005FB4A: 0 none, 1 P1, 2 P2, 3 both */
 extern u8  g_AttackShotOwner;           /* 8005E525: 1 P1, 2 P2, 3 both */
 extern u8  g_AttackShotHold;            /* 8005E44E */
-extern u8  g_MatchSideAttack[];         /* 8005FC44: MatchSide +0x2C (stride 0x32: P2 8005FC76) */
+typedef struct { u8 unk_00[0x2C], attack, unk_2D[5]; } MatchSide;     /* 0x32 */
+extern MatchSide g_MatchSides[2];       /* 8005FC18 */
 extern u8  *g_StageObject;              /* 8008A2C8: +0 stage kind (5, 11 special) */
 extern s8  g_Stage11Side;               /* 801EA08C: stage 11 overlay byte */
 extern s16 g_SoloShotBeat;              /* 8005E424: beat a solo shot started, 0 none */
@@ -176,165 +177,133 @@ extern s32 g_CameraFocus;               /* 8005E4BC: -1 each frame (name Specula
 extern s32 g_CameraShake;               /* 8005E4C8 */
 extern u8  g_CameraDefaultPath[];       /* 80052020 */
 
-void Stage_RunUpdate(void);                                   /* 8002F1A8 */
-void Camera_IntroStart(void);                              /* 80016BA8 (name Speculative) */
-u32  Random(void);                                         /* 80018068 */
-void FUN_800180E4(void *shot);                             /* 800180E4 */
-void FUN_800183E8(void);                                   /* 800183E8 */
-void FUN_80016E0C(void *shot);                             /* 80016E0C */
-void Camera_StartResultShot(const u8 *table, void *shot);  /* 8001525C */
-void Camera_FeverShots(const u8 *table, void *shot);       /* 800156E8 */
-void FUN_80015BC0(const u8 *table, void *shot);            /* 80015BC0 */
-void Camera_PlayPath(s32 a, s32 b, const void *path);      /* 8001467C */
-void FUN_80014628(void);                                   /* 80014628 */
-void FUN_80014A6C(s32 a, s32 b);                           /* 80014A6C */
-void FUN_80014F54(s32 a, s32 b, s32 c);                    /* 80014F54 */
-void FUN_800185AC(void);                                   /* 800185AC */
-void Camera_ApplyShake(void);                              /* 8001510C */
-void Camera_BuildView(void);                               /* 80017A50 */
+void Stage_RunUpdate(void);                                       /* 8002F1A8 */
+void Camera_IntroStart(void);                                     /* 80016BA8 (name Speculative) */
+u32  Random(void);                                                /* 80018068 */
+void Camera_StartStageEventShot(void *shot);                      /* 800180E4 */
+void Camera_UpdateStageEvent(void);                               /* 800183E8 */
+void Camera_StartSectionShot(void *shot);                         /* 80016E0C */
+void Camera_StartResultShot(const u8 *table, void *shot);         /* 8001525C */
+void Camera_FeverShots(const u8 *table, void *shot);              /* 800156E8 */
+void Camera_FeverMode2Shots(const u8 *table, void *shot);         /* 80015BC0 */
+void Camera_PlayPath(s32 a, s32 b, const void *path);             /* 8001467C */
+void Camera_HoldUpdate(void);                                     /* 80014628 */
+void Camera_Track(s32 a, s32 b);                                  /* 80014A6C */
+void Camera_Blend(s32 a, s32 b, s32 c);                           /* 80014F54 */
+void ScreenFade_Update(void);                                     /* 800185AC */
+void Camera_ApplyShake(void);                                     /* 8001510C */
+void Camera_BuildView(void);                                      /* 80017A50 */
 
-static void copy_shot(CamShot *d, const CamShot *s)
-{
-    s32 a = s->w[0], b, c, e;
-
-    d->w[0] = a;
-    b = s->w[1];
-    c = s->w[2];
-    e = s->w[3];
-    d->w[1] = b;
-    d->w[2] = c;
-    d->w[3] = e;
-}
+/* a chart word: negative = the end of the chart, else the section type and its length in beats */
+#define SECTION_BEATS(w) ((w) < 0 ? 0 : (w) & 0xFF)
+#define IS_SOLO(turn)    ((u32)((turn) - 1) < 2)
 
 /* 8001361C Exe_FrameUpdateA, the per-frame match camera director, Likely. Intro shot, then (outside game types 3..5)
  * the attack shot owner from the two sides' attack state, solo-turn shots (stage table, beat 5 before the turn),
  * result / Fever shots, the previous-frame copies; then the camera driver of g_CameraMode, the shake and
  * Camera_BuildView. `shot` is a 16-byte frame buffer the shot routines fill (never initialised here). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 51 of 525 words, 212 bytes shorter;
- * open: no exact form found yet. */
 void Exe_FrameUpdateA(void)
 {
-    u8 shot[16];
+    CamShot shot;
+    s16 next;
 
     Stage_RunUpdate();
-    if (g_CameraPhase == 0 && (!(g_BeatAheadIndex < g_ChartIntroBeats) || g_CameraMode == 0)) {
+    if (g_CameraPhase == 0 && (g_ChartIntroBeats <= g_BeatAheadIndex || g_CameraMode == 0)) {
         g_CameraPhase = 1;
         Camera_IntroStart();
     }
     if (g_CameraPhase == 1 && g_CameraMode == 0) {
         g_CameraPhase = 2;
-        copy_shot(&g_CamShotIntroA, &g_CamShotA);
-        copy_shot(&g_CamShotIntroB, &g_CamShotB);
+        g_CamShotIntroA = g_CamShotA;
+        g_CamShotIntroB = g_CamShotB;
     }
-    if ((u32)(g_GameType - 3) < 3)
-        goto camera;
-
-    if ((g_SectionTurn == 0 || g_SectionTurn == 3) && g_AttackShotOwner == 0) {
-        if (g_MatchSideAttack[0] != 0) {
-            if (g_MatchSideAttack[0x32] != 0) {
-                g_AttackShotOwner = 3;
-                g_AttackShotHold = 0;
-            } else {
-                g_AttackShotOwner = 1;
+    if (g_GameType != 3 && g_GameType != 4 && g_GameType != 5) {
+        if ((g_SectionTurn == 0 || g_SectionTurn == 3) && g_AttackShotOwner == 0) {
+            if (g_MatchSides[0].attack != 0) {
+                if (g_MatchSides[1].attack != 0) {
+                    g_AttackShotOwner = 3;
+                    g_AttackShotHold = 0;
+                } else {
+                    g_AttackShotOwner = 1;
+                    g_AttackShotHold = 30;
+                    if (*g_StageObject == 11 && g_Stage11Side == 0)
+                        g_AttackShotHold = 25;
+                }
+            } else if (g_MatchSides[1].attack != 0) {
+                g_AttackShotOwner = 2;
                 g_AttackShotHold = 30;
-                if (*g_StageObject == 11 && g_Stage11Side == 0)
+                if (*g_StageObject == 11 && g_Stage11Side != 0)
                     g_AttackShotHold = 25;
             }
-        } else if (g_MatchSideAttack[0x32] != 0) {
-            g_AttackShotOwner = 2;
-            g_AttackShotHold = 30;
-            if (*g_StageObject == 11 && g_Stage11Side != 0)
-                g_AttackShotHold = 25;
         }
-    }
-    if (*g_StageObject != 11 && *g_StageObject != 5) {
-        if (g_SoloShotBeat != 0) {
-            if (g_PrevSectionTurn != g_SectionTurn && g_MatchFinished == 0 && (u32)(g_SectionTurn - 1) < 2) {
-                g_SoloShotBeat = 0;
-                copy_shot(&g_CamShotA, &g_CamShotSavedA);
-                copy_shot(&g_CamShotB, &g_CamShotSavedB);
-            }
-        } else if (g_BeatTick != 0 && g_AttackShotOwner == 0) {
-            int start = 0;
-
-            if (g_SectionBeatsLeft == 5 && g_SectionTurn == 3 && (u32)(g_NextSectionType - 1) < 2) {
-                start = 1;
-            } else if (g_BeatIndex < g_ChartTotalBeats - 5 && g_NextSectionType == 0 && g_ChartCursor[0] >= 0) {
-                s16 next = g_ChartCursor[1];
-                u32 kind = (u32)(next << 16) >> 24;
-
-                if ((next >= 0 && kind == 1) || (next >= 0 && kind == 2)) {
-                    s16 cur = g_ChartCursor[0];
-                    int left = g_SectionBeatsLeft;
-
-                    if (cur >= 0) {
-                        if ((u16)(cur & 0xFF) + left == 5)
-                            start = 1;
-                    } else if (left == 5) {          /* 80013A3C: unreachable (cur >= 0 was tested above) */
-                        start = 1;
+        if (*g_StageObject != 11 && *g_StageObject != 5) {
+            if (g_SoloShotBeat != 0) {
+                if (g_PrevSectionTurn != g_SectionTurn && g_MatchFinished == 0 && IS_SOLO(g_SectionTurn)) {
+                    g_SoloShotBeat = 0;
+                    g_CamShotA = g_CamShotSavedA;
+                    g_CamShotB = g_CamShotSavedB;
+                }
+            } else if (g_BeatTick != 0 && g_AttackShotOwner == 0) {
+                if ((g_SectionBeatsLeft == 5 && g_SectionTurn == 3 && IS_SOLO(g_NextSectionType))
+                    || (g_BeatIndex < g_ChartTotalBeats - 5 && g_NextSectionType == 0 && g_ChartCursor[0] >= 0
+                        && (((next = g_ChartCursor[1]) >= 0 && (next >> 8 & 0xFF) == 1)
+                            || (next >= 0 && (next >> 8 & 0xFF) == 2))
+                        && SECTION_BEATS(g_ChartCursor[0]) + g_SectionBeatsLeft == 5)) {
+                    if (g_SoloShotStages[g_SoloShotVariant + *g_StageObject * 3] != 0) {
+                        g_SoloShotBeat = g_BeatIndex;
+                        if (Random() & 1)
+                            g_SoloShotSwap[1] = g_BeatIndex;
+                        g_CamShotSavedA = g_CamShotA;
+                        g_CamShotSavedB = g_CamShotB;
                     }
                 }
             }
-            if (start && g_SoloShotStages[g_SoloShotVariant + *g_StageObject * 3] != 0) {
-                g_SoloShotBeat = g_BeatIndex;
-                if (Random() & 1)
-                    g_SoloShotSwap[1] = g_BeatIndex;
-                copy_shot(&g_CamShotSavedA, &g_CamShotA);
-                copy_shot(&g_CamShotSavedB, &g_CamShotB);
-            }
         }
+        if (g_SoloShotSwap[1] != 0 && g_ChartIntroBeats < g_BeatIndex && g_PrevSectionTurn != g_SectionTurn
+            && IS_SOLO(g_SectionTurn))
+            g_SoloShotSwap[1] = 0;
+        if ((g_AttackShotOwner == 0 && g_ResultPosesStarted == 0 && g_FeverStarted == 0 && g_SectionTurn != 1
+             && g_SectionTurn != 2)
+            || (g_ResultPosesStarted == 0 && g_FeverStarted == 0 && g_SectionTurn == 0)) {
+            if (g_BeatShotsOn != 0 && g_BeatIndex < g_ChartTotalBeats - 9)
+                Camera_StartStageEventShot(&shot);
+        }
+        if (g_CameraEffectOn != 0)
+            Camera_UpdateStageEvent();
+        if ((g_PrevSectionTurn != g_SectionTurn
+             || (IS_SOLO(g_PrevSectionTurn) && (g_SectionTurn == 1 || g_SectionTurn == 2)
+                 && g_PrevSectionBeatsLeft < g_SectionBeatsLeft))
+            && g_MatchFinished == 0 && g_BeatIndex < g_ChartTotalBeats - 3)
+            Camera_StartSectionShot(&shot);
+        if (g_ResultPosesStarted != 0 && g_PrevResultPoses == 0)
+            Camera_StartResultShot(g_CameraShotTable, &shot);
+        if (g_FeverStarted != 0) {
+            if (g_FeverMode == 1)
+                Camera_FeverShots(g_CameraShotTable, &shot);
+            else if (*g_StageObject != 11)
+                Camera_FeverMode2Shots(g_CameraShotTable, &shot);
+        }
+        g_PrevResultPoses = g_ResultPosesStarted;
+        g_PrevFeverStarted = g_FeverStarted;
+        g_PrevSectionTurn = g_SectionTurn;
+        g_PrevSectionBeatsLeft = g_SectionBeatsLeft;
     }
-    if (g_SoloShotSwap[1] != 0 && g_ChartIntroBeats < g_BeatIndex && g_PrevSectionTurn != g_SectionTurn
-        && (u32)(g_SectionTurn - 1) < 2)
-        g_SoloShotSwap[1] = 0;
-
-    if (g_AttackShotOwner == 0) {
-        if (g_ResultPosesStarted != 0)
-            goto effects;
-        if (g_FeverStarted == 0 && g_SectionTurn != 1 && g_SectionTurn != 2)
-            goto beat_shots;
-    }
-    if (g_ResultPosesStarted != 0 || g_FeverStarted != 0 || g_SectionTurn != 0)
-        goto effects;
-beat_shots:
-    if (g_BeatShotsOn != 0 && g_BeatIndex < g_ChartTotalBeats - 9)
-        FUN_800180E4(shot);
-effects:
-    if (g_CameraEffectOn != 0)
-        FUN_800183E8();
-    if ((g_PrevSectionTurn != g_SectionTurn
-         || ((u32)(g_PrevSectionTurn - 1) < 2 && (u8)(g_PrevSectionTurn - 1) < 2
-             && g_PrevSectionBeatsLeft < (u32)(s32)g_SectionBeatsLeft))
-        && g_MatchFinished == 0 && g_BeatIndex < g_ChartTotalBeats - 3)
-        FUN_80016E0C(shot);
-    if (g_ResultPosesStarted != 0 && g_PrevResultPoses == 0)
-        Camera_StartResultShot(g_CameraShotTable, shot);
-    if (g_FeverStarted != 0) {
-        if (g_FeverMode == 1)
-            Camera_FeverShots(g_CameraShotTable, shot);
-        else if (*g_StageObject != 11)
-            FUN_80015BC0(g_CameraShotTable, shot);
-    }
-    {
-        u8 poses = g_ResultPosesStarted, fever = g_FeverStarted, turn = g_SectionTurn;
-        s16 left = g_SectionBeatsLeft;
-
-        g_PrevResultPoses = poses;
-        g_PrevFeverStarted = fever;
-        g_PrevSectionTurn = turn;
-        g_PrevSectionBeatsLeft = (u32)(s32)left;
-    }
-camera:
     g_CameraFocus = -1;
-    if (g_CameraMode == 1)
+    switch ((u32)g_CameraMode) {
+    case 1:
         Camera_PlayPath(0, 0, g_CameraDefaultPath);
-    else if (g_CameraMode == 0)
-        FUN_80014628();
-    else if (g_CameraMode == 2)
-        FUN_80014A6C(0, 0);
-    else if (g_CameraMode == 4)
-        FUN_80014F54(0, 0, 0);
-    FUN_800185AC();
+        break;
+    case 2:
+        Camera_Track(0, 0);
+        break;
+    case 4:
+        Camera_Blend(0, 0, 0);
+        break;
+    case 0:
+        Camera_HoldUpdate();
+        break;
+    }
+    ScreenFade_Update();
     if (g_CameraShake > 0)
         Camera_ApplyShake();
     if (g_GeomScreenH < 1)

@@ -125,7 +125,7 @@ Effect_UpdateCounterRing,500,500,125,125,yes
 Effect_UpdateHitA,2676,2676,669,669,yes
 Effect_UpdateHitB,2100,2100,525,525,yes
 Exe_8004BD18,120,108,8,30,no
-Exe_FrameUpdateA,2100,1888,51,525,no
+Exe_FrameUpdateA,2100,2100,525,525,yes
 Exe_FrameUpdateB,828,828,207,207,yes
 FUN_80018060,8,8,2,2,yes
 Fever_LoadStep,768,768,192,192,yes
