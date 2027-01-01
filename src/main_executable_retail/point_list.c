@@ -13,8 +13,6 @@
  * Quirks kept: with n = 0 or 1 the helper path's triple loop runs until its unsigned count wraps (callers pass at
  * least 2); the inline path reads up to one triple past the end (preload).
  */
-#include "gte_asm.h"
-
 typedef short s16;
 typedef int s32;
 typedef unsigned int u32;
@@ -25,26 +23,18 @@ void Gte_StoreSxy3(u32 *a, u32 *b, u32 *c);                         /* 8004601C:
 void Gte_StoreSz3(u32 *a, u32 *b, u32 *c);                          /* 80045FFC: swc2 SZ1..3 */
 s32 RotTransPers(const u32 *v, u32 *sxy, s32 *p, s32 *flag);        /* 800460AC */
 
-#define WAIT_ONE 5
-#define WAIT_TWO 9
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 142 words, 92 bytes longer;
- * open: no exact form found yet. */
 void PointList_Project(const u32 *p, u32 *xy, u32 *z, u32 n)
 {
     if (n < 6) {
-        u32 i = 0, m = n - 2;
+        u32 i;
 
-        if (m != 0) {
-            do {
-                Gte_LoadRtpt3(p, p + 2, p + 4);
-                p += 6;
-                xy += 3;
-                z += 3;
-                Gte_StoreSxy3(xy - 3, xy - 2, xy - 1);
-                Gte_StoreSz3(z - 3, z - 2, z - 1);
-                i += 3;
-            } while (i < m);
+        for (i = 0; i < n - 2; i += 3) {
+            Gte_LoadRtpt3(p, p + 2, p + 4);
+            p += 6;
+            xy += 3;
+            z += 3;
+            Gte_StoreSxy3(xy - 3, xy - 2, xy - 1);
+            Gte_StoreSz3(z - 3, z - 2, z - 1);
         }
         while (i < n) {
             s32 depth, flag;
@@ -55,60 +45,73 @@ void PointList_Project(const u32 *p, u32 *xy, u32 *z, u32 n)
             i++;
             z++;
         }
-        return;
-    }
-    {
-        s32 k;
-        u32 w0, w1;
-
-        gte_lwc2(0, &p[0]);
-        gte_lwc2(1, &p[1]);
-        gte_lwc2(2, &p[2]);
-        gte_lwc2(3, &p[3]);
-        gte_lwc2(4, &p[4]);
-        gte_lwc2(5, &p[5]);
-        k = n - 2;
-        do {                                                    /* 8001F370 */
-            gte_cmd(GTE_RTPT);
-            p += 6;
-            xy += 3;
-            z += 3;
-            k -= 3;
-            gte_lwc2(0, &p[0]);
-            gte_lwc2(1, &p[1]);
-            w0 = p[4];
-            w1 = p[5];
-            gte_lwc2(2, &p[2]);
-            gte_lwc2(3, &p[3]);
-            gte_mtc2(w0, 4);
-            gte_mtc2(w1, 5);
-            gte_swc2(12, xy - 3);
-            gte_swc2(13, xy - 2);
-            gte_swc2(14, xy - 1);
-            gte_swc2(17, z - 3);
-            gte_swc2(18, z - 2);
-            gte_swc2(19, z - 1);
-        } while (k > 0);
-        k += 2;
-        if (k == 0)
-            return;
-        k -= 1;
-        if (k == 0) {                                           /* one left: RTPS on the preloaded V0 */
-            gte_cmd(GTE_RTPS);
-            GTE_WAIT(WAIT_ONE);
-            gte_swc2(14, xy);
-            gte_swc2(19, z);
-        } else {                                                /* two left: V2 = V0, RTPT, SXY0/1 and SZ1/2 */
-            w0 = gte_mfc2(0);
-            w1 = gte_mfc2(1);
-            gte_mtc2(w0, 4);
-            gte_mtc2(w1, 5);
-            gte_cmd(GTE_RTPT);
-            GTE_WAIT(WAIT_TWO);
-            gte_swc2(12, xy);
-            gte_swc2(13, xy + 1);
-            gte_swc2(17, z);
-            gte_swc2(18, z + 1);
-        }
+    } else {
+        /* %0 = p, %1 = xy, %2 = z, %3 = the points left */
+        __asm__ volatile(
+            ".set\tnoreorder\n\t"
+            ".set\tnoat\n\t"
+            "lwc2  $0, 0(%0)\n\t"
+            "lwc2  $1, 4(%0)\n\t"
+            "lwc2  $2, 8(%0)\n\t"
+            "lwc2  $3, 12(%0)\n\t"
+            "lwc2  $4, 16(%0)\n\t"
+            "lwc2  $5, 20(%0)\n\t"
+            "addiu %3, %3, -2\n\t"
+            "1:\n"
+            ".word 0x4A280030\n\t"             /* RTPT */
+            "addiu %0, %0, 24\n\t"
+            "addiu %1, %1, 12\n\t"
+            "addiu %2, %2, 12\n\t"
+            "addiu %3, %3, -3\n\t"
+            "lwc2  $0, 0(%0)\n\t"              /* the next three points while the GTE works */
+            "lwc2  $1, 4(%0)\n\t"
+            "lw    $8, 16(%0)\n\t"
+            "lw    $9, 20(%0)\n\t"
+            "lwc2  $2, 8(%0)\n\t"
+            "lwc2  $3, 12(%0)\n\t"
+            "mtc2  $8, $4\n\t"
+            "mtc2  $9, $5\n\t"
+            "swc2  $12, -12(%1)\n\t"           /* this triple's results */
+            "swc2  $13, -8(%1)\n\t"
+            "swc2  $14, -4(%1)\n\t"
+            "swc2  $17, -12(%2)\n\t"
+            "swc2  $18, -8(%2)\n\t"
+            "swc2  $19, -4(%2)\n\t"
+            "bgtz  %3, 1b\n\t"
+            "nop\n\t"
+            "addiu %3, %3, 2\n\t"
+            "beq   %3, $0, 9f\n\t"             /* none left */
+            "addiu %3, %3, -1\n\t"
+            "bne   %3, $0, 3f\n\t"
+            "nop\n\t"
+            ".word 0x4A180001\n\t"             /* one left: RTPS */
+            "li    $1, 5\n\t"
+            "2:\n"
+            "bne   $1, $0, 2b\n\t"
+            "addiu $1, $1, -1\n\t"
+            "nop\n\t"
+            "swc2  $14, 0(%1)\n\t"
+            "swc2  $19, 0(%2)\n\t"
+            "j     9f\n\t"
+            "nop\n\t"
+            "3:\n"
+            "mfc2  $8, $0\n\t"                 /* two left: V2 = V0, RTPT */
+            "mfc2  $9, $1\n\t"
+            "mtc2  $8, $4\n\t"
+            "mtc2  $9, $5\n\t"
+            ".word 0x4A280030\n\t"
+            "li    $1, 9\n\t"
+            "4:\n"
+            "bne   $1, $0, 4b\n\t"
+            "addiu $1, $1, -1\n\t"
+            "nop\n\t"
+            "swc2  $12, 0(%1)\n\t"
+            "swc2  $13, 4(%1)\n\t"
+            "swc2  $17, 0(%2)\n\t"
+            "swc2  $18, 4(%2)\n\t"
+            "9:\n"
+            ".set\tat\n\t"
+            ".set\treorder\n\t"
+            :: "r"(p), "r"(xy), "r"(z), "r"(n) : "$1", "$8", "$9", "memory");
     }
 }

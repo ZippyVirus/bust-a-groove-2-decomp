@@ -40,6 +40,10 @@ typedef unsigned int   u32;
 typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
+typedef struct { u32 addr : 24, len : 8; } P_TAG;
+typedef struct { u32 tag, code; } DR_TPAGE;
+typedef struct { u32 tag, code[2]; } DR_PRIO;
+
 typedef struct Node {                   /* 0xB0 bytes, model_tree.c */
     u8 head[0x2C];
     MATRIX world;                       /* +0x2C */
@@ -84,11 +88,10 @@ void    SetDrawTPage(void *p, int dfe, int dtd, int tpage);                     
 #define SCRATCH_Z       ((s32 *)0x1F800000)
 #define SCRATCH_XY      ((u32 *)0x1F800200)
 
-static void link_prim(u32 *ot, void *p)
-{
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-}
+/* puts packet p in front of the bucket's list */
+#define LINK_PRIM(ot, p) \
+    ((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr; \
+    ((P_TAG *)(ot))->addr = (u32)(p)
 
 /* ------------------------------------------------------------------------ */
 /* 8002A2E4  FlatMesh_Draw                               Confirmed           */
@@ -107,14 +110,14 @@ u8 *FlatMesh_Draw(FlatMesh *mesh, u8 *p)
 /* root: the model's node tree; nodes: the posed node array whose world
  * matrices the shadow follows; map: one byte per node of the tree in walk
  * order, the index into nodes; m: the actor's draw matrix.                  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 149 words, 136 bytes shorter;
- * open: no exact form found yet. */
 void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
 {
     MATRIX shadow, work, both;
     SVECTOR *light = g_LightSource;
     u8 *packets;
-    u8 *p;
+    DR_PRIO *prio;
+    DR_TPAGE *tp;
+    u8 *prim;
 
     void Model_DrawReflection_Walk(Node *node)          /* 8002A374 */
     {
@@ -138,10 +141,8 @@ void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
         return;
     work.m[0][0] = 0x1000;
     work.m[0][1] = (-light->vx << 12) / light->vy;
-    work.m[0][2] = 0;
-    work.m[1][0] = 0;
-    work.m[1][1] = 0;
-    work.m[1][2] = 0;
+    *(s32 *)&work.m[0][2] = 0;          /* two elements at a time */
+    *(s32 *)&work.m[1][1] = 0;
     work.m[2][0] = 0;
     work.m[2][1] = (-light->vz << 12) / light->vy;
     work.m[2][2] = 0x1000;
@@ -150,23 +151,22 @@ void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
     CompMatrix(&shadow, m, &both);                 /* ... x actor */
     Copy32Bytes(&shadow, &both);
 
-    p = g_PrimNext;                                /* drawn last: mask bit off */
-    g_PrimNext = p + 0xC;
-    SetPriority(p, 0, 0);
-    link_prim(g_OrderingTable + SHADOW_BUCKET, p);
+    prio = (*(DR_PRIO **)&g_PrimNext)++;           /* drawn last: mask bit off */
+    SetPriority(prio, 0, 0);
+    LINK_PRIM(&g_OrderingTable[SHADOW_BUCKET], prio);
 
     map--;                                         /* the walker pre-increments */
     Model_DrawReflection_Walk(root);
 
-    p = g_PrimNext;                                /* drawn second: set and test the mask bit */
-    g_PrimNext = p + 0xC;
-    SetPriority(p, 1, 1);
-    link_prim(g_OrderingTable + SHADOW_BUCKET, p);
-
-    p = g_PrimNext;                                /* drawn first: subtractive blending */
-    g_PrimNext = p + 8;
-    SetDrawTPage(p, 1, 1, GetTPage(0, 2, 0, 0));
-    link_prim(g_OrderingTable + SHADOW_BUCKET, p);
+    prio = (*(DR_PRIO **)&g_PrimNext)++;           /* drawn second: set and test the mask bit */
+    SetPriority(prio, 1, 1);
+    prim = g_PrimNext;                             /* drawn first: subtractive blending */
+    tp = (DR_TPAGE *)prim;
+    LINK_PRIM(&g_OrderingTable[SHADOW_BUCKET], prio);
+    prim += 8;
+    g_PrimNext = prim;
+    SetDrawTPage(tp, 1, 1, GetTPage(0, 2, 0, 0));
+    LINK_PRIM(&g_OrderingTable[SHADOW_BUCKET], tp);
 }
 
 /* ------------------------------------------------------------------------ */
