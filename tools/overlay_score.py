@@ -1,6 +1,7 @@
 """Byte-match score of an overlay's C with the retail compiler (tools/main_exe_score.py, on an overlay).
 
-Writes decomp/<component>/byte_match.csv; a source CC1PSX does not compile is reported and left out of it.
+Writes decomp/<component>/byte_match.csv. When a source cannot be scored, the tables stay as they are and the run fails: a
+table without that source's functions would look complete.
 
     python tools/overlay_score.py character_select
     python tools/overlay_score.py title --sources options.c     (keeps the other sources' rows)
@@ -100,17 +101,32 @@ def stage_jobs(ledger):
     return jobs
 
 
-def main():
+def score_jobs(jobs, work):
+    """(byte_match.csv's rows, a line for each source that could not be scored)."""
+    rows, failed = [], []
+    for source, names, image, ovl_base in jobs:
+        s.main_exe_diff.executable = lambda: bytes(image[s.EXE_BASE & 0x1FFFFF:])
+        try:
+            rows += s.score(source, names, work, ovl_base)
+        except (SystemExit, subprocess.CalledProcessError) as ex:
+            failed.append(f'{source.name}: {str(ex)[:600]}')
+    return rows, failed
+
+
+def read_ledger(folder):
+    with (folder / 'retail_ledger.csv').open(encoding='utf-8', newline='') as f:
+        return {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('component', choices=sorted([*overlay_diff.COMPONENTS, 'character_overlays', 'stage_overlays']))
     ap.add_argument('--sources', nargs='+', help='score only these files and keep the other rows')
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     component = args.component
     s.EXE_BASE = overlay_diff.m.GF_BASE
     folder = s.ROOT / 'decomp' / component
-    with (folder / 'retail_ledger.csv').open(encoding='utf-8', newline='') as f:
-        ledger = {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
-    rows, failed, whole = [], [], []
+    ledger, whole = read_ledger(folder), []
     if component == 'character_overlays':
         jobs, whole = copy_jobs(ledger)
     elif component == 'stage_overlays':
@@ -118,20 +134,16 @@ def main():
     else:
         jobs = component_jobs(component, args.sources, ledger)
     with tempfile.TemporaryDirectory(prefix='overlay_score_') as work:
-        for source, names, image, ovl_base in jobs:
-            s.main_exe_diff.executable = lambda: bytes(image[s.EXE_BASE & 0x1FFFFF:])
-            try:
-                rows += s.score(source, names, Path(work), ovl_base)
-            except (SystemExit, subprocess.CalledProcessError) as ex:
-                failed.append(f'{source.name}: {str(ex)[:600]}')
-        if whole:
+        rows, failed = score_jobs(jobs, Path(work))
+        if whole and not failed:
             sides, scored = side_rows(whole, Path(work))
             write_sides(folder / 'side_ledger.csv', sides)
             rows = sorted(rows + scored, key=lambda r: r['name'])
             print(f'whole characters: {sum(r["state"] == "exact" for r in sides)} of {len(sides)} routines exact, '
                   'P1 and P2 counted apart (side_ledger.csv)')
-    kept = match_report.merge_csv(folder / 'byte_match.csv', rows) if args.sources else rows
-    (folder / 'byte_match.csv').write_bytes(match_report.format_csv(kept).encode('utf-8'))
+    if not failed:
+        kept = match_report.merge_csv(folder / 'byte_match.csv', rows) if args.sources else rows
+        (folder / 'byte_match.csv').write_bytes(match_report.format_csv(kept).encode('utf-8'))
     exact = sum(r['exact'] for r in rows)
     print(f'{exact} of {len(rows)} scored functions are byte-exact; {len(ledger) - len(rows)} not scored')
     for line in failed:
@@ -139,6 +151,8 @@ def main():
     not_scored = sorted(set(ledger) - {r['name'] for r in rows})
     if not_scored:
         print('not scored functions:', ', '.join(not_scored))
+    if failed:
+        raise SystemExit(f'{component}: no table written, {len(failed)} files failed')
 
 
 if __name__ == '__main__':

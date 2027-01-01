@@ -42,23 +42,23 @@ extern u8  g_PlayerCommandMode[2];  /* 8005FBBC */
 extern u32 g_TotalScore;        /* 8005FBA4 */
 extern s8  g_ActiveSide;        /* 8005FBB8 the side that played */
 
-/* ---- resident routines ---- */
-s32  Archive_LoadEntry(s32 entry, void *to);
-s32  Archive_Valid(void *archive);
-s32  Archive_GetChild(void *archive, s32 index, void **child);
-s32  Sound_OpenBank(void *bank, s32 mode);
-void Sound_CloseBank(s32 bank);
-void Tim_UploadTable(void *table, void *archive, s32 child);
-void Frame_Begin(void);
-void Frame_End(void);
-void Sound_Reset(void);
-void Sfx_StopAll(void);
-void Sound_SetReverbDepth(s32 l, s32 r);
-void Sound_SetMix(s32 mode, s32 l, s32 r);
-void Display_Reset(void);
-void Display_SetSize(s32 w, s32 h);
-s32  Sfx_Play(s32 id, s32 l, s32 r, s32 pitch);
-s32  strlen(const u8 *text);
+/* ---- resident routines: the address, and the name in the main program's C where that is another one ---- */
+s32  Archive_LoadEntry(s32 entry, void *to);                     /* 8001F6C0 */
+s32  Archive_Valid(void *archive);                               /* 8001F86C IsDfsMagic */
+s32  Archive_GetChild(void *archive, s32 index, void **child);   /* 8001F8CC */
+s32  Sound_OpenBank(void *bank, s32 mode);                       /* 8002CDF4 Sound_OpenBankGroup */
+void Sound_CloseBank(s32 bank);                                  /* 8002CE88 Sound_CloseBanksFrom */
+void Tim_UploadTable(void *table, void *archive, s32 child);     /* 800302CC TimTable_DecompressUpload */
+void Frame_Begin(void);                                          /* 8002CFCC Sound_UpdateVoiceSlots */
+void Frame_End(void);                                            /* 8002C7F0 Frame_Begin */
+void Sound_Reset(void);                                          /* 8002C9CC Frame_EndCleanup */
+void Sfx_StopAll(void);                                          /* 8002CF88 */
+void Sound_SetReverbDepth(s32 l, s32 r);                         /* 8002D574 Sound_SetMixLevel */
+void Sound_SetMix(s32 mode, s32 l, s32 r);                       /* 8002D494 Sound_SetReverb */
+void Display_Reset(void);                                        /* 8002CA20 Frame_ResetGraphics */
+void Display_SetSize(s32 w, s32 h);                              /* 8001ED78 */
+s32  Sfx_Play(s32 id, s32 l, s32 r, s32 pitch);                  /* 8002D230 */
+s32  strlen(const u8 *text);                                     /* 8004B59C */
 
 /* ---- GPU packets (PsyQ LIBGPU.H) ---- */
 typedef struct DR_TPAGE { u32 tag; u32 code[1]; } DR_TPAGE;
@@ -74,9 +74,9 @@ typedef struct { unsigned addr : 24; unsigned len : 8; } PrimTag;
 #define ADD_PRIM(ot, prim)                                             \
     (((PrimTag *)(prim))->addr = (u32)((PrimTag *)(ot))->addr,         \
      ((PrimTag *)(ot))->addr = (u32)(prim))
-void SetSprt(SPRT *p);
-void SetSemiTrans(void *p, s32 on);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetSprt(SPRT *p);                                           /* 8004AECC */
+void SetSemiTrans(void *p, s32 on);                              /* 8004AD9C */
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);     /* 8004AF6C */
 
 /* ---- textures ---- */
 typedef struct TimSprite {      /* 48 bytes; Tim_UploadTable fills it from the TIM */
@@ -120,20 +120,21 @@ extern s16 g_EntryBlink;         /* 80191A8E */
 extern u8  g_EntryDone;          /* 80191A90: 1 = the row fades in, 2 = finished */
 extern s16 g_EntryFade;          /* 80191A92 */
 extern s32 g_EntryRepeat[2];     /* 80191A98: frames Right / Left has been held */
-extern u8  g_DigitU, g_DigitV;   /* 80191AA0, 80191AA1: last digit's texture place; written only */
+extern u8  g_DigitU;            /* 80191AA0 the last digit's place in the texture; written only */
+extern u8  g_DigitV;            /* 80191AA1 */
 
-void Ranking_SlideIn(s8 sound);
-void Ranking_SlideStep(s16 from, s16 to, s8 sound);
-void Ranking_DrawHeading(s16 x, s16 y, s16 back_x, s16 back_y);
-void Ranking_SlideBounce(s8 sound);
-void Ranking_DrawTable(s32 selected, s8 cursor, s8 working);
-void NameEntry_Step(void);
-s32  NameEntry_InsertRecord(void);
-void NameEntry_PickLetter(void);
-void NameEntry_PickEnd(u8 *cursor);
+void Ranking_SlideIn(s8 sound);                                  /* 80090528 */
+void Ranking_SlideStep(s16 from, s16 to, s8 sound);              /* 80090570 */
+void Ranking_DrawHeading(s16 x, s16 y, s16 back_x, s16 back_y);  /* 800907D8 */
+void Ranking_SlideBounce(s8 sound);                              /* 80090BE4 */
+void Ranking_DrawTable(s32 selected, s8 cursor, s8 working);     /* 80090C40 */
+void NameEntry_Step(void);                                       /* 8009150C */
+s32  NameEntry_InsertRecord(void);                               /* 80091610 */
+void NameEntry_PickLetter(void);                                 /* 80091750 */
+void NameEntry_PickEnd(u8 *cursor);                              /* 80091C78 */
 u8   NameEntry_LetterAt(u8 index);
 u8   NameEntry_IndexOf(u8 letter);
-s32  Ranking_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 unused2, const u8 *text);
-void Ranking_DrawNumber(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 unused2, s32 value);
+s32  Ranking_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 unused2, const u8 *text); /* 80091F60 */
+void Ranking_DrawNumber(u8 r, u8 g, u8 b, s16 x, s16 y, s32 unused, s32 blend, s32 unused2, s32 value); /* 800921EC */
 
 #endif

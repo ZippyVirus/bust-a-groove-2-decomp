@@ -112,7 +112,7 @@ the volume sliders) and `options_menu.c` (set-up, frame routine, main list, memo
 ## Evidence
 
 ```sh
-python tools/overlay_score.py title --sources title_screen.c options.c options_draw.c options_menu.c logos.c opening.c movie_player.c
+python tools/overlay_score.py title       # all eight files; no table is written when one of them cannot be scored
 python tools/overlay_diff.py title --states 2000        # tools/title_units/
 ```
 
