@@ -93,6 +93,35 @@ typedef struct {                /* 0x30 bytes */
     s16 heard;                  /* +0x2E its sound has been played */
 } CometSpark;
 
+/* one of the six visitors that come out of the gate */
+typedef struct {                /* 0x38 bytes */
+    s16 kind;                   /* +0x00 0, 3 or 6: its first picture */
+    s16 palette;                /* +0x02 */
+    s16 leftward;               /* +0x04 never read */
+    s16 unused06;
+    SVECTOR pos;                /* +0x08 */
+    SVECTOR vel;                /* +0x10 */
+    SVECTOR unused18;
+    VECTOR scale;               /* +0x20 its shadow's */
+    s16 frame;                  /* +0x30 0..2 */
+    s16 timer;                  /* +0x32 */
+    s8 hops;                    /* +0x34 every 64th hop is a high one */
+    s8 tick;                    /* +0x35 */
+    s8 landed;                  /* +0x36 */
+    s8 state;                   /* +0x37 0 waits, 1 flies out, 2 hops about */
+} CometVisitor;
+
+typedef struct {                /* PsyQ, 0x18 bytes */
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+} POLY_F4;
+typedef struct { u32 tag, code[1]; } DR_TPAGE;      /* PsyQ */
+
+void SetPolyF4(void *p);                                          /* 8004AE4C */
+s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);                      /* 8004ACFC */
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);      /* 8004AF6C */
+
 extern CometFigure g_CometParade[11];       /* 801E5094 */
 extern CometPuff g_CometPuffs[2][25];       /* 801E4634 */
 extern CometDebris g_CometDebris[10];       /* 801E4F04 */
@@ -100,6 +129,10 @@ extern CometSpark g_CometSparks0[4][8];     /* 801E5144 */
 extern CometSpark g_CometSparks1[4][8];     /* 801E5744 */
 extern CometSpark g_CometSparks2[4][8];     /* 801E5D44 */
 extern CometSpark g_CometShells[3];         /* 801E6344; CometStage_Setup also fills a fourth, over g_CometVisitors */
+extern CometVisitor g_CometVisitors[6];     /* 801E63D4 */
+extern VECTOR g_CometGateScale;             /* 801E6BD4 */
+extern ShortyRect g_CometVisitorRects[9];   /* 801E3DCC */
+extern s8 g_CometVisitorSide;               /* 801E3E8C */
 extern VECTOR g_CometSway;                  /* 801E6BF4 two angles: the shear and the height of objects 3 and 4 */
 
 extern s8 g_StageFeverCueKind;              /* 8005FC03 */
@@ -147,6 +180,11 @@ void CometGate_Step(void);                                        /* 801DDD10 */
 void CometFirework_Init(CometSpark *s, CometSpark *shell, s8 row, s8 k);  /* 801DE100 */
 void CometFirework_Step(void);                                    /* 801DE29C */
 void CometVisitors_Init(void);                                    /* 801DEB5C */
+void CometVisitors_Step(void);                                    /* 801DED94 */
+void CometVisitors_Draw(s16 i);                                   /* 801DF084 */
+void CometVisitors_DrawShadow(s32 i);                             /* 801DF2EC */
+void CometBillboard_TurnedCam(u8 r, u8 g, u8 b, SVECTOR *pos, /* 801E28A0 */
+     u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, u16 angle, s32 semi, u32 *ot);
 void CometTex_ResetScroll(void);                                  /* 801DF720 */
 void CometLamps_Init(void);                                       /* 801DF9FC */
 void CometLamps_Draw(void);                                       /* 801DFBC8 */
