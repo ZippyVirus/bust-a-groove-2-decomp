@@ -1,6 +1,7 @@
 name,retail_size,built_size,matching_words,total_words,exact
 Actor_BindData,1280,1172,14,320,no
 Actor_ClampRootTravel,224,224,56,56,yes
+Actor_ClearEffect,8,8,2,2,yes
 Actor_DrawShadow,552,544,55,138,no
 Actor_GetAnimStatus,48,48,12,12,yes
 Actor_GetCameraTarget,132,132,33,33,yes
@@ -12,6 +13,7 @@ Actor_RequestClip,796,5720,1,1430,no
 Actor_SendClipEvent,80,80,20,20,yes
 Actor_SendEvent,180,180,45,45,yes
 Actor_StartEffect,196,196,49,49,yes
+Actor_UpdateEffect,372,372,93,93,yes
 Anim_FitStep,332,332,83,83,yes
 Archive_GetChild,36,36,9,9,yes
 Archive_LoadEntry,96,96,24,24,yes
@@ -76,10 +78,14 @@ Clip_RootOffset,272,272,68,68,yes
 Clip_SeekFrame,532,528,3,133,no
 CompMatrix,352,252,0,88,no
 Copy32Bytes,72,68,0,18,no
+CounterRing_Close,544,544,136,136,yes
+CounterRing_Grow,828,828,207,207,yes
 Dialog_DrawFrame,1788,1788,447,447,yes
 Dialog_DrawYesNo,716,716,139,179,no
 Dialog_OpenYesNo,96,96,24,24,yes
 Dialog_UpdateYesNo,620,620,155,155,yes
+Display_Init,256,256,64,64,yes
+Display_SetSize,52,52,13,13,yes
 Effect_DancerPoint,192,192,36,48,no
 Effect_DrawBurstFan,992,780,48,248,no
 Effect_DrawBurstRing,2980,1216,1,745,no
@@ -87,6 +93,7 @@ Effect_DrawRingSprite,296,296,74,74,yes
 Effect_RingPhaseConstant,148,148,37,37,yes
 Effect_RingPhaseScaled,212,212,53,53,yes
 Effect_StartBurst,1696,896,5,424,no
+Effect_StartCounterRing,504,504,126,126,yes
 Effect_StartHitA,620,624,83,156,no
 Effect_StartHitB,236,236,59,59,yes
 Effect_UpdateBurst10,116,116,29,29,yes
@@ -99,6 +106,7 @@ Effect_UpdateBurst16,284,284,71,71,yes
 Effect_UpdateBurst17,284,284,71,71,yes
 Effect_UpdateBurst18,268,268,67,67,yes
 Effect_UpdateBurst19,284,284,71,71,yes
+Effect_UpdateCounterRing,500,500,125,125,yes
 Effect_UpdateHitA,2676,2460,23,669,no
 Effect_UpdateHitB,2100,1980,18,525,no
 Exe_8004BD18,120,108,8,30,no
@@ -115,7 +123,10 @@ Font_TextWidth,228,228,57,57,yes
 Frame_Begin,476,476,119,119,yes
 Frame_EndCleanup,84,84,21,21,yes
 Frame_ResetGraphics,124,124,31,31,yes
+Game_DrawSyncCallback,36,36,9,9,yes
 Game_Main,936,936,234,234,yes
+Game_ResetToBoot,292,292,73,73,yes
+Game_VSyncCallback,72,72,18,18,yes
 Gte_Dot,84,88,5,22,no
 IsBpeMagic,24,24,6,6,yes
 Match_LoadSharedArchive,60,60,15,15,yes
@@ -226,6 +237,7 @@ ScreenFade_Draw,304,304,76,76,yes
 ScreenFade_Reset,36,36,9,9,yes
 ScreenFade_Update,212,212,53,53,yes
 ScreenFlash_Start,40,40,10,10,yes
+Segment_HitPlane,584,584,146,146,yes
 Sfx_Play,172,172,43,43,yes
 Sfx_PlayInSlot,480,480,120,120,yes
 Sfx_SetSlotVolume,212,212,53,53,yes
@@ -243,6 +255,7 @@ Sound_SetMixLevel,160,160,40,40,yes
 Sound_SetReverb,132,132,33,33,yes
 Sound_SetReverbDepth,92,92,23,23,yes
 Sound_UpdateVoiceSlots,132,132,33,33,yes
+Sparks_Draw,808,808,202,202,yes
 Sprite3D_DrawFT4,640,640,160,160,yes
 Sprite3D_DrawFT4Base,668,668,167,167,yes
 Sprite3D_DrawFT4Cam,668,668,167,167,yes
@@ -266,9 +279,11 @@ Timer_Get32,48,48,12,12,yes
 Timer_Init,108,108,27,27,yes
 Timer_OnOverflow,28,28,7,7,yes
 Timer_Reset,40,40,10,10,yes
+Triangle_ContainsPoint,488,488,122,122,yes
 VSync,376,376,13,94,no
 VSync_Wait,152,152,12,38,no
 Vec_ScaleToShort,108,160,0,40,no
+Vram_ClearAll,76,76,19,19,yes
 Xa_ApplyCdMixVolume,88,88,22,22,yes
 Xa_ApplyTrackVolume,104,104,26,26,yes
 Xa_Init,172,172,43,43,yes
