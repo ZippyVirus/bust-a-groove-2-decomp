@@ -1945,6 +1945,60 @@
       "name": "LoadAverage12",
       "confidence": "Likely",
       "evidence": "2027-01-01: PsyQ LoadAverage12: weighted sum of two vectors, weights in 1/4096. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
+    },
+    {
+      "address": "80025844",
+      "name": "MemCard_LoadScreen",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_LoadScreen. The LOAD page of the Options screen: one call per frame, a state machine over the card (name Likely). Byte-exact."
+    },
+    {
+      "address": "80026038",
+      "name": "MemCard_SaveScreen",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_SaveScreen. The SAVE page of the Options screen, with the questions to format and to overwrite (name Likely). Byte-exact."
+    },
+    {
+      "address": "80022CD4",
+      "name": "Vector_Blend2",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Vector_Blend2. (a, b, p, q, out): out = (a * p + b * q) >> 12 for three shorts, GTE GPF + GPL. Byte-exact."
+    },
+    {
+      "address": "80022D48",
+      "name": "Light_Update",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Light_Update. Per frame: fades ambient colour, colour matrix and angles of the three light sets towards their targets and writes them to the stage and the dancers. The weight of the angles is taken from the clock of the matrix. Byte-exact."
+    },
+    {
+      "address": "80023504",
+      "name": "Light_SetStageLights",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Light_SetStageLights. (colour[3], matrix[3], angles[3]): sets all light values at once, stops every fade and calls Light_Update. Byte-exact."
+    },
+    {
+      "address": "8001B9C0",
+      "name": "Effect_BurstSpawnB",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Effect_BurstSpawnB. (actor, n = 4 or 8): starts the sparks of effects 12 to 14 that fall towards the dancer (name Likely). NONMATCHING 76/212."
+    },
+    {
+      "address": "8001BD10",
+      "name": "Effect_BurstPartsB",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Effect_BurstPartsB. (actor, n): one frame of those sparks, phase 0x400 to 0x800 (name Likely). Byte-exact."
+    },
+    {
+      "address": "8001BF8C",
+      "name": "Effect_BurstSpawnA",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Effect_BurstSpawnA. (actor, n = 5 or 8): starts the sparks of effects 11, 13 and 14 that light up in place (name Likely). Byte-exact."
+    },
+    {
+      "address": "8001C2A8",
+      "name": "Effect_BurstPartsA",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Effect_BurstPartsA. (actor, n): one frame of those sparks, phase 0 to 0x800 (name Likely). Byte-exact."
     }
   ],
   "globals": [
@@ -3852,6 +3906,90 @@
       "type": "u8",
       "confidence": "Likely",
       "evidence": "2027-01-01: In the overlay of stage kind 6: reflections on. Read by Actor_PoseAndDraw."
+    },
+    {
+      "address": "80060710",
+      "name": "g_LightTargetParam",
+      "type": "LightParam[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Three angles for each light set, target of the fade. Read and written by Light_Update."
+    },
+    {
+      "address": "80060758",
+      "name": "g_LightTargetMatrix",
+      "type": "MATRIX[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Colour matrix, target. Read and written by Light_Update."
+    },
+    {
+      "address": "800607B8",
+      "name": "g_LightTimeA",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Length of the angle fade in frames, 0 = none. Read and written by Light_Update."
+    },
+    {
+      "address": "800607C8",
+      "name": "g_LightTimeB",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Length of the matrix fade; also the divisor of the angles. Read and written by Light_Update."
+    },
+    {
+      "address": "800607D8",
+      "name": "g_LightTargetColour",
+      "type": "CVECTOR[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Ambient colour, target. Read and written by Light_Update."
+    },
+    {
+      "address": "800607E8",
+      "name": "g_LightTimeC",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Length of the colour fade. Read and written by Light_Update."
+    },
+    {
+      "address": "800607F8",
+      "name": "g_LightParam",
+      "type": "LightParam[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Angles now. Read and written by Light_Update."
+    },
+    {
+      "address": "80060840",
+      "name": "g_LightMatrix",
+      "type": "MATRIX[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Colour matrix now. Read and written by Light_Update."
+    },
+    {
+      "address": "800608A0",
+      "name": "g_LightElapsedA",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Frames since the angle fade began. Read and written by Light_Update."
+    },
+    {
+      "address": "800608B0",
+      "name": "g_LightElapsedB",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Frames since the matrix fade began. Read and written by Light_Update."
+    },
+    {
+      "address": "800608C0",
+      "name": "g_LightColour",
+      "type": "CVECTOR[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Ambient colour now. Read and written by Light_Update."
+    },
+    {
+      "address": "800608D0",
+      "name": "g_LightElapsedC",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Frames since the colour fade began. Read and written by Light_Update."
     }
   ]
 }

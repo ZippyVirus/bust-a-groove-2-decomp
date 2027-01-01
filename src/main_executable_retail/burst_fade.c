@@ -25,8 +25,8 @@ typedef int            s32;
 extern s32 g_FrameStep;                 /* 8006EE8C  frames elapsed since the last update */
 extern s16 g_SinTable[];                /* 8004F800  4096 = 1.0, 4096 entries a turn */
 
-void Effect_BurstPartsA(u8 *actor, s32 n);      /* 8001C2A8 (not reconstructed) */
-void Effect_BurstPartsB(u8 *actor, s32 n);      /* 8001BD10 (not reconstructed) */
+void Effect_BurstPartsA(u8 *actor, s32 n);      /* 8001C2A8 burst_particles.c */
+void Effect_BurstPartsB(u8 *actor, s32 n);      /* 8001BD10 burst_particles.c */
 
 #define FX(actor)       ((actor) + 0x15A0)
 #define PHASE(fx)       (*(s16 *)((fx) + 0x1C))
@@ -92,7 +92,7 @@ void Effect_UpdateBurst12(u8 *actor)
 /* A four-stage sequence (stage = s16 fx +0x140): stage 0 runs parts B until
  * their state byte (+0x13C) reads 2, stage 1 runs parts C once, stage 2 runs
  * parts A until +0xDC equals the stage (2), stage 3 ends the effect.        */
-void Effect_BurstPartsC(u8 *actor, s32 n);      /* 8001BF8C (not reconstructed) */
+void Effect_BurstSpawnA(u8 *actor, s32 n);      /* 8001BF8C burst_particles.c */
 
 void Effect_UpdateBurst13(u8 *actor)
 {
@@ -112,7 +112,7 @@ void Effect_UpdateBurst13(u8 *actor)
             (*(s16 *)(fx + 0x140))++;
         break;
     case 1:
-        Effect_BurstPartsC(actor, 5);
+        Effect_BurstSpawnA(actor, 5);
         (*(s16 *)(fx + 0x140))++;
         break;
     case 2:
@@ -199,7 +199,7 @@ void Effect_UpdateBurst14(u8 *actor)
         break;
     }
     case 3:
-        Effect_BurstPartsC(actor, 8);
+        Effect_BurstSpawnA(actor, 8);
         STAGE(fx)++;
         break;
     case 4:

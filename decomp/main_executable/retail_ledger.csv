@@ -93,6 +93,10 @@ function,80019E0C,Effect_UpdateHitB,2100,C,synthetic
 function,8001A640,Effect_StartHitA,620,C,synthetic
 function,8001A8AC,Effect_UpdateHitA,2676,C,synthetic
 function,8001B320,Effect_StartBurst,1696,C,synthetic
+function,8001B9C0,Effect_BurstSpawnB,848,C,synthetic
+function,8001BD10,Effect_BurstPartsB,636,C,synthetic
+function,8001BF8C,Effect_BurstSpawnA,796,C,synthetic
+function,8001C2A8,Effect_BurstPartsA,588,C,synthetic
 function,8001C4F4,Effect_UpdateBurst10,116,C,synthetic
 function,8001C568,Effect_UpdateBurst11,200,C,synthetic
 function,8001C630,Effect_UpdateBurst12,188,C,synthetic
@@ -150,6 +154,9 @@ function,80022940,Pad_Read,188,C,synthetic
 function,800229FC,Pad_RecordSample,184,C,synthetic
 function,80022AB4,Pad_SendActuator,304,C,synthetic
 function,80022BE4,Pad_SetVibration,240,C,synthetic
+function,80022CD4,Vector_Blend2,116,C,synthetic
+function,80022D48,Light_Update,1980,C,synthetic
+function,80023504,Light_SetStageLights,296,C,synthetic
 function,8002362C,MemCard_WaitEvent,156,C,synthetic
 function,800236C8,MemCard_ClearEvents,88,C,synthetic
 function,80023720,MemCard_WaitHwEvent,156,C,synthetic

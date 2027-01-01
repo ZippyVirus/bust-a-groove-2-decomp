@@ -64,7 +64,7 @@ STUBS = {
     0x8004B5DC: 'rand',
     0x800482F4: 'MoveImage',
     0x80022D48: 'Light_Update',
-    0x80023504: 'Light_SetNow',
+    0x80023504: 'Light_SetStageLights',
     0x801DE970: 'Studio_AudiencePose1',
     0x801DEB24: 'Studio_AudiencePose2',
     0x801DEBE8: 'Studio_AudiencePose3',
@@ -76,7 +76,7 @@ STUBS = {
 }
 
 H.STUB_ARGS.update({
-    'Light_SetNow': ('v', 'v', 'v'),
+    'Light_SetStageLights': ('v', 'v', 'v'),
     'Studio_AudiencePose1': (),
     'Studio_AudiencePose2': (),
     'Studio_AudiencePose3': (),

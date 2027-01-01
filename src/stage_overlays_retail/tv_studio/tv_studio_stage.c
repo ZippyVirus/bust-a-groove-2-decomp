@@ -108,7 +108,7 @@ extern s32 g_CreditsHold;               /* 801E951C */
 extern int rand(void);                                                  /* 8004B5DC */
 extern int MoveImage(RECT *rect, int x, int y);                         /* 800482F4 */
 extern void Light_Update(void);                                         /* 80022D48 */
-extern void Light_SetNow(CVECTOR *colour, MATRIX *matrix, LightParam *param);   /* 80023504 */
+extern void Light_SetStageLights(CVECTOR *colour, MATRIX *matrix, LightParam *param);   /* 80023504 */
 extern void Studio_AudiencePose1(void);                                 /* 801DE970 */
 extern void Studio_AudiencePose2(void);                                 /* 801DEB24 */
 extern void Studio_AudiencePose3(void);                                 /* 801DEBE8 */
@@ -257,7 +257,7 @@ s32 Studio_Init(s32 record)                                             /* 801DD
     StudioState *st = &g_Studio;
     s32 i;
 
-    Light_SetNow(g_StudioLightStart.colour, g_StudioLightStart.matrix, g_StudioLightStart.param);
+    Light_SetStageLights(g_StudioLightStart.colour, g_StudioLightStart.matrix, g_StudioLightStart.param);
     for (i = 0; i < g_StageObject->nodeCount; i++) g_StageObject->nodeFlags[i] = 0x10;
     g_StageObject->nodeFlags[42] = 0x80;
     g_StageObject->nodeFlags[0] = 0x30;

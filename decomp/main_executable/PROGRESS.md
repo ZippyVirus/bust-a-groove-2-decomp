@@ -208,3 +208,19 @@ while `v1` and `a3` are free, `at` is used as an ordinary register, or the retur
 - **Nested again:** `Model_ScreenMatrices` in `Actor_RequestClip`, `Model_RefreshMatrices` in `Actor_PoseAndDraw`. Both save `v0` on entry.
 - **Ghidra's function ends can be wrong.** `Actor_RequestClip` is 5,496 bytes, not 796, and `Actor_PoseAndDraw` 2,364, not 516. The "gaps" behind
   them were their own code.
+
+## Seventh set of patterns (memory card pages, model package, lights, sparks)
+
+- **Unused code can decide the stack.** Seven spilled values of `Light_Update` had the right registers and the wrong stack slots. Adding empty `asm` statements showed that
+  the compiler saw a few instructions too few: the 12-bit angle is an inline function, `Angle12(x)`, not an expression. An inline function leaves instructions
+  behind that are deleted later but still count. Try this whenever only stack slots differ.
+- **Copy a struct of structs member by member.** `a.angle[0] = b.angle[0];` three times, not the 24 bytes at once.
+- **`(u32)(x * t) >> 12`** into an `s16`: the shift is `srl`, although the value has a sign; only the low 16 bits are kept.
+- **`sin * 128 >> 12`, not `sin >> 5`.** The compiler keeps both shifts, so the source had a scale (128, 96, 64) and a 4.12 value.
+- **`for (i = 0; i < n; i++, p++)`:** the second pointer belongs in the loop's head when its addition comes after the counter's.
+- **`r = (0x4000 - rand()) >> 7`** into an `s16` becomes `<< 9 >> 16`.
+- **An array with one element:** the message table is read as `g_MsgTexts[0][id]`, and its declaration needs the `[1]`.
+- **`if (a == 0) { if (b == 0) x = 1; else x = 7; } else x = 1;`** gives retail's shared tail.
+- **A variable of its own for a second count.** Reusing `count` for another list cost 155 of 210 words in `Actor_LoadCompanion`.
+- **Independent stores have an order.** Where only the order of stores differs, try the permutations by machine; each has one source order that fits.
+- **Not solved:** `Actor_LoadModelPackage` (511/616: three registers rotated) and `Effect_BurstSpawnB` (76/212: one loop pointer that retail does not share).

@@ -92,6 +92,10 @@ Dialog_OpenYesNo,96,96,24,24,yes
 Dialog_UpdateYesNo,620,620,155,155,yes
 Display_Init,256,256,64,64,yes
 Display_SetSize,52,52,13,13,yes
+Effect_BurstPartsA,588,588,147,147,yes
+Effect_BurstPartsB,636,636,159,159,yes
+Effect_BurstSpawnA,796,796,199,199,yes
+Effect_BurstSpawnB,848,836,76,212,no
 Effect_DancerPoint,192,192,36,48,no
 Effect_DrawBurstFan,992,780,48,248,no
 Effect_DrawBurstRing,2980,1216,1,745,no
@@ -135,6 +139,8 @@ Game_ResetToBoot,292,292,73,73,yes
 Game_VSyncCallback,72,72,18,18,yes
 Gte_Dot,84,88,5,22,no
 IsBpeMagic,24,24,6,6,yes
+Light_SetStageLights,296,296,74,74,yes
+Light_Update,1980,1980,495,495,yes
 Match_LoadSharedArchive,60,60,15,15,yes
 Match_ReplayReset,1036,1036,259,259,yes
 Matrix_ScaleByVector,180,100,0,45,no
@@ -310,6 +316,7 @@ Triangle_ContainsPoint,488,488,122,122,yes
 VSync,376,376,13,94,no
 VSync_Wait,152,152,12,38,no
 Vec_ScaleToShort,108,160,0,40,no
+Vector_Blend2,116,116,29,29,yes
 Vram_ClearAll,76,76,19,19,yes
 Xa_ApplyCdMixVolume,88,88,22,22,yes
 Xa_ApplyTrackVolume,104,104,26,26,yes

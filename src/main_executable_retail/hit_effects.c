@@ -80,8 +80,8 @@ void SetPolyG4(void *p);                                                 /* 8004
 void SetSemiTrans(void *p, int abe);                                     /* 8004AD9C */
 int GetTPage(int tp, int abr, int x, int y);                             /* 8004ACFC */
 void SetDrawTPage(void *p, int dfe, int dtd, int tpage);                 /* 8004AF6C */
-void Effect_BurstSpawnA(u8 *actor, int n);  /* 8001BF8C id 11's extra setup (body not decompiled) */
-void Effect_BurstSpawnB(u8 *actor, int n);  /* 8001B9C0 ids 12..14's extra setup (body not decompiled) */
+void Effect_BurstSpawnA(u8 *actor, int n);  /* 8001BF8C id 11's sparks, burst_particles.c */
+void Effect_BurstSpawnB(u8 *actor, int n);  /* 8001B9C0 ids 12..14's sparks, burst_particles.c */
 
 /* The stage kind the attack and effect code tests for kind 11 (BAG2 Robo-Z Gold's stage, a 1/14-size rider). */
 #define ATTACK_KIND(st) B(st, 0)

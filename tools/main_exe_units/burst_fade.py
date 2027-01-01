@@ -1,7 +1,7 @@
 """main_exe_diff units: burst effect fade updates (src/main_executable_retail/burst_fade.c).
 
 Retail reconstruction of Effect_UpdateBurst10 8001C4F4, Effect_UpdateBurst11 8001C568, Effect_UpdateBurst12 8001C630.
-The part spawners 8001C2A8 / 8001BD10 are stubs recording (actor, n); the sine table is the executable's data.
+The spark routines 8001C2A8 / 8001BD10 / 8001BF8C (burst_particles.py) are stubs recording (actor, n); the sine table is the executable's data.
 """
 from pathlib import Path
 
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src/main_executable_retail/burst_fade.c'
 ACTOR = 0x80100000
 STUBS = {'Effect_BurstPartsA': (0x8001C2A8, (32, 32)), 'Effect_BurstPartsB': (0x8001BD10, (32, 32)),
-         'Effect_BurstPartsC': (0x8001BF8C, (32, 32)),
+         'Effect_BurstSpawnA': (0x8001BF8C, (32, 32)),
          'Sprite3D_DrawFT4': (0x8002DDE4, (8, 8, 8, ('mem', 6), 8, 8, 16, 32, 32, 16, 32, 32, 32))}
 
 
