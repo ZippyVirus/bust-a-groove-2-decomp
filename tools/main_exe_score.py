@@ -10,6 +10,7 @@ import csv
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -79,19 +80,33 @@ def score(source, ledger, work, ovl_base=None):
     return match_report.compare(main_exe_diff.executable(), elf.read_bytes(), functions)
 
 
+def score_retry(source, ledger, work, tries=4):
+    """score(), again in a new folder when a tool fails: Windows sometimes locks a file that was just written."""
+    for k in range(tries):
+        folder = work / f'{source.stem}_{k}'
+        folder.mkdir()
+        try:
+            return score(source, ledger, folder)
+        except (SystemExit, OSError, subprocess.CalledProcessError):
+            if k == tries - 1:
+                raise
+            time.sleep(0.5 * (k + 1))
+
+
 def main():
     with LEDGER.open(encoding='utf-8', newline='') as f:
         ledger = {r['name']: (int(r['address'], 16), int(r['bytes'])) for r in csv.DictReader(f)}
     rows, failed = [], []
     with tempfile.TemporaryDirectory(prefix='main_exe_score_') as work, ThreadPoolExecutor(8) as pool:
-        jobs = [(source, pool.submit(score, source, ledger, Path(work)))
+        jobs = [(source, pool.submit(score_retry, source, ledger, Path(work)))
                 for source in sorted(main_exe_diff.SRC.glob('*.c'))]
         for source, job in jobs:
             try:
                 rows += job.result()
-            except (SystemExit, subprocess.CalledProcessError) as ex:
+            except (SystemExit, OSError, subprocess.CalledProcessError) as ex:
                 failed.append(f'{source.name}: {str(ex)[:600]}')
-    OUT.write_bytes(match_report.format_csv(rows).encode('utf-8'))
+    if not failed:                       # a partial run must not replace the whole table
+        OUT.write_bytes(match_report.format_csv(rows).encode('utf-8'))
     exact = sum(r['exact'] for r in rows)
     print(f'{exact} of {len(rows)} scored functions are byte-exact; {len(ledger) - len(rows)} not scored')
     for line in failed:
@@ -99,6 +114,8 @@ def main():
     not_scored = sorted(set(ledger) - {r['name'] for r in rows})
     if not_scored:
         print('not scored functions:', ', '.join(not_scored))
+    if failed:
+        raise SystemExit(f'{OUT.name} not written: {len(failed)} files failed')
 
 
 if __name__ == '__main__':
