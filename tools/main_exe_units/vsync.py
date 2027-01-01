@@ -30,6 +30,6 @@ UNITS = [
     dict(name='VSync', entry=0x8004010C, source=SRC, ret=32, state=vsync_state, cflags=('-fno-inline', '-fno-ipa-cp'),
          stubs={'VSync_Wait': (0x80040284, (32, 32))}),
     dict(name='VSync_Wait', entry=0x80040284, source=SRC, ret=0, state=wait_state,
-         stubs={'FUN_8004B534': (0x8004B534, (32,)), 'FUN_8004B76C': (0x8004B76C, (32,)),
-                'FUN_8004B77C': (0x8004B77C, (32, 32))}),
+         stubs={'puts': (0x8004B534, (32,)), 'ChangeClearPAD': (0x8004B76C, (32,)),
+                'ChangeClearRCnt': (0x8004B77C, (32, 32))}),
 ]

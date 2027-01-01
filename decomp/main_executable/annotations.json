@@ -1205,44 +1205,44 @@
     {
       "address": "8004561C",
       "name": "MulMatrix0",
-      "confidence": "Likely",
-      "evidence": "2026-12-11: 8004561C..80045727. PsyQ MulMatrix0-style; MVMVA per column, saturated IR results including sign-filled pad, no write of translation. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit MulMatrix0."
+      "confidence": "Confirmed",
+      "evidence": "2026-12-11: 8004561C..80045727. PsyQ MulMatrix0-style; MVMVA per column, saturated IR results including sign-filled pad, no write of translation. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit MulMatrix0. 2027-01-01: PsyQ LIBGTE.LIB, object MTX_000, SDK 4.7: 68 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "8004572C",
       "name": "CompMatrix",
-      "confidence": "Likely",
-      "evidence": "2026-12-11: 8004572C..8004588B. PsyQ CompMatrix-style; MVMVA per column, saturated IR results including sign-filled pad, t = a.t + a.rot * (s16)b.t via MAC. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit CompMatrix."
+      "confidence": "Confirmed",
+      "evidence": "2026-12-11: 8004572C..8004588B. PsyQ CompMatrix-style; MVMVA per column, saturated IR results including sign-filled pad, t = a.t + a.rot * (s16)b.t via MAC. Name Likely; value behavior confirmed. Behaviour equal to retail: tools/main_exe_diff.py unit CompMatrix. 2027-01-01: PsyQ LIBGTE.LIB, object MTX_003, SDK 4.7: 88 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "8004BD18",
       "name": "Exe_8004BD18",
-      "confidence": "Likely",
-      "evidence": "In a critical section writes PadIrq_ResetJoyCtrl / PadIrq_VblankPending into the block 8008F408 (+4 / +8; +0 and +0xC cleared) and registers it with SysEnqIntRP-family stubs 8004BE7C / 8004BE6C; returns 1. Behaviour equal to retail: tools/main_exe_diff.py unit Exe_8004BD18."
+      "confidence": "Confirmed",
+      "evidence": "In a critical section writes PadIrq_ResetJoyCtrl / PadIrq_VblankPending into the block 8008F408 (+4 / +8; +0 and +0xC cleared) and registers it with SysEnqIntRP-family stubs 8004BE7C / 8004BE6C; returns 1. Behaviour equal to retail: tools/main_exe_diff.py unit Exe_8004BD18. 2027-01-01: PsyQ LIBAPI.LIB, object PAD, SDK 4.7: 121 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "8004BD90",
       "name": "PadIrq_ResetJoyCtrl",
-      "confidence": "Likely",
-      "evidence": "Only reference: PsyQ_InstallHandlerPair (dead). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_ResetJoyCtrl."
+      "confidence": "Confirmed",
+      "evidence": "Only reference: PsyQ_InstallHandlerPair (dead). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_ResetJoyCtrl. 2027-01-01: PsyQ LIBAPI.LIB, object PAD, SDK 4.7: 121 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "8004BDF8",
       "name": "PadIrq_VblankPending",
-      "confidence": "Likely",
-      "evidence": "Returns 1 when bit 0 (VBLANK) is set in both I_MASK (g_LibIrqRegs[1]) and I_STAT (g_LibIrqRegs[0]), else 0. Only reference: PsyQ_InstallHandlerPair (dead). No Ghidra function in Studio (created in the task-owned project). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_VblankPending."
+      "confidence": "Confirmed",
+      "evidence": "Returns 1 when bit 0 (VBLANK) is set in both I_MASK (g_LibIrqRegs[1]) and I_STAT (g_LibIrqRegs[0]), else 0. Only reference: PsyQ_InstallHandlerPair (dead). No Ghidra function in Studio (created in the task-owned project). Behaviour equal to retail: tools/main_exe_diff.py unit PadIrq_VblankPending. 2027-01-01: PsyQ LIBAPI.LIB, object PAD, SDK 4.7: 121 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "8004BEB4",
       "name": "_patch_pad",
-      "confidence": "Likely",
-      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _patch_pad."
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _patch_pad. 2027-01-01: PsyQ LIBAPI.LIB, object PATCH, SDK 4.7: 26 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "8004BF2C",
       "name": "_remove_ChgclrPAD",
-      "confidence": "Likely",
-      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _remove_ChgclrPAD."
+      "confidence": "Confirmed",
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _remove_ChgclrPAD. 2027-01-01: PsyQ LIBAPI.LIB, object CHCLRPAD, SDK 4.7: 21 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "800140EC",
@@ -1931,20 +1931,20 @@
     {
       "address": "8004543C",
       "name": "VectorNormalSS",
-      "confidence": "Likely",
-      "evidence": "2027-01-01: PsyQ VectorNormalSS: short vector to length 1.0 (4096). Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: PsyQ VectorNormalSS: short vector to length 1.0 (4096). Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour. 2027-01-01: PsyQ LIBGTE.LIB, object MSC02, SDK 4.7: 163 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "800462FC",
       "name": "TransposeMatrix",
-      "confidence": "Likely",
-      "evidence": "2027-01-01: PsyQ TransposeMatrix: (in, out), rows become columns. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: PsyQ TransposeMatrix: (in, out), rows become columns. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour. 2027-01-01: PsyQ LIBGTE.LIB, object FGO_00, SDK 4.7: 16 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "800479DC",
       "name": "LoadAverage12",
-      "confidence": "Likely",
-      "evidence": "2027-01-01: PsyQ LoadAverage12: weighted sum of two vectors, weights in 1/4096. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: PsyQ LoadAverage12: weighted sum of two vectors, weights in 1/4096. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour. 2027-01-01: PsyQ LIBGTE.LIB, object MSC06_1, SDK 4.7: 20 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     },
     {
       "address": "80025844",
@@ -2171,8 +2171,8 @@
     {
       "address": "80038268",
       "name": "__main",
-      "confidence": "Likely",
-      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit __main. Empty. Called first by Game_Main: GCC puts that call at the start of every main(). Byte-exact."
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit __main. Empty. Called first by Game_Main: GCC puts that call at the start of every main(). Byte-exact. 2027-01-01: PsyQ 2MBYTE, SDK 4.7: 31 instructions equal; bytes equal outside its own relocations, every relocated address consistent (decomp/main_executable/library_ledger.csv)."
     }
   ],
   "globals": [

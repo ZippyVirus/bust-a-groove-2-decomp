@@ -51,7 +51,7 @@ static void rotate_product(const MATRIX *a, const MATRIX *b, MATRIX *out)
 
 /* 8004561C: PsyQ MulMatrix0. Translation at out+0x14 is untouched. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 67 words, 228 bytes shorter;
- * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
+ * PsyQ library: retail's bytes are those of LIBGTE.LIB, object MTX_000 (library_ledger.csv). */
 MATRIX *MulMatrix0(const MATRIX *a, const MATRIX *b, MATRIX *out)
 {
     rotate_product(a, b, out);
@@ -61,7 +61,7 @@ MATRIX *MulMatrix0(const MATRIX *a, const MATRIX *b, MATRIX *out)
 /* 8004572C: PsyQ CompMatrix. V0 takes only the low 16 bits of each word of
  * b->t. The last CPU ADDs require translations whose sum fits signed s32. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 88 words, 100 bytes shorter;
- * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
+ * PsyQ library: retail's bytes are those of LIBGTE.LIB, object MTX_003 (library_ledger.csv). */
 MATRIX *CompMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out)
 {
     s16 x = b->t[0], y = b->t[1], z = b->t[2];

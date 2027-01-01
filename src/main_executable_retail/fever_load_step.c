@@ -27,7 +27,7 @@ int  Archive_StartRead(int entry, void *dest);   /* 8001F5E8 */
 int  Archive_PollRead(void);                     /* 8001F69C: > 0 sectors left, 0 done, < 0 error */
 int  IsDfsMagic(const void *p);                  /* 8001F86C: *p == "DFS_" */
 int  Archive_GetChild(void *package, int child, void **out);   /* 8001F8CC */
-void  Memcpy_Bios(void *d, const void *s, u32 n);              /* 8004B5BC: BIOS memcpy */
+void  memcpy(void *d, const void *s, u32 n);              /* 8004B5BC: BIOS memcpy */
 u32  ClipList_Append(void *clips, u32 *list);                  /* 800123E8 (Likely role): returns clips added */
 void ClipList_BuildLengths(u8 *actor);                         /* 80012418 (Likely role) */
 void ClipList_BuildEvents(u32 *list, u32 *events, u32 count);  /* 80012490 (Likely role) */
@@ -77,7 +77,7 @@ int Fever_LoadStep(int poll)
         /* the clip list moves to the cursor; level 2 pads it to 126 entries with copies of clip 0 */
         if (g_FeverLevel == 2)
             pad = 0x7E - DANCER->clip_count;
-        Memcpy_Bios(cursor, DANCER->clips, DANCER->clip_count * 4);
+        memcpy(cursor, DANCER->clips, DANCER->clip_count * 4);
         DANCER->clips = (u32 *)cursor;
         for (i = DANCER->clip_count; i < DANCER->clip_count + pad; i++)
             DANCER->clips[i] = DANCER->clips[0];
@@ -103,7 +103,7 @@ int Fever_LoadStep(int poll)
         }
 
         /* the shared camera list moves after them and takes child 1's cameras */
-        Memcpy_Bios(cursor, SHARED->list, SHARED->count * 4);
+        memcpy(cursor, SHARED->list, SHARED->count * 4);
         SHARED->list = (u32 *)cursor;
         SHARED->count += Records_IndexPointers(cameras, (u32 *)cursor + SHARED->count);
         return 0;

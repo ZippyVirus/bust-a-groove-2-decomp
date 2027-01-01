@@ -21,7 +21,7 @@ def _M_rand(rng, n):
 
 
 # ---- Actor_ClampRootTravel 8002A858 (readable/actor_root_clamp.c) ----------------------------------------------------
-# IntegerSqrt returns a scripted distance; NormalizeVector12 writes a deterministic function of its input vector into
+# SquareRoot0 returns a scripted distance; VectorNormal writes a deterministic function of its input vector into
 # its output (both are the same stack vector); the call at 800403E0
 # is a stub recording its four arguments.
 def _M_norm(uc, regs):
@@ -48,11 +48,11 @@ def _M_clamp_state(rng):
     limit = rng.choice([0, 440, 480, rng.randrange(0x2000), rng.randrange(1 << 32)])
     dist = rng.choice([limit, limit + 1, max(limit - 1, 0), rng.randrange(0x3000), rng.randrange(1 << 32)]) & 0xFFFFFFFF
     return dict(mem=mem, args=[origin, a + 0x810, limit, anchor],
-                rets={'IntegerSqrt': [dist], 'Bag1Actor_SoftClamp': [_M_rand(rng, 4)]},
+                rets={'SquareRoot0': [dist], 'Bag1Actor_SoftClamp': [_M_rand(rng, 4)]},
                 clobber=[_M_rand(rng, 4) for _ in range(12)])
 
 UNITS = [
     dict(name='Actor_ClampRootTravel', entry=0x8002A858, source=READABLE / 'actor_root_clamp.c', ret=0,
          state=_M_clamp_state,
-         stubs={'IntegerSqrt': (0x800452DC, (32,)), 'NormalizeVector12': (0x8004540C, (('mem', 12), ('mem', 12)), _M_norm), 'Bag1Actor_SoftClamp': (0x800403E0, (32, 32, 32, 32))}),
+         stubs={'SquareRoot0': (0x800452DC, (32,)), 'VectorNormal': (0x8004540C, (('mem', 12), ('mem', 12)), _M_norm), 'Bag1Actor_SoftClamp': (0x800403E0, (32, 32, 32, 32))}),
 ]

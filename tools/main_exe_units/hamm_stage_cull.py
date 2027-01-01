@@ -30,7 +30,7 @@ def handler_pair_state(rng):
 
 
 HANDLER_PAIR_STUBS = {'EnterCriticalSection': (0x8004B6DC, ()), 'ExitCriticalSection': (0x8004B6EC, ()),
-                      'FUN_8004BE7C': (0x8004BE7C, (32, 32)), 'FUN_8004BE6C': (0x8004BE6C, (32, 32))}
+                      'SysDeqIntRP': (0x8004BE7C, (32, 32)), 'SysEnqIntRP': (0x8004BE6C, (32, 32))}
 
 UNITS = [
     dict(name='Exe_8004BD18', entry=0x8004BD18, source=HANDLER_PAIR_SRC, ret=32, state=handler_pair_state,

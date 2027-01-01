@@ -80,5 +80,5 @@ def _M_fv_state(rng):
 
 UNITS = [
     dict(name='Fever_LoadStep', entry=0x800313EC, source=READABLE / 'fever_load_step.c', ret=32, state=_M_fv_state,
-         stubs={'Archive_StartRead': (0x8001F5E8, (16, 32)), 'Archive_PollRead': (0x8001F69C, ()), 'Archive_GetChild': (0x8001F8CC, (32, 32, 0), _M_fv_child), 'Memcpy_Bios': (0x8004B5BC, (32, 32, 32), _M_fv_memcpy), 'ClipList_Append': (0x800123E8, (32, 32)), 'ClipList_BuildLengths': (0x80012418, (32,)), 'ClipList_BuildEvents': (0x80012490, (32, 32, 32)), 'Records_IndexPointers': (0x800140EC, (32, 32))}),
+         stubs={'Archive_StartRead': (0x8001F5E8, (16, 32)), 'Archive_PollRead': (0x8001F69C, ()), 'Archive_GetChild': (0x8001F8CC, (32, 32, 0), _M_fv_child), 'memcpy': (0x8004B5BC, (32, 32, 32), _M_fv_memcpy), 'ClipList_Append': (0x800123E8, (32, 32)), 'ClipList_BuildLengths': (0x80012418, (32,)), 'ClipList_BuildEvents': (0x80012490, (32, 32, 32)), 'Records_IndexPointers': (0x800140EC, (32, 32))}),
 ]

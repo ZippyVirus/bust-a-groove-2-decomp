@@ -81,22 +81,22 @@ def game_main_state(rng):
     st.b(0x8005E788, rng.randbytes(0x28))
     st.b(GM_OT, rng.randbytes(0x8000))
     seq = [rng.randrange(1, 4) for _ in range(rng.randint(0, 3))] + [rng.choice([0, 0, -1 & 0xFFFFFFFF])]
-    return st.done([], rets={'Timer_Get32': [rng.randrange(1 << 32) for _ in range(5)], 'FUN_80047F88': seq,
+    return st.done([], rets={'Timer_Get32': [rng.randrange(1 << 32) for _ in range(5)], 'DrawSync': seq,
                              'rand': [rng.randrange(1 << 15)]},
                    clobber=[rng.randrange(1 << 32) for _ in range(12)])
 
 
 GM_STUBS = {n: (a, w) for n, a, w in (
-    ('__main', 0x80038268, ()), ('FUN_80047C0C', 0x80047C0C, (32,)), ('SetDispMask', 0x80047EF0, (32,)),
-    ('FUN_80047D80', 0x80047D80, (32,)), ('FUN_80045254', 0x80045254, ()), ('Vram_ClearAll', 0x8001EEAC, ()),
-    ('FUN_8004031C', 0x8004031C, ()), ('FUN_800403AC', 0x800403AC, (32,)), ('FUN_80047E90', 0x80047E90, (32,)),
+    ('__main', 0x80038268, ()), ('ResetGraph', 0x80047C0C, (32,)), ('SetDispMask', 0x80047EF0, (32,)),
+    ('SetGraphDebug', 0x80047D80, (32,)), ('InitGeom', 0x80045254, ()), ('Vram_ClearAll', 0x8001EEAC, ()),
+    ('ResetCallback', 0x8004031C, ()), ('VSyncCallback', 0x800403AC, (32,)), ('DrawSyncCallback', 0x80047E90, (32,)),
     ('Timer_Init', 0x80022758, ()), ('FUN_80023EE4', 0x80023EE4, ()), ('FUN_80022838', 0x80022838, ()),
     ('FUN_8002CA9C', 0x8002CA9C, ()), ('Xa_Init', 0x8003564C, ()), ('Sound_Reset', 0x8002CACC, ()),
     ('Display_Init', 0x8001EDAC, ()), ('Archive_OpenToc', 0x8001F454, (('mem', 10),)), ('FUN_8001F8F0', 0x8001F8F0, ()),
     ('Pad_Read', 0x80022940, (32,)), ('Timer_Get32', 0x800227EC, ()), ('VSync', 0x8004010C, (32,)),
     ('Pad_SetVibration', 0x80022BE4, (32, 32, 32)), ('Timer_Reset', 0x800227C4, ()),
     ('PutDispEnv', 0x800487B8, (32,)), ('DrawOTagEnv', 0x800486AC, (32, 32)),
-    ('PutDrawEnv', 0x800485EC, (32,)), ('rand', 0x8004B5DC, ()), ('FUN_80047F88', 0x80047F88, (32,)))}
+    ('PutDrawEnv', 0x800485EC, (32,)), ('rand', 0x8004B5DC, ()), ('DrawSync', 0x80047F88, (32,)))}
 GM_STUBS.update({f'StateHandler{k}': (a, (), state_update_model) for k, a in enumerate(HANDLERS)})
 
 UNITS = [

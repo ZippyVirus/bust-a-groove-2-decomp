@@ -13,7 +13,7 @@
  * 8005E208 = 1F801070 (I_STAT, I_MASK at +4).
  *   - 8004BDF8 is the pair's test: is the vertical-blank interrupt (bit 0) both enabled in I_MASK and pending in I_STAT?
  *   - 8004BD90 is its handler: clear the serial port's JOY_CTRL (1F80104A) and wait ten counts of a stack counter.
- * Names Likely (behaviour plain; PsyQ's own names unknown).
+ * Static functions of LIBAPI's object PAD; the SDK does not give their names, so these are ours.
  */
 typedef unsigned short u16;
 typedef unsigned int u32;
@@ -22,7 +22,7 @@ extern volatile u16 *g_LibPadPort;                   /* 8005E204: 1F801040 */
 extern volatile u32 *g_LibIrqRegs;                   /* 8005E208: 1F801070 (I_STAT), +1 word I_MASK */
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 26 words, 36 bytes shorter;
- * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
+ * PsyQ library: retail's bytes are those of LIBAPI.LIB, object PAD (library_ledger.csv). */
 int PadIrq_ResetJoyCtrl(void)                        /* 8004BD90 */
 {
     volatile int wait;
@@ -35,7 +35,7 @@ int PadIrq_ResetJoyCtrl(void)                        /* 8004BD90 */
 }
 
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 8 of 16 words, 12 bytes shorter;
- * reads as PsyQ library or hand-written assembly, not as output of this compiler. */
+ * PsyQ library: retail's bytes are those of LIBAPI.LIB, object PAD (library_ledger.csv). */
 int PadIrq_VblankPending(void)                       /* 8004BDF8 */
 {
     if (!(g_LibIrqRegs[1] & 1))                      /* I_MASK: VBLANK not enabled */

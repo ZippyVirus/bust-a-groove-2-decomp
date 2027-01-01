@@ -12,6 +12,7 @@
  * Modes: < 0 returns g_Vcount; 1 returns the scan lines since the last call that waited, without waiting; 0 waits for the
  * next blank; n > 1 as above. All but < 0 return those lines (16 bits). Only a call that waited moves the two marks.
  *
+ * PsyQ library: retail's bytes are those of LIBETC.LIB 4.7, object VSYNC (library_ledger.csv). This C is for reading.
  * NONMATCHING (tools/psyq_match.py --cc 2.7.2; the library is GCC 2.7.2 code, not the game's 2.95.2): VSync has retail's
  * size, 94 instructions; the target sum of the first wait is built in v1 (retail v0), with its constant added in another
  * order. VSync_Wait is the same code but for one delay slot. The last instruction pair of VSync and that slot depend on the
@@ -26,9 +27,9 @@ extern volatile int D_80057664;                 /* 80057664: g_Vcount at the end
 extern volatile int g_Vcount;           /* 80058790 */
 extern const char D_80010F50[];         /* 80010F50 "VSync: timeout\n" */
 
-void FUN_8004B534(const char *s);       /* 8004B534 puts */
-void FUN_8004B76C(int a);               /* 8004B76C ChangeClearPAD */
-void FUN_8004B77C(int a, int b);        /* 8004B77C ChangeClearRCnt */
+void puts(const char *s);       /* 8004B534 */
+void ChangeClearPAD(int a);               /* 8004B76C */
+void ChangeClearRCnt(int a, int b);        /* 8004B77C */
 void VSync_Wait(int target, int blanks);     /* 80040284 */
 
 /* 8004010C */
@@ -68,9 +69,9 @@ void VSync_Wait(int target, int blanks)
 
     while (g_Vcount < target) {
         if (left-- == 0) {
-            FUN_8004B534(D_80010F50);
-            FUN_8004B76C(0);
-            FUN_8004B77C(3, 0);
+            puts(D_80010F50);
+            ChangeClearPAD(0);
+            ChangeClearRCnt(3, 0);
             return;
         }
     }

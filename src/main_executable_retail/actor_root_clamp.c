@@ -14,8 +14,8 @@ typedef unsigned int u32;
 typedef unsigned char u8;
 typedef struct { s32 x, y, z, pad; } Vec32;
 
-extern u32 IntegerSqrt(u32 value);                       /* 800452DC (PsyQ SquareRoot0) */
-extern void NormalizeVector12(Vec32 *in, Vec32 *out);    /* 8004540C (PsyQ VectorNormalS-like, 12-bit) */
+extern u32 SquareRoot0(u32 value);                       /* 800452DC */
+extern void VectorNormal(Vec32 *in, Vec32 *out);    /* 8004540C (12-bit) */
 
 void Actor_ClampRootTravel(const Vec32 *origin, const Vec32 *world, u32 limit, Vec32 *anchor)
 {
@@ -25,13 +25,13 @@ void Actor_ClampRootTravel(const Vec32 *origin, const Vec32 *world, u32 limit, V
 
     dx = world->x - origin->x;
     dz = world->z - origin->z;
-    distance = IntegerSqrt((u32)(dx * dx) + (u32)(dz * dz));
+    distance = SquareRoot0((u32)(dx * dx) + (u32)(dz * dz));
     if (!(limit < distance))
         return;
     direction.x = dx;
     direction.y = 0;
     direction.z = dz;
-    NormalizeVector12(&direction, &direction);
+    VectorNormal(&direction, &direction);
     /* mult/mflo: the low 32 bits, then an arithmetic shift */
     anchor->x -= (s32)((u32)direction.x * (distance - limit)) >> 12;
     anchor->z -= (s32)((u32)direction.z * (distance - limit)) >> 12;

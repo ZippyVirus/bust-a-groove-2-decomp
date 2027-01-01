@@ -7,7 +7,7 @@
  *
  * Projects n SVECTOR points: screen xy (SXY) -> xy[], depth -> z[]. Callers: Sparks_Draw 800197B4, FUN_8002A2E4
  * 8002A30C, the shadow FUN_8002BBB8 8002BC98; stage overlays use it before SetPolyFT4 quads.
- * Fewer than six points: the PsyQ helpers (RTPT through Gte_LoadRtpt3 / Gte_StoreSxy3 / Gte_StoreSz3, then
+ * Fewer than six points: the PsyQ helpers (RTPT through RotTransPers3_nom / ReadSXSYfifo / ReadSZfifo3, then
  * RotTransPers per left-over point, whose OTZ (SZ3 / 4) is stored * 4). Six or more: inline RTPT triples with the
  * next triple's loads before the stores, then RTPS for one left-over point or RTPT with V2 = V0 for two (SZ1/SZ2).
  * Quirks kept: with n = 0 or 1 the helper path's triple loop runs until its unsigned count wraps (callers pass at
@@ -18,9 +18,9 @@ typedef int s32;
 typedef unsigned int u32;
 
 /* PsyQ libgte helpers (names Likely; their bodies are a handful of GTE transfers) */
-void Gte_LoadRtpt3(const u32 *v0, const u32 *v1, const u32 *v2);   /* 80047BDC: lwc2 V0..V2, RTPT */
-void Gte_StoreSxy3(u32 *a, u32 *b, u32 *c);                         /* 8004601C: swc2 SXY0..2 */
-void Gte_StoreSz3(u32 *a, u32 *b, u32 *c);                          /* 80045FFC: swc2 SZ1..3 */
+void RotTransPers3_nom(const u32 *v0, const u32 *v1, const u32 *v2);   /* 80047BDC: lwc2 V0..V2, RTPT */
+void ReadSXSYfifo(u32 *a, u32 *b, u32 *c);                         /* 8004601C: swc2 SXY0..2 */
+void ReadSZfifo3(u32 *a, u32 *b, u32 *c);                          /* 80045FFC: swc2 SZ1..3 */
 s32 RotTransPers(const u32 *v, u32 *sxy, s32 *p, s32 *flag);        /* 800460AC */
 
 void PointList_Project(const u32 *p, u32 *xy, u32 *z, u32 n)
@@ -29,12 +29,12 @@ void PointList_Project(const u32 *p, u32 *xy, u32 *z, u32 n)
         u32 i;
 
         for (i = 0; i < n - 2; i += 3) {
-            Gte_LoadRtpt3(p, p + 2, p + 4);
+            RotTransPers3_nom(p, p + 2, p + 4);
             p += 6;
             xy += 3;
             z += 3;
-            Gte_StoreSxy3(xy - 3, xy - 2, xy - 1);
-            Gte_StoreSz3(z - 3, z - 2, z - 1);
+            ReadSXSYfifo(xy - 3, xy - 2, xy - 1);
+            ReadSZfifo3(z - 3, z - 2, z - 1);
         }
         while (i < n) {
             s32 depth, flag;

@@ -48,14 +48,14 @@ extern char s_Bust2Bin[];               /* 800102A8 "BUST2.BIN" */
 
 /* PsyQ library and boot helpers (names of the FUN_ ones Speculative: the order is PsyQ's usual boot) */
 void __main(void);                /* 80038268 */
-void FUN_80047C0C(s32 mode);            /* 80047C0C ResetGraph? */
+void ResetGraph(s32 mode);            /* 80047C0C */
 void SetDispMask(s32 on);               /* 80047EF0 */
-void FUN_80047D80(s32 level);           /* 80047D80 SetGraphDebug? */
-void FUN_80045254(void);                /* 80045254 InitGeom? */
+void SetGraphDebug(s32 level);           /* 80047D80 */
+void InitGeom(void);                /* 80045254 */
 void Vram_ClearAll(void);                /* 8001EEAC */
-void FUN_8004031C(void);                /* 8004031C ResetCallback? */
-void FUN_800403AC(void (*cb)(void));    /* 800403AC VSyncCallback? */
-void FUN_80047E90(void (*cb)(void));    /* 80047E90 DrawSyncCallback? */
+void ResetCallback(void);                /* 8004031C */
+void VSyncCallback(void (*cb)(void));    /* 800403AC */
+void DrawSyncCallback(void (*cb)(void));    /* 80047E90 */
 void Callback_8001ED0C(void);           /* 8001ED0C */
 void Callback_8001ED54(void);           /* 8001ED54 */
 void Timer_Init(void);                  /* 80022758 */
@@ -76,7 +76,7 @@ void PutDispEnv(const DISPENV *env);    /* 800487B8: libgpu (debug string) */
 void DrawOTagEnv(u32 *ot, DRAWENV *env);/* 800486AC: libgpu (debug string) */
 void PutDrawEnv(DRAWENV *env);          /* 800485EC: libgpu (debug string) */
 s32 rand(void);                         /* 8004B5DC */
-s32 FUN_80047F88(s32 mode);             /* 80047F88: > 0 while the GPU is still busy (DrawSync(1)?) */
+s32 DrawSync(s32 mode);             /* 80047F88: > 0 while the GPU is still busy */
 
 /* 8001E840 Game_Main (frame 0x38; never returns). Boot: the PsyQ graphics/geometry/callback set-up, timers, the
  * sound and XA set-up, BUST2.BIN's table of contents. Then per frame (parity p toggled first):
@@ -88,14 +88,14 @@ s32 FUN_80047F88(s32 mode);             /* 80047F88: > 0 while the GPU is still 
 void Game_Main(void)
 {
     __main();
-    FUN_80047C0C(0);
+    ResetGraph(0);
     SetDispMask(0);
-    FUN_80047D80(0);
-    FUN_80045254();
+    SetGraphDebug(0);
+    InitGeom();
     Vram_ClearAll();
-    FUN_8004031C();
-    FUN_800403AC(Callback_8001ED0C);
-    FUN_80047E90(Callback_8001ED54);
+    ResetCallback();
+    VSyncCallback(Callback_8001ED0C);
+    DrawSyncCallback(Callback_8001ED54);
     Timer_Init();
     FUN_80023EE4();
     Pad_Init();
@@ -172,7 +172,7 @@ void Game_Main(void)
         g_TimeFrame = Timer_Get32() - g_TimeFrameStart;
         do
             rand();
-        while (FUN_80047F88(1) > 0);
+        while (DrawSync(1) > 0);
         g_RandomSeedCopy = g_RandomSeedTail;
     }
 }

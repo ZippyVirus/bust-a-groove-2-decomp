@@ -9,7 +9,7 @@
  * PsyQ's start code, which clears the empty variables and calls Game_Main.
  */
 
-/* 80038268  __main, Likely (the name follows from its place and its one caller) */
+/* 80038268  __main, Confirmed: the first function of the SDK's start object 2MBYTE.OBJ, whose bytes are here (library_ledger.csv) */
 void __main(void)
 {
 }
