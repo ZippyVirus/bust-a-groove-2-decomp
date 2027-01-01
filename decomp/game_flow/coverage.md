@@ -2,6 +2,10 @@
      annotations.json, raw/*/_index.csv and readable/ on 2026-10-22. -->
 # Coverage and unresolved regions
 
+Addresses: `symbols.csv` and the table below give retail addresses. `retail_ledger.csv` gives the places in our own C
+build (`game_flow_retail`), which are different for most routines: `LampMeter_Init` is at 8008F864 in the retail
+overlay and at 8008F7E8 in the build. Never use the ledger to find a routine in the retail game.
+
 ## Summary
 
 | | Game Flow |
