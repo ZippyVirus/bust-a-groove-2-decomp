@@ -46,6 +46,21 @@ typedef struct {                       /* 0x30 bytes, as in font_text.c */
     s16 clut_rect[4], pixel_rect[4];
 } TimSprite;
 
+typedef struct { unsigned addr : 24, len : 8; } P_TAG;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, pad1; s16 x1, y1; u8 r2, g2, b2, pad2; s16 x2, y2; } POLY_G3;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code; s16 x0, y0;
+    u8 r1, g1, b1, pad1; s16 x1, y1;
+    u8 r2, g2, b2, pad2; s16 x2, y2;
+    u8 r3, g3, b3, pad3; s16 x3, y3;
+} POLY_G4;
+typedef struct { u32 tag, code[1]; } DR_TPAGE;
+/* links packet p in front of an ordering table slot */
+#define LINK_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
+#define ADD_PRIM(ot, p) do { LINK_PRIM(ot, p); } while (0)      /* the fan has it as a loop: it shows in the registers */
+#define NEW_PRIM(type) (*(type **)&g_PrimNext)++        /* the next packet of the allocator */
+
 /* memory views */
 #define B(p, o)   (*(u8  *)((u8 *)(p) + (o)))
 #define SB8(p, o) (*(s8  *)((u8 *)(p) + (o)))
@@ -92,8 +107,6 @@ void SetPolyG4(void *p);                                                 /* 8004
 void SetSemiTrans(void *p, int abe);                                     /* 8004AD9C */
 int GetTPage(int tp, int abr, int x, int y);                             /* 8004ACFC */
 void SetDrawTPage(void *p, int dfe, int dtd, int tpage);                 /* 8004AF6C */
-void Effect_BurstSpawnA(u8 *actor, int n);  /* 8001BF8C id 11's sparks, burst_particles.c */
-void Effect_BurstSpawnB(u8 *actor, int n);  /* 8001B9C0 ids 12..14's sparks, burst_particles.c */
 
 /* The stage kind the attack and effect code tests for kind 11 (BAG2 Robo-Z Gold's stage, a 1/14-size rider). */
 #define ATTACK_KIND(st) B(st, 0)
@@ -114,15 +127,29 @@ typedef struct {                       /* 0x30 */
     u8 frame, blend, phase, on;
 } EffectSpark;
 typedef struct { EffectSpark spark[8]; s16 state; u8 variant, sounding; s16 id; } HitEffect;
+typedef struct {                       /* 0x20: one burst record (ids 10..19) */
+    SVECTOR center;
+    s32 color[3];                      /* +0x08 */
+    s32 radius;                        /* +0x14 */
+    s16 height, inner, phase, target;  /* +0x18; target = the height at full size */
+} BurstRecord;
 typedef struct {
-    u8 kind, unk_01[3], id, side, unk_06[0x22];
+    BurstRecord rec[10];
+    s16 timer;                         /* +0x140 */
+    u8 count, unk_143[0x41];
+    s16 id;                            /* +0x184 */
+} BurstEffect;
+typedef struct {
+    u8 kind, unk_01[3], id, side, unk_06, unk_07, unk_08[0x20];
     EffectNode *nodes;                 /* +0x28 */
     u8 unk_2C[0x7DE], anchor_node, unk_80B[5];
     s32 pos[3];                        /* +0x810 */
     u8 unk_81C[0xCA0];
     s32 height, unk_14C0;              /* +0x14BC */
     MATRIX root;                       /* +0x14C4 */
-    u8 unk_14E4[0x44];
+    u8 unk_14E4[0x34];
+    s32 scale;                         /* +0x1518 */
+    u8 unk_151C[0xC];
     s32 root_height;                   /* +0x1528 */
     u8 unk_152C[0x18];
     u16 shown;                         /* +0x1544 */
@@ -474,101 +501,95 @@ void Effect_UpdateHitB(EffectActor *actor)
     }
 }
 
+void Effect_BurstSpawnA(EffectActor *actor, int n);  /* 8001BF8C id 11's sparks, burst_particles.c */
+void Effect_BurstSpawnB(EffectActor *actor, int n);  /* 8001B9C0 ids 12..14's sparks, burst_particles.c */
+#define KIND_SIDE(actor) (*(u16 *)&(actor)->id)         /* character id and side as one number */
+/* radius, inner radius and full height of ring i of ids 15..19: normal, the kind 11 rider, the kind 11 giant */
+#define RING_START(level, rad, inn, rider_rad, rider_inn, giant_rad, giant_inn)                     \
+    fx->rec[i].radius = rad;                                                                        \
+    fx->rec[i].inner = inn;                                                                         \
+    fx->rec[i].target = Burst_LevelSize[level] * g_StageObject->scale >> 8;                         \
+    if (g_StageObject->kind == 11) {                                                                \
+        if (actor->side != g_Stage11Side) {                                                         \
+            fx->rec[i].radius = rider_rad;                                                          \
+            fx->rec[i].inner = rider_inn;                                                           \
+            fx->rec[i].target = (Burst_LevelSize[level] * g_StageObject->scale >> 8) / 12;          \
+        } else {                                                                                    \
+            fx->rec[i].radius = giant_rad;                                                          \
+            fx->rec[i].inner = giant_inn;                                                           \
+            fx->rec[i].target = Burst_LevelSize[level] * g_StageObject->scale >> 8;                 \
+        }                                                                                           \
+    }
+
 /* 8001B320 Effect_StartBurst (Likely; Actor_StartEffect ids 10..19): one record per dancer body (two with an active
  * companion); ids 10..14 set the radius fx+0x14 = 300 / 400 / 500 / 600 / 600 x the actor scale (+0x1518; ids 11..14
  * call their extra setup per record), ids 15..19 the record's radius / height from fixed sizes and Burst_LevelSize x
  * the stage scale (kind 11: the giant 800.., the rider 80.. and a twelfth of the height). Then each record's origin:
  * ids < 15 the actor's root (character 10 shifted -0x80, its side-1 twin +0x80) in record 0, else each body's x / z. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 424 words, 800 bytes shorter;
- * open: no exact form found yet. */
-void Effect_StartBurst(u8 *actor)
+void Effect_StartBurst(EffectActor *actor)
 {
-    u8 *fx = FX(actor), *comp, *rec, *st;
-    int i, id;
-    s32 prod;
+    BurstEffect *fx = (BurstEffect *)&actor->hit;
+    int i;
 
-    comp = g_DancerObjects[B(actor, 5)][1];
-    if (comp == 0)
-        B(fx, 0x142) = 1;
-    else
-        B(fx, 0x142) = B(comp, 0) == 1 ? 2 : 1;
-    i = 0;
-    H(fx, 0x140) = 0;
-    if (B(fx, 0x142) == 0)
-        return;
-    do {
-        rec = fx + i * 0x20;
-        id = (s16)(UH(fx, 0x184) - 10);
-        switch (id) {
+    if (SIDE_ACTOR(actor->side, 1) != 0) {
+        if (SIDE_ACTOR(actor->side, 1)->kind == 1)
+            fx->count = 2;
+        else
+            fx->count = 1;
+    } else
+        fx->count = 1;
+    fx->timer = 0;
+    for (i = 0; i < fx->count; i++) {
+        switch ((s16)(fx->id - 10)) {
         case 0:
-            W(fx, 0x14) = MUL(W(actor, 0x1518), 300);
+            fx->rec[0].radius = actor->scale * 300;
             break;
         case 1:
-            W(fx, 0x14) = MUL(W(actor, 0x1518), 400);
+            fx->rec[0].radius = actor->scale * 400;
             Effect_BurstSpawnA(actor, 5);
             break;
         case 2:
-            W(fx, 0x14) = MUL(W(actor, 0x1518), 500);
+            fx->rec[0].radius = actor->scale * 500;
             Effect_BurstSpawnB(actor, 4);
             break;
         case 3:
         case 4:
-            W(fx, 0x14) = MUL(W(actor, 0x1518), 600);
+            fx->rec[0].radius = actor->scale * 600;
             Effect_BurstSpawnB(actor, 8);
             break;
-        case 5: case 6: case 7: case 8: case 9: {
-            /* {radius, height} normal / giant / rider */
-            static const s16 sz[5][6] = {
-                {0x140, 0x140, 0x320, 0x320, 0x50, 0x50}, {0x140, 0x140, 0x320, 0x320, 0x50, 0x50},
-                {0x1E0, 0x140, 0x640, 0x320, 0x80, 0x50}, {0x2EA, 0x140, 0x76C, 0x320, 0xA0, 0x50},
-                {0x380, 0x180, 0x700, 0x300, 0xA0, 0x50}};
-            const s16 *z = sz[id - 5];
-            W(rec, 0x14) = z[0];
-            H(rec, 0x1A) = z[1];
-            st = (u8 *)g_StageObject;
-            H(rec, 0x1E) = MUL(Burst_LevelSize[id - 5], H(st, 4)) >> 8;
-            if (ATTACK_KIND(st) == 11) {
-                if (B(actor, 5) == g_Stage11Side) {
-                    W(rec, 0x14) = z[2];
-                    H(rec, 0x1A) = z[3];
-                    H(rec, 0x1E) = MUL(Burst_LevelSize[id - 5], H(st, 4)) >> 8;
-                } else {
-                    W(rec, 0x14) = z[4];
-                    H(rec, 0x1A) = z[5];
-                    prod = MUL(Burst_LevelSize[id - 5], H(st, 4));
-                    H(rec, 0x1E) = (prod >> 8) / 12;
-                }
-            }
+        case 5:
+            RING_START(0, 0x140, 0x140, 0x50, 0x50, 0x320, 0x320);
+            break;
+        case 6:
+            RING_START(1, 0x140, 0x140, 0x50, 0x50, 0x320, 0x320);
+            break;
+        case 7:
+            RING_START(2, 0x1E0, 0x140, 0x80, 0x50, 0x640, 0x320);
+            break;
+        case 8:
+            RING_START(3, 0x2EA, 0x140, 0xA0, 0x50, 0x76C, 0x320);
+            break;
+        case 9:
+            RING_START(4, 0x380, 0x180, 0xA0, 0x50, 0x700, 0x300);
             break;
         }
-        default:
-            break;
-        }
-        rec = fx + i * 0x20;
-        H(rec, 0x1C) = 0;
-        W(rec, 0x8) = 0;
-        W(rec, 0xC) = 0;
-        W(rec, 0x10) = 0;
-        if (H(fx, 0x184) < 15) {
-            H(fx, 0) = UH(actor, 0x810);
-            H(fx, 2) = UH(actor, 0x814);
-            H(fx, 4) = UH(actor, 0x818);
-            if (UH(actor, 4) == 10)                         /* character 10 on side 0 */
-                H(fx, 0) = UH(actor, 0x810) - 0x80;
-            else if (UH(actor, 4) == 0x10A)                 /* character 10 on side 1 */
-                H(fx, 0) = UH(actor, 0x810) + 0x80;
+        fx->rec[i].phase = 0;
+        fx->rec[i].color[0] = 0;
+        fx->rec[i].color[1] = 0;
+        fx->rec[i].color[2] = 0;
+        if (fx->id < 15) {
+            fx->rec[0].center.x = actor->pos[0];
+            fx->rec[0].center.y = actor->pos[1];
+            fx->rec[0].center.z = actor->pos[2];
+            if (KIND_SIDE(actor) == 10)                     /* character 10 on side 0 */
+                fx->rec[0].center.x = actor->pos[0] - 0x80;
+            else if (KIND_SIDE(actor) == 0x10A)             /* character 10 on side 1 */
+                fx->rec[0].center.x = actor->pos[0] + 0x80;
         } else {
-            H(rec, 0) = UH(g_DancerObjects[B(actor, 5)][i], 0x810);
-            H(rec, 4) = UH(g_DancerObjects[B(actor, 5)][i], 0x818);
+            fx->rec[i].center.x = SIDE_ACTOR(actor->side, i)->pos[0];
+            fx->rec[i].center.z = SIDE_ACTOR(actor->side, i)->pos[2];
         }
-        i++;
-    } while (i < B(fx, 0x142));
-}
-
-static void ot_link(u32 *slot, u8 *prim)
-{
-    UW(prim, 0) = (UW(prim, 0) & 0xFF000000u) | (*slot & 0x00FFFFFFu);
-    *slot = (*slot & 0xFF000000u) | ((u32)prim & 0x00FFFFFFu);
+    }
 }
 
 /* 8001D028 Effect_DrawBurstFan (Likely; ids 10..14 after their own update): projects fx record 0's position
@@ -576,58 +597,104 @@ static void ot_link(u32 *slot, u8 *prim)
  * and 16 gouraud triangles (centre colour fx+8/+C/+10, rim black, semi-transparent) and one draw-mode packet,
  * all linked 4 slots behind the centre's depth (kind 11 with actor+7 == 0: 84 slots in front). Off screen (depth
  * outside 0x60..0x105F or flag < 0): nothing. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 48 of 248 words, 212 bytes shorter;
- * open: no exact form found yet. */
-void Effect_DrawBurstFan(u8 *actor)
+void Effect_DrawBurstFan(EffectActor *actor)
 {
-    u8 *fx = FX(actor), *prim;
-    s32 sxy, pz, flag, otz, r, c, s;
-    int i, a, n;
-    u32 *slot;
+    BurstEffect *fx = (BurstEffect *)&actor->hit;
+    SVECTOR sxy;
+    s32 depth, flag, otz, r;
+    int i, a;
+    POLY_G3 *p;
+    DR_TPAGE *tp;
 
-    otz = RotTransPers((SVECTOR *)fx, &sxy, &pz, &flag);
-    if ((u32)(otz - 0x60) >= 0x1000 || flag < 0)
-        return;
-    r = W(fx, 0x14) / otz;
-    for (i = 0; i < 16; i++) {
-        a = (i << 8) & 0xFFF;
-        c = MUL(g_SinTable[a + 0x400], r) >> 12;
-        s = MUL(g_SinTable[a], r) >> 12;
-        g_BurstFan[i][1] = s + (s16)(sxy >> 16);
-        g_BurstFan[i][0] = (s32)((u32)c << 9) / 320 + (s16)sxy;
-    }
-    for (i = 0; i < 16; i++) {
-        prim = g_PrimNext;
-        g_PrimNext = prim + 0x1C;
-        UW(prim, 0xC) = 0;
-        UW(prim, 0x14) = 0;
-        SetPolyG3(prim);
-        SetSemiTrans(prim, 1);
-        B(prim, 4) = B(fx, 0x8);
-        B(prim, 5) = B(fx, 0xC);
-        B(prim, 6) = B(fx, 0x10);
-        UH(prim, 0x8) = (u16)sxy;
-        UH(prim, 0xA) = (u16)(sxy >> 16);
-        n = i + 1;
-        UH(prim, 0x10) = (u16)g_BurstFan[i][0];
-        UH(prim, 0x12) = (u16)g_BurstFan[i][1];
-        UH(prim, 0x18) = (u16)g_BurstFan[n & 15][0];       /* n == 16 wraps to point 0 (retail re-reads it) */
-        UH(prim, 0x1A) = (u16)g_BurstFan[n & 15][1];
-        if (ATTACK_KIND(g_StageObject) == 11 && B(actor, 7) == 0)
-            slot = g_OrderingTable + otz - 84;
+    otz = RotTransPers(&fx->rec[0].center, (s32 *)&sxy, &depth, &flag);
+    if (otz >= 0x60 && otz < 0x1060 && flag >= 0) {
+        r = fx->rec[0].radius / otz;
+        for (i = 0; i < 16; i++) {
+            a = (i << 8) & 0xFFF;
+            g_BurstFan[i][0] = (g_SinTable[a + 0x400] * r >> 12) * 512 / 320 + sxy.x;
+            g_BurstFan[i][1] = (g_SinTable[a] * r >> 12) + sxy.y;
+        }
+        for (i = 0; i < 16; i++) {
+            p = NEW_PRIM(POLY_G3);
+            *(u32 *)&p->r1 = 0;
+            *(u32 *)&p->r2 = 0;
+            SetPolyG3(p);
+            SetSemiTrans(p, 1);
+            p->r0 = fx->rec[0].color[0];
+            p->g0 = fx->rec[0].color[1];
+            p->b0 = fx->rec[0].color[2];
+            p->x0 = sxy.x;
+            p->y0 = sxy.y;
+            p->x1 = g_BurstFan[i][0];
+            p->y1 = g_BurstFan[i][1];
+            p->x2 = g_BurstFan[i + 1][0];                   /* i + 1 == 16: read past the points, then replaced */
+            p->y2 = g_BurstFan[i + 1][1];
+            if (i + 1 == 16) {
+                p->x2 = g_BurstFan[0][0];
+                p->y2 = g_BurstFan[0][1];
+            }
+            if (g_StageObject->kind == 11 && actor->unk_07 == 0)
+                ADD_PRIM(g_OrderingTable + otz - 84, p);
+            else
+                ADD_PRIM(g_OrderingTable + otz + 4, p);
+        }
+        tp = NEW_PRIM(DR_TPAGE);
+        SetDrawTPage(tp, 1, 1, GetTPage(0, 1, 0, 0));
+        if (g_StageObject->kind == 11 && actor->unk_07 == 0)
+            ADD_PRIM(g_OrderingTable + otz - 84, tp);
         else
-            slot = g_OrderingTable + otz + 4;
-        ot_link(slot, prim);
+            ADD_PRIM(g_OrderingTable + otz + 4, tp);
     }
-    prim = g_PrimNext;
-    g_PrimNext = prim + 8;
-    SetDrawTPage(prim, 1, 1, GetTPage(0, 1, 0, 0));
-    if (ATTACK_KIND(g_StageObject) == 11 && B(actor, 7) == 0)
-        slot = g_OrderingTable + otz - 84;
-    else
-        slot = g_OrderingTable + otz + 4;
-    ot_link(slot, prim);
 }
+
+/* the points of the two circles: outer at the ring's radius, inner at its inner radius */
+#define RING_POINTS(count, step)                                                                    \
+    a = 0;                                                                                          \
+    for (i = 0; i < count; i++) {                                                                   \
+        outer[i].x = (g_SinTable[a & 0xFFF] * ring->radius + (ring->center.x << 12)) >> 12;                 \
+        outer[i].z = (g_SinTable[(a & 0xFFF) + 0x400] * ring->radius + (ring->center.z << 12)) >> 12;         \
+        inner[i].x = (g_SinTable[a & 0xFFF] * ring->inner + (ring->center.x << 12)) >> 12;                  \
+        inner[i].z = (g_SinTable[(a & 0xFFF) + 0x400] * ring->inner + (ring->center.z << 12)) >> 12;          \
+        a += step;                                                                                  \
+    }
+/* quad q between the points j and k: the outer edge at the ring's height, the inner one at inner_y */
+#define RING_QUAD(q, j, k)                                                                          \
+    quad[q][0].x = outer[j].x;                                                                      \
+    quad[q][0].y = ring->height;                                                                    \
+    quad[q][0].z = outer[j].z;                                                                      \
+    quad[q][1].x = outer[k].x;                                                                      \
+    quad[q][1].y = ring->height;                                                                    \
+    quad[q][1].z = outer[k].z;                                                                      \
+    quad[q][2].x = inner[j].x;                                                                      \
+    quad[q][2].y = inner_y;                                                                         \
+    quad[q][2].z = inner[j].z;                                                                      \
+    quad[q][3].x = inner[k].x;                                                                      \
+    quad[q][3].y = inner_y;                                                                         \
+    quad[q][3].z = inner[k].z
+/* project and draw the first count quads */
+#define RING_DRAW(count)                                                                            \
+    for (i = 0; i < count; i++) {                                                                   \
+        p = (POLY_G4 *)g_PrimNext;                                                                  \
+        otz = RotTransPers4(&quad[i][0], &quad[i][1], &quad[i][2], &quad[i][3], (s32 *)&p->x0, (s32 *)&p->x1, \
+                            (s32 *)&p->x2, (s32 *)&p->x3, &depth, &flag);                           \
+        if (otz >= 0x60 && otz < 0x1060 && flag >= 0) {                                             \
+            NEW_PRIM(POLY_G4);                                                                      \
+            *(u32 *)&p->r0 = 0;                                                                     \
+            *(u32 *)&p->r1 = 0;                                                                     \
+            SetPolyG4(p);                                                                           \
+            SetSemiTrans(p, 1);                                                                     \
+            p->r2 = ring->color[0];                                                                 \
+            p->g2 = ring->color[1];                                                                 \
+            p->b2 = ring->color[2];                                                                 \
+            p->r3 = ring->color[0];                                                                 \
+            p->g3 = ring->color[1];                                                                 \
+            p->b3 = ring->color[2];                                                                 \
+            LINK_PRIM(g_OrderingTable + otz + ofs - 0x60, p);                                        \
+            tp = (DR_TPAGE *)g_PrimNext; g_PrimNext = (u8 *)(tp + 1);                                                                \
+            SetDrawTPage(tp, 1, 1, GetTPage(0, 1, 0, 0));                                           \
+            LINK_PRIM(g_OrderingTable + otz + ofs - 0x60, tp);                                       \
+        }                                                                                           \
+    }
 
 /* 8001D408 Effect_DrawBurstRing (Likely; ids 15..19 per record, from 8001CAAC / 8001CBC8 / 8001CCE4 / 8001CE00 /
  * 8001CF0C): a ring band of semi-transparent gouraud quads between two circles at the ring's centre (+0 x, +4 z):
@@ -635,102 +702,47 @@ void Effect_DrawBurstFan(u8 *actor)
  * rg+8/+C/+10 on the inner edge, black outside. Effect id < 18: 16 points / 16 quads; id 18: 16 points / 8 quads
  * (every other one); id > 18: 32 points / 16 quads (every other one). Each quad with a draw-mode packet, linked 16
  * (giant: 260) slots in front of its depth minus 96. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 745 words, 1764 bytes shorter;
- * open: no exact form found yet. */
-void Effect_DrawBurstRing(u8 *actor, s16 *rg)
+void Effect_DrawBurstRing(EffectActor *actor, BurstRecord *ring)
 {
-    /* retail frame layout from sp+0x28: quads, then the outer and inner point arrays {x, _, z, _} (s16) */
-    union {
-        u8 raw[0x500];
-        struct { SVECTOR q[16][4]; s16 outer[32][4]; s16 inner[32][4]; } f;
-    } k;
-    u8 *fx = FX(actor), *prim, *tp;
-    s16 y2;
-    s32 ofs, pz, flag, otz, r, r2, cx, cz;
-    int i, j, n, step, npts, nq, sn, cs;
-    u32 *slot;
+    SVECTOR quad[16][4], outer[32], inner[32];
+    s32 depth, flag;
+    int ofs;
+    BurstEffect *fx = (BurstEffect *)&actor->hit;
+    int i, a, otz;
+    s16 inner_y;
+    u8 j;
+    POLY_G4 *p;
+    DR_TPAGE *tp;
 
-    if (ATTACK_KIND(g_StageObject) == 11 && B(actor, 5) == g_Stage11Side) {
-        y2 = 600;
+    if (g_StageObject->kind == 11 && actor->side == g_Stage11Side) {
+        inner_y = 600;
         ofs = -260;
     } else {
-        y2 = 0;
+        inner_y = 0;
         ofs = -16;
     }
-    if (H(fx, 0x184) < 18) {
-        npts = 16; step = 0x100;
-    } else if (H(fx, 0x184) == 18) {
-        npts = 16; step = 0x100;
-    } else {
-        npts = 32; step = 0x80;
-    }
-    for (i = 0; i < npts; i++) {
-        j = (i * step) & 0xFFF;
-        sn = g_SinTable[j];
-        r = W(rg, 0x14);
-        cx = H(rg, 0) << 12;
-        k.f.outer[i][0] = (s32)((u32)MUL(sn, r) + (u32)cx) >> 12;
-        cs = g_SinTable[j + 0x400];
-        cz = H(rg, 4) << 12;
-        k.f.outer[i][2] = (s32)((u32)MUL(cs, r) + (u32)cz) >> 12;
-        r2 = H(rg, 0x1A);
-        k.f.inner[i][0] = (s32)((u32)MUL(sn, r2) + (u32)cx) >> 12;
-        k.f.inner[i][2] = (s32)((u32)MUL(cs, r2) + (u32)cz) >> 12;
-    }
-    if (H(fx, 0x184) < 18) {
+    if (fx->id < 18) {
+        RING_POINTS(16, 0x100);
         for (i = 0; i < 15; i++) {
-            SVECTOR *q = k.f.q[i];
-            q[0].x = k.f.outer[i][0];      q[0].y = UH(rg, 0x18); q[0].z = k.f.outer[i][2];
-            q[1].x = k.f.outer[i + 1][0];  q[1].y = UH(rg, 0x18); q[1].z = k.f.outer[i + 1][2];
-            q[2].x = k.f.inner[i][0];      q[2].y = y2;           q[2].z = k.f.inner[i][2];
-            q[3].x = k.f.inner[i + 1][0];  q[3].y = y2;           q[3].z = k.f.inner[i + 1][2];
+            RING_QUAD(i, i, i + 1);
         }
-        {
-            SVECTOR *q = k.f.q[15];
-            q[0].x = k.f.outer[15][0];  q[0].y = UH(rg, 0x18); q[0].z = k.f.outer[15][2];
-            q[1].x = k.f.outer[0][0];   q[1].y = UH(rg, 0x18); q[1].z = k.f.outer[0][2];
-            q[2].x = k.f.inner[15][0];  q[2].y = y2;           q[2].z = k.f.inner[15][2];
-            q[3].x = k.f.inner[0][0];   q[3].y = y2;           q[3].z = k.f.inner[0][2];
+        RING_QUAD(15, 15, 0);
+    } else if (fx->id == 18) {
+        RING_POINTS(16, 0x100);
+        for (i = 0; i < 32; i++) {                          /* retail quirk: 32 quads from 16 points, see top */
+            j = i * 2;
+            RING_QUAD(i, j, j + 1);
         }
     } else {
-        /* every other point; id 18 runs 32 iterations over a 16-point ring (retail quirk, see top): the quads past 15
-         * land on the point arrays themselves (k.raw keeps that in this frame), only quads 0..7 are drawn */
-        nq = H(fx, 0x184) == 18 ? 32 : 16;
-        for (i = 0; i < nq; i++) {
-            SVECTOR *q = (SVECTOR *)(k.raw + i * 32);
-            s16 *o = (s16 *)(k.raw + 0x200), *in = (s16 *)(k.raw + 0x300);
-            j = (u8)(i * 2);
-            q[0].x = o[j * 4];            q[0].y = UH(rg, 0x18); q[0].z = o[j * 4 + 2];
-            q[1].x = o[(j + 1) * 4];      q[1].y = UH(rg, 0x18); q[1].z = o[(j + 1) * 4 + 2];
-            q[2].x = in[j * 4];           q[2].y = y2;           q[2].z = in[j * 4 + 2];
-            q[3].x = in[(j + 1) * 4];     q[3].y = y2;           q[3].z = in[(j + 1) * 4 + 2];
+        RING_POINTS(32, 0x80);
+        for (i = 0; i < 16; i++) {
+            j = i * 2;
+            RING_QUAD(i, j, j + 1);
         }
     }
-    n = H(fx, 0x184) == 18 ? 8 : 16;
-    for (i = 0; i < n; i++) {
-        SVECTOR *q = k.f.q[i];
-        prim = g_PrimNext;
-        otz = RotTransPers4(&q[0], &q[1], &q[2], &q[3], (s32 *)(prim + 8), (s32 *)(prim + 0x10),
-                            (s32 *)(prim + 0x18), (s32 *)(prim + 0x20), &pz, &flag);
-        if ((u32)(otz - 0x60) >= 0x1000 || flag < 0)
-            continue;
-        g_PrimNext = g_PrimNext + 0x24;
-        UW(prim, 4) = 0;
-        UW(prim, 0xC) = 0;
-        SetPolyG4(prim);
-        SetSemiTrans(prim, 1);
-        B(prim, 0x14) = B(rg, 0x8);
-        B(prim, 0x15) = B(rg, 0xC);
-        B(prim, 0x16) = B(rg, 0x10);
-        B(prim, 0x1C) = B(rg, 0x8);
-        B(prim, 0x1D) = B(rg, 0xC);
-        B(prim, 0x1E) = B(rg, 0x10);
-        slot = (u32 *)((u8 *)g_OrderingTable + otz * 4 + ofs * 4 - 0x180);
-        ot_link(slot, prim);
-        tp = g_PrimNext;
-        g_PrimNext = tp + 8;
-        SetDrawTPage(tp, 1, 1, GetTPage(0, 1, 0, 0));
-        slot = (u32 *)((u8 *)g_OrderingTable + otz * 4 + ofs * 4 - 0x180);
-        ot_link(slot, tp);
+    if (fx->id != 18) {
+        RING_DRAW(16);
+    } else {
+        RING_DRAW(8);
     }
 }
