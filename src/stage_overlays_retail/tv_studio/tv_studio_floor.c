@@ -25,7 +25,6 @@ typedef struct {                /* the work memory at 1F800000 (scratchpad) */
     u32 sz[2][33];              /* +210 */
     s16 x[33];                  /* +318 the x of each column */
 } FloorPad;
-#define PAD ((FloorPad *)0x1F800000)
 
 extern s32 g_floor_hidden;              /* 8005E53C: below 0 the floor is not drawn */
 extern s32 g_DisplayBuffer;             /* 8006EE90: 0 or 1 */
@@ -35,7 +34,8 @@ extern POLY_FT4 *g_StudioFloorQuads;    /* 801E9510: 2 x 32 x 32 */
 
 extern void SetLightMatrix(MATRIX *m);  /* 80045F7C */
 
-/* NONMATCHING: hand-written assembly in retail (GTE loads through $t registers, a wait loop on $at). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 30 words, 16 bytes longer; hand-written assembly in retail (GTE loads through $t
+ * registers, a wait loop on $at). */
 void StudioFloor_LightRow(s32 *depthCue, u32 *colour)                   /* 801E026C */
 {
     s32 n;
@@ -55,7 +55,8 @@ void StudioFloor_LightRow(s32 *depthCue, u32 *colour)                   /* 801E0
     }
 }
 
-/* NONMATCHING: hand-written assembly in retail (the next three points are loaded while the last three are stored). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 80 words, 72 bytes longer; hand-written assembly in retail (the next three points are
+ * loaded while the last three are stored). */
 void StudioFloor_ProjectRow(s32 z, s16 *x, u32 *sxy, u32 *sz, s32 *depthCue)    /* 801E02D4 */
 {
     u32 n;
@@ -119,58 +120,56 @@ void StudioFloor_Draw(void)                                             /* 801E0
 {
     s32 i, z, side, row;
     s16 *x;
-    DVECTOR *cur, *a, *b;
+    DVECTOR *cur, *last;
     FloorColour *c;
-    POLY_FT4 *q, *p;
+    POLY_FT4 *q;
+    FloorPad *pad = (FloorPad *)0x1F800000;
 
     if (g_floor_hidden < 0) return;
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
     SetLightMatrix(&g_StageObject->light);
     {
-        s32 k = -0x1B80;
+        s32 k = -0x1B80, n;
 
-        x = PAD->x;
-        for (i = 32; i >= 0; i--) {
-            *x++ = k;
+        x = pad->x;
+        for (n = 32; n >= 0; n--) {
+            *x = k;
             k += 0x1B8;
+            x++;
         }
     }
     side = 0;
-    cur = PAD->sxy[0];
+    cur = pad->sxy[0];
     z = -0x1B80;
-    StudioFloor_ProjectRow(-0x1B80, PAD->x, (u32 *)PAD->sxy[0], PAD->sz[0], PAD->depthCue);
+    StudioFloor_ProjectRow(-0x1B80, pad->x, (u32 *)pad->sxy[0], pad->sz[0], pad->depthCue);
     for (row = 0; row < 32; row++) {
         side ^= 1;
-        b = cur;
-        cur = PAD->sxy[side];
+        last = cur;
+        cur = pad->sxy[side];
         z += 0x1B8;
-        StudioFloor_ProjectRow(z, PAD->x, (u32 *)cur, PAD->sz[side], PAD->depthCue);
-        c = (FloorColour *)PAD->colour;
-        StudioFloor_LightRow(PAD->depthCue, PAD->colour);
-        a = cur;
+        StudioFloor_ProjectRow(z, pad->x, (u32 *)cur, pad->sz[side], pad->depthCue);
+        c = (FloorColour *)pad->colour;
+        StudioFloor_LightRow(pad->depthCue, pad->colour);
         q = g_StudioFloorQuads + g_DisplayBuffer * 1024 + row * 32;
-        p = q;
-        i = 0;
-        do {
-            if ((PAD->sz[0][i] >> 2) - 0x60 < 0x1000) {                 /* always the first row of depths */
-                if ((a[0].vx >= 0 || a[1].vx >= 0 || b[0].vx >= 0 || b[1].vx >= 0)
-                    && (a[0].vx < 0x200 || a[1].vx < 0x200 || b[0].vx < 0x200 || b[1].vx < 0x200)) {
-                    *(u32 *)&p->x0 = *(u32 *)&a[0];
-                    *(u32 *)&p->x1 = *(u32 *)&a[1];
-                    *(u32 *)&p->x2 = *(u32 *)&b[0];
-                    *(u32 *)&p->x3 = *(u32 *)&b[1];
-                    *(u16 *)&p->r0 = c->rg;
-                    p->b0 = c->b;
-                    addPrim(&g_OrderingTable[0xFFF - p->pad1], p);
+        for (i = 0; i < 32; i++) {
+            if ((pad->sz[0][i] >> 2) - 0x60 < 0x1000) {                 /* always the first row of depths */
+                if ((cur[i].vx >= 0 || cur[i + 1].vx >= 0 || last[i].vx >= 0 || last[i + 1].vx >= 0)
+                    && (cur[i].vx < 0x200 || cur[i + 1].vx < 0x200 || last[i].vx < 0x200 || last[i + 1].vx < 0x200)) {
+                    u16 blue;
+
+                    *(u32 *)&q[i].x0 = *(u32 *)&cur[i];
+                    *(u32 *)&q[i].x1 = *(u32 *)&cur[i + 1];
+                    *(u32 *)&q[i].x2 = *(u32 *)&last[i];
+                    *(u32 *)&q[i].x3 = *(u32 *)&last[i + 1];
+                    *(u16 *)&q[i].r0 = c->rg;
+                    blue = c->b;
+                    q[i].b0 = blue;
+                    addPrim(g_OrderingTable - (q[i].pad1 - 0xFFF), &q[i]);
                 }
             }
             c++;
-            b++;
-            a++;
-            p++;
-            i++;
-        } while ((s32)p < (s32)(q + 32));
+        }
     }
 }
 

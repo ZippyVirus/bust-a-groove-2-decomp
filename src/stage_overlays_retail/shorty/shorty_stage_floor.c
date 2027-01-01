@@ -23,7 +23,6 @@ typedef struct {                /* the work memory at 1F800000 (scratchpad) */
     u32 sz[2][21];              /* +0x150 */
     s16 x[21];                  /* +0x1F8 the lattice x values */
 } FloorPad;
-#define PAD ((FloorPad *)0x1F800000)
 
 extern s32 g_floor_hidden;              /* 8005E53C: < 0 hides the floor */
 extern POLY_FT4 *g_ShortyFloorQuads;    /* 801E67D4 */
@@ -121,64 +120,60 @@ void ShortyFloor_ProjectRow(s32 z, s16 *xs, u32 *sxy, u32 *sz, s32 *depthq)
 }
 
 /* 801E2930 (entry: loads g_floor_hidden, then 801E2938) */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 26 of 199 words, 8 bytes longer; the scratchpad addresses are formed in another order, which moves the saved registers. */
 void ShortyFloor_Draw(void)
 {
     s32 i, z, side, row;
     s16 *x;
-    SXY *cur, *a, *b;
+    SXY *cur, *last;
     ShortyFloorRgb *c;
-    POLY_FT4 *q, *p;
+    POLY_FT4 *q;
+    FloorPad *pad = (FloorPad *)0x1F800000;
 
-    if (g_floor_hidden < 0)
-        return;
+    if (g_floor_hidden < 0) return;
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
     SetLightMatrix(&g_StageObject->light);
     {
-        s32 k = -0x1900;
+        s32 k = -0x1900, n;
 
-        x = PAD->x;
-        for (i = 20; i >= 0; i--) {
-            *x++ = k;
+        x = pad->x;
+        for (n = 20; n >= 0; n--) {
+            *x = k;
             k += 0x280;
+            x++;
         }
     }
     side = 0;
-    cur = PAD->sxy[0];
+    cur = pad->sxy[0];
     z = -0x1900;
-    ShortyFloor_ProjectRow(-0x1900, PAD->x, (u32 *)PAD->sxy[0], PAD->sz[0], PAD->depthq);
+    ShortyFloor_ProjectRow(-0x1900, pad->x, (u32 *)pad->sxy[0], pad->sz[0], pad->depthq);
     for (row = 0; row < 20; row++) {
         side ^= 1;
-        b = cur;
-        cur = PAD->sxy[side];
+        last = cur;
+        cur = pad->sxy[side];
         z += 0x280;
-        ShortyFloor_ProjectRow(z, PAD->x, (u32 *)cur, PAD->sz[side], PAD->depthq);
-        c = (ShortyFloorRgb *)PAD->colour;
-        ShortyFloor_LightRow(PAD->depthq, PAD->colour);
-        a = cur;
+        ShortyFloor_ProjectRow(z, pad->x, (u32 *)cur, pad->sz[side], pad->depthq);
+        c = (ShortyFloorRgb *)pad->colour;
+        ShortyFloor_LightRow(pad->depthq, pad->colour);
         q = g_ShortyFloorQuads + g_DisplayBuffer * 400 + row * 20;
-        p = q;
-        i = 0;
-        do {
-            if ((PAD->sz[0][i] >> 2) - 0x60 < 0x1000) {     /* always the first depth row (as on Comet's stage) */
-                if ((a[0].x >= 0 || a[1].x >= 0 || b[0].x >= 0 || b[1].x >= 0)
-                    && (a[0].x < 0x200 || a[1].x < 0x200 || b[0].x < 0x200 || b[1].x < 0x200)) {
-                    *(u32 *)&p->x0 = *(u32 *)&a[0];
-                    *(u32 *)&p->x1 = *(u32 *)&a[1];
-                    *(u32 *)&p->x2 = *(u32 *)&b[0];
-                    *(u32 *)&p->x3 = *(u32 *)&b[1];
-                    *(u16 *)&p->r0 = c->rg;
-                    p->b0 = c->b;
-                    addPrim(&g_OrderingTable[0xFFF], p);
+        for (i = 0; i < 20; i++) {
+            if ((pad->sz[0][i] >> 2) - 0x60 < 0x1000) {                 /* always the first row of depths */
+                if ((cur[i].x >= 0 || cur[i + 1].x >= 0 || last[i].x >= 0 || last[i + 1].x >= 0)
+                    && (cur[i].x < 0x200 || cur[i + 1].x < 0x200 || last[i].x < 0x200 || last[i + 1].x < 0x200)) {
+                    u16 blue;
+
+                    *(u32 *)&q[i].x0 = *(u32 *)&cur[i];
+                    *(u32 *)&q[i].x1 = *(u32 *)&cur[i + 1];
+                    *(u32 *)&q[i].x2 = *(u32 *)&last[i];
+                    *(u32 *)&q[i].x3 = *(u32 *)&last[i + 1];
+                    *(u16 *)&q[i].r0 = c->rg;
+                    blue = c->b;
+                    q[i].b0 = blue;
+                    addPrim(&g_OrderingTable[0xFFF], &q[i]);
                 }
             }
             c++;
-            b++;
-            a++;
-            p++;
-            i++;
-        } while ((s32)p < (s32)(q + 20));
+        }
     }
 }
 

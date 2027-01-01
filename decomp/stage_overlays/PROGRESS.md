@@ -1,41 +1,17 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 88 of 95 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 100 of 108 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
 | `ShortyStage_SetLightPreset` | 110 of 112 words, equal size | Two address additions have their operands in the other order. Index, pointer and cast forms were tried. |
 | `ShortySprite_Draw` | 337 of 357 words, equal size | Only the preamble differs: retail adds the base and the offset of the record after the matrix loads. The order of corners, matrix copy and pointer was varied without effect. |
 | `ShortyFx_FeverFx` | 187 of 216 words, equal size | Same instructions; four address halves held through the loop sit in other saved registers. About 590 spellings were tried. |
-| `ShortyFloor_Draw` | 60 differing rows, 8 bytes longer | Dead code. The scratchpad addresses are formed in another order, which moves the saved registers. |
 | `ShortyFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, hand-written assembly in retail (`$t` registers, a wait loop on `$at`). |
 | `ShortyFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, hand-written assembly like `LightRow`. |
+| `StudioFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, the same assembly with 31 in place of 19 as the last point. |
+| `StudioFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, as above. |
 | `ShortyStage_Update` | 40 differing rows, 8 bytes longer | Retail copies a rotation as five words through `$t0`-`$t3`, an assembler macro. The source here stays plain C. |
-
-## In progress: the rest of the ending TV studio (2027-01-01)
-
-New sources under `src/stage_overlays_retail/tv_studio/`, not yet in `retail_ledger.csv`. Rows that differ on the first try:
-
-All nine routines of the lights, the audience and the cone are byte-exact in `tv_studio_lights.c`, `tv_studio_audience.c` and
-`tv_studio_cone.c` (1,721 words). `tv_studio_floor.c` has a first C version of the four floor routines; rows that differ: `StudioFloor_Draw` 79 (+2 words), `StudioFloor_LightRow` 25 (+4 words), `StudioFloor_ProjectRow` 67 (+18 words), `StudioFloor_Init` 0 (+0 words).
-
-Patterns found on the way:
-
-- **A second counter for a second table.** `for (i = 63, k = 0; i < 81; i++, k++)` with `colour[k]`, not `colour[i - 63]`
-  (`Studio_DrawLamps`).
-- **Write an index or a table entry out each time** (`shade[(ring - 1) & 1]`, `table[person].vx`). A local for it lets the
-  compiler keep the value (`Studio_DrawCone`, `Studio_DrawPerson`, `Studio_DrawBulbs`).
-- **Screen points are `DVECTOR` read as one word** (`*(s32 *)&sxy[a][b]`). An `s32` array forms its addresses in another way.
-- **One packet pointer for the whole function** (`mode` in `Studio_DrawCone`) keeps its register when it is combined with a mask.
-- **The order of the stack slots** depends on the number of instructions in the whole function.
-- **`i << 2 >> 2` as an index is a stand-in.** In the last loop of `Studio_DrawCone` it gives the exact bytes, and plain `i` does
-  not. It has the same value, but the original source surely had something else there.
-
-Corrected meaning: pictures 4 and 5 are the people who do NOT raise their arms, and the cone sorts a piece by the depths of its
-diagonal (one corner of each ring).
-
-The four floor routines are dead code: nothing calls `Draw` or `Init`. `LightRow` and `ProjectRow` are Shorty's hand-written ones
-with 31 in place of 19 as the last point. The block 801DC018..801DD8E0 before `Studio_Command` (22 function ends) has no C.
 
 ## How C becomes these bytes
 
@@ -62,6 +38,13 @@ still change it. This solved the last large functions.
 - **The number of instructions in a loop** decides whether an address is computed before it and whether `i * size`
   becomes a moving pointer. A loop that differs only in this usually has a statement too many or too few.
 - **Flat pointers:** `s16 *c = trail.shade[0]` with `c[i + 32]` differs from `shade[1][i]` (`ShortyStrip_Draw`).
+- **A second counter for a second table.** `for (i = 63, k = 0; i < 81; i++, k++)` with `colour[k]`, not `colour[i - 63]`
+  (`Studio_DrawLamps`).
+- **Indexes, not pointers moved by hand.** `cur[i].vx` and `q[i].x0` in `for (i = 0; i < 32; i++)`. The compiler makes the
+  moving pointers itself and turns the end test into a signed pointer comparison, which is the sign to look for. With
+  pointers written by hand it keeps a value that retail reads twice (`StudioFloor_Draw`, `ShortyFloor_Draw`).
+- **`i << 2 >> 2` as an index is a stand-in.** In the last loop of `Studio_DrawCone` it gives the exact bytes, and plain `i`
+  does not. It has the same value, but the original source surely had something else there.
 - **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
 
 ### Data
@@ -70,6 +53,10 @@ still change it. This solved the last large functions.
 - **Where that pointer is set matters.** `ShortyFloor_Init` became exact when `s = &g_StageSheets[0]` moved below the
   first store.
 - **The sheets are one table, `g_StageSheets[]`.** `ShortyStage_ScrollTextures` takes four row pointers at its top.
+- **The scratchpad is a local pointer set at the top** (`FloorPad *pad = (FloorPad *)0x1F800000;`) and used for every field.
+  With the constant in a macro, or the pointer set inside the loop, the compiler knows the address too early and forms the
+  sums in another order. This solved both floors.
+- **Screen points are `DVECTOR` read as one word** (`*(s32 *)&sxy[a][b]`). An `s32` array forms its addresses in another way.
 - **Keep the mesh pointer** (`StageMesh *m = node->mesh`) and read `m->v[n]` each time.
 - **An address used three times is formed once.** `VEC_SET(type, &p->lower[3], x, y, z)` takes a pointer, and the
   corners in `ShortyFx_InitPanels` then share one moving base.
@@ -79,6 +66,12 @@ still change it. This solved the last large functions.
 
 ### Statements
 
+- **Write an index or a table entry out each time** (`shade[(ring - 1) & 1]`, `table[person].vx`). A local for it lets the
+  compiler keep the value (`Studio_DrawCone`, `Studio_DrawPerson`, `Studio_DrawBulbs`).
+- **One packet pointer for the whole function** (`mode` in `Studio_DrawCone`) keeps its register when it is combined with a mask.
+- **The order of the stack slots** depends on the number of instructions in the whole function.
+- **A halfword copied to a byte through a `u16` local** stays `lhu`; written directly, it becomes `lbu`.
+- **`ot - (n - 0xFFF)`** and `&ot[0xFFF - n]` are the same entry with other instructions (`StudioFloor_Draw`).
 - **Packets come from a post-increment:** `p = (*(POLY_FT4 **)&g_PrimNext)++` (`NEXT_PRIM` in `shorty_stage.h`). It
   keeps the old value in `$v0` and copies it.
 - **`addPrim` uses PsyQ's bit fields** (24-bit address, 8-bit length), not masks written by hand.
@@ -108,6 +101,10 @@ still change it. This solved the last large functions.
 - **The return type counts even when the result is unused**, because it occupies `$v0`.
 - **A changed copy gets its own variable.** `bw = w >> 4` leaves `w` in its register (`ShortyTex_Scroll4`).
 
+## Not in C yet
+
+The block 801DC018..801DD8E0 before `Studio_Command` in the TV studio's overlay (22 function ends, about 6 KB).
+
 ## Errors this work found
 
 The behaviour tests had passed because their states did not show the difference. They now use random sheet rows and
@@ -118,4 +115,6 @@ camera bytes.
 - `g_ShortyTunnelLightAlt` is an `s16`, not a byte. `g_ShortyFeverLift` and `g_ShortyPlatformMoving` are signed bytes.
 - `ShortySprite_Draw` turns its sprite with `RotMatrixZ` (`80046E2C`), not `RotMatrixY`.
 - A supposed variable `g_RenderSeed` was `g_SinTable[0xC00]`.
+- TV studio: the people with pictures 4 and 5 are the ones who do NOT raise their arms, and the cone sorts a piece by the
+  depths of its diagonal (one corner of each ring). The first C had both wrong.
 - Four sizes in `retail_ledger.csv` covered only the first two instructions of the function.

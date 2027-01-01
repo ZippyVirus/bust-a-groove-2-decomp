@@ -53,8 +53,8 @@ G_CREDITS_HOLD = 0x801E951C
 
 # Free RAM for the fake stage record and a random LightPreset argument.
 STAGE_REC = 0x801D0000
-NODE_FLAGS = 0x801D0100
-NODE_HIDDEN = 0x801D0200
+NODE_BIAS = 0x801D0100
+NODE_SHOWN = 0x801D0200
 NODES = 0x801D0400
 CRANE_HEIGHT = NODES + 0x558
 PRESET_BUF = 0x801D1000
@@ -69,7 +69,7 @@ STUBS = {
     0x801DEB24: 'Studio_AudiencePose2',
     0x801DEBE8: 'Studio_AudiencePose3',
     0x801DE2A4: 'Studio_DrawLamps',
-    0x801DE4D0: 'Studio_DrawAudienceBack',
+    0x801DE4D0: 'Studio_DrawBulbs',
     0x801DECD8: 'Studio_DrawPerson',
     0x801DF948: 'Studio_DrawCone',
     0x801E08C4: 'Stage12_DrawCredits',
@@ -81,7 +81,7 @@ H.STUB_ARGS.update({
     'Studio_AudiencePose2': (),
     'Studio_AudiencePose3': (),
     'Studio_DrawLamps': (),
-    'Studio_DrawAudienceBack': (),
+    'Studio_DrawBulbs': (),
     'Studio_DrawPerson': ('v', 6, 12, 'v', 6, 6),
     'Studio_DrawCone': (12, 6, 3, 'v'),
     'Stage12_DrawCredits': ('v', 'v', 'v'),
@@ -112,7 +112,7 @@ MUTANTS = [
     ('bob limit', 'st->bob[i] >= 0x400', 'st->bob[i] > 0x400'),
     ('person turn', '-turn - 0x400', '-turn + 0x400'),
     ('head limit', 'st->head[i].swing.angle <= st->head[i].swing.start', 'st->head[i].swing.angle < st->head[i].swing.start - 1'),
-    ('init node 42', 'g_StageObject->nodeFlags[42] = 0x80;', 'g_StageObject->nodeFlags[42] = 0x81;'),
+    ('init node 42', 'g_StageObject->nodeBias[42] = 0x80;', 'g_StageObject->nodeBias[42] = 0x81;'),
     ('bright palette', 'Studio_SetPalette(5);', 'Studio_SetPalette(4);'),
 ]
 
@@ -133,8 +133,8 @@ def image():
     ram[H.STAGE_BASE & 0x1FFFFF:(H.STAGE_BASE & 0x1FFFFF) + len(code)] = code
     ram += bytes(0x1000)
     H.p32(ram, G_STAGE_OBJECT, STAGE_REC)
-    H.p32(ram, STAGE_REC + 0x10, NODE_FLAGS)
-    H.p32(ram, STAGE_REC + 0x14, NODE_HIDDEN)
+    H.p32(ram, STAGE_REC + 0x10, NODE_BIAS)
+    H.p32(ram, STAGE_REC + 0x14, NODE_SHOWN)
     H.p32(ram, STAGE_REC + 0x28, NODES)
     return ram
 
@@ -164,8 +164,8 @@ def random_state(base, rng):
     ram = bytearray(base)
     node_count = rng.randint(43, 60)
     ram[(STAGE_REC + 2) & 0x1FFFFF] = node_count
-    fill_random(ram, NODE_FLAGS, 60 * 2, rng)
-    fill_random(ram, NODE_HIDDEN, 60, rng)
+    fill_random(ram, NODE_BIAS, 60 * 2, rng)
+    fill_random(ram, NODE_SHOWN, 60, rng)
 
     fill_random(ram, G_STUDIO, STUDIO_SIZE, rng)
     crane = rng.randrange(4)
@@ -312,6 +312,8 @@ def run_mutants(base, count):
         with tempfile.TemporaryDirectory(prefix='tv_studio_mutant_') as work:
             mutated = Path(work) / SOURCE.name
             mutated.write_text(text.replace(old, new, 1), encoding='utf-8')
+            for header in SOURCE.parent.glob('*.h'):
+                (Path(work) / header.name).write_bytes(header.read_bytes())
             blob, syms = H.compile_c(mutated, Path(work), defines=(f'-I{SOURCE.parent}',))
         hit = check_one(base, blob, syms, count, quiet=True)
         if hit:

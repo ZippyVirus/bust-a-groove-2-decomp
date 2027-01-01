@@ -8,7 +8,7 @@ ShortyBillboard_BaseXY,608,608,152,152,yes
 ShortyBillboard_Rolled,1012,1012,253,253,yes
 ShortyChain_Follow,152,152,38,38,yes
 ShortyChain_Link,136,136,34,34,yes
-ShortyFloor_Draw,788,796,26,199,no
+ShortyFloor_Draw,788,788,197,197,yes
 ShortyFloor_Init,360,360,90,90,yes
 ShortyFloor_LightRow,104,120,5,30,no
 ShortyFloor_ProjectRow,248,320,3,80,no
@@ -83,8 +83,20 @@ Stage12_CreditsReset,28,28,7,7,yes
 Stage12_CreditsUpdate,268,268,67,67,yes
 Stage12_DrawCredits,1512,1512,378,378,yes
 Stepper,344,344,86,86,yes
+StudioFloor_Draw,788,788,197,197,yes
+StudioFloor_Init,384,384,96,96,yes
+StudioFloor_LightRow,104,120,5,30,no
+StudioFloor_ProjectRow,248,320,3,80,no
+Studio_AudiencePose1,436,436,109,109,yes
+Studio_AudiencePose2,196,196,49,49,yes
+Studio_AudiencePose3,240,240,60,60,yes
+Studio_ClipToFloor,144,144,36,36,yes
 Studio_Command,776,776,194,194,yes
 Studio_DrawAudienceFront,1004,1004,251,251,yes
+Studio_DrawBulbs,936,936,234,234,yes
+Studio_DrawCone,2340,2340,585,585,yes
+Studio_DrawLamps,556,556,139,139,yes
+Studio_DrawPerson,1944,1944,486,486,yes
 Studio_Init,452,452,113,113,yes
 Studio_PostDraw,500,500,125,125,yes
 Studio_PreDraw,8,8,2,2,yes
@@ -93,4 +105,5 @@ Studio_ResetState,240,240,60,60,yes
 Studio_SetLight,492,492,123,123,yes
 Studio_SetPalette,100,100,25,25,yes
 Studio_StepCrane,200,200,50,50,yes
+Studio_UnitFall,92,92,23,23,yes
 Studio_Update,32,32,8,8,yes
