@@ -20,7 +20,7 @@
 typedef struct { SVECTOR pt[16]; s16 shade; s16 pad; } CometSmoke;      /* 0x84 bytes */
 
 extern s16 g_CometShakeX[2];                /* 801E3E48: 50, -50 */
-extern u16 g_CometShakeIndex;               /* 801E3E4C */
+extern s16 g_CometShakeIndex;               /* 801E3E4C */
 extern s32 g_CometSmokeStep0;               /* 801E3E50 */
 extern s32 g_CometSmokeStep1;               /* 801E3E54 */
 extern s32 g_CometSmokeAngle0;              /* 801E3E58 */
@@ -43,58 +43,57 @@ void CometRocket_FlyIn(void);               /* 801DC3D8 */
 
 void CometRocket_Crash(StageRecordHead *stage)                          /* 801DB9A0 */
 {
-    CometFlight *f = &g_CometCrash;
     StageNode *n;
 
-    switch (f->state) {
+    switch (g_CometCrash.state) {
     case 0:
         CometRocket_InitCrash(stage);
-        f->state = 1;
+        g_CometCrash.state = 1;
         break;
     case 1:
         g_StageObject->draw[7] = 1;
-        f->state = 2;
+        g_CometCrash.state = 2;
         break;
     case 2:
         CometRocket_FlyIn();
         break;
     case 3:
         CometRocket_Shake();
-        f->smoking = 1;
+        g_CometCrash.smoking = 1;
         g_CometCrashed = 1;
         break;
     case 4:
-        f->timer += g_FrameStep;
-        if (f->timer > 0x8C) {
-            f->timer = 0;
-            f->state = 5;
+        g_CometCrash.timer += g_FrameStep;
+        if (g_CometCrash.timer > 0x8C) {
+            g_CometCrash.timer = 0;
+            g_CometCrash.state = 5;
         }
         break;
     case 5:
         g_CometShakeIndex = (g_CometShakeIndex + 1) & 1;
-        f->pos.vx += g_CometShakeX[g_CometShakeIndex];
-        f->timer += g_FrameStep;
-        if (f->timer > 0x78) {
+        g_CometCrash.pos.vx += g_CometShakeX[g_CometShakeIndex];
+        g_CometCrash.timer += g_FrameStep;
+        if (g_CometCrash.timer > 0x78) {
             g_CometShakeIndex = 0;
-            f->timer = 0;
-            f->state = 6;
+            g_CometCrash.timer = 0;
+            g_CometCrash.state = 6;
         }
         break;
     case 6:
         g_CometShakeIndex = (g_CometShakeIndex + 1) & 1;
-        f->pos.vx += g_CometShakeX[g_CometShakeIndex];
+        g_CometCrash.pos.vx += g_CometShakeX[g_CometShakeIndex];
         CometRocket_TipOver();
         break;
     }
     n = NODE(7);
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixZ(f->roll, n->local);
-    stage->object[1].t[0] = f->pos.vx;
-    stage->object[1].t[1] = f->pos.vy;
-    stage->object[1].t[2] = f->pos.vz;
+    RotMatrixZ(g_CometCrash.roll, n->local);
+    stage->object[1].t[0] = g_CometCrash.pos.vx;
+    stage->object[1].t[1] = g_CometCrash.pos.vy;
+    stage->object[1].t[2] = g_CometCrash.pos.vz;
     n = NODE(8);
     Node_RotMatrix(&n->rot, n->local);
-    RotMatrixZ(f->roll, n->local);
+    RotMatrixZ(g_CometCrash.roll, n->local);
     stage->object[2].t[0] = g_CometCrashPos.vx;
     stage->object[2].t[1] = g_CometCrashPos.vy;
     stage->object[2].t[2] = g_CometCrashPos.vz;
@@ -165,12 +164,13 @@ void CometRocket_Shake(void)                                            /* 801DC
         f->phase = 0x400;
         f->state = 3;
     }
-    g_CometImpact = -g_CometImpact;
-    g_CometCrashPos.vx += g_CometImpact;
     k = g_SinTable[f->phase];
-    f->pos.vx = f->from.vx + (k * g_CometFlightWay.vx >> 12) + g_CometImpact;
+    f->pos.vx = f->from.vx + (k * g_CometFlightWay.vx >> 12);
     f->pos.vy = f->from.vy + (k * g_CometFlightWay.vy >> 12);
     f->pos.vz = f->from.vz + (k * g_CometFlightWay.vz >> 12);
+    g_CometImpact = -g_CometImpact;
+    g_CometCrashPos.vx += g_CometImpact;
+    f->pos.vx += g_CometImpact;
     if (g_CometImpact > 0) g_CometImpact -= 50;
     g_CometImpactFrames++;
     if (g_CometImpactFrames > 20) {
@@ -191,12 +191,12 @@ void CometRocket_InitCrash(StageRecordHead *stage)                      /* 801DC
     g_CometCrashPos.vx = stage->origin[2].vx;
     g_CometCrashPos.vy = stage->origin[2].vy;
     g_CometCrashPos.vz = stage->origin[2].vz;
+    f->unused47 = 1;
     f->distance = 0;
-    f->speed = 3;
     f->phase = 0;
     f->rollSpeed = 0;
-    f->unused47 = 1;
     f->unused46 = 0;
+    f->speed = 3;
     f->state = 0;
     f->timer = 0;
     f->smoking = 0;
@@ -275,10 +275,10 @@ void CometRocket_InitLaunch(void)                                       /* 801DC
     f->phase = 0;
     f->rollSpeed = 0;
     f->unused46 = 0;
+    f->timer = 0x82;
     f->state = 0;
     f->speed = 0;
     f->unused47 = 0;
-    f->timer = 0x82;
     g_CometFlightWay.vx = 0;
     g_CometFlightWay.vy = 0x30D4;
     g_CometFlightWay.vz = 0;
@@ -316,7 +316,7 @@ void CometRocket_Launch(StageRecordHead *stage)                         /* 801DC
         f->pos.vz = f->from.vz + (k * g_CometFlightWay.vz >> 12);
         break;
     }
-    g_CometLaunchShake = -g_CometLaunchShake;
+    g_CometLaunchShake *= -1;
     f->pos.vx += g_CometLaunchShake;
     n = NODE(7);
     Node_RotMatrix(&n->rot, n->local);
