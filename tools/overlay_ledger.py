@@ -12,6 +12,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = re.compile(r'/\* NONMATCHING \(CC1PSX[^\n]*\*/\n')
+STAGES = {
+    'robo_z_gold': (241, 'Robo-Z Gold'),
+    'shorty': (242, 'Shorty'),
+    'comet': (233, 'Comet'),
+    'tv_studio': (245, 'Ending TV studio'),
+}
 
 
 def note(row):
@@ -31,13 +37,38 @@ def mark(text, scores):
     return text
 
 
-def add_names(doc, rows, proof):
+def stage_folder(name, src):
+    """Return the subfolder of `src` whose C source defines `name`, or None if none does."""
+    pat = re.compile(rf'^(?=[A-Za-z_])[^\n;=]*\b{re.escape(name)}\([^;{{]*?\)(?:\s|/\*.*?\*/)*\{{', re.M)
+    hits = [d.name for d in sorted(src.iterdir()) if d.is_dir()
+            and any(pat.search(c.read_text(encoding='utf-8')) for c in d.glob('*.c'))]
+    if len(hits) > 1:
+        raise ValueError(f'{name} is defined in multiple stage folders: {", ".join(hits)}')
+    return hits[0] if hits else None
+
+
+def add_names(doc, rows, proof, folder_of=None):
     """Add the ledger rows an annotations file does not name yet, in the file's own layout."""
     known = set(re.findall(r'"name": "(\w+)"', json.dumps(doc)))
     new = [r for r in rows if r['name'] not in known]
     if 'sections' in doc:
-        doc['sections'][0]['functions'] += [dict(entry=r['address'], name=r['name'], confidence='Confirmed',
-                                                 comment=proof) for r in new]
+        if folder_of is None:
+            doc['sections'][0]['functions'] += [dict(entry=r['address'], name=r['name'], confidence='Confirmed',
+                                                     comment=proof) for r in new]
+        else:
+            for r in new:
+                folder = folder_of(r['name'])
+                if folder not in STAGES:
+                    raise SystemExit(f'{r["name"]}: unknown stage folder {folder!r}')
+                entry_num, title = STAGES[folder]
+                pat = re.compile(rf'\bentry {entry_num} item 0\b')
+                section = next((s for s in doc['sections'] if pat.search(s.get('program', ''))), None)
+                if section is None:
+                    section = dict(component=title, program=f'BUST2.BIN entry {entry_num} item 0, loaded at 801DB1B8',
+                                   functions=[])
+                    doc['sections'].append(section)
+                section['functions'].append(dict(entry=r['address'], name=r['name'], confidence='Confirmed',
+                                                 comment=proof))
     else:
         doc.setdefault('externals', []).extend(dict(address=r['address'], name=r['name'], confidence='Confirmed',
                                                     evidence=proof) for r in new)
@@ -58,9 +89,10 @@ def main(component, *sources):
     path = folder / 'annotations.json'
     doc = json.loads(path.read_text(encoding='utf-8')) if path.exists() else dict(
         schema=1, about=f'Retail routines of the USA {component.replace("_", " ")} overlay.', externals=[])
-    add_names(doc, rows, proof)
-    path.write_bytes((json.dumps(doc, indent=2) + '\n').encode('utf-8'))
     src = ROOT / 'src' / f'{component}_retail'
+    folder_of = (lambda name: stage_folder(name, src)) if component == 'stage_overlays' else None
+    add_names(doc, rows, proof, folder_of=folder_of)
+    path.write_bytes((json.dumps(doc, indent=2) + '\n').encode('utf-8'))
     for source in [src / n for n in sources] or src.glob('*.c'):
         source.write_bytes(mark(source.read_text(encoding='utf-8'), scores).encode('utf-8'))
 

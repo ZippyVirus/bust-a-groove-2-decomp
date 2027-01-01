@@ -1,3 +1,5 @@
+from pathlib import Path
+import tempfile
 import unittest
 
 import overlay_ledger
@@ -20,6 +22,67 @@ class Mark(unittest.TestCase):
             overlay_ledger.add_names(doc, rows, 'proof')
             entries = doc['sections'][0]['functions'] if 'sections' in doc else doc['externals']
             self.assertEqual([e['name'] for e in entries], ['A', 'B'])
+
+    def test_stage_sections_route_create_once_and_are_idempotent(self):
+        doc = dict(sections=[
+            dict(component='Robo-Z Gold', program='BUST2.BIN entry 241 item 0, loaded at 801DB1B8', functions=[]),
+            dict(component='Comet', program='BUST2.BIN entry 233 item 0, loaded at 801DB1B8', functions=[]),
+        ])
+        rows = [
+            dict(address='801DB1B8', name='comet_fn'),
+            dict(address='801DB200', name='shorty_a'),
+            dict(address='801DB240', name='shorty_b'),
+        ]
+        folders = {'comet_fn': 'comet', 'shorty_a': 'shorty', 'shorty_b': 'shorty'}
+        overlay_ledger.add_names(doc, rows, 'proof', folder_of=folders.get)
+        overlay_ledger.add_names(doc, rows, 'proof', folder_of=folders.get)
+        self.assertEqual(len(doc['sections']), 3)
+        self.assertEqual(doc['sections'][0]['functions'], [])
+        self.assertEqual([f['name'] for f in doc['sections'][1]['functions']], ['comet_fn'])
+        self.assertEqual(doc['sections'][2]['component'], 'Shorty')
+        self.assertEqual(doc['sections'][2]['program'], 'BUST2.BIN entry 242 item 0, loaded at 801DB1B8')
+        self.assertEqual([f['name'] for f in doc['sections'][2]['functions']], ['shorty_a', 'shorty_b'])
+
+    def test_unknown_stage_folder_raises(self):
+        doc = dict(sections=[dict(program='BUST2.BIN entry 241 item 0', functions=[])])
+        rows = [dict(address='801DB1B8', name='mystery_fn')]
+        for bad in (None, 'other_stage'):
+            with self.assertRaises(SystemExit) as cm:
+                overlay_ledger.add_names(doc, rows, 'proof', folder_of=lambda _name, b=bad: b)
+            self.assertIn('mystery_fn', str(cm.exception))
+
+    def test_stage_folder_finds_multiline_def_ignores_protos_and_calls_and_rejects_dups(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            for name in ('comet', 'shorty'):
+                (src / name).mkdir()
+            (src / 'comet' / 'a.c').write_text(
+                'void Target(int a,\n            int b);\n\n'
+                'void Caller(void) {\n'
+                '    Target(1, 2);\n'
+                '}\n',
+                encoding='utf-8',
+            )
+            (src / 'shorty' / 'b.c').write_text(
+                'static void Target(int a,\n'
+                '                   int b)\n'
+                '{\n'
+                '    return;\n'
+                '}\n',
+                encoding='utf-8',
+            )
+            self.assertEqual(overlay_ledger.stage_folder('Target', src), 'shorty')
+            self.assertIsNone(overlay_ledger.stage_folder('Missing', src))
+            (src / 'comet' / 'dup.c').write_text('void Target(void) {}\n', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                overlay_ledger.stage_folder('Target', src)
+
+    def test_a_comment_may_stand_before_the_brace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / 'shorty'
+            d.mkdir()
+            (d / 'a.c').write_text('void A(int x);\nvoid A(int x)   /* unused; kept */\n{\n}\n', encoding='utf-8')
+            self.assertEqual(overlay_ledger.stage_folder('A', Path(tmp)), 'shorty')
 
 
 if __name__ == '__main__':
