@@ -91,3 +91,18 @@ Title and Options,80098A5C,Title_Update,function,Confirmed,title frame routine: 
 Title and Options,8009C810,g_TitleSteps,global,Confirmed,substate routines indexed by g_TitleSubstate in Title_Update
 Title and Options,80191C3C,g_TitleSubstate,global,Confirmed,index into g_TitleSteps
 Title and Options,80191CC0,g_TitleTwoPads,global,Confirmed,1 when both ports hold a pad of type 4 or 7
+Title and Options,80098EA8,Title_LogoDropUpdate,function,Confirmed,title substate 1: logo and rows move in then the picture shakes; byte-identical to retail
+Title and Options,8009ACB4,Title_DrawMirroredQuad,function,Likely,textured quad flipped left to right; called by Title_LogoDropUpdate for the right border
+Title and Options,8009AE4C,Title_DrawLogoWobble,function,Likely,stretched textured quad; called by Title_LogoDropUpdate for the logo halves and the five rows
+Title and Options,8009C638,g_TitleSprites,global,Confirmed,48-byte texture records: 0 rows; 1 and 2 logo halves; 5 side art
+Title and Options,8009C78C,g_TitleRowStretch,global,Confirmed,u16 by frame: added to the height of each row
+Title and Options,8009C7E4,g_TitleRowDrop,global,Confirmed,u16 by frame: added to the y of rows 1 to 4; twice for rows 3 and 4
+Title and Options,80191C30,g_TitleDanceViewSum,global,Likely,0 draws row 3 at half brightness
+Title and Options,80191C44,g_TitleRepeatUp,global,Likely,cleared when the menu takes over
+Title and Options,80191C48,g_TitleCursor,global,Likely,cleared when the menu takes over
+Title and Options,80191C50,g_TitleDropSpeed,global,Confirmed,pixels per frame; +1 every frame
+Title and Options,80191C90,g_TitleY,global,Confirmed,logo y then rows y; end at 25 and 104
+Title and Options,80191CB8,g_TitleShakeAngle,global,Confirmed,+0x400 per frame
+Title and Options,80191CBC,g_TitleShakeSize,global,Confirmed,-2 per frame down to 0
+Title and Options,80191CD4,g_TitleLogoSettle,global,Confirmed,shift that divides the squash of the logo; up to 10
+Title and Options,80191CE0,g_TitleRowX,global,Confirmed,s16 x of the five rows

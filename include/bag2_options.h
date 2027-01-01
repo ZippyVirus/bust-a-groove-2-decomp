@@ -73,4 +73,29 @@ void Sound_OptionsPage(void);   /* 8009387C */
 void Sfx_Stop(int handle);   /* 8002D2DC */
 void Sfx_StopAll(void);   /* 8002CF88 */
 
+/* One sprite and its draw-mode packet, linked so that the mode runs first. A macro: retail repeats it. */
+#define SPRITE_ADD(image, r, g, b, px, py, pu, pv, pc, pw, ph) \
+    {                                                        \
+        SPRT *s = (SPRT *)g_PrimNext;                        \
+        DR_TPAGE *mode = (DR_TPAGE *)s;                      \
+        u16 tpage;                                           \
+        s = (SPRT *)((u8 *)s + sizeof(DR_TPAGE));            \
+        g_PrimNext = (u32 *)(s + 1);                         \
+        SetSprt(s);                                          \
+        tpage = (image).tpage;                               \
+        s->r0 = (r);                                         \
+        s->g0 = (g);                                         \
+        s->b0 = (b);                                         \
+        s->x0 = (px);                                        \
+        s->y0 = (py);                                        \
+        s->u0 = (pu);                                        \
+        s->v0 = (pv);                                        \
+        s->clut = (pc);                                      \
+        s->w = (pw);                                         \
+        s->h = (ph);                                         \
+        SetDrawTPage(mode, 1, 1, tpage);                     \
+        OT_LINK(g_OrderingTable, s);                         \
+        OT_LINK(g_OrderingTable, mode);                      \
+    }
+
 #endif

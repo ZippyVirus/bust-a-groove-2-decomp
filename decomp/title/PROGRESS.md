@@ -1,6 +1,6 @@
 # Byte-exact match of Title and Options (PROGRESS)
 
-Result: 30 of 30 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
+Result: 32 of 32 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
 assembled through maspsx), give the retail bytes. Per function: `byte_match.csv`. The general method is in
 `decomp/game_flow/PROGRESS.md`, "How it works"; the first list of patterns is in `decomp/character_select/PROGRESS.md`.
 
@@ -9,6 +9,13 @@ gives them to variables that live long. When they run out, a variable is *spille
 build a 32-bit address in two halves. The instruction after a jump, its *delay slot*, runs before the jump takes effect.
 
 ## Patterns that turned near misses into exact matches
+
+### An unsigned factor keeps a sum together
+
+- In `Title_LogoDropUpdate` the row height `y + dy + (drop * 2 + 0x3F)` came out in another order (101 rows), because the
+  compiler moved the constant into the first sum. With `drop * 2u + 0x3F` the inner sum is unsigned, the outer one is not,
+  and the compiler leaves the brackets alone (0 rows).
+- The Ghidra export of this routine has CE's logo height, 74. Retail's is 50. Score against the disc, not the export.
 
 ### Who gets which register
 

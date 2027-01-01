@@ -1,4 +1,4 @@
-/* Retail USA Title and Options: the title screen's frame routine. */
+/* Retail USA Title and Options: the title screen's frame routine and the logo's arrival. */
 #include "bag2_options.h"
 
 typedef struct POLY_F4 {        /* PsyQ LIBGPU.H: a flat quad */
@@ -14,8 +14,29 @@ extern s32 g_TitleSubstate;     /* 80191C3C 0 fade in, 1 logo drop, 2 menu */
 extern s32 g_TitleTwoPads;      /* 80191CC0 both ports hold a pad */
 extern void (*g_TitleSteps[])(void);    /* 8009C810 by substate */
 
+typedef struct TitleHeights { s32 logo, rows; } TitleHeights;
+extern s32 g_TitleDanceViewSum; /* 80191C30 0 = Dance View is still locked */
+extern s32 g_TitleRepeatUp;     /* 80191C44 */
+extern s32 g_TitleCursor;       /* 80191C48 */
+extern s32 g_TitleDropSpeed;    /* 80191C50 pixels per frame, +1 every frame */
+extern TitleHeights g_TitleY;   /* 80191C90 the logo falls to 25, the rows rise to 104 */
+extern s32 g_TitleShakeAngle;   /* 80191CB8 a quarter turn per frame */
+extern s32 g_TitleShakeSize;    /* 80191CBC -2 every frame */
+extern s32 g_TitleLogoSettle;   /* 80191CD4 shift that divides the logo's squash, up to 10 */
+extern s16 g_TitleRowX[5];      /* 80191CE0 */
+extern TimSprite g_TitleSprites[];      /* 8009C638 0 rows, 1 and 2 logo halves, 5 side art */
+extern u16 g_TitleRowStretch[]; /* 8009C78C by frame: added to a row's height */
+extern u16 g_TitleRowDrop[];    /* 8009C7E4 by frame: added to a row's y */
+
 void SetPolyF4(POLY_F4 *p);     /* 8004AE4C */
 
+/* A textured quad with its texture flipped left to right. */
+void Title_DrawMirroredQuad(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int semi, u32 *ot);   /* 8009ACB4 */
+/* A source_w x source_h picture drawn w x h; anchor names the side that stays in place. */
+void Title_DrawLogoWobble(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, int source_w, int source_h, s16 w, s16 h, u16 tpage, int semi, int anchor, u32 *ot);   /* 8009AE4C */
+
+#define SIN(angle) g_SinTable[(angle) & 0xFFF]
+#define COS(angle) g_SinTable[((angle) & 0xFFF) + 0x400]
 #define PAD_TYPE(status) ((status) >> 12)
 
 /* 80098A5C: one frame of the title. The blue background is linked last, so it is drawn first, behind everything. */
@@ -52,4 +73,78 @@ void Title_Update(void)
         g_TitleTwoPads = 1;
     else
         g_TitleTwoPads = 0;
+}
+
+#define SIDE_ART g_TitleSprites[5]
+#define ROWS     g_TitleSprites[0]
+
+#define DRAW_LOGO_HALF(sprite, x, width, anchor)                                                                    \
+    Title_DrawLogoWobble(0x80, 0x80, 0x80, dx + (x), g_TitleY.logo + dy, (sprite).u, (sprite).v, (sprite).clut,       \
+                        width, 0x32, (width) - (COS(g_FlowPhase * 0x400) >> 10),                                    \
+                        0x32 - (SIN(g_FlowPhase * 0x400) >> g_TitleLogoSettle), (sprite).tpage, 0, anchor,          \
+                        g_OrderingTable)
+
+#define DRAW_ROW(light, row, drop, palette, width)                                                                  \
+    Title_DrawLogoWobble(light, light, light, g_TitleRowX[row] + dx, g_TitleY.rows + dy + (drop), ROWS.u,             \
+                        ROWS.v + (row) * 0x18, ROWS.clut + (palette), width, 0x18, width,                           \
+                        g_TitleRowStretch[g_FlowPhase] + 0x18, ROWS.tpage, 0, 0, g_OrderingTable)
+
+/* 80098EA8: the logo falls and the rows rise, faster every frame; when the logo lands, the whole picture shakes in a
+ * random diagonal direction until the shake has died down, and the menu takes over. */
+void Title_LogoDropUpdate(void)
+{
+    int dx = 0, dy = 0;
+    int direction = (rand() >> 13) * 0x400 + 0x200;
+
+    if (g_TitleY.logo != 25) {
+        g_FlowPhase = 0;
+        g_TitleY.logo += g_TitleDropSpeed;
+        g_TitleY.rows -= g_TitleDropSpeed;
+        g_TitleDropSpeed++;
+        if (g_TitleY.logo >= 25) {
+            g_TitleY.logo = 25;
+            Sfx_Play(0x203, -1, -1, -1);
+        }
+        if (g_TitleY.rows < 104)
+            g_TitleY.rows = 104;
+    } else {
+        int power;
+
+        g_TitleShakeSize -= 2;
+        g_TitleShakeAngle += 0x400;
+        if (g_TitleShakeSize < 0) {
+            g_TitleShakeSize = 0;
+            if (g_FlowPhase >= 20) {
+                g_TitleCursor = 0;
+                g_TitleRepeatUp = 0;
+                g_TitleSubstate++;
+            }
+        }
+        power = SIN(g_TitleShakeAngle) * g_TitleShakeSize;
+        dx = (SIN(direction) * power) >> 24;
+        dy = (COS(direction) * power) >> 24;
+        if ((g_FlowPhase & 7) == 0) {
+            g_TitleLogoSettle++;
+            if (g_TitleLogoSettle > 10)
+                g_TitleLogoSettle = 10;
+        }
+    }
+
+    SPRITE_ADD(SIDE_ART, 0x80, 0x80, 0x80, dx, dy, SIDE_ART.u, SIDE_ART.v, SIDE_ART.clut, 0x6C, 0xF0);
+    Title_DrawMirroredQuad(0x80, 0x80, 0x80, dx + 0x194, dy, SIDE_ART.u, SIDE_ART.v, SIDE_ART.clut, 0x6C, 0xF0,
+                           SIDE_ART.tpage, 0, g_OrderingTable);
+    DRAW_LOGO_HALF(g_TitleSprites[1], 0x69, 0xB0, 2);
+    DRAW_LOGO_HALF(g_TitleSprites[2], 0x119, 0x87, 3);
+
+    DRAW_ROW(0x80, 0, 0, 0, 0xBA);
+    if (g_TitleTwoPads == 0)
+        DRAW_ROW(0x40, 1, g_TitleRowDrop[g_FlowPhase] + 0x16, 0x40, 0xBA);
+    else
+        DRAW_ROW(0x80, 1, g_TitleRowDrop[g_FlowPhase] + 0x16, 0x40, 0xBA);
+    DRAW_ROW(0x80, 2, g_TitleRowDrop[g_FlowPhase] + 0x2C, 0x40, 0x79);
+    if (g_TitleDanceViewSum == 0)
+        DRAW_ROW(0x40, 3, g_TitleRowDrop[g_FlowPhase] * 2u + 0x3F, 0x40, 0x94);
+    else
+        DRAW_ROW(0x80, 3, g_TitleRowDrop[g_FlowPhase] * 2u + 0x3F, 0x40, 0x94);
+    DRAW_ROW(0x80, 4, g_TitleRowDrop[g_FlowPhase] * 2u + 0x53, 0x40, 0x65);
 }
