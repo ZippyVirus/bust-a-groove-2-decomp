@@ -38,7 +38,7 @@ extern u8 columbo_blink;               /* ovl+0x2449 1 = a blink runs */
 extern u8 columbo_blink_time;          /* ovl+0x244A frames since it started */
 extern u8 columbo_blink_frame;         /* ovl+0x244B 0 open, 1 half shut, 2 shut */
 /* the attack */
-extern Actor *attack_actor[4];         /* ovl+0x2458 attacker, its companion, target, its companion */
+extern Actor *attack_actors[4];        /* ovl+0x2458 attacker, its companion, target, its companion */
 extern Attack attack;                  /* ovl+0x2468 */
 extern Prop prop;                      /* ovl+0x2478 what falls on the target */
 extern SquashSpring squash;            /* ovl+0x24E8 */

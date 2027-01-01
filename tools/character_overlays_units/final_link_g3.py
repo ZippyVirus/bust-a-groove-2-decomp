@@ -1,4 +1,4 @@
-"""prove_exe units: character-overlay routines the final link rewrites, group 3 (Heat, Shorty, Hustle Kong, McLoad)
+"""prove_exe units: character-overlay routines the final link rewrites, group 3 (Heat, Hustle Kong, McLoad)
 (NEW CE 2026-11-27).
 
 Each routine reads the side's texture-slot record CharTexSlots[side][character] (800548CC, tools/native_tables.py
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src/character_overlays_retail/routines'
 BASES = (0x801CC510, 0x801D3B64)
 COPIES = ('Costume 1', 'Costume 2')
-ACTORS, NODES, TEXS, AT, STAGE = 0x80150000, 0x80158000, 0x80160000, 0x80168000, 0x8016C000
+ACTORS, NODES, TEXS, STAGE = 0x80150000, 0x80158000, 0x80160000, 0x8016C000
 NODE_COUNT = 48
 TEX_TABLE = 0x800548CC
 SCRATCH_N = 12
@@ -64,14 +64,6 @@ ROUTINES = {
                      [0, 1, 2, 3, 4, 5, 6, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0xC9, 0xCA, 0x12D, 0x12E, 0x12F, 0x130,
                       0x385, 0x386, 0x387, 0x3E8, 0x3E9, 7, 0x64, 0x6B, 0xC8, 0xCB, 0x12C, 0x131, 0x384, 0x388, 0x3E7,
                       0x3EA, 0x103E8], 'heat'),
-    'Shorty_Ovl1740': ('Shorty', 'shorty_1740.c', 'Shorty_DrawDrops', 0x1740,
-                       {'Shorty_Ovl1DC8': (0x1DC8, (32,) * 14)}, GTE, None, 'shorty'),
-    'Shorty_Ovl28E0': ('Shorty', 'shorty_28E0.c', 'Shorty_Event', 0x28E0,
-                       {'Shorty_Ovl31C0': (0x31C0, (32, 32)), 'Shorty_Ovl23C4': (0x23C4, (32,))},
-                       {**MOVE_IMAGE, **GF},
-                       [0, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0xC9, 0xCA, 0x12D, 0x12E, 0x12F, 0x130,
-                        0x385, 0x386, 0x387, 0x5DC, 0x5DD, 0x5DE, 1, 0x64, 0x6E, 0xC8, 0xCB, 0x12C, 0x131, 0x384,
-                        0x388, 0x5DB, 0x5DF], 'shorty'),
     'HustleKong_Ovl2638': ('Hustle Kong', 'hustle_kong_2638.c', 'HustleKong_Event', 0x2638, {},
                            {**MOVE_IMAGE, **GF},
                            [0, 1, 2, 3, 4, 5, 6, 0x65, 0x66, 0x67, 0x385, 0x386, 0x387, 7, 0x64, 0x68, 0x384, 0x388],
@@ -155,22 +147,6 @@ def make_state(kind, base, offset, events):
                 args[1] = rng.choice([0, 1, 2, 3, 0x1000, rng.randrange(0x10000), rng.randrange(1 << 32)])
             elif offset == 0x2818:
                 args = [actor]
-        elif kind == 'shorty':
-            bss = rb(rng, 0x280)                                      # ovl+0x52E0..0x5560
-            for k in range(4):
-                bss[k] = rng.choice([0, 1, 2, 0xFF, rng.randrange(256)])
-            for k in range(3):                                        # ovl+0x539C dancers
-                put(bss, 0xBC + 4 * k, ACTORS + 4 * rng.randrange(0x400), 4)
-            bss[0x127] = rng.choice([10, 10, 0, rng.randrange(256)])  # ovl+0x5407
-            for k in range(8):                                        # drops: +0x12 down flag
-                bss[0x1BC + 0x14 * k + 0x12] = rng.choice([0, 0, 1, rng.randrange(256)])
-            put(bss, 0x26C, rng.choice([0, 0x400, 0x7F0, 0x800, 0x801, rng.randrange(0x10000)]), 2)  # angle
-            bss[0x26E] = rng.choice([0, 1, 2, 3, 4, rng.randrange(256)])                          # phase
-            blobs.append((base + 0x52E0, bytes(bss)))
-            if offset == 0x1740:
-                at = AT + 4 * rng.randrange(0x100)
-                blobs.append((at, bytes(rb(rng, 0x60))))
-                args = [actor, at]
         elif kind == 'kong':
             bss = rb(rng, 8)                                          # ovl+0x39EC..0x39F4
             bss[0] = rng.choice([0, 1, 2, 0xFF, rng.randrange(256)])

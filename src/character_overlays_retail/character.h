@@ -75,7 +75,8 @@ typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an ar
     struct Node *sibling;              /* +0x94 */
     struct Node *child;                /* +0x98 the events hang a hand's shape here */
     struct Node *next;                 /* +0x9C */
-    u8 unkA0[0x10];
+    u32 type;                          /* +0xA0 what there is to draw, 0 = nothing (Likely) */
+    u8 unkA4[0x0C];
 } Node;
 
 typedef struct Actor {
@@ -94,7 +95,7 @@ typedef struct Actor {
     u8 unk80E[2];
     VECTOR pos;                        /* +0x810 world position */
     u8 unk820[0xC84];
-    MATRIX root;                       /* +0x14A4 */
+    MATRIX root;                       /* +0x14A4 its t is the place the clip starts from */
     MATRIX draw;                       /* +0x14C4 */
     VECTOR scale_a;                    /* +0x14E4 three scales, multiplied */
     VECTOR scale_b;                    /* +0x14F4 */
@@ -172,7 +173,7 @@ extern u32 g_MatchTimer;                   /* 8006EE78 */
 extern u32 g_FrameCount;                   /* 8006EE80 */
 extern s32 g_FrameStep;                    /* 8006EE8C frames since the last update */
 extern Stage *g_StageObject;               /* 8008A2C8 */
-extern u16 g_GameType;                     /* 8005E6A4 1 = 1P, 2 = VS, 3 = practice, 4 = Dance View, 5 = ending */
+extern s16 g_GameType;                     /* 8005E6A4 1 = 1P, 2 = VS, 3 = practice, 4 = Dance View, 5 = ending */
 extern u8 g_PauseFlag;                     /* 8005E7C4 nonzero = paused */
 extern u8 g_JudgeTick;                     /* 8005FBC8 1 in the frame in which a bar is judged */
 extern u8 g_CamFlagE524;                   /* 8005E524 set: no screen effects, unless the next one is set (Unknown) */
@@ -188,6 +189,8 @@ void Tile_AddRect(RECT *rect, CVECTOR *color, u32 *ot);                     /* 8
 void Effect_DancerPoint(SVECTOR *in, SVECTOR *out, int side);               /* 8002EFFC */
 void Object_BuildMatrices(Node *nodes, MATRIX *m, s32 *scale);              /* 80013430 a model's matrices from its root's */
 void ModelNode_DrawIfInFront(Node *nodes);                                  /* 80029D84 */
+void Matrix_ScaleColumns(MATRIX *m, VECTOR *scale);                          /* 8001F110 */
+int Gte_Dot(VECTOR *a, VECTOR *b);                                          /* 80035C48 */
 void Copy32Bytes(MATRIX *dst, MATRIX *src);                                 /* 8001F0C8 */
 MATRIX *RotMatrixZYX(Node *node, MATRIX *m);                                /* 8001EEF8 a node's rotation, the game's own */
 
@@ -202,6 +205,11 @@ MATRIX *RotMatrixY(int angle, MATRIX *m);                                   /* 8
 MATRIX *RotMatrixZ(int angle, MATRIX *m);                                   /* 80046E2C */
 void SetColorMatrix(MATRIX *m);                                             /* 80045FAC */
 void SetBackColor(int r, int g, int b);                                     /* 8004603C */
+int VectorNormal(VECTOR *in, VECTOR *out);                                  /* 8004540C length 4096 */
+MATRIX *TransposeMatrix(MATRIX *in, MATRIX *out);                           /* 800462FC */
+MATRIX *MatrixNormal_1(MATRIX *in, MATRIX *out);                            /* 800478BC orthonormal, from rows 1 and 2 */
+int ratan2(int y, int x);                                                   /* 8004765C 4096 = a turn */
+int RotTransPers(SVECTOR *v, DVECTOR *screen, s32 *p, s32 *flag);           /* 800460AC */
 int RotTransPers4(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, DVECTOR *sa, DVECTOR *sb, DVECTOR *sc, DVECTOR *sd, s32 *p, s32 *flag); /* 8004619C */
 void RotTransSV(SVECTOR *in, SVECTOR *out, s32 *flag);                      /* 80047BAC */
 int MoveImage(RECT *rect, int x, int y);                                    /* 800482F4 */

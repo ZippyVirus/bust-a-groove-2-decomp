@@ -18,7 +18,7 @@ Both sides are this one source, built twice. A value that differs between them d
 ## Routines that several characters have
 
 Retail compiled some routines into more than one character: every attack that can be countered has the same `GetActors` and
-`SwapActors`, and Shorty has seven of Columbo's. The rule, for all characters:
+`SwapActors`, and Shorty has six of Columbo's. The rule, for all characters:
 
 - **Stored once.** The C is in `../shared/<what it is>.c`. Each character's `overlay.c` includes that file at the place
   where retail has the routine, so a file holds only routines that follow each other in retail.
@@ -46,6 +46,10 @@ A routine in `shared/` that is not exact gets one `NONMATCHING` comment, with th
    Each must make its unit fail. If one does not, the unit is too weak: improve the unit, not the detail.
 4. Add the routines to `retail_ledger.csv` (P1 address and size; the file is sorted by name). Run `tools/overlay_copies_diff.py`, `tools/overlay_score.py character_overlays`, then
    `tools/overlay_ledger.py character_overlays`, `tools/progress.py --write README.md` and the tests.
+
+A routine that is assembly in retail too (`../shared/matrix_normal.c`) is assembly here, with a comment on each step. Its unit
+says which code uses the GTE (`gte`) and which registers a routine takes and leaves its result in (`registers`); `shorty.py`
+has both.
 
 A value that C does not define (an unset pad copied from the stack) goes into the unit's `undefined` list with the reason.
 

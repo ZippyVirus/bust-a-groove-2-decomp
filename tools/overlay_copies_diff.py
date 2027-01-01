@@ -27,11 +27,13 @@ from _copies import COPIES  # noqa: E402
 
 
 class Machine(m.Machine):
-    """A side whose undefined bytes read as 0 in the result."""
+    """A side whose undefined bytes read as 0 in the result, and that compares the registers a state calls its `results`."""
     undefined = ()
 
     def run(self, state):
         out = super().run(state)
+        for name in state.get('results', ()):
+            out['calls'].append((name, self.uc.reg_read(getattr(m.R, f'UC_MIPS_REG_{name.upper()}'))))
         if self.undefined:
             out['ram'] = out['ram'].copy()
             for address, count in self.undefined:

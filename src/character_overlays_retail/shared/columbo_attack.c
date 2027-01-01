@@ -16,9 +16,9 @@ void OWN(AttackUpdate)(Actor *a)
 }
 
 #define SPRING_BACK() \
-    attack_actor[2]->scale_a.vz = (g_SinTable[squash.angle & 0xFFF] * squash.rise[0] >> 12) + squash.flat[0]; \
-    if (attack_actor[3] != 0) \
-        attack_actor[3]->scale_a.vz = (g_SinTable[squash.angle & 0xFFF] * squash.rise[1] >> 12) + squash.flat[1]
+    attack_actors[2]->scale_a.vz = (g_SinTable[squash.angle & 0xFFF] * squash.rise[0] >> 12) + squash.flat[0]; \
+    if (attack_actors[3] != 0) \
+        attack_actors[3]->scale_a.vz = (g_SinTable[squash.angle & 0xFFF] * squash.rise[1] >> 12) + squash.flat[1]
 
 /* attack.phase:
  *   0  wait until the bar is judged. A hit: phase 1. A counter: attacker and target change places, the prop flies back,
@@ -32,20 +32,20 @@ void OWN(SquashUpdate)(Actor *a)
     case 0:
         if (g_JudgeTick == 0)
             break;
-        if (g_MatchSide[attack_actor[2]->side].hit == 1) {
+        if (g_MatchSide[attack_actors[2]->side].hit == 1) {
             attack.phase = 1;
             squash.angle = 0;
-            attack_actor[2]->squashes++;
-            attack_actor[2]->squash = 0;
-            if (attack_actor[3] != 0)
-                attack_actor[3]->squash = 0;
-            if (ON_STAGE_11 && attack_actor[2]->side != g_Stage11Side) {
+            attack_actors[2]->squashes++;
+            attack_actors[2]->squash = 0;
+            if (attack_actors[3] != 0)
+                attack_actors[3]->squash = 0;
+            if (ON_STAGE_11 && attack_actors[2]->side != g_Stage11Side) {
                 stage_hit = 1;
                 stage_hit_told = 0;
             }
             Sfx_Play(SQUASH_SFX, -1, -1, -1);
         } else if (g_MatchSide[a->side].attack_state == 2) {
-            OWN(SwapActors)(attack_actor);
+            OWN(SwapActors)(attack_actors);
             attack.phase = 0;
             prop.phase = PROP_RETURNS;
             OWN(PropRetarget)(a);
@@ -58,37 +58,37 @@ void OWN(SquashUpdate)(Actor *a)
         if (g_MatchSide[a->side].attack_timer > 0)
             break;
         attack.phase = 2;
-        if (attack_actor[2]->squash != 0)
+        if (attack_actors[2]->squash != 0)
             break;
-        attack_actor[2]->squash = 0x1000;
-        attack_actor[2]->scale_a.vz = 16;
+        attack_actors[2]->squash = 0x1000;
+        attack_actors[2]->scale_a.vz = 16;
         if (!ON_STAGE_11) {
-            if (attack_actor[2]->id == 12)
-                attack_actor[2]->scale_a.vz = 6;
-            if (attack_actor[2]->id == 13 || attack_actor[2]->id == 14)
-                attack_actor[2]->scale_a.vz = 8;
-        } else if (attack_actor[2]->side != g_Stage11Side) {
-            attack_actor[2]->scale_a.vz = 4;
+            if (attack_actors[2]->id == 12)
+                attack_actors[2]->scale_a.vz = 6;
+            if (attack_actors[2]->id == 13 || attack_actors[2]->id == 14)
+                attack_actors[2]->scale_a.vz = 8;
+        } else if (attack_actors[2]->side != g_Stage11Side) {
+            attack_actors[2]->scale_a.vz = 4;
         }
-        squash.flat[0] = attack_actor[2]->scale_a.vz;
-        squash.rise[0] = attack_actor[2]->scale_base.vz - attack_actor[2]->scale_a.vz;
-        if (attack_actor[3] != 0) {
-            attack_actor[3]->squash = 0x1000;
-            attack_actor[3]->scale_a.vz = 16;
+        squash.flat[0] = attack_actors[2]->scale_a.vz;
+        squash.rise[0] = attack_actors[2]->scale_base.vz - attack_actors[2]->scale_a.vz;
+        if (attack_actors[3] != 0) {
+            attack_actors[3]->squash = 0x1000;
+            attack_actors[3]->scale_a.vz = 16;
             if (!ON_STAGE_11) {
-                if (attack_actor[2]->id == 5)
-                    attack_actor[3]->scale_a.vz = 6;
-                if (attack_actor[2]->id == 14)
-                    attack_actor[3]->scale_a.vz = 8;
-            } else if (attack_actor[2]->side != g_Stage11Side) {
-                attack_actor[3]->scale_a.vz = 4;
+                if (attack_actors[2]->id == 5)
+                    attack_actors[3]->scale_a.vz = 6;
+                if (attack_actors[2]->id == 14)
+                    attack_actors[3]->scale_a.vz = 8;
+            } else if (attack_actors[2]->side != g_Stage11Side) {
+                attack_actors[3]->scale_a.vz = 4;
             }
-            squash.flat[1] = attack_actor[3]->scale_a.vz;
-            squash.rise[1] = attack_actor[3]->scale_base.vz - attack_actor[3]->scale_a.vz;
+            squash.flat[1] = attack_actors[3]->scale_a.vz;
+            squash.rise[1] = attack_actors[3]->scale_base.vz - attack_actors[3]->scale_a.vz;
         }
         break;
     case 2:
-        if (attack_actor[2]->squashes < 2) {
+        if (attack_actors[2]->squashes < 2) {
             squash.angle += g_FrameStep * 4;
             if (squash.angle >= 0x400) {
                 squash.angle = 0x400;
@@ -104,7 +104,7 @@ void OWN(SquashUpdate)(Actor *a)
         }
         break;
     case 10:
-        if (attack_actor[2]->squashes != 0) {
+        if (attack_actors[2]->squashes != 0) {
             if (squash.angle < 0x400 && squash.rise[0] != 0) {
                 squash.angle += g_FrameStep * 4;
                 if (squash.angle >= 0x400) {

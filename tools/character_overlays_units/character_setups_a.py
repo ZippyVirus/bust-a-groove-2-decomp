@@ -1,4 +1,4 @@
-"""prove_exe units: Setup of the Heat, Tsutomu, Shorty and Pander overlays (NEW CE 2026-11-26).
+"""prove_exe units: Setup of the Heat, Tsutomu and Pander overlays (NEW CE 2026-11-26).
 
 decomp/character_overlays/setup/<name>_setup.c, one C per character compiled at each copy's base (P1 801CC510, P2
 801D3B64; costume 1 and 2 copies alike), the pattern of character_setups.py. Overlay callees are stubs at base +
@@ -31,11 +31,6 @@ CHARACTERS = {
                  (0x2EB4, {'Tsutomu_Event_P2': (0x273C, (32, 32)), 'Tsutomu_Ovl30B4_P2': (0x2CAC, (32, 32)),
                            'Tsutomu_Ovl2A28_P2': (0x2620, (32,)), 'Tsutomu_Ovl04BC_P2': (0xB4, ())})],
                 None, EXE_GTE, 'vec'),
-    'Shorty': ('shorty_setup.c', 'Shorty_Setup',
-               [(0x4584, {'Shorty_Event': (0x28E0, (32, 32)), 'Shorty_Ovl31C0': (0x31C0, (32, 32)),
-                          'Shorty_Ovl3444': (0x3444, (32, 32)), 'Shorty_Ovl0224': (0x224, ()),
-                          'Shorty_Ovl2168': (0x2168, (32,))})] * 2,
-               (0x5388, 0x18), {}, None),
     'Pander': ('pander_setup.c', 'Pander_Setup',
                [(0x3604, {'Pander_Event': (0x3244, (32, 32)), 'Pander_Ovl33F0': (0x33F0, (32, 32)),
                           'Pander_Ovl00A4': (0xA4, (32,)), 'Pander_Ovl2F90': (0x2F90, ()),

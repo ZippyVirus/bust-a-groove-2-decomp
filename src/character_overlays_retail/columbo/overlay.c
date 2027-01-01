@@ -27,8 +27,8 @@ static __inline__ void SetVector(VECTOR *v, s32 x, s32 y, s32 z)
 }
 
 /* on stage 11: is the target on the side its event is about? (Likely) */
-#define TARGET_ON_STAGE_SIDE() (ON_STAGE_11 && attack_actor[2]->side == g_Stage11Side)
-#define TARGET_OFF_STAGE_SIDE() (ON_STAGE_11 && attack_actor[2]->side != g_Stage11Side)
+#define TARGET_ON_STAGE_SIDE() (ON_STAGE_11 && attack_actors[2]->side == g_Stage11Side)
+#define TARGET_OFF_STAGE_SIDE() (ON_STAGE_11 && attack_actors[2]->side != g_Stage11Side)
 
 /* Starts an attack of `frames` frames: the prop hangs high above the target, or between it and its companion, and will
  * land when they are over. */
@@ -36,7 +36,7 @@ void Columbo_AttackStart(Actor *a, u32 frames, int value)
 {
     s16 size;
 
-    Columbo_GetActors(a, attack_actor);
+    Columbo_GetActors(a, attack_actors);
     attack.on = 1;
     attack.phase = 0;
     prop.on = 1;
@@ -56,11 +56,11 @@ void Columbo_AttackStart(Actor *a, u32 frames, int value)
     prop.rest_scale = prop.scale;
     if (TARGET_ON_STAGE_SIDE())
         prop.height = 0x2800;
-    prop.pos.vx = attack_actor[2]->pos.vx;
-    prop.pos.vz = attack_actor[2]->pos.vz;
+    prop.pos.vx = attack_actors[2]->pos.vx;
+    prop.pos.vz = attack_actors[2]->pos.vz;
     prop.pos.vy = prop.height;
-    if (attack_actor[3] != 0 && attack_actor[3]->active == 1)
-        prop.pos.vx = (attack_actor[2]->pos.vx + attack_actor[3]->pos.vx) >> 1;
+    if (attack_actors[3] != 0 && attack_actors[3]->active == 1)
+        prop.pos.vx = (attack_actors[2]->pos.vx + attack_actors[3]->pos.vx) >> 1;
     prop.wide = g_StageObject->scale * 5 >> 2;
     prop.high = g_StageObject->scale * 3 >> 1;
     if (TARGET_OFF_STAGE_SIDE()) {
@@ -86,15 +86,15 @@ void Columbo_PropRetarget(Actor *a)
     p->height = 0x1400;
     if (TARGET_ON_STAGE_SIDE())
         p->height = 0x2800;
-    p->way.vx = attack_actor[2]->pos.vx - p->from.vx;
+    p->way.vx = attack_actors[2]->pos.vx - p->from.vx;
     p->way.vy = prop.height - p->from.vy;
-    p->way.vz = attack_actor[2]->pos.vz - p->from.vz;
+    p->way.vz = attack_actors[2]->pos.vz - p->from.vz;
     p->wide = g_StageObject->scale * 5 >> 2;
     p->high = g_StageObject->scale * 3 >> 1;
-    if (attack_actor[3] != 0 && attack_actor[3]->active == 1)
-        p->way.vx = ((attack_actor[2]->pos.vx + attack_actor[3]->pos.vx) >> 1) - p->from.vx;
+    if (attack_actors[3] != 0 && attack_actors[3]->active == 1)
+        p->way.vx = ((attack_actors[2]->pos.vx + attack_actors[3]->pos.vx) >> 1) - p->from.vx;
     if (ON_STAGE_11) {
-        if (attack_actor[2]->side != g_Stage11Side) {
+        if (attack_actors[2]->side != g_Stage11Side) {
             size = (g_StageObject->scale * 0x400 >> 8) / 14;
             SetVector(&prop.scale, size, size, size);
             p->wide = (g_StageObject->scale * 0x140 >> 8) / 14;
@@ -159,11 +159,11 @@ void Columbo_PropFall(void)
         prop_whistled = 1;
         Sfx_Play(0x1C09, -1, -1, -1);
     }
-    prop.pos.vx = attack_actor[2]->pos.vx;
+    prop.pos.vx = attack_actors[2]->pos.vx;
     prop.pos.vy = g_SinTable[prop.angle & 0xFFF] * prop.height >> 12;
-    prop.pos.vz = attack_actor[2]->pos.vz;
-    if (attack_actor[3] != 0 && attack_actor[3]->active == 1)
-        prop.pos.vx = (attack_actor[2]->pos.vx + attack_actor[3]->pos.vx) >> 1;
+    prop.pos.vz = attack_actors[2]->pos.vz;
+    if (attack_actors[3] != 0 && attack_actors[3]->active == 1)
+        prop.pos.vx = (attack_actors[2]->pos.vx + attack_actors[3]->pos.vx) >> 1;
     if (prop.angle == 0x800) {
         prop.phase = PROP_LANDS;
         prop.angle = 0;
@@ -205,9 +205,9 @@ void Columbo_PropDraw(Actor *a)
     m.t[1] = prop.pos.vy;
     m.t[2] = prop.pos.vz;
     if (prop.phase != PROP_RETURNS)
-        near = attack_actor[2];
+        near = attack_actors[2];
     else
-        near = attack_actor[0];
+        near = attack_actors[0];
     Copy32Bytes(&view, &g_CameraView);
     CompMatrix(&g_CameraView, &near->draw, &g_CameraView);
     g_LightSource = &near->light;

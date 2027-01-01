@@ -1,11 +1,10 @@
 # Character overlays: progress and source patterns
 
-Byte match: 88 of 91 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 118 of 120 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
 | `Comet_Setup` | 481 of 491 words, equal size | One register pair is swapped: retail holds `Comet_Node3` in `$t9` and `Comet_Node8` in `$t8`. About 230 orders of the stores, copies and links were tried. |
-| `Shorty_DrawDrops` | 263 of 277 words, equal size | Registers `$s6` / `$s8` are swapped, and the doubled angle is shifted in one step instead of two. About 200 equivalent spellings were tried. |
 | `Hiro_PropEvent` | 57 differing rows, 28 bytes longer | Retail copies two 5-word poses with a fixed instruction block, which must have been an assembler macro. With that block in a scratch build, every other instruction matches. The source here stays plain C. |
 
 ## How C becomes these bytes
@@ -89,6 +88,24 @@ Each pattern below was confirmed by at least one function that became exact.
 - **Number the map in order.** `channel[0] = 0; channel[1] = 1; ...` in plain order gives the mixed order that retail shows:
   the scheduler writes constants that are used once first.
 
+### From Shorty
+
+- **No local copy of a global.** `Shorty_DrawDrops` stood at 263 of 277 words through 200 spellings with `t = drop_angle;`.
+  With `drop_angle` written out at each use, every register behind it was right at once.
+- **`x << 1` and `x * 2` differ** for a halfword that is then cut to 16 bits: `<< 1` gives two shifts (1, then 16), `* 2` gives
+  one by 17.
+- **The names of globals change registers.** The compiler keeps the addresses it moves to the top of a routine in a table that
+  is ordered by a hash of their names. The last 6 words of `Shorty_DrawDrops` came with `attack_actors` for `attack_actor`. So
+  when only such addresses have each other's registers, try other names before other code. Many names fit; a match does not
+  show that a name is retail's.
+- **A load used too early is a macro in assembly.** The identity matrix is copied with `lw; sw` of the same register side by
+  side, which stores the old value. No compiler writes that (`COPY_ROTATION`).
+- **The type of a global shows in a comparison.** `g_GameType == 4` needed `s16` (`lh`), and no other routine objected.
+- **`*= -1`** for a change of sign, where `= -x` gives other registers.
+- **A matrix for each block.** Blocks that each declare their own `MATRIX` get separate places on the stack; that gave the frame
+  of `Shorty_HairSpring`.
+- **Assembly routines through the same build:** all on one line, with `;`, beginning with a directive. The step after the
+  compiler adds a `nop` behind a load where it thinks one is needed, and it leaves such a line alone.
 
 ### Byte-exact is not enough by itself
 

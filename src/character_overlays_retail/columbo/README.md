@@ -6,7 +6,7 @@ with the retail compiler (CC1PSX 2.95.2), for both sides, and so does the data b
 | File | What is in it |
 |---|---|
 | `columbo.h` | types, variables and routines, each with its offset in the overlay |
-| `overlay.c` | the routines, in retail's order; seven of them come from `../shared/` |
+| `overlay.c` | the routines, in retail's order; six of them come from `../shared/` |
 | `data.c` | the module number and the data block |
 | `commands.inc` | his button commands, by name and as buttons |
 
@@ -36,7 +36,7 @@ copies one of three 4 x 28 pictures to the place in VRAM where his model looks f
 
 ## Worth knowing
 
-- **He shares seven routines with Shorty.** She dances with him and her attack is his, so her overlay has them too, word for
+- **He shares six routines with Shorty.** She dances with him and her attack is his, so her overlay has them too, word for
   word: `../shared/columbo*.c` and `../shared/actors.c`.
 - **The speed of a wobble depends on a loop.** The loop runs once for each wobble up to the present one and normally just
   once. When a wobble ends inside it, it runs again at once for the next one.

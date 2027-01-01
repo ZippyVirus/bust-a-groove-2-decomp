@@ -15,6 +15,7 @@ import overlay_copies_diff as copies
 import main_exe_diff
 from bag2_decomp import compile_psyq, toolchain
 import columbo
+import shorty
 import strike
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +85,43 @@ CHARACTERS = {
             'Columbo_Blink': ('columbo_blink_time < 12', 'columbo_blink_time < 11'),
             'Columbo_PostPose': ('g_PauseFlag == 0', '1'),
             'Columbo_Setup': ('Columbo_Event(a, 0);', ''),
+        }),
+    'shorty': dict(
+        id=5, disc='Shorty', routines=shorty.ROUTINES, units=shorty.UNITS, data=(0x4658, 0x52DC),
+        tables=dict(setup='Shorty_NodeMap', init='Shorty_Setup', event='Shorty_Event', attack='Shorty_AttackEvent',
+                    pre_pose='Shorty_PrePose', post_pose='Shorty_PostPose'),
+        broken={
+            'Shorty_GetActors': ('out[2] = g_DancerObjects[a->side ^ 1][0]', 'out[2] = g_DancerObjects[a->side][0]'),
+            'Shorty_SwapActors': ('actors[1] = actors[3];', ''),
+            'Shorty_AttackReset': ('prop.on = 0;', ''),
+            'Shorty_AttackStart': ('prop.height = 0x2800', 'prop.height = 0x2801'),
+            'Shorty_PropRetarget': ('(size * g_StageObject->scale >> 8) / 14', '(size * g_StageObject->scale >> 8) / 15'),
+            'Shorty_AttackUpdate': ('stage_hit_told == 0', 'stage_hit_told != 2'),
+            'Shorty_SquashUpdate': ('->id == 13', '->id == 15'),
+            'Shorty_PropUpdate': ('case 99:', 'case 98:'),
+            'Shorty_PropFlyBack': ('p->angle >= 0x400', 'p->angle > 0x400'),
+            'Shorty_PropFall': ('prop.angle >= 0x600', 'prop.angle > 0x600'),
+            'Shorty_PropBounce': ('s * 0x500', 's * 0x501'),
+            'Shorty_DrawDrops': ('d->left == 0', 'd->left != 0'),
+            'Shorty_PropDraw': ('node[6]', 'node[5]'),
+            'Shorty_SpriteTurned': ('/ 5 / depth', '/ 6 / depth'),
+            'Shorty_ColumboInit': ('jump.state = -1;', 'jump.state = 0;'),
+            'Shorty_ColumboJump': ('(s16)jump.angle <= 0x400', '(s16)jump.angle < 0x400'),
+            'Shorty_ColumboRelease': ('g_GameType == 4', 'g_GameType == 3'),
+            'Shorty_NodeMap': ('part[14] = 21', 'part[14] = 20'),
+            'Shorty_ColumboNodeMap': ('channel[15] = 16', 'channel[15] = 15'),
+            'Shorty_Event': ('n[34].type = 4;', 'n[34].type = 0;'),
+            'Shorty_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Shorty_Blink': ('shorty_blink_time < 30', 'shorty_blink_time < 29'),
+            'Shorty_ColumboBlink': ('columbo_blink_time < 12', 'columbo_blink_time < 11'),
+            'Shorty_MatrixNormal': ('sh $t2, 0xa($a1)', 'sh $t2, 0x8($a1)'),
+            'Shorty_VecNormalize': ('li $at, -0x2', 'li $at, -0x1'),
+            'Shorty_HairTipA': ('m->m[1][1]', 'm->m[1][2]'),
+            'Shorty_HairTipB': ('m->t[2]', 'm->t[1]'),
+            'Shorty_HairSpring': ('turned >= 100', 'turned > 100'),
+            'Shorty_ColumboPrePose': ('Shorty_ColumboJump(a);', ''),
+            'Shorty_PostPose': ('/ 120', '/ 121'),
+            'Shorty_Setup': ('shorty_head = 14', 'shorty_head = 15'),
         }),
 }
 
@@ -183,7 +221,7 @@ class WholeCharacters(unittest.TestCase):
             source = ROOT / 'src/character_overlays_retail' / name / 'overlay.c'
             text = copies.whole_source(source)
             untested = {u['symbol'] for u in ch['units'] if u['symbol'] not in ch['broken']}
-            self.assertEqual(untested, {r for r in ch['routines'] if r.endswith('_PrePose')})
+            self.assertEqual(untested, {r for r in ch['routines'] if re.fullmatch('[A-Z][a-z]+_PrePose', r)})
             with tempfile.TemporaryDirectory(prefix='character_broken_') as work:
                 # beside a copy of the headers, so that the includes still work
                 folder = Path(work) / 'src' / name
@@ -196,7 +234,9 @@ class WholeCharacters(unittest.TestCase):
                 for u in (u for u in ch['units'] if u['symbol'] in ch['broken']):
                     with self.subTest(u['name']):
                         routine, (right, wrong) = u['symbol'], ch['broken'][u['symbol']]
-                        start, end = re.search(rf'^[^\n;]*\b{routine}\([^;{{]*\)\n\{{.*?^\}}', text, re.M | re.S).span()
+                        # a C routine, or one of the few that are assembly in retail too
+                        start, end = re.search(rf'^[^\n;]*\b{routine}\([^;{{]*\)\n\{{.*?^\}}|'
+                                               rf'^TEXT\({routine}\) ": ".*?\.size " TEXT\({routine}\)', text, re.M | re.S).span()
                         self.assertIn(right, text[start:end])
                         bad = folder / f'{routine}.c'
                         bad.write_text(text[:start] + text[start:end].replace(right, wrong, 1) + text[end:],

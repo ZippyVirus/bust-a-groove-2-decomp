@@ -104,6 +104,19 @@ def copy_matrix(uc, _regs):
     return 0
 
 
+def depth(h):
+    """A depth from two bytes of a digest and one that chooses: often one of the limits the callers test."""
+    return ([0x5F, 0x60, 0x61, 0x105F, 0x1060] + [0x60 + (h[0] | h[1] << 8) % 0x1000] * 5)[h[2] % 10]
+
+
+def rot_trans_pers(uc, _regs):
+    """The same for one point."""
+    h = digest(read(uc, arg(uc, 0), 6), read(uc, CURRENT, 16))
+    for k in range(3):
+        write(uc, arg(uc, 1 + k), h[4 * k:4 * k + 4])
+    return depth(h[24:])
+
+
 def rot_trans_pers4(uc, _regs):
     """Four screen points, p and flag from the four points; the depth is often one of the limits the callers test."""
     h = digest(*(read(uc, arg(uc, k), 6) for k in range(4)), read(uc, CURRENT, 16))
@@ -111,7 +124,7 @@ def rot_trans_pers4(uc, _regs):
         write(uc, arg(uc, 4 + k), h[4 * k:4 * k + 4])
     write(uc, arg(uc, 8), h[16:20])
     write(uc, arg(uc, 9), h[20:24])
-    return ([0x5F, 0x60, 0x61, 0x105F, 0x1060] + [0x60 + (h[24] | h[25] << 8) % 0x1000] * 5)[h[26] % 10]
+    return depth(h[24:])
 
 
 def mem(n):
@@ -137,7 +150,14 @@ STUBS = {
     'RotMatrixY': (0x80046C8C, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
     'RotMatrixZ': (0x80046E2C, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
     'RotMatrixZYX': (0x8001EEF8, (mem(0x28), 32), hashed([(0, 0x28)], [(1, 0x12)], ret=1)),
+    'Matrix_ScaleColumns': (0x8001F110, (mem(0x12), mem(12)), hashed([(0, 0x12), (1, 12)], [(0, 0x12)])),
+    'VectorNormal': (0x8004540C, (mem(12), 32), hashed([(0, 12)], [(1, 12)])),
+    'Gte_Dot': (0x80035C48, (mem(12), mem(12))),
+    'TransposeMatrix': (0x800462FC, (mem(0x12), 32), hashed([(0, 0x12)], [(1, 0x12)], ret=1)),
+    'MatrixNormal_1': (0x800478BC, (mem(0x12), 32), hashed([(0, 0x12)], [(1, 0x12)], ret=1)),
+    'ratan2': (0x8004765C, (32, 32)),
     'RotTransSV': (0x80047BAC, (mem(6), 32, 32), hashed([(0, 6)], [(1, 6), (2, 4)], current=True)),
+    'RotTransPers': (0x800460AC, (mem(6), 32, 32, 32), rot_trans_pers),
     'RotTransPers4': (0x8004619C, (*[mem(6)] * 4, *[32] * 6), rot_trans_pers4),
     'GetTPage': (0x8004ACFC, (32,) * 4),
     'SetPolyFT4': (0x8004AE6C, (32,), set_poly(9, 0x2C)),
@@ -235,11 +255,14 @@ def table(at, count, name):
     return {f'{name}_{k}': (STATE_STUBS + 16 * k, (32, 32)) for k in range(count)}
 
 
-def units(folder, cid, routines, code_end, constants, state, arguments, returns=(), tables=(), undefined=None):
+def units(folder, cid, routines, code_end, constants, state, arguments, returns=(), tables=(), undefined=None,
+          gte=None, registers=None):
     """One unit for each routine and side. `routines` {name: overlay offset}, in order, up to `code_end`; `constants` the
     offset of overlay.c's own read-only data; `state(st, base, side)` writes the character's variables;
     `arguments(name, rng, base, side)` gives one call's; `returns` the routines with a result; `tables` [(offset, count,
-    stub name)]; `undefined` {routine: [(offset, bytes)]}, see tools/overlay_copies_diff.py."""
+    stub name)]; `undefined` {routine: [(offset, bytes)]}, see tools/overlay_copies_diff.py; `gte` {routine: (start, end)},
+    the overlay's GTE code that the routine runs; `registers` {routine: f(rng)}, the registers {name: value} a hand-written
+    routine takes, and leaves its result in."""
     name = folder.replace('_', ' ').title()
     ends = [*list(routines.values())[1:], code_end]
     out = []
@@ -252,14 +275,18 @@ def units(folder, cid, routines, code_end, constants, state, arguments, returns=
                 for at, count, _name in tables:
                     for k in range(count):
                         st.w32(base + at + 4 * k, STATE_STUBS + 16 * k)
-                return dict(mem=[], bytes=st.blobs, rets=st.rets, args=arguments(routine, st.rng, base, side),
+                regs = registers[routine](st.rng) if routine in (registers or {}) else {}
+                return dict(mem=[], bytes=st.blobs, rets=st.rets, args=arguments(routine, st.rng, base, side), regs=regs,
+                            results=tuple(regs),
                             clobber=[st.rng.randrange(1 << 32) for _ in range(12)])
             callees = dict(STUBS)
             for at, count, label in tables:
                 callees.update(table(at, count, label))
+            more = {'gte': dict(ref=[tuple(base + at for at in gte[routine])])} if routine in (gte or {}) else {}
             out.append(dict(name=f'{routine}_P{side + 1}', symbol=routine, entry=base + offset, source=SRC / folder /
                             'overlay.c', ret=32 if routine in returns else 0, state=make, cflags=CFLAGS, stubs=callees,
                             overlay=f'{name} - Costume 1 - P{side + 1}', ovl_base=base,
                             undefined=[(base + at, n) for at, n in (undefined or {}).get(routine, ())],
-                            character=folder, side=side, size=end - offset, constants=base + constants))
+                            character=folder, side=side, size=end - offset, constants=base + constants,
+                            **more))
     return out

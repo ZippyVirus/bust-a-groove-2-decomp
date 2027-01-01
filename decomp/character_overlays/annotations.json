@@ -75,7 +75,7 @@
     {
       "address": "801CE968",
       "component": "Columbo - Costume 1 - P1",
-      "name": "attack_actor",
+      "name": "attack_actors",
       "confidence": "Confirmed",
       "evidence": "src/character_overlays_retail/columbo/columbo.h: attacker, its companion, target, its companion"
     },
@@ -120,6 +120,300 @@
       "name": "stage_hit_told",
       "confidence": "Confirmed",
       "evidence": "src/character_overlays_retail/columbo/columbo.h: its answer, 0 = not yet"
+    },
+    {
+      "address": "801CC514",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "inverse_sqrt",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D0B68",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_part_width",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: how much wider each part gets in the landing"
+    },
+    {
+      "address": "801D17EC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_wobble",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: the wobble that runs, 1 or 2"
+    },
+    {
+      "address": "801D17F0",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_eye_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: the pictures shown, 0xFF = none yet: one eye"
+    },
+    {
+      "address": "801D17F1",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_eye_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: the other"
+    },
+    {
+      "address": "801D17F2",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "columbo_eye",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: Columbo's"
+    },
+    {
+      "address": "801D17F3",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_face",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: and a fourth one that changes every two seconds"
+    },
+    {
+      "address": "801D17F4",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 1 = both eyes blink, 2 or 3 = she shuts one for longer"
+    },
+    {
+      "address": "801D17F5",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: frames since it started"
+    },
+    {
+      "address": "801D17F6",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801D17F7",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "columbo_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D17F8",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "columbo_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D17F9",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "columbo_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D17FC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_last_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: the two strands' nodes as they were drawn last"
+    },
+    {
+      "address": "801D181C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_last_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D183C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_last_head",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: and the head's"
+    },
+    {
+      "address": "801D185C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_speed_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D186C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_speed_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D187C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_tip_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: the tips: they follow the head late"
+    },
+    {
+      "address": "801D188C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_tip_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D189C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "hair_fling",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 0..10: for how long her head has turned fast"
+    },
+    {
+      "address": "801D18A0",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_no_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 1 = no blinks at random"
+    },
+    {
+      "address": "801D18A1",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_node_0",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: never read"
+    },
+    {
+      "address": "801D18A2",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_node_1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: never read"
+    },
+    {
+      "address": "801D18A3",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_hair_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D18A4",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_hair_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D18A5",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "shorty_head",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D18AC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "attack_actors",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: attacker, its companion, target, its companion"
+    },
+    {
+      "address": "801D18BC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "attack",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D18CC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "prop",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D191C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "prop_part",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D19AC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "drop",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D1A4C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "squash",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D1A56",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "stage_hit",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 1 = stage 11 has to be told about the hit"
+    },
+    {
+      "address": "801D1A57",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "stage_hit_told",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: its answer, 0 = not yet"
+    },
+    {
+      "address": "801D1A58",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "drop_height",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: the drops' height above the prop's last node"
+    },
+    {
+      "address": "801D1A5A",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "drop_scale",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D1A5C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "drop_angle",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 0..0x800 while they bob"
+    },
+    {
+      "address": "801D1A5E",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "drop_phase",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 1 and 3 = they follow the prop, 2 = they bob too"
+    },
+    {
+      "address": "801D1A5F",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "prop_whistled",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h: 1 = the sound of the fall has been played"
+    },
+    {
+      "address": "801D1A6C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "jump",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
+    },
+    {
+      "address": "801D1A78",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "columbo",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/shorty/shorty.h"
     },
     {
       "address": "801CF5DC",
@@ -1137,6 +1431,180 @@
       "name": "RoboZGold_Setup",
       "confidence": "Confirmed",
       "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x4ABC. g_CharInit[side][11]: hands 20 / 22 copy 16, 21 / 23 copy 19; Event 0, AttackReset, MotionReset. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides)."
+    },
+    {
+      "address": "801CF6A8",
+      "name": "Shorty_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CC734",
+      "name": "Shorty_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CC750",
+      "name": "Shorty_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CCFCC",
+      "name": "Shorty_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CF6D0",
+      "name": "Shorty_Blink",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CF954",
+      "name": "Shorty_ColumboBlink",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CE678",
+      "name": "Shorty_ColumboInit",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CE6D0",
+      "name": "Shorty_ColumboJump",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CED3C",
+      "name": "Shorty_ColumboNodeMap",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801D0920",
+      "name": "Shorty_ColumboPrePose",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CE8D4",
+      "name": "Shorty_ColumboRelease",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CC694",
+      "name": "Shorty_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CFE7C",
+      "name": "Shorty_HairSpring",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CFC5C",
+      "name": "Shorty_HairTipA",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CFD6C",
+      "name": "Shorty_HairTipB",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CFA78",
+      "name": "Shorty_MatrixNormal",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CEB34",
+      "name": "Shorty_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801D0940",
+      "name": "Shorty_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801D0918",
+      "name": "Shorty_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CD90C",
+      "name": "Shorty_PropBounce",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CE0A4",
+      "name": "Shorty_PropDraw",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CD7B4",
+      "name": "Shorty_PropFall",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CD6D0",
+      "name": "Shorty_PropFlyBack",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CCB54",
+      "name": "Shorty_PropRetarget",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CD628",
+      "name": "Shorty_PropUpdate",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CE2D8",
+      "name": "Shorty_SpriteTurned",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CD060",
+      "name": "Shorty_SquashUpdate",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CC710",
+      "name": "Shorty_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
+    },
+    {
+      "address": "801CFB88",
+      "name": "Shorty_VecNormalize",
+      "confidence": "Confirmed",
+      "evidence": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py character_overlays."
     }
   ],
   "functions": [
@@ -1365,27 +1833,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CDC50",
-      "component": "Shorty - Costume 1 - P1",
-      "name": "Shorty_DrawDrops",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CEDF0",
-      "component": "Shorty - Costume 1 - P1",
-      "name": "Shorty_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D0A94",
-      "component": "Shorty - Costume 1 - P1",
-      "name": "Shorty_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801CC654",
       "component": "Sushi Boy - Costume 1 - P1",
       "name": "SushiBoy_DrawTrail",
@@ -1580,6 +2027,230 @@
       "name": "Columbo_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/columbo.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC694",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC710",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC734",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC750",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCB54",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PropRetarget",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCFCC",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD060",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_SquashUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD628",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PropUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD6D0",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PropFlyBack",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD7B4",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PropFall",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD90C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PropBounce",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDC50",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_DrawDrops",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE0A4",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PropDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE2D8",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_SpriteTurned",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE678",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_ColumboInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE6D0",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_ColumboJump",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE8D4",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_ColumboRelease",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEB34",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED3C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_ColumboNodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEDF0",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF6A8",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF6D0",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF954",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_ColumboBlink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFA78",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_MatrixNormal",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFB88",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_VecNormalize",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFC5C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_HairTipA",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFD6C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_HairTipB",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFE7C",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_HairSpring",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0918",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0920",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_ColumboPrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0940",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0A94",
+      "component": "Shorty - Costume 1 - P1",
+      "name": "Shorty_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/shorty.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC520",
