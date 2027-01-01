@@ -16,8 +16,8 @@ extern void (*g_TitleSteps[])(void);    /* 8009C810 by substate */
 
 typedef struct TitleHeights { s32 logo, rows; } TitleHeights;
 extern s32 g_TitleDanceViewSum; /* 80191C30 0 = Dance View is still locked */
-extern s32 g_TitleRepeatUp;     /* 80191C44 */
-extern s32 g_TitleCursor;       /* 80191C48 */
+extern s32 g_TitleFade;         /* 80191C44 brightness taken off the screen, 255..0 on the way in */
+extern s32 g_TitleLeaving;      /* 80191C48 a choice was made, or the title waited too long */
 extern s32 g_TitleDropSpeed;    /* 80191C50 pixels per frame, +1 every frame */
 extern TitleHeights g_TitleY;   /* 80191C90 the logo falls to 25, the rows rise to 104 */
 extern s32 g_TitleShakeAngle;   /* 80191CB8 a quarter turn per frame */
@@ -78,6 +78,40 @@ void Title_Update(void)
 #define SIDE_ART g_TitleSprites[5]
 #define ROWS     g_TitleSprites[0]
 
+/* 80098BF8: the fade in. The side borders appear out of black; the blue comes from Title_Update. When the fade is over,
+ * the logo waits above the screen and the rows below it. */
+void Title_FadeInUpdate(void)
+{
+    u32 *next = g_PrimNext;
+    POLY_F4 *fade = (POLY_F4 *)next;
+
+    next += sizeof(POLY_F4) / 4;
+    g_PrimNext = next + 2;
+    SetPolyF4(fade);
+    fade->r0 = g_TitleFade;
+    fade->g0 = g_TitleFade;
+    fade->b0 = g_TitleFade;
+    fade->x0 = fade->x2 = 0;
+    fade->x1 = fade->x3 = 0x200;
+    fade->y0 = fade->y1 = 0;
+    fade->y2 = fade->y3 = 0xF0;
+    SetSemiTrans(fade, 1);
+    SetDrawTPage(next, 1, 1, 0x40);     /* blend mode 2: subtract */
+    OT_LINK(g_OrderingTable, fade);
+    OT_LINK(g_OrderingTable, next);
+
+    SPRITE_ADD(SIDE_ART, 0x80, 0x80, 0x80, 0, 0, SIDE_ART.u, SIDE_ART.v, SIDE_ART.clut, 0x6C, 0xF0);
+    Title_DrawMirroredQuad(0x80, 0x80, 0x80, 0x194, 0, SIDE_ART.u, SIDE_ART.v, SIDE_ART.clut, 0x6C, 0xF0,
+                           SIDE_ART.tpage, 0, g_OrderingTable);
+    g_TitleFade -= 0x19;
+    if (g_TitleFade < 0) {
+        g_TitleY.logo = -100;
+        g_TitleY.rows = 0xE5;
+        g_TitleSubstate++;
+        g_TitleDropSpeed = 1;
+    }
+}
+
 #define DRAW_LOGO_HALF(sprite, x, width, anchor)                                                                    \
     Title_DrawLogoWobble(0x80, 0x80, 0x80, dx + (x), g_TitleY.logo + dy, (sprite).u, (sprite).v, (sprite).clut,       \
                         width, 0x32, (width) - (COS(g_FlowPhase * 0x400) >> 10),                                    \
@@ -115,8 +149,8 @@ void Title_LogoDropUpdate(void)
         if (g_TitleShakeSize < 0) {
             g_TitleShakeSize = 0;
             if (g_FlowPhase >= 20) {
-                g_TitleCursor = 0;
-                g_TitleRepeatUp = 0;
+                g_TitleLeaving = 0;
+                g_TitleFade = 0;
                 g_TitleSubstate++;
             }
         }

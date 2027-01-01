@@ -30,4 +30,5 @@ function,80095E90,Options_DrawCursor,964,C,synthetic
 function,80096990,Options_DrawPopupFrame,1732,C,synthetic
 function,8009387C,Sound_OptionsPage,4600,C,synthetic
 function,80098A5C,Title_Update,412,C,byte-identical to retail
+function,80098BF8,Title_FadeInUpdate,688,C,byte-identical to retail
 function,80098EA8,Title_LogoDropUpdate,2756,C,byte-identical to retail

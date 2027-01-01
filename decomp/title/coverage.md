@@ -43,11 +43,12 @@ frame edge, so they are 30 texels apart. Only the frame colour differs between t
 
 ## Title screen
 
-`src/title_retail/title_screen.c` holds two routines, both byte-exact:
+`src/title_retail/title_screen.c` holds three routines, all byte-exact:
 
 | Address | Name | Work |
 | --- | --- | --- |
 | `80098A5C` | `Title_Update` | one frame: runs the current step and draws the blue background, x 0 to 512 |
+| `80098BF8` | `Title_FadeInUpdate` | the fade in: side borders under a full-screen subtracting quad |
 | `80098EA8` | `Title_LogoDropUpdate` | the arrival: borders, logo halves, the five rows, their drop and wobble |
 
 ```sh

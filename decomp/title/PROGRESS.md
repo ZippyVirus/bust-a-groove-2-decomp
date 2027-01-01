@@ -1,6 +1,6 @@
 # Byte-exact match of Title and Options (PROGRESS)
 
-Result: 32 of 32 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
+Result: 33 of 33 functions in `src/title_retail`, compiled with the retail compiler (PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`,
 assembled through maspsx), give the retail bytes. Per function: `byte_match.csv`. The general method is in
 `decomp/game_flow/PROGRESS.md`, "How it works"; the first list of patterns is in `decomp/character_select/PROGRESS.md`.
 
