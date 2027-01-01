@@ -29,7 +29,7 @@ void Studio_DrawLamps(void)                                             /* 801DE
     SpriteRecord *spr = &g_StageSprites[1];
     StageMesh *mesh;
     SVECTOR pos;
-    s16 i;
+    s16 i, k;
 
     g_StudioLampTick++;
     g_StudioLampTick %= 2;
@@ -40,10 +40,10 @@ void Studio_DrawLamps(void)                                             /* 801DE
     mesh = g_StageObject->node[1].mesh;
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
-    for (i = 63; i < 81; i++) {
-        s32 r = g_StudioLampColour[i - 63].r;
-        s32 g = g_StudioLampColour[i - 63].g;
-        s32 b = g_StudioLampColour[i - 63].b;
+    for (i = 63, k = 0; i < 81; i++, k++) {
+        s32 r = g_StudioLampColour[k].r;
+        s32 g = g_StudioLampColour[k].g;
+        s32 b = g_StudioLampColour[k].b;
         s16 odd = i % 2;
 
         if (g_StudioLampPhase == odd) {
@@ -70,7 +70,7 @@ void Studio_DrawBulbs(void)                                             /* 801DE
     s16 i;
 
     g_StudioBulbTick++;
-    if ((g_StudioBulbTick & 3) == 0) {
+    if (g_StudioBulbTick % 4 == 0) {
         g_StudioBulbPhase++;
         g_StudioBulbPhase %= 2;
     }
@@ -78,11 +78,10 @@ void Studio_DrawBulbs(void)                                             /* 801DE
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
     for (i = 0; i < 63; i++) {
-        s32 k = (g_StudioBulbPhase + i) % 2;
-        s32 r = g_StudioBulbShade[k].r;
-        s32 g = g_StudioBulbShade[k].g;
-        s32 b = g_StudioBulbShade[k].b;
-        s32 semi = g_StudioBulbShade[k].semi;
+        s32 r = g_StudioBulbShade[(g_StudioBulbPhase + i) % 2].r;
+        s32 g = g_StudioBulbShade[(g_StudioBulbPhase + i) % 2].g;
+        s32 b = g_StudioBulbShade[(g_StudioBulbPhase + i) % 2].b;
+        s32 semi = g_StudioBulbShade[(g_StudioBulbPhase + i) % 2].semi;
 
         if (st->lamps == 0) {
             r = g = b = 0x18;
@@ -103,7 +102,7 @@ void Studio_DrawBulbs(void)                                             /* 801DE
         g_StageObject->nodeShown[0x18] = 1;
         g_StageObject->nodeShown[0x14] = 0;
         rect.x = spr->clutX;
-        rect.y = spr->clutY + g_StudioCycleRow[g_StudioBulbTick % 6] + 8;
+        rect.y = spr->clutY + (g_StudioCycleRow[g_StudioBulbTick % 6] + 8);
         rect.w = 16;
         rect.h = 1;
         MoveImage(&rect, spr->clutX, spr->clutY);
@@ -114,7 +113,7 @@ void Studio_DrawBulbs(void)                                             /* 801DE
     } else {                                            /* the sign: 4 frames off, 12 on */
         g_StudioSignTick++;
         g_StudioSignTick %= 16;
-        if (g_StudioSignTick < 4) g_StageObject->nodeShown[2] = 0;
-        else g_StageObject->nodeShown[2] = 1;
+        if (g_StudioSignTick >= 4) g_StageObject->nodeShown[2] = 1;
+        else g_StageObject->nodeShown[2] = 0;
     }
 }

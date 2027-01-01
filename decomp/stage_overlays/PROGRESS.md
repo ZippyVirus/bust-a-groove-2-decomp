@@ -16,16 +16,23 @@ Byte match: 88 of 95 functions (`byte_match.csv`, `python tools/overlay_score.py
 
 New sources under `src/stage_overlays_retail/tv_studio/`, not yet in `retail_ledger.csv`. Rows that differ on the first try:
 
-| Function | Address | Words | Differing rows |
-| --- | --- | --- | --- |
-| `Studio_DrawLamps` | 801DE2A4 | 139 | 3 |
-| `Studio_DrawBulbs` (was `Studio_DrawAudienceBack`) | 801DE4D0 | 234 | 50 |
-| `Studio_AudiencePose1`, `2`, `3` | 801DE970, 801DEB24, 801DEBE8 | 109, 49, 60 | 3, 1, 1 |
-| `Studio_DrawPerson` | 801DECD8 | 486 | 155 |
-| `Studio_UnitFall` | 801DF85C | 23 | exact |
-| `Studio_ClipToFloor` | 801DF8B8 | 36 | exact |
-| `Studio_DrawCone` | 801DF948 | 585 | 305 |
-| `StudioFloor_LightRow`, `ProjectRow`, `Draw`, `Init` | 801E026C, 801E02D4, 801E03CC, 801E06E0 | 26, 62, 197, 96 | no C yet |
+All nine routines of the lights, the audience and the cone are byte-exact in `tv_studio_lights.c`, `tv_studio_audience.c` and
+`tv_studio_cone.c` (1,721 words). `tv_studio_floor.c` has a first C version of the four floor routines; rows that differ: `StudioFloor_Draw` 79 (+2 words), `StudioFloor_LightRow` 25 (+4 words), `StudioFloor_ProjectRow` 67 (+18 words), `StudioFloor_Init` 0 (+0 words).
+
+Patterns found on the way:
+
+- **A second counter for a second table.** `for (i = 63, k = 0; i < 81; i++, k++)` with `colour[k]`, not `colour[i - 63]`
+  (`Studio_DrawLamps`).
+- **Write an index or a table entry out each time** (`shade[(ring - 1) & 1]`, `table[person].vx`). A local for it lets the
+  compiler keep the value (`Studio_DrawCone`, `Studio_DrawPerson`, `Studio_DrawBulbs`).
+- **Screen points are `DVECTOR` read as one word** (`*(s32 *)&sxy[a][b]`). An `s32` array forms its addresses in another way.
+- **One packet pointer for the whole function** (`mode` in `Studio_DrawCone`) keeps its register when it is combined with a mask.
+- **The order of the stack slots** depends on the number of instructions in the whole function.
+- **`i << 2 >> 2` as an index is a stand-in.** In the last loop of `Studio_DrawCone` it gives the exact bytes, and plain `i` does
+  not. It has the same value, but the original source surely had something else there.
+
+Corrected meaning: pictures 4 and 5 are the people who do NOT raise their arms, and the cone sorts a piece by the depths of its
+diagonal (one corner of each ring).
 
 The four floor routines are dead code: nothing calls `Draw` or `Init`. `LightRow` and `ProjectRow` are Shorty's hand-written ones
 with 31 in place of 19 as the last point. The block 801DC018..801DD8E0 before `Studio_Command` (22 function ends) has no C.

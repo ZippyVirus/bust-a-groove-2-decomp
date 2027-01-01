@@ -4,7 +4,7 @@
  *
  *   801DE970  Studio_AudiencePose1     everybody sways; also gives each person a picture, a ring and a bob
  *   801DEB24  Studio_AudiencePose2     the same, faster
- *   801DEBE8  Studio_AudiencePose3     only the people with pictures 4 and 5 move, the others stand still
+ *   801DEBE8  Studio_AudiencePose3     the people with pictures 4 and 5 stand still, all others move
  *   801DECD8  Studio_DrawPerson
  *
  * A person is three flat pictures: the trunk and two parts that turn on it. Each part has its own corners (in the part's
@@ -27,7 +27,7 @@ extern SVECTOR g_StudioHeadQuad[][4];           /* 801E813C */
 extern SVECTOR g_StudioBodyJoint[];             /* 801E827C */
 extern SVECTOR g_StudioHeadJoint[];             /* 801E82CC */
 
-#define RAISES_ARMS(p) ((p) == 4 || (p) == 5)
+#define RAISES_ARMS(p) ((p) != 4 && (p) != 5)
 
 void Studio_AudiencePose1(void)                                         /* 801DE970 */
 {
@@ -127,26 +127,26 @@ void Studio_AudiencePose3(void)                                         /* 801DE
     }
 }
 
-#define setTrans(m, a) ((m)->t[0] = (a)->vx, (m)->t[1] = (a)->vy, (m)->t[2] = (a)->vz)
+#define setTrans(m, a) ((m)->t[0] = (a).vx, (m)->t[1] = (a).vy, (m)->t[2] = (a).vz)
 
 /* Project the four corners of one part and, unless it is too near, too far or behind the camera, make its packet. */
 #define DRAW_PART(quad, part, nearer)                                                                               \
     p = (POLY_FT4 *)g_PrimNext;                                                                                     \
-    z = RotTransPers4(&quad[person][0], &quad[person][1], &quad[person][2], &quad[person][3],                       \
+    q = quad[person];                                                                                               \
+    z = RotTransPers4(q, q + 1, q + 2, q + 3,                                                                       \
                       (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &depth, &flag) - 0x60;            \
     if ((u32)z < 0x1000 && flag >= 0) {                                                                             \
-        PersonCell *cell = &g_StudioPersonCell[person][part];                                                       \
-                                                                                                                    \
+        cell = &g_StudioPersonCell[person][part];                                                                   \
         g_PrimNext += sizeof(POLY_FT4);                                                                             \
         SetPolyFT4(p);                                                                                              \
         SetSemiTrans(p, 1);                                                                                         \
         p->r0 = r; p->g0 = g; p->b0 = b;                                                                            \
         p->clut = spr->clut + g_StudioPersonPalette[person] * 0x40;                                                 \
         p->tpage = spr->tpage;                                                                                      \
-        p->u0 = p->u2 = spr->u + cell->u;                                                                           \
-        p->u1 = p->u3 = spr->u + cell->u + cell->w - 1;                                                             \
-        p->v0 = p->v1 = spr->v + cell->v;                                                                           \
-        p->v2 = p->v3 = spr->v + cell->v + cell->h - 1;                                                             \
+        p->u2 = p->u0 = spr->u + cell->u;                                                                           \
+        p->u3 = p->u1 = spr->u + cell->u + cell->w - 1;                                                             \
+        p->v1 = p->v0 = spr->v + cell->v;                                                                           \
+        p->v3 = p->v2 = spr->v + cell->v + cell->h - 1;                                                             \
         addPrim(&g_OrderingTable[z - nearer], p);                                                                   \
     }
 
@@ -159,28 +159,30 @@ void Studio_DrawPerson(s32 person, SVECTOR *at, VECTOR *scale, s32 turn, SVECTOR
     MATRIX stand, bodyTurn, headTurn, place, view;
     DVECTOR sxy;
     s32 depth, flag;
-    s32 r, g, b, z, edge;
+    s32 r, g, b, z, near0, edge;
     SpriteRecord *spr;
     POLY_FT4 *p;
+    SVECTOR *q;
+    PersonCell *cell;
 
     r = g_Studio.tint->r;
     g = g_Studio.tint->g;
     b = g_Studio.tint->b;
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
-    z = RotTransPers(at, (s32 *)&sxy, &depth, &flag);
-    if ((u32)(z - 0x60) < 0x1000 && flag >= 0) {
-        edge = 0x24000 / z;
+    near0 = RotTransPers(at, (s32 *)&sxy, &depth, &flag);
+    if ((u32)(near0 - 0x60) < 0x1000 && flag >= 0) {
+        edge = 0x24000 / near0;
         if (sxy.vx > -edge && sxy.vx < edge + 0x200 && sxy.vy > -edge && sxy.vy < edge + 0xF0) {
             spr = &g_StageSprites[1];
             CopyMatrix(&stand, &g_IdentityMatrix);
             RotMatrixY(turn, &stand);
-            setTrans(&stand, at);
+            setTrans(&stand, *at);
             Matrix_ScaleRows(&stand, scale);
             RotMatrixZYX(body, &bodyTurn);
-            setTrans(&bodyTurn, &g_StudioBodyJoint[person]);
+            setTrans(&bodyTurn, g_StudioBodyJoint[person]);
             RotMatrixZYX(head, &headTurn);
-            setTrans(&headTurn, &g_StudioHeadJoint[person]);
+            setTrans(&headTurn, g_StudioHeadJoint[person]);
 
             CompMatrix(&g_CameraView, &stand, &place);
             SetRotMatrix(&place);
