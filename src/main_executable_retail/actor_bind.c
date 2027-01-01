@@ -21,111 +21,133 @@ typedef unsigned short u16;
 typedef int            s32;
 typedef unsigned int   u32;
 
-extern u8  *g_StageObject;             /* 8008A2C8: +0 kind, +4 s16 actor scale (0x100 = 1) */
-extern short g_GameType;               /* 8005E6A4: 4 = Dance View */
+typedef struct { s32 vx, vy, vz, pad; } VECTOR;
+typedef struct { u8 kind, unk_01[3]; s16 scale; } StageObject;  /* scale: 0x100 = 1 */
+typedef struct { u8 unk_00[4]; u8 id, side; } Actor;    /* side: bit 0 the side, bit 1 a companion */
+typedef struct {
+    Actor *actor;                       /* 0 = not in use */
+    u8 unk_04[0x34];
+    u32 speed;                          /* +38 */
+    u32 unk_3C[2];
+    u32 unk_44;
+} Control;
+
+extern StageObject *g_StageObject;     /* 8008A2C8 */
+extern s16  g_GameType;                /* 8005E6A4: 4 = Dance View */
 extern u8   StageSideOffset[];         /* 80052C90 [kind]: half the dancers' x distance / 4 (Likely) */
 extern s16  SecretHeightOffset[6];     /* 80052C9C [id - 12]: McLoad -236, H-Kong -144 ... */
 extern u8   CharDrawParam[];           /* 80052C7C [id] */
 extern s8   g_Stage11Side;             /* 801EA08C: Robo-Z's stage overlay: the side at full scale */
-extern u8   g_PairFlags[5][2];         /* 80060CA8: follow, swapped, rejoin, centre, staged [side] */
+extern u8   g_PairFollow[2];           /* 80060CA8 the pairs' flags per side */
+extern u8   g_PairSwapped[2];          /* 80060CAA */
+extern u8   g_PairRejoin[2];           /* 80060CAC */
+extern u8   g_PairCentre[2];           /* 80060CAE */
+extern u8   g_PairStaged[2];           /* 80060CB0 */
 
-void Actor_InitControl(u32 *ctrl, u8 *actor, s32 *offset, u16 draw);   /* 8002B40C (Likely name) */
+void Actor_InitControl(Control *ctrl, Actor *actor, VECTOR *offset, u16 draw);  /* 8002B40C (Likely name) */
 
-#define GIANT_SIDE(a) (((a)[5] & 1) != g_Stage11Side)
+/* on stage 11: the dancer who is not at full scale */
+#define ON_SMALL_SIDE(a) (g_StageObject->kind == 11 && ((a)->side & 1) != g_Stage11Side)
+/* Capoeira, Chichi and Sally: their companion stands beside them */
+#define IS_PAIR(a) ((a)->id == 10 || (a)->id == 14)
 
-static s32 div256(s32 v) { return (v < 0 ? v + 0xFF : v) >> 8; }
-#define PAIR(id) ((id) == 10 || (id) == 14)    /* Capoeira, Chichi and Sally: their companion stands beside them */
+#define CLEAR_YZ(v) do { (v).vy = 0; (v).vz = 0; } while (0)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 14 of 320 words, 108 bytes shorter;
- * open: no exact form found yet. */
-void Actor_BindData(u32 *ctrl, u8 *actor)
+void Actor_BindData(Control *ctrl, Actor *actor)
 {
-    s32 offset[3];                     /* sp+0x10: x, y, z */
-    s32 scale, side_gap, v;
-    u32 draw, id;
+    VECTOR offset;
+    int scale, gap, draw;
 
-    if (actor == 0 || actor[4] == 0xFF) {
-        ctrl[0] = 0;
+    if (actor == 0 || actor->id == 0xFF) {
+        ctrl->actor = 0;
         return;
     }
-    scale = *(s16 *)(g_StageObject + 4);
-    side_gap = StageSideOffset[g_StageObject[0]];
-    if (g_StageObject[0] == 11 && GIANT_SIDE(actor))
+    scale = g_StageObject->scale;
+    gap = StageSideOffset[g_StageObject->kind];
+    if (ON_SMALL_SIDE(actor))
         scale /= 14;
 
-    if (g_GameType == 4) {             /* Dance View: only the pairs stand apart */
-        id = actor[4];
-        if (PAIR(id))
-            offset[0] = actor[5] < 2 ? -0xAA : 0xAA;
+    if (g_GameType == 4) {              /* Dance View: only the pairs stand apart */
+        if (IS_PAIR(actor))
+            if (actor->side >= 2)
+                offset.vx = 0xAA;
+            else
+                offset.vx = -0xAA;
         else
-            offset[0] = 0;
-    } else {
-        id = actor[4];
-        switch (actor[5]) {
-        case 0:                        /* P1 */
-            v = PAIR(id) ? (-side_gap * 4 - 0xAA) * scale : -side_gap * (scale * 4);
-            break;
-        case 1:                        /* P2 */
-            v = PAIR(id) ? (side_gap * 4 - 0xAA) * scale : side_gap * (scale * 4);
-            break;
-        case 2:                        /* P1's companion */
-            if (PAIR(id))
-                v = (-side_gap * 4 + 0xAA) * scale;
-            else if (id == 6)
-                v = -side_gap * (scale * 4);
+            offset.vx = 0;
+    } else if (actor->side == 0) {      /* P1 */
+        if (IS_PAIR(actor))
+            offset.vx = (-gap * 4 - 0xAA) * scale / 256;
+        else
+            offset.vx = -gap * (scale << 2) / 256;
+    } else if (actor->side == 1) {      /* P2 */
+        if (IS_PAIR(actor))
+            offset.vx = (gap * 4 - 0xAA) * scale / 256;
+        else
+            offset.vx = gap * (scale << 2) / 256;
+    } else if (actor->side == 2) {      /* P1's companion */
+        if (IS_PAIR(actor))
+            offset.vx = (-gap * 4 + 0xAA) * scale / 256;
+        else if (actor->id == 6)
+            offset.vx = -gap * (scale << 2) / 256;
+        else
+            offset.vx = -(gap + 0x6B) * (scale << 2) / 256;
+    } else {                            /* P2's companion */
+        if (IS_PAIR(actor))
+            offset.vx = (gap * 4 + 0xAA) * scale / 256;
+        else if (actor->id == 6)
+            offset.vx = gap * (scale << 2) / 256;
+        else
+            offset.vx = (gap + 0x6B) * (scale << 2) / 256;
+    }
+    CLEAR_YZ(offset);
+
+    if (g_StageObject->kind == 11) {    /* the pairs and Columbo's companion stand elsewhere */
+        offset.vx = 0;
+        offset.vy = 0;
+        offset.vz = 0;
+        if (IS_PAIR(actor)) {
+            if ((actor->side & 2) == 0)
+                offset.vx = -(scale * 170) / 256;
             else
-                v = -(side_gap + 0x6B) * (scale * 4);
-            break;
-        default:                       /* P2's companion */
-            if (PAIR(id))
-                v = (side_gap * 4 + 0xAA) * scale;
-            else if (id != 6)
-                v = (side_gap + 0x6B) * (scale * 4);
+                offset.vx = scale * 170 / 256;
+        } else if (actor->side >= 2 && actor->id == 12) {
+            if ((actor->side & 1) == 0)
+                offset.vx = -(scale * 428) / 256;
             else
-                v = side_gap * (scale * 4);
-            break;
+                offset.vx = scale * 428 / 256;
         }
-        offset[0] = div256(v);
-    }
-    offset[1] = 0;
-    offset[2] = 0;
-
-    if (g_StageObject[0] == 11) {      /* Robo-Z's stage: the pairs and Columbo's companion stand elsewhere */
-        offset[0] = offset[1] = offset[2] = 0;
-        id = actor[4];
-        if (PAIR(id))
-            offset[0] = div256(actor[5] & 2 ? scale * 170 : -(scale * 170));
-        else if (actor[5] >= 2 && id == 12)
-            offset[0] = div256(actor[5] & 1 ? scale * 428 : -(scale * 428));
     }
 
-    if (actor[4] >= 12)
-        offset[1] = SecretHeightOffset[actor[4] - 12];
-    id = actor[4];
-    draw = CharDrawParam[id];
-    if (actor[5] >= 2) {
-        if (id == 6) {
+    if (actor->id >= 12)
+        offset.vy = SecretHeightOffset[actor->id - 12];
+    draw = CharDrawParam[actor->id];
+    if (actor->side >= 2) {
+        switch (actor->id) {
+        case 6:
             draw = 0x2F;
-            offset[1] -= 0x48;
-        } else if (id == 14) {
+            offset.vy -= 0x48;
+            break;
+        case 14:
             draw = 0x3C;
-            offset[1] -= 0x30;
+            offset.vy -= 0x30;
+            break;
         }
     }
-    if (g_StageObject[0] == 11 && GIANT_SIDE(actor)) {
-        if ((u32)(actor[4] - 16) < 2)  /* Robo-Z, the ending host */
-            offset[1] = offset[1] / 4 + 6;
+    if (ON_SMALL_SIDE(actor)) {
+        if (actor->id == 16 || actor->id == 17)         /* Robo-Z, the ending's host */
+            offset.vy = offset.vy / 4 + 6;
         else
-            offset[1] = offset[1] / 14;
+            offset.vy /= 14;
     }
-    Actor_InitControl(ctrl, actor, offset, (u16)div256(draw * scale));
-    ctrl[0x44 / 4] = 0;
-    ctrl[0x38 / 4] = (ctrl[0x38 / 4] * scale) >> 8;   /* the low word, shifted unsigned */
-    if (actor[5] < 2) {
-        g_PairFlags[0][actor[5]] = 0;
-        g_PairFlags[1][actor[5]] = 0;
-        g_PairFlags[2][actor[5]] = 0;
-        g_PairFlags[3][actor[5]] = 0;
-        g_PairFlags[4][actor[5]] = 0;
+    Actor_InitControl(ctrl, actor, &offset, draw * scale / 256);
+    ctrl->unk_44 = 0;
+    ctrl->speed = ctrl->speed * scale >> 8;
+    if (actor->side < 2) {
+        g_PairFollow[actor->side] = 0;
+        g_PairSwapped[actor->side] = 0;
+        g_PairRejoin[actor->side] = 0;
+        g_PairCentre[actor->side] = 0;
+        g_PairStaged[actor->side] = 0;
     }
 }
