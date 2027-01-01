@@ -7,8 +7,8 @@ Actor_GetAnimStatus,48,48,12,12,yes
 Actor_GetCameraTarget,132,132,33,33,yes
 Actor_GetWorldCenter,164,164,41,41,yes
 Actor_InitControl,560,560,140,140,yes
-Actor_LoadCompanion,840,844,11,211,no
-Actor_LoadModelPackage,1132,1972,4,493,no
+Actor_LoadCompanion,840,840,210,210,yes
+Actor_LoadModelPackage,2464,2464,511,616,no
 Actor_PoseAndDraw,2364,2364,591,591,yes
 Actor_RebaseRootOnClipChange,124,124,31,31,yes
 Actor_RequestClip,5496,5496,1374,1374,yes
@@ -146,11 +146,13 @@ MemCard_FormatRetry,84,84,21,21,yes
 MemCard_Init,456,456,114,114,yes
 MemCard_Load,256,256,64,64,yes
 MemCard_LoadRetry,84,84,21,21,yes
+MemCard_LoadScreen,2036,2036,509,509,yes
 MemCard_Probe,172,172,43,43,yes
 MemCard_ProbeRetry,88,88,22,22,yes
 MemCard_Ready,44,44,11,11,yes
 MemCard_Save,636,636,159,159,yes
 MemCard_SaveRetry,84,84,21,21,yes
+MemCard_SaveScreen,2704,2704,676,676,yes
 MemCard_WaitEvent,156,156,39,39,yes
 MemCard_WaitHwEvent,156,156,39,39,yes
 MeshPrim_Type0,224,292,0,73,no

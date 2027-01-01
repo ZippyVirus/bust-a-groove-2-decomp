@@ -61,22 +61,25 @@ u32 Actor_LoadCompanion(void *textures, int side, u32 mem, Actor **pair, u32 pac
     u8 *record;
     u8 *cur;
     u32 p;
-    u32 i = 0;
+    u32 i;
     u32 count;
+    u32 n;
     void *clips;
 
     Archive_GetChild(package, (*child)++, &data);
-    model = data;
+    i = 0;
     p = ALIGN4(mem);
-    actor = (Actor *)p;
+    model = data;
     clips = pair[0]->clips;
+    actor = (Actor *)p;
     actor->kind = packed & 31;
-    actor->side = side + 2;
     actor->costume = packed >> 5;
-    actor->model = model;
     p = ALIGN4(actor + 1);
+    actor->side = side + 2;
+    actor->model = model;
+    n = *model;
     actor->nodes = (Node *)p;
-    p += *model * sizeof(Node);
+    p += n * sizeof(Node);
     p = ALIGN4(p);
     actor->clips = clips;
     actor->clip_data = (u8 **)p;
@@ -150,6 +153,8 @@ u32 Actor_LoadCompanion(void *textures, int side, u32 mem, Actor **pair, u32 pac
 /* 80030A4C  Actor_LoadModelPackage                      Confirmed           */
 /* packed = character id + (costume << 5); child = the package's first child */
 /* to use. Returns the bytes used from the actor's address on.               */
+/* NONMATCHING 511/616: same size and instructions; the matrix pointer, the node and the counter sit in s0, s2, s4 in   */
+/* retail and in s4, s0, s2 here, and two stack slots are swapped. 10,600 source variants did not change that.            */
 u32 Actor_LoadModelPackage(u32 packed, int side, Actor *actor, Actor **pair, void *package, int child)
 {
     s32 *data;

@@ -168,6 +168,8 @@ function,80023E90,MemCard_LoadRetry,84,C,synthetic
 function,80023EE4,MemCard_Init,456,C,synthetic
 function,8002414C,AutoSave_Enable,2508,C,synthetic
 function,80024EA0,AutoSave_Run,2468,C,synthetic
+function,80025844,MemCard_LoadScreen,2036,C,synthetic
+function,80026038,MemCard_SaveScreen,2704,C,synthetic
 function,80026AC8,Dialog_OpenYesNo,96,C,synthetic
 function,80026B28,Dialog_UpdateYesNo,620,C,synthetic
 function,80026D94,Dialog_DrawYesNo,716,C,synthetic
