@@ -5,7 +5,7 @@
  * RETAIL RECONSTRUCTION (vanilla USA SLUS_011.59), read in Ghidra over MCP 2026-12-23 and proven against the
  * untouched retail bytes by tools/test_mesh_packets_decomp.py (random meshes).
  * Readable representation; not built into the disc.
- * The retail loops are kept, but this is not a byte match (score in decomp/main_executable/byte_match.csv).
+ * Every textured packet takes its texture slot and palette row from the record; a colour is copied as four bytes.
  *
  * WHY IT MATTERS: the loop for primitive type k advances the packet cursor by a fixed number of bytes per record,
  * so a mesh's packet memory is sum over k of count[k] * stride[k]. Each model node gets this twice (one copy per
@@ -31,430 +31,583 @@ typedef short          s16;
 typedef unsigned int   u32;
 typedef int            s32;
 
-void SetPolyF3(u8 *p);                                        /* 8004ADCC */
-void SetPolyFT3(u8 *p);                                       /* 8004ADEC */
-void SetPolyG3(u8 *p);                                        /* 8004AE0C */
-void SetPolyGT3(u8 *p);                                       /* 8004AE2C */
-void SetPolyF4(u8 *p);                                        /* 8004AE4C */
-void SetPolyFT4(u8 *p);                                       /* 8004AE6C */
-void SetPolyG4(u8 *p);                                        /* 8004AE8C */
-void SetPolyGT4(u8 *p);                                       /* 8004AEAC */
-void SetSemiTrans(u8 *p, int on);                             /* 8004AD9C */
-void AddPrim(u8 *ot, u8 *p);                                  /* 8004AD5C */
+typedef struct { u8 r, g, b, code; } COLOR;
+typedef struct { s16 x, y; } XY;
+typedef struct { u8 u, v; } UV;
+typedef struct { u32 tag, code; } DR_TPAGE;
+typedef struct { u32 tag; COLOR c0; XY xy0, xy1, xy2; } POLY_F3;
+typedef struct { u32 tag; COLOR c0; XY xy0, xy1, xy2, xy3; } POLY_F4;
+typedef struct { u32 tag; COLOR c0; XY xy0; UV uv0; u16 clut; XY xy1; UV uv1; u16 tpage; XY xy2; UV uv2; u16 pad; } POLY_FT3;
+typedef struct { u32 tag; COLOR c0; XY xy0; UV uv0; u16 clut; XY xy1; UV uv1; u16 tpage; XY xy2; UV uv2; u16 pad2; XY xy3; UV uv3; u16 pad3; } POLY_FT4;
+typedef struct { u32 tag; COLOR c0; XY xy0; COLOR c1; XY xy1; COLOR c2; XY xy2; } POLY_G3;
+typedef struct { u32 tag; COLOR c0; XY xy0; COLOR c1; XY xy1; COLOR c2; XY xy2; COLOR c3; XY xy3; } POLY_G4;
+typedef struct { u32 tag; COLOR c0; XY xy0; UV uv0; u16 clut; COLOR c1; XY xy1; UV uv1; u16 tpage; COLOR c2; XY xy2; UV uv2; u16 pad; } POLY_GT3;
+typedef struct { u32 tag; COLOR c0; XY xy0; UV uv0; u16 clut; COLOR c1; XY xy1; UV uv1; u16 tpage; COLOR c2; XY xy2; UV uv2; u16 pad2;
+                 COLOR c3; XY xy3; UV uv3; u16 pad3; } POLY_GT4;
+
+/* the end of a textured record: texture slot in the low 5 bits, 1 + blend mode (0: opaque) in the high 3; palette row */
+#define TEXTURE u8 flags, row
+
+typedef struct { u8 points[8]; UV uv[3]; TEXTURE; } Rec2;                                                                /* 0x10 */
+typedef struct { u8 points[6]; UV uv[4]; TEXTURE; } Rec3;                                                                /* 0x10 */
+typedef struct { u8 points[12]; UV uv[3]; TEXTURE; } Rec4;                                                               /* 0x14 */
+typedef struct { u8 points[12]; UV uv[4]; TEXTURE; u8 pad[2]; } Rec5;                                                    /* 0x18 */
+typedef struct { u8 points[16]; UV uv[3]; TEXTURE; } Rec8;                                                               /* 0x18 */
+typedef struct { u8 points[20]; UV uv[4]; TEXTURE; u8 pad[2]; } Rec9;                                                    /* 0x20 */
+typedef struct { u32 points; COLOR c0; UV uv[3]; TEXTURE; } Rec10;                                                       /* 0x10 */
+typedef struct { u32 points; COLOR c0; UV uv[4]; TEXTURE; u8 pad[2]; } Rec11;                                            /* 0x14 */
+typedef struct { u8 points[12]; UV uv[3]; TEXTURE; } Rec12;                                                              /* 0x14 */
+typedef struct { u8 points[12]; UV uv[4]; TEXTURE; u8 pad[2]; } Rec13;                                                   /* 0x18 */
+typedef struct { u8 points[8]; UV uv[3]; TEXTURE; } Rec14;                                                               /* 0x10 */
+typedef struct { u8 points[8]; UV uv[4]; TEXTURE; u8 pad[2]; } Rec15;                                                    /* 0x14 */
+typedef struct { u32 points; COLOR c0; } Rec16;                                                                          /* 0x8 */
+typedef struct { u16 points[3]; u16 blend; } Rec18;                                                                      /* 0x8 */
+typedef struct { u16 points[5]; u16 blend; } Rec20;                                                                      /* 0xc */
+typedef struct { u32 points[3]; u32 blend; } Rec21;                                                                      /* 0x10 */
+typedef struct { u32 points; COLOR c[3]; } Rec24;                                                                        /* 0x10 */
+typedef struct { u32 points; COLOR c[4]; } Rec25;                                                                        /* 0x14 */
+typedef struct { u32 points; COLOR c[3]; UV uv[3]; TEXTURE; } Rec26;                                                     /* 0x18 */
+typedef struct { u32 points; COLOR c[4]; UV uv[4]; TEXTURE; u8 pad[2]; } Rec27;                                          /* 0x20 */
+
+typedef struct {
+    u8 unk_00[0x14];
+    void *list[38];                     /* +14 the records of each type */
+    s16 count[32];                      /* +AC */
+} Mesh;
+
+typedef struct {                        /* a texture slot, as in font_text.c */
+    u8 unk_00[0x0E];
+    u8 u, v;                            /* +0E */
+    u8 unk_10[4];
+    u16 clut, tpage;                    /* +14 */
+    u8 unk_18[0x18];
+} TimSprite;                            /* 0x30 */
+
+void SetPolyF3(void *p);                                        /* 8004ADCC */
+void SetPolyFT3(void *p);                                       /* 8004ADEC */
+void SetPolyG3(void *p);                                        /* 8004AE0C */
+void SetPolyGT3(void *p);                                       /* 8004AE2C */
+void SetPolyF4(void *p);                                        /* 8004AE4C */
+void SetPolyFT4(void *p);                                       /* 8004AE6C */
+void SetPolyG4(void *p);                                        /* 8004AE8C */
+void SetPolyGT4(void *p);                                       /* 8004AEAC */
+void SetSemiTrans(void *p, int on);                             /* 8004AD9C */
+void AddPrim(void *ot, void *p);                                  /* 8004AD5C */
 u32  GetTPage(int tp, int abr, int x, int y);                 /* 8004ACFC */
-void SetDrawTPage(u8 *p, int dfe, int dtd, int tpage);        /* 8004AF6C */
-void Memcpy_Fast(u8 *dst, u8 *src, u32 n);                    /* 8001F038 */
+void SetDrawTPage(void *p, int dfe, int dtd, int tpage);        /* 8004AF6C */
+void Memcpy_Fast(void *dst, const void *src, u32 n);                    /* 8001F038 */
 
-#define S16(p, off)  (*(s16 *)((p) + (off)))
-#define H16(p, off)  (*(u16 *)((p) + (off)))
-#define W32(p, off)  (*(u32 *)((p) + (off)))
-#define COUNT(k)     S16(mesh, 0xAC + 2 * (k))
-#define LIST(k)      (*(u8 **)(mesh + 0x14 + 4 * (k)))
-#define EACH(k)      for (i = 0; i < COUNT(k); i++)
-#define REC(k, size) u8 *r = LIST(k) + i * (size)
+#define EACH(k)      for (i = 0; i < mesh->count[k]; i++)
+#define REC(type, k) type *rec = &((type *)mesh->list[k])[i]
+#define SLOT         ((TimSprite *)((rec->flags & 0x1F) * sizeof(TimSprite) + (u32)tex))
 
-#define uv(pkt, pa, r, ra, slot) ((pkt)[pa] = (r)[ra] + (slot)[0xE], (pkt)[(pa) + 1] = (r)[(ra) + 1] + (slot)[0xF])
-#define TPAGE(pk, at, slot, semi) do { if (semi) H16(pk, at) = H16(slot, 0x16) | ((semi) - 1) * 0x20; else H16(pk, at) = H16(slot, 0x16); } while (0)
-#define SLOT(flags)  (tex + ((flags) & 0x1F) * 0x30)
+#define SET_UV(to, from) (to).u = (from).u + slot->u; (to).v = (from).v + slot->v
+#define SET_PAGE(pk)                                                                   \
+    (pk)->clut = slot->clut + rec->row * 0x40;      /* a palette row is 64 further */   \
+    if (semi != 0)                                                                     \
+        (pk)->tpage = slot->tpage | (semi - 1) << 5;                                    \
+    else                                                                               \
+        (pk)->tpage = slot->tpage
 
-/* palette: the slot's CLUT id plus one row (0x40) per step of the record's palette byte */
-#define CLUT(at, row) H16(p, at) = H16(slot, 0x14) + (row) * 0x40
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 137 of 1930 words, 396 bytes shorter;
- * open: no exact form found yet. */
-u8 *Mesh_BuildPackets(u8 *mesh, u8 *tex, u8 *p)
+u8 *Mesh_BuildPackets(Mesh *mesh, TimSprite *tex, u8 *p)
 {
-    int i, semi;
+    int i;
 
-    /* lit, untextured and textured, without draw-mode packets */
-    EACH(0) { SetPolyF3(p); p += 0x14; }
-    EACH(6) { SetPolyG3(p); p += 0x1C; }
-
-    EACH(2) {                                                 /* FT3 */
-        REC(2, 0x10);
-        u8 *slot;
-        SetPolyFT3(p);
-        semi = r[0xE] >> 5;
-        if (semi)
-            SetSemiTrans(p, 1);
-        slot = SLOT(r[0xE]);
-        uv(p, 0x0C, r, 0x8, slot);
-        uv(p, 0x14, r, 0xA, slot);
-        uv(p, 0x1C, r, 0xC, slot);
-        CLUT(0x0E, r[0xF]);
-        TPAGE(p, 0x16, slot, semi);
-        p += 0x20;
-    }
-    EACH(4) {                                                 /* GT3 */
-        REC(4, 0x14);
-        u8 *slot;
-        SetPolyGT3(p);
-        semi = r[0x12] >> 5;
-        if (semi)
-            SetSemiTrans(p, 1);
-        slot = SLOT(r[0x12]);
-        uv(p, 0x0C, r, 0xC, slot);
-        uv(p, 0x18, r, 0xE, slot);
-        uv(p, 0x24, r, 0x10, slot);
-        CLUT(0x0E, r[0x13]);
-        TPAGE(p, 0x1A, slot, semi);
-        p += 0x28;
-    }
-    EACH(8) {                                                 /* G3 + GT3 slid down into one 15-word packet */
-        REC(8, 0x18);
-        u8 *slot, *t = p + 0x1C;
-        SetPolyG3(p);
-        SetPolyGT3(t);
-        semi = r[0x16] >> 5;
-        if (semi)
-            SetSemiTrans(t, 1);
-        slot = SLOT(r[0x16]);
-        uv(t, 0x0C, r, 0x10, slot);
-        uv(t, 0x18, r, 0x12, slot);
-        uv(t, 0x24, r, 0x14, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x17] * 0x40;
-        TPAGE(t, 0x1A, slot, semi);
-        Memcpy_Fast(t, t + 4, 0x24);                          /* the GT3's words over its own tag */
-        p[3] = 0x0F;                                          /* packet length in words */
-        p += 0x40;
-    }
-    EACH(1) { SetPolyF4(p); p += 0x18; }
-    EACH(7) { SetPolyG4(p); p += 0x24; }
-    EACH(3) {                                                 /* FT4 */
-        REC(3, 0x10);
-        u8 *slot;
-        SetPolyFT4(p);
-        semi = r[0xE] >> 5;
-        if (semi)
-            SetSemiTrans(p, 1);
-        slot = SLOT(r[0xE]);
-        uv(p, 0x0C, r, 0x6, slot);
-        uv(p, 0x14, r, 0xC, slot);
-        uv(p, 0x1C, r, 0x8, slot);
-        uv(p, 0x24, r, 0xA, slot);
-        CLUT(0x0E, r[0xF]);
-        TPAGE(p, 0x16, slot, semi);
-        p += 0x28;
-    }
-    EACH(5) {                                                 /* GT4 */
-        REC(5, 0x18);
-        u8 *slot;
-        SetPolyGT4(p);
-        semi = r[0x14] >> 5;
-        if (semi)
-            SetSemiTrans(p, 1);
-        slot = SLOT(r[0x14]);
-        uv(p, 0x0C, r, 0xC, slot);
-        uv(p, 0x18, r, 0x12, slot);
-        uv(p, 0x24, r, 0xE, slot);
-        uv(p, 0x30, r, 0x10, slot);
-        CLUT(0x0E, r[0x15]);
-        TPAGE(p, 0x1A, slot, semi);
-        p += 0x34;
-    }
-    EACH(9) {                                                 /* G4 + GT4, linked as one chain */
-        REC(9, 0x20);
-        u8 *slot, *t = p + 0x24;
-        SetPolyG4(p);
-        SetPolyGT4(t);
-        semi = r[0x1C] >> 5;
-        if (semi)
-            SetSemiTrans(t, 1);
-        slot = SLOT(r[0x1C]);
-        uv(t, 0x0C, r, 0x14, slot);
-        uv(t, 0x18, r, 0x1A, slot);
-        uv(t, 0x24, r, 0x16, slot);
-        uv(t, 0x30, r, 0x18, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x1D] * 0x40;
-        TPAGE(t, 0x1A, slot, semi);
-        AddPrim(p, t);
-        p += 0x58;
-    }
-
-    /* baked colours (the record's RGB words) */
-    EACH(10) {                                                /* FT3 */
-        REC(10, 0x10);
-        u8 *slot = SLOT(r[0xE]);
-        semi = r[0xE] >> 5;
-        uv(p, 0x0C, r, 0x8, slot);
-        uv(p, 0x14, r, 0xA, slot);
-        uv(p, 0x1C, r, 0xC, slot);
-        CLUT(0x0E, r[0xF]);
-        TPAGE(p, 0x16, slot, semi);
-        W32(p, 4) = W32(r, 4);
-        SetPolyFT3(p);
-        if (semi)
-            SetSemiTrans(p, 1);
-        p += 0x20;
-    }
-    EACH(11) {                                                /* FT4 */
-        REC(11, 0x14);
-        u8 *slot = SLOT(r[0x10]);
-        semi = r[0x10] >> 5;
-        uv(p, 0x0C, r, 0x8, slot);
-        uv(p, 0x14, r, 0xE, slot);
-        uv(p, 0x1C, r, 0xA, slot);
-        uv(p, 0x24, r, 0xC, slot);
-        CLUT(0x0E, r[0x11]);
-        TPAGE(p, 0x16, slot, semi);
-        W32(p, 4) = W32(r, 4);
-        SetPolyFT4(p);
-        if (semi)
-            SetSemiTrans(p, 1);
-        p += 0x28;
-    }
-
-    /* two-layer decals: an untextured polygon under a textured one (lit: 12-15; 12/13 draw the texture unlit) */
-    EACH(12) {                                                /* G3 + FT3 */
-        REC(12, 0x14);
-        u8 *slot, *t = p + 0x1C;
-        SetPolyG3(p);
-        SetPolyFT3(t);
-        semi = r[0x12] >> 5;
-        if (semi)
-            SetSemiTrans(t, 1);
-        slot = SLOT(r[0x12]);
-        p[0x22] = 0x80;
-        p[0x21] = 0x80;
-        p[0x20] = 0x80;
-        uv(t, 0x0C, r, 0xC, slot);
-        uv(t, 0x14, r, 0xE, slot);
-        uv(t, 0x1C, r, 0x10, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x13] * 0x40;
-        TPAGE(t, 0x16, slot, semi);
-        AddPrim(p, t);
-        p += 0x3C;
-    }
-    EACH(13) {                                                /* G4 + FT4 */
-        REC(13, 0x18);
-        u8 *slot, *t = p + 0x24;
-        SetPolyG4(p);
-        SetPolyFT4(t);
-        semi = r[0x14] >> 5;
-        if (semi)
-            SetSemiTrans(t, 1);
-        slot = SLOT(r[0x14]);
-        p[0x2A] = 0x80;
-        p[0x29] = 0x80;
-        p[0x28] = 0x80;
-        uv(t, 0x0C, r, 0xC, slot);
-        uv(t, 0x14, r, 0x12, slot);
-        uv(t, 0x1C, r, 0xE, slot);
-        uv(t, 0x24, r, 0x10, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x15] * 0x40;
-        TPAGE(t, 0x16, slot, semi);
-        AddPrim(p, t);
-        p += 0x4C;
-    }
-    EACH(14) {                                                /* F3 + FT3 */
-        REC(14, 0x10);
-        u8 *slot, *t = p + 0x14;
+    EACH(0) {
         SetPolyF3(p);
-        SetPolyFT3(t);
-        semi = r[0xE] >> 5;
-        if (semi)
-            SetSemiTrans(t, 1);
-        slot = SLOT(r[0xE]);
-        uv(t, 0x0C, r, 0x8, slot);
-        uv(t, 0x14, r, 0xA, slot);
-        uv(t, 0x1C, r, 0xC, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0xF] * 0x40;
-        TPAGE(t, 0x16, slot, semi);
-        AddPrim(p, t);
-        p += 0x34;
+        p += sizeof(POLY_F3);
     }
-    EACH(15) {                                                /* F4 + FT4 */
-        REC(15, 0x14);
-        u8 *slot, *t = p + 0x18;
-        SetPolyF4(p);
-        SetPolyFT4(t);
-        semi = r[0x10] >> 5;
-        if (semi)
-            SetSemiTrans(t, 1);
-        slot = SLOT(r[0x10]);
-        uv(t, 0x0C, r, 0x8, slot);
-        uv(t, 0x14, r, 0xE, slot);
-        uv(t, 0x1C, r, 0xA, slot);
-        uv(t, 0x24, r, 0xC, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x11] * 0x40;
-        TPAGE(t, 0x16, slot, semi);
-        AddPrim(p, t);
+    EACH(6) {
+        SetPolyG3(p);
+        p += sizeof(POLY_G3);
+    }
+    EACH(2) {
+        REC(Rec2, 2);
+        TimSprite *slot;
+        int semi;
+        POLY_FT3 *pk = (POLY_FT3 *)p;
+
+        SetPolyFT3(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(4) {
+        REC(Rec4, 4);
+        TimSprite *slot;
+        int semi;
+        POLY_GT3 *pk = (POLY_GT3 *)p;
+
+        SetPolyGT3(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(8) {
+        REC(Rec8, 8);
+        TimSprite *slot;
+        int semi;
+        POLY_G3 *under = (POLY_G3 *)p;
+        POLY_GT3 *pk = (POLY_GT3 *)(under + 1);
+
+        SetPolyG3(under);
+        SetPolyGT3(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        Memcpy_Fast(pk, &pk->c0, 0x24);
+        ((u8 *)under)[3] = 0x0F;
         p += 0x40;
     }
-
-    /* baked flat */
-    EACH(16) { W32(p, 4) = W32(LIST(16), 8 * i + 4); SetPolyF3(p); p += 0x14; }
-    EACH(17) { W32(p, 4) = W32(LIST(17), 8 * i + 4); SetPolyF4(p); p += 0x18; }
-
-    /* semi-transparent untextured polygons: a draw-mode (tpage) packet first; abr is stored 1-based */
-    EACH(18) {                                                /* F3, lit */
-        SetDrawTPage(p, 1, 1, GetTPage(0, H16(LIST(18), 8 * i + 6) - 1, 0, 0));
-        SetPolyF3(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x1C;
+    EACH(1) {
+        SetPolyF4(p);
+        p += sizeof(POLY_F4);
     }
-    EACH(19) {                                                /* F4, lit */
-        SetDrawTPage(p, 1, 1, GetTPage(0, H16(LIST(19), 8 * i + 6) - 1, 0, 0));
-        SetPolyF4(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x20;
-    }
-    EACH(20) {                                                /* G3, lit */
-        SetDrawTPage(p, 1, 1, GetTPage(0, H16(LIST(20), 0xC * i + 10) - 1, 0, 0));
-        SetPolyG3(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x24;
-    }
-    EACH(21) {                                                /* G4, lit */
-        SetDrawTPage(p, 1, 1, GetTPage(0, W32(LIST(21), 0x10 * i + 0xC) - 1, 0, 0));
-        SetPolyG4(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x2C;
-    }
-    EACH(22) {                                                /* F3, baked: colour's top byte = abr + 1 */
-        REC(22, 8);
-        W32(p, 0xC) = W32(r, 4);
-        SetDrawTPage(p, 1, 1, GetTPage(0, r[7] - 1, 0, 0));
-        SetPolyF3(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x1C;
-    }
-    EACH(23) {                                                /* F4, baked */
-        REC(23, 8);
-        W32(p, 0xC) = W32(r, 4);
-        SetDrawTPage(p, 1, 1, GetTPage(0, r[7] - 1, 0, 0));
-        SetPolyF4(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x20;
-    }
-    EACH(24) {                                                /* G3, baked */
-        REC(24, 0x10);
-        W32(p, 4) = W32(r, 0xC);
-        W32(p, 0xC) = W32(r, 8);
-        W32(p, 0x14) = W32(r, 4);
-        SetPolyG3(p);
-        p += 0x1C;
-    }
-    EACH(25) {                                                /* G4, baked */
-        REC(25, 0x14);
-        W32(p, 4) = W32(r, 4);
-        W32(p, 0xC) = W32(r, 0x10);
-        W32(p, 0x14) = W32(r, 8);
-        W32(p, 0x1C) = W32(r, 0xC);
+    EACH(7) {
         SetPolyG4(p);
-        p += 0x24;
+        p += sizeof(POLY_G4);
     }
-    EACH(26) {                                                /* GT3, baked */
-        REC(26, 0x18);
-        u8 *slot = SLOT(r[0x16]);
-        semi = r[0x16] >> 5;
-        uv(p, 0x0C, r, 0x10, slot);
-        uv(p, 0x18, r, 0x12, slot);
-        uv(p, 0x24, r, 0x14, slot);
-        CLUT(0x0E, r[0x17]);
-        TPAGE(p, 0x1A, slot, semi);
-        W32(p, 4) = W32(r, 0xC);
-        W32(p, 0x10) = W32(r, 8);
-        W32(p, 0x1C) = W32(r, 4);
-        SetPolyGT3(p);
-        if (semi)
-            SetSemiTrans(p, 1);
-        p += 0x28;
+    EACH(3) {
+        REC(Rec3, 3);
+        TimSprite *slot;
+        int semi;
+        POLY_FT4 *pk = (POLY_FT4 *)p;
+
+        SetPolyFT4(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        p = (u8 *)(pk + 1);
     }
-    EACH(27) {                                                /* GT4, baked */
-        REC(27, 0x20);
-        u8 *slot = SLOT(r[0x1C]);
-        semi = r[0x1C] >> 5;
-        uv(p, 0x0C, r, 0x14, slot);
-        uv(p, 0x18, r, 0x1A, slot);
-        uv(p, 0x24, r, 0x16, slot);
-        uv(p, 0x30, r, 0x18, slot);
-        CLUT(0x0E, r[0x1D]);
-        TPAGE(p, 0x1A, slot, semi);
-        W32(p, 4) = W32(r, 4);
-        W32(p, 0x10) = W32(r, 0x10);
-        W32(p, 0x1C) = W32(r, 8);
-        W32(p, 0x28) = W32(r, 0xC);
-        SetPolyGT4(p);
-        if (semi)
-            SetSemiTrans(p, 1);
-        p += 0x34;
+    EACH(5) {
+        REC(Rec5, 5);
+        TimSprite *slot;
+        int semi;
+        POLY_GT4 *pk = (POLY_GT4 *)p;
+
+        SetPolyGT4(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        p = (u8 *)(pk + 1);
     }
-    EACH(28) {                                                /* G3 + GT3, baked (two packets, not merged) */
-        REC(28, 0x18);
-        u8 *slot = SLOT(r[0x16]), *t = p + 0x1C;
-        semi = r[0x16] >> 5;
-        uv(t, 0x0C, r, 0x10, slot);
-        uv(t, 0x18, r, 0x12, slot);
-        uv(t, 0x24, r, 0x14, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x17] * 0x40;
-        TPAGE(t, 0x1A, slot, semi);
-        W32(p, 4) = W32(r, 0xC);
-        W32(p, 0xC) = W32(r, 8);
-        W32(p, 0x14) = W32(r, 4);
-        W32(t, 4) = W32(r, 0xC);
-        W32(t, 0x10) = W32(r, 8);
-        W32(t, 0x1C) = W32(r, 4);
-        SetPolyG3(p);
-        SetPolyGT3(t);
-        if (semi)
-            SetSemiTrans(t, 1);
-        AddPrim(p, t);
-        p += 0x44;
+    EACH(9) {
+        POLY_G4 *under = (POLY_G4 *)p;
+        POLY_GT4 *pk = (POLY_GT4 *)(under + 1);
+        REC(Rec9, 9);
+        TimSprite *slot;
+        int semi;
+
+        SetPolyG4(under);
+        SetPolyGT4(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
     }
-    EACH(29) {                                                /* G4 + GT4, baked */
-        REC(29, 0x20);
-        u8 *slot = SLOT(r[0x1C]), *t = p + 0x24;
-        semi = r[0x1C] >> 5;
-        uv(t, 0x0C, r, 0x14, slot);
-        uv(t, 0x18, r, 0x1A, slot);
-        uv(t, 0x24, r, 0x16, slot);
-        uv(t, 0x30, r, 0x18, slot);
-        H16(t, 0x0E) = H16(slot, 0x14) + r[0x1D] * 0x40;
-        TPAGE(t, 0x1A, slot, semi);
-        W32(p, 4) = W32(r, 4);
-        W32(p, 0xC) = W32(r, 0x10);
-        W32(p, 0x14) = W32(r, 8);
-        W32(p, 0x1C) = W32(r, 0xC);
-        W32(t, 4) = W32(r, 4);
-        W32(t, 0x10) = W32(r, 0x10);
-        W32(t, 0x1C) = W32(r, 8);
-        W32(t, 0x28) = W32(r, 0xC);
-        SetPolyG4(p);
-        SetPolyGT4(t);
-        if (semi)
-            SetSemiTrans(t, 1);
-        AddPrim(p, t);
-        p += 0x58;
+    EACH(10) {
+        REC(Rec10, 10);
+        TimSprite *slot;
+        int semi;
+        POLY_FT3 *pk = (POLY_FT3 *)p;
+
+        slot = SLOT;
+        semi = rec->flags >> 5;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        pk->c0  = rec->c0;
+        SetPolyFT3(pk);
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        p = (u8 *)(pk + 1);
     }
-    EACH(30) {                                                /* tpage + G3, baked, semi-transparent */
-        REC(30, 0x10);
-        W32(p, 0xC) = W32(r, 0xC);
-        W32(p, 0x14) = W32(r, 8);
-        W32(p, 0x1C) = W32(r, 4);
-        SetDrawTPage(p, 1, 1, GetTPage(0, r[7] - 1, 0, 0));
-        SetPolyG3(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x24;
+    EACH(11) {
+        REC(Rec11, 11);
+        TimSprite *slot;
+        int semi;
+        POLY_FT4 *pk = (POLY_FT4 *)p;
+
+        slot = SLOT;
+        semi = rec->flags >> 5;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        pk->c0  = rec->c0;
+        SetPolyFT4(pk);
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        p = (u8 *)(pk + 1);
     }
-    EACH(31) {                                                /* tpage + G4, baked, semi-transparent */
-        REC(31, 0x14);
-        W32(p, 0xC) = W32(r, 4);
-        W32(p, 0x14) = W32(r, 0x10);
-        W32(p, 0x1C) = W32(r, 8);
-        W32(p, 0x24) = W32(r, 0xC);
-        SetDrawTPage(p, 1, 1, GetTPage(0, r[7] - 1, 0, 0));
-        SetPolyG4(p + 8);
-        SetSemiTrans(p + 8, 1);
-        AddPrim(p, p + 8);
-        p += 0x2C;
+    EACH(12) {
+        REC(Rec12, 12);
+        TimSprite *slot;
+        int semi;
+        POLY_G3 *under = (POLY_G3 *)p;
+        POLY_FT3 *pk = (POLY_FT3 *)(under + 1);
+
+        SetPolyG3(under);
+        SetPolyFT3(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        pk->c0.r = pk->c0.g = pk->c0.b = 0x80;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(13) {
+        REC(Rec13, 13);
+        TimSprite *slot;
+        int semi;
+        POLY_G4 *under = (POLY_G4 *)p;
+        POLY_FT4 *pk = (POLY_FT4 *)(under + 1);
+
+        SetPolyG4(under);
+        SetPolyFT4(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        pk->c0.r = pk->c0.g = pk->c0.b = 0x80;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(14) {
+        POLY_F3 *under = (POLY_F3 *)p;
+        POLY_FT3 *pk = (POLY_FT3 *)(under + 1);
+        REC(Rec14, 14);
+        TimSprite *slot;
+        int semi;
+
+        SetPolyF3(under);
+        SetPolyFT3(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(15) {
+        REC(Rec15, 15);
+        TimSprite *slot;
+        int semi;
+        POLY_F4 *under = (POLY_F4 *)p;
+        POLY_FT4 *pk = (POLY_FT4 *)(under + 1);
+
+        SetPolyF4(under);
+        SetPolyFT4(pk);
+        semi = rec->flags >> 5;
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        slot = SLOT;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(16) {
+        REC(Rec16, 16);
+        POLY_F3 *pk = (POLY_F3 *)p;
+
+        pk->c0  = rec->c0;
+        SetPolyF3(pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(17) {
+        REC(Rec16, 17);
+        POLY_F4 *pk = (POLY_F4 *)p;
+
+        pk->c0  = rec->c0;
+        SetPolyF4(pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(18) {
+        REC(Rec18, 18);
+        DR_TPAGE *mode;
+        POLY_F3 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_F3 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->blend - 1, 0, 0));
+        SetPolyF3(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(19) {
+        REC(Rec18, 19);
+        DR_TPAGE *mode;
+        POLY_F4 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_F4 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->blend - 1, 0, 0));
+        SetPolyF4(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(20) {
+        REC(Rec20, 20);
+        DR_TPAGE *mode;
+        POLY_G3 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_G3 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->blend - 1, 0, 0));
+        SetPolyG3(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(21) {
+        REC(Rec21, 21);
+        DR_TPAGE *mode;
+        POLY_G4 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_G4 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->blend - 1, 0, 0));
+        SetPolyG4(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(22) {
+        REC(Rec16, 22);
+        DR_TPAGE *mode;
+        POLY_F3 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_F3 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        pk->c0 = rec->c0;
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->c0.code - 1, 0, 0));
+        SetPolyF3(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(23) {
+        REC(Rec16, 23);
+        DR_TPAGE *mode;
+        POLY_F4 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_F4 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        pk->c0 = rec->c0;
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->c0.code - 1, 0, 0));
+        SetPolyF4(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(24) {
+        REC(Rec24, 24);
+        POLY_G3 *pk = (POLY_G3 *)p;
+
+        pk->c0  = rec->c[2];
+        pk->c1  = rec->c[1];
+        pk->c2  = rec->c[0];
+        SetPolyG3(pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(25) {
+        REC(Rec25, 25);
+        POLY_G4 *pk = (POLY_G4 *)p;
+
+        pk->c0  = rec->c[0];
+        pk->c1  = rec->c[3];
+        pk->c2  = rec->c[1];
+        pk->c3  = rec->c[2];
+        SetPolyG4(pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(26) {
+        REC(Rec26, 26);
+        TimSprite *slot;
+        int semi;
+        POLY_GT3 *pk = (POLY_GT3 *)p;
+
+        slot = SLOT;
+        semi = rec->flags >> 5;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        pk->c0  = rec->c[2];
+        pk->c1  = rec->c[1];
+        pk->c2  = rec->c[0];
+        SetPolyGT3(pk);
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(27) {
+        REC(Rec27, 27);
+        TimSprite *slot;
+        int semi;
+        POLY_GT4 *pk = (POLY_GT4 *)p;
+
+        slot = SLOT;
+        semi = rec->flags >> 5;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        pk->c0  = rec->c[0];
+        pk->c1  = rec->c[3];
+        pk->c2  = rec->c[1];
+        pk->c3  = rec->c[2];
+        SetPolyGT4(pk);
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(28) {
+        REC(Rec26, 28);
+        TimSprite *slot;
+        int semi;
+        POLY_G3 *under = (POLY_G3 *)p;
+        POLY_GT3 *pk = (POLY_GT3 *)(under + 1);
+
+        slot = SLOT;
+        semi = rec->flags >> 5;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[1]);
+        SET_UV(pk->uv2, rec->uv[2]);
+        SET_PAGE(pk);
+        under->c0  = rec->c[2];
+        under->c1  = rec->c[1];
+        under->c2  = rec->c[0];
+        pk->c0  = rec->c[2];
+        pk->c1  = rec->c[1];
+        pk->c2  = rec->c[0];
+        SetPolyG3(under);
+        SetPolyGT3(pk);
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(29) {
+        REC(Rec27, 29);
+        TimSprite *slot;
+        int semi;
+        POLY_G4 *under = (POLY_G4 *)p;
+        POLY_GT4 *pk = (POLY_GT4 *)(under + 1);
+
+        slot = SLOT;
+        semi = rec->flags >> 5;
+        SET_UV(pk->uv0, rec->uv[0]);
+        SET_UV(pk->uv1, rec->uv[3]);
+        SET_UV(pk->uv2, rec->uv[1]);
+        SET_UV(pk->uv3, rec->uv[2]);
+        SET_PAGE(pk);
+        under->c0  = rec->c[0];
+        under->c1  = rec->c[3];
+        under->c2  = rec->c[1];
+        under->c3  = rec->c[2];
+        pk->c0  = rec->c[0];
+        pk->c1  = rec->c[3];
+        pk->c2  = rec->c[1];
+        pk->c3  = rec->c[2];
+        SetPolyG4(under);
+        SetPolyGT4(pk);
+        if (semi != 0)
+            SetSemiTrans(pk, 1);
+        AddPrim(under, pk);
+        p = (u8 *)(pk + 1);
+    }
+    EACH(30) {
+        REC(Rec24, 30);
+        DR_TPAGE *mode;
+        POLY_G3 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_G3 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        pk->c0 = rec->c[2];
+        pk->c1 = rec->c[1];
+        pk->c2 = rec->c[0];
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->c[0].code - 1, 0, 0));
+        SetPolyG3(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
+    }
+    EACH(31) {
+        REC(Rec25, 31);
+        DR_TPAGE *mode;
+        POLY_G4 *pk;
+
+        mode = (DR_TPAGE *)p;
+        pk = (POLY_G4 *)(mode + 1);
+        p = (u8 *)(pk + 1);
+        pk->c0 = rec->c[0];
+        pk->c1 = rec->c[3];
+        pk->c2 = rec->c[1];
+        pk->c3 = rec->c[2];
+        SetDrawTPage(mode, 1, 1, GetTPage(0, rec->c[0].code - 1, 0, 0));
+        SetPolyG4(pk);
+        SetSemiTrans(pk, 1);
+        AddPrim(mode, pk);
     }
     return p;
 }
