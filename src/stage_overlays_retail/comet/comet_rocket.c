@@ -38,7 +38,6 @@ extern s32 g_CometImpactFrames;             /* 801E6BC8 */
 
 void CometRocket_TipOver(void);             /* 801DC0C8 */
 void CometRocket_Shake(void);               /* 801DC12C */
-void CometRocket_InitCrash(StageRecordHead *stage);     /* 801DC258 */
 void CometRocket_FlyIn(void);               /* 801DC3D8 */
 
 void CometRocket_Crash(StageRecordHead *stage)                          /* 801DB9A0 */

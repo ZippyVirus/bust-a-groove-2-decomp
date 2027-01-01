@@ -4,6 +4,7 @@
 #define COMET_STAGE_H
 
 #include "../shorty/shorty_stage.h"
+#include "../../character_overlays_retail/shared/copy_rotation.h"
 
 extern TimSprite g_CometSheets[];           /* 80054E54 the stage's texture sheets (TIM table rows) */
 extern ShortyRect g_CometSmokeRects[16];    /* 801E3D0C */
@@ -35,8 +36,121 @@ extern CometFlight g_CometCrash;            /* 801E4484 the flight back in */
 extern CometFlight g_CometLaunch;           /* 801E44D4 the lift-off */
 extern VECTOR g_CometFlightWay;             /* 801E6BB4 end minus start, used by both flights */
 
+/* one of the 11 figures that walk along the points of node 18 */
+typedef struct {                /* 0x10 bytes */
+    SVECTOR pos;                /* +0x00 */
+    s16 baseY;                  /* +0x08 */
+    s16 unused0a;
+    s8 kind;                    /* +0x0C 0..5; 6 would be invisible */
+    s8 point;                   /* +0x0D the point it walks to */
+    s8 phase;                   /* +0x0E */
+    s8 walking;                 /* +0x0F */
+} CometFigure;
+
+/* a puff of smoke from one of the two cannons (nodes 13 and 17) */
+typedef struct {                /* 0x2C bytes */
+    SVECTOR pos;                /* +0x00 */
+    s32 unused08;
+    s16 shade;                  /* +0x0C */
+    s16 pad0e;
+    VECTOR vel;                 /* +0x10 20.12 */
+    s16 unused20;
+    s16 age;                    /* +0x22 */
+    s16 delay;                  /* +0x24 */
+    s8 frame;                   /* +0x26 */
+    s8 done;                    /* +0x27 */
+    s8 shots;                   /* +0x28 */
+} CometPuff;
+
+/* a piece that flies off the crashed rocket */
+typedef struct {                /* 0x28 bytes */
+    SVECTOR pos;                /* +0x00 */
+    SVECTOR vel;                /* +0x08 */
+    SVECTOR unused10, unused18;
+    s16 size;                   /* +0x20 */
+    s16 turn;                   /* +0x22 */
+    s8 landed;                  /* +0x24 */
+    s8 state;                   /* +0x25 */
+    s16 pad26;
+} CometDebris;
+
+/* a firework shell, or one of the sparks it bursts into */
+typedef struct {                /* 0x30 bytes */
+    SVECTOR pos;                /* +0x00 */
+    SVECTOR vel;                /* +0x08 */
+    SVECTOR rot;                /* +0x10 */
+    s32 turn;                   /* +0x18 */
+    s16 state;                  /* +0x1C */
+    s16 timer;                  /* +0x1E */
+    s16 rgb[3];                 /* +0x20 */
+    s16 size;                   /* +0x26 */
+    s16 unused28, pad2a;
+    s16 unused2c;
+    s16 heard;                  /* +0x2E its sound has been played */
+} CometSpark;
+
+extern CometFigure g_CometParade[11];       /* 801E5094 */
+extern CometPuff g_CometPuffs[2][25];       /* 801E4634 */
+extern CometDebris g_CometDebris[10];       /* 801E4F04 */
+extern CometSpark g_CometSparks0[4][8];     /* 801E5144 */
+extern CometSpark g_CometSparks1[4][8];     /* 801E5744 */
+extern CometSpark g_CometSparks2[4][8];     /* 801E5D44 */
+extern CometSpark g_CometShells[3];         /* 801E6344; CometStage_Setup also fills a fourth, over g_CometVisitors */
+extern VECTOR g_CometSway;                  /* 801E6BF4 two angles: the shear and the height of objects 3 and 4 */
+
+extern s8 g_StageFeverCueKind;              /* 8005FC03 */
+extern u8 g_StageFeverCue;                  /* 8005FC82 */
+extern s16 g_BarFrames;                     /* 8005FC04 */
+
 /* cues, set by CometStage_Step */
+extern s8 g_CometGateState;                 /* 801E6BE4 1 opens, 2 open, 3 closes */
+extern s8 g_CometSwayOn;                    /* 801E6BE5 */
+extern s8 g_CometBarCount;                  /* 801E6BE6 */
+extern s8 g_CometCannonState;               /* 801E6BE7 1 swings to the middle, 2 fires */
+extern s8 g_CometUnused6BE8;                /* 801E6BE8 */
+extern s8 g_CometScreenOn;                  /* 801E6BE9 */
+extern s8 g_CometCrashOn;                   /* 801E6BEA */
+extern s8 g_CometVisitorsDone;              /* 801E6BED */
 extern s8 g_CometLaunched;                  /* 801E6BEB the rocket is gone */
 extern s8 g_CometCrashed;                   /* 801E6BEC the rocket has hit the stage */
+
+void CometFloor_Draw(void);                                       /* 801E3508 */
+u8 *CometFloor_Init(u8 *arena);                                   /* 801E3834 */
+void CometStage_TurnNode21(void);                                 /* 801DBC3C */
+void CometStage_Sway(void);                                       /* 801DF648 */
+void CometRocket_InitCrash(StageRecordHead *stage);               /* 801DC258 */
+void CometRocket_InitLaunch(void);                                /* 801DC700 */
+void CometRocket_Crash(StageRecordHead *stage);                   /* 801DB9A0 */
+void CometRocket_Launch(StageRecordHead *stage);                  /* 801DC7A4 */
+void CometParade_Init(void);                                      /* 801DCAA0 */
+void CometParade_Start(void);                                     /* 801DCBAC */
+void CometParade_Step(void);                                      /* 801DCC9C */
+void CometParade_DrawPaused(CometFigure *f);                      /* 801DCF14 */
+void CometCannon_InitPuff(CometPuff *p, s32 side);                /* 801DCFE8 */
+void CometCannon_Step(void);                                      /* 801DD280 */
+void CometCannon_StepPuff(CometPuff *p, s32 side);                /* 801DD65C */
+void CometCannon_DrawPuff(CometPuff *p);                          /* 801DD790 */
+void CometDebris_Init(void);                                      /* 801DD890 */
+void CometDebris_Step(void);                                      /* 801DD9E8 */
+void CometDebris_Draw(void);                                      /* 801DDC10 */
+void CometGate_Init(void);                                        /* 801DDCF4 */
+void CometGate_Step(void);                                        /* 801DDD10 */
+void CometFirework_Init(CometSpark *s, CometSpark *shell, s8 row, s8 k);  /* 801DE100 */
+void CometFirework_Step(void);                                    /* 801DE29C */
+void CometVisitors_Init(void);                                    /* 801DEB5C */
+void CometTex_ResetScroll(void);                                  /* 801DF720 */
+void CometLamps_Init(void);                                       /* 801DF9FC */
+void CometLamps_Draw(void);                                       /* 801DFBC8 */
+void CometScreen_Init(void);                                      /* 801DFF8C */
+void CometScreen_Step(void);                                      /* 801E0024 */
+void Comet_801E0378(void);                                        /* 801E0378 */
+void Comet_801E05D8(void);                                        /* 801E05D8 */
+void Comet_801E0AE4(void);                                        /* 801E0AE4 */
+void Comet_801E0BDC(void);                                        /* 801E0BDC */
+void Comet_801E0FC4(void);                                        /* 801E0FC4 */
+void Comet_801E156C(void);                                        /* 801E156C */
+void Comet_801E15F8(void);                                        /* 801E15F8 */
+void Comet_801E2360(void);                                        /* 801E2360 */
+void Comet_801E2C5C(void);                                        /* 801E2C5C */
 
 #endif
