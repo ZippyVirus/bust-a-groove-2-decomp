@@ -66,7 +66,7 @@ the GTE matrix routines, except in the billboard tests, which emulate the GTE.
 
 ## Clips and poses of the dancers
 
-10 routines, all byte-exact: `animation_request.c` (`Actor_RequestClip`, which was 796 bytes long here and is 5,496), `clip_step.c` (a clip's frame, its events
+9 routines and the 2 node walks nested in them, all byte-exact: `animation_request.c` (`Actor_RequestClip`, which was 796 bytes long here and is 5,496), `clip_step.c` (a clip's frame, its events
 and its end), `dancer_pose.c` (the joint matrices of a frame) and `dancer_draw.c` (pose, screen test, drawing, floor), and `ModeChange_Run` in `overlay_loader.c`.
-`dancer.h` holds the types they share. Two node walks are nested functions and run through the function that holds them. The clip decoder, the GTE
+`dancer.h` holds the types they share. The nested walks run through the function that holds them. The clip decoder, the GTE
 matrix routines, the sounds and all overlays are stubs in these tests.
