@@ -27,8 +27,15 @@ def scale_state(rng):
     return state
 
 
+
+
+
 UNITS = [dict(name=name, entry=entry, source=SRC, state=state, ret=32,
               gte=dict(ref=[(entry, end)], compare_gte=False))
          for name, entry, end, state in (('MulMatrix0', 0x8004561C, 0x80045728, matrix_state),
                                          ('CompMatrix', 0x8004572C, 0x8004588C, matrix_state),
                                          ('Matrix_ScaleByVector', 0x8001337C, 0x80013430, scale_state))]
+UNITS += [
+    dict(name=name, entry=entry, source=SRC, state=scale_state, ret=32, gte=dict(ref=[(entry, entry + 180)], compare_gte=False))
+    for name, entry in (('Matrix_ScaleColumns', 0x8001F110), ('Matrix_ScaleRows', 0x8001F1C4))
+]

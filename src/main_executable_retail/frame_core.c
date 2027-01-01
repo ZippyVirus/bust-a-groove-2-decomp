@@ -96,6 +96,15 @@ void Frame_Begin(void)
     }
 }
 
+/* 8002D650 PrimBuffer_Reset, Confirmed: the frame's drawing commands go into one of two buffers of 0x4B80 bytes. The GPU still
+ * reads the other one. */
+extern u8 g_PrimBuffers[2][0x4B80];     /* 80080BA8 */
+extern u8 *g_PrimNext;                  /* 80052E10: where the next command goes */
+void PrimBuffer_Reset(void)
+{
+    g_PrimNext = g_PrimBuffers[g_FrameParity];
+}
+
 /* 8002C9CC Frame_EndCleanup, name Likely: the screen masked, this parity's draw heads cleared (Game_Main draws
  * nothing for it), the GPU drained. Returns DrawSync(0)'s result. */
 int Frame_EndCleanup(void)

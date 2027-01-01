@@ -23,6 +23,30 @@ def card_state(rng):
                       'OpenEvent': [rng.randrange(1 << 32) for _ in range(8)]})
 
 
+# ---- MemCard_CountBlocks: the directory lies ready in RAM; the two BIOS calls only say whether there is one more file ----
+FILES, FILE_COUNT = 0x80150000, 0x80160000
+
+
+def m_file(arg):
+    def model(uc, regs):
+        count = int.from_bytes(uc.mem_read(FILE_COUNT & 0x1FFFFFFF, 4), 'little')
+        return regs[arg] if (regs[arg] - FILES) // 0x28 < count else 0
+    return model
+
+
+FILE_STUBS = {'firstfile': (0x8004B8FC, (32, 32), m_file(1)), 'nextfile': (0x8004B75C, (32,), m_file(0))}
+
+
+def count_state(rng):
+    mem = [(FILE_COUNT, rng.choice([0, 1, 2, 15, rng.randrange(16)]), 4)]
+    size = lambda: rng.choice([0, 1, 0x2000, 0x2001, 0x1E000, rng.randrange(0x20000), rng.randrange(1 << 32)])
+    mem += [(FILES + 0x28 * k + 0x18, size(), 4) for k in range(16)]
+    return dict(mem=mem, args=[0x80170000, FILES])
+
+
 UNITS = [dict(name=n, entry=a, source=SRC, ret=r, state=card_state, stubs=STUBS) for n, a, r in (
     ('MemCard_WaitEvent', 0x8002362C, 32), ('MemCard_ClearEvents', 0x800236C8, 0), ('MemCard_Probe', 0x80023814, 32),
     ('MemCard_Ready', 0x800238C0, 32), ('MemCard_FileExists', 0x80023978, 32), ('MemCard_Init', 0x80023EE4, 0))]
+UNITS += [
+    dict(name='MemCard_CountBlocks', entry=0x800240AC, source=SRC, ret=32, state=count_state, stubs=FILE_STUBS),
+]

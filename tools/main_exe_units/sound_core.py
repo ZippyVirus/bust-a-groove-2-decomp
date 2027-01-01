@@ -152,6 +152,57 @@ def _reverb_args(rng):
     return [_wide(rng, rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, -1, rng.randrange(0x10000)])),
             _wide(rng, _s16(rng)), _wide(rng, _s16(rng))]
 
+
+# ---- Sound_Reset, Sound_RegisterBankSfx, Sfx_SetSlotPitch -------------------------------------------------------------
+HEAP, HEAP_SIZE, EFFECTS = 0x8006EFB0, 0x116C0, FREE
+
+
+def m_tone(uc, regs):
+    """SsUtGetVagAtr(bank, program, tone, attr): 32 bytes that depend on the bank and the program."""
+    _wr(uc, regs[3], bytes((regs[0] * 31 + regs[1] * 7 + i * 5) & 0xFF for i in range(32)))
+    return 0
+
+
+def m_memcpy(uc, regs):
+    if regs[2]:
+        _wr(uc, regs[0], _rd(uc, regs[1], regs[2]))
+    return regs[0]
+
+
+REGISTER_STUBS = {
+    'memcpy': (0x8004B5BC, (32, 32, 32), m_memcpy),      # Memcpy_Fast's own way out for odd addresses
+    'SsVabOpenHead': (0x8003F6AC, (32, 16)), 'SsVabTransBody': (0x8003FE7C, (32, 16)),
+    'SsVabTransCompleted': (0x8004002C, (16,)), 'SsUtGetVagAtr': (0x8003BB1C, (16, 16, 16, 32), m_tone),
+    'SystemError': (0x8004B64C, (8, 32)), 'SsSetMVol': (0x8003988C, (16, 16)), 'SsSetMono': (0x8003F25C, ()),
+    'SsSetStereo': (0x8003F26C, ()), 'Sound_SetCdReverb': (0x8002D614, (32,)), 'SsUtAllKeyOff': (0x8003B09C, (16,)),
+    'SsUtChangePitch': (0x8003B9EC, (16,) * 7)}
+
+
+def _register_state(rng):
+    size = rng.choice([0, 4, 0x20, 0x220, rng.randrange(0x400)])
+    cursor = HEAP + rng.choice([0, 0x1000, HEAP_SIZE - size, HEAP_SIZE - size + 4, rng.randrange(0, 0x8000, 4)])
+    count = rng.choice([0, 1, 5, 20, rng.randrange(40)])
+    bank = rng.choice([0, 1, 3, 15, 0xFFFFFFFF, 0xFFFF])
+    mem = [(BANK_CURRENT, cursor, 4), (BANK_COUNT, rng.randrange(7), 4), (EFFECTS, count, 4),
+           (SFX_COUNT, rng.choice([0, 10, 0x6D - count, 0x6E - count]), 4)]
+    rets = {'SsVabOpenHead': [bank], 'SsVabTransBody': [rng.choice([bank, bank, bank, 0xFFFFFFFF])],
+            'SsVabTransCompleted': [rng.choice([1, 0, 0xFFFFFFFF])]}
+    return dict(mem=mem, bytes=[(EFFECTS + 4, rng.randbytes(8 * 40)), (FREE + 0x1000, rng.randbytes(0x420))], rets=rets,
+                args=[FREE + 0x1000, size, FREE + 0x2000, EFFECTS], clobber=_clobber(rng))
+
+
+def _reset_state(rng):
+    mem = [(SOUND_MODE, rng.choice([0, 1, 1, 2]), 1), (BANK_COUNT, _r(rng, 4), 4), (SFX_COUNT, _r(rng, 4), 4)]
+    return dict(mem=mem, args=[], clobber=_clobber(rng),
+                bytes=[(SFX_TABLE, rng.randbytes(0x6E * 12)), (SLOTS, rng.randbytes(24 * 8)), (BANK_VAB, rng.randbytes(40))])
+
+
+def _pitch_state(rng):
+    mem = [(SLOTS + 2 * k, rng.choice([0xFFFF, 0x8003, _r(rng, 2)]) if k % 4 == 0 else _r(rng, 2), 2) for k in range(96)]
+    return dict(mem=mem, args=[_wide(rng, rng.randrange(24)), _wide(rng, _s16(rng))], clobber=_clobber(rng),
+                rets={'SsUtChangePitch': [rng.choice([0, 0xFFFFFFFF, _r(rng, 4)])]})
+
+
 UNITS = [
     dict(name='Sound_OpenBankGroup', entry=0x8002CDF4, source=SOUND, ret=32, state=_group_state, stubs=SOUND_STUBS),
     dict(name='Sound_CloseBanksFrom', entry=0x8002CE88, source=SOUND, ret=0, stubs=SOUND_STUBS,
@@ -168,4 +219,9 @@ UNITS = [
          state=lambda rng: _sound_state(rng, _reverb_args, _reverb_rets)),
     dict(name='Sound_SetMixLevel', entry=0x8002D574, source=SOUND, ret=32, stubs=SOUND_STUBS,
          state=lambda rng: _sound_state(rng, lambda r: [_wide(r, _s16(r)), _wide(r, _s16(r))])),
+]
+UNITS += [
+    dict(name='Sound_Reset', entry=0x8002CACC, source=SOUND, ret=0, state=_reset_state, stubs=REGISTER_STUBS),
+    dict(name='Sound_RegisterBankSfx', entry=0x8002CBE0, source=SOUND, ret=32, state=_register_state, stubs=REGISTER_STUBS),
+    dict(name='Sfx_SetSlotPitch', entry=0x8002D33C, source=SOUND, ret=32, state=_pitch_state, stubs=REGISTER_STUBS),
 ]

@@ -335,6 +335,49 @@ void Vec_ScaleToShort(const s32 *in, s32 *out)
     }
 }
 
+/* ==== 80035C9C Min3 (Confirmed) =======================================================================================
+ * The smallest of three. Hand-written: it keeps its comparisons in t1 and t2 and uses one of them twice. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 24 words, 16 bytes shorter;
+ * hand-written assembly: the results stand in t1 and t2 although v0 is free. */
+s32 Min3(s32 a, s32 b, s32 c)
+{
+    if (a < b) {
+        if (b < c || a < c)
+            return a;
+        return c;
+    }
+    if (a < c || b < c)
+        return b;
+    return c;
+}
+
+/* ==== 80035D68 Ratio_ScaleToShort (Likely) ============================================================================
+ * Hand-written, the same idea as Vec_ScaleToShort for a fraction in[0] / in[1]: shift both numbers right until the longer one
+ * fits a signed 16-bit number, 17 - (leading sign bits).
+ * Unlike the vector version it does not stop when that count is negative: it tests the sign bits of in[1], which are always
+ * at least 1, and not the shift. So a pair that is already short (both below 0x4000) is shifted by the low 5 bits of a
+ * negative number, e.g. -1 as 31, and only the signs are left: 0 or -1. Probably a slip; Segment_HitPlane then sees
+ * a divisor of 0 and reports "no hit". */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 25 words, 8 bytes longer;
+ * hand-written assembly: GTE instructions in t1 to t6. */
+void Ratio_ScaleToShort(const s32 *in, s32 *out)
+{
+    s32 num = in[0], den = in[1];
+    s32 num_bits, den_bits, shift;
+
+    gte_mtc2(num, 30);
+    out[0] = num;
+    out[1] = den;
+    num_bits = gte_mfc2(31);
+    gte_mtc2(den, 30);
+    den_bits = gte_mfc2(31);
+    shift = 17 - (num_bits < den_bits ? num_bits : den_bits);
+    if (den_bits > 0) {
+        out[0] = num >> (shift & 31);
+        out[1] = den >> (shift & 31);
+    }
+}
+
 /* ==== 8002B63C Side_SetBaseMatrix (Likely) ============================================================================
  * Copies the 32-byte matrix to the side's dancer (g_Actors[side].actor + 0x14C4) and, when the side has one, to its
  * companion actor (the second word). Retail callers: the Robo-Z Gold stage overlay (dancers riding the giant). */

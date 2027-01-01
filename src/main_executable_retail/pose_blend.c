@@ -25,8 +25,9 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;      /* PsyQ; t[0] ==
                                                  * indexed from 0x40: an index below reads under the table) */
 
 /* NONMATCHING: Pose_LerpRow and Pose_NormalizeRow are hand-written assembly in retail (no C compiler fills t0..t2 in this
- * order, and Pose_NormalizeRow takes its vector in them). Pose_NormalizeRow is only proven inside Pose_BlendMatrix, so it has
- * no row in the ledger. */
+ * order, and Pose_NormalizeRow takes its vector in them). Pose_NormalizeRow is only proven inside Pose_BlendMatrix. Retail
+ * keeps the two in one block: Pose_BlendMatrix calls 800122E0..800123A4, which stands in front of its own end 800123A4..800123E8. So the
+ * ledger counts the whole block, 80012140..800123E8, as Pose_BlendMatrix. */
 /* 800120CC Pose_LerpRow: out = (a * t >> 12 << 12 + b * u) >> 12 on the GTE (GPF sf=1, then GPL sf=1), stored as three
  * halfwords. Fifth argument on the stack. */
 void Pose_LerpRow(const s16 *a, const s16 *b, s32 t, s32 u, s16 *out)
@@ -88,7 +89,7 @@ static void Pose_NormalizeRow(s32 v[3])
 #define WAIT_BLEND 1
 
 /* 80012140 Pose_BlendMatrix (frame 0x40; count is the fifth argument). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 172 words, 272 bytes longer;
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 5 of 172 words, 8 bytes longer;
  * open: no exact form found yet. */
 void Pose_BlendMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out, s32 t, s32 count)
 {

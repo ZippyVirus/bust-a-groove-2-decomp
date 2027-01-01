@@ -91,3 +91,31 @@ MATRIX *Matrix_ScaleByVector(MATRIX *m, const s32 *scale)
             m->m[i][j] = ((s32)m->m[i][j] * (s16)scale[j]) >> 12;
     return m;
 }
+
+/* 8001F110: Matrix_ScaleColumns, Likely, hand-written. The same scaling once more: column j times scale[j]. Nothing on
+ * the disc calls it; the game uses Matrix_ScaleByVector, which gives the same result. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 45 words, 80 bytes shorter;
+ * hand-written assembly: GTE instructions, and a register order no C compiler makes. */
+MATRIX *Matrix_ScaleColumns(MATRIX *m, const s32 *scale)
+{
+    int i, j;
+
+    for (j = 0; j < 3; j++)
+        for (i = 0; i < 3; i++)
+            m->m[i][j] = ((s32)m->m[i][j] * (s16)scale[j]) >> 12;
+    return m;
+}
+
+/* 8001F1C4: Matrix_ScaleRows, Likely, hand-written. Row i times scale[i]: this stretches the finished picture along the
+ * screen's axes, while scaling the columns stretches the model along its own. Nothing on the disc calls it. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 45 words, 80 bytes shorter;
+ * hand-written assembly: as Matrix_ScaleColumns. */
+MATRIX *Matrix_ScaleRows(MATRIX *m, const s32 *scale)
+{
+    int i, j;
+
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 3; j++)
+            m->m[i][j] = ((s32)m->m[i][j] * (s16)scale[i]) >> 12;
+    return m;
+}

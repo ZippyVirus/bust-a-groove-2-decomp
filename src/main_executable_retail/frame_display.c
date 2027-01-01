@@ -47,7 +47,7 @@ extern s32 g_RandomSeedCopy;            /* 8005E6AC */
 extern char s_Bust2Bin[];               /* 800102A8 "BUST2.BIN" */
 
 /* PsyQ library and boot helpers (names of the FUN_ ones Speculative: the order is PsyQ's usual boot) */
-void FUN_80038268(void);                /* 80038268 */
+void __main(void);                /* 80038268 */
 void FUN_80047C0C(s32 mode);            /* 80047C0C ResetGraph? */
 void SetDispMask(s32 on);               /* 80047EF0 */
 void FUN_80047D80(s32 level);           /* 80047D80 SetGraphDebug? */
@@ -63,7 +63,7 @@ void FUN_80023EE4(void);                /* 80023EE4 */
 void Pad_Init(void);                    /* 80022838 Confirmed (pad_vibration.c) */
 void FUN_8002CA9C(void);                /* 8002CA9C */
 void Xa_Init(void);                     /* 8003564C */
-void FUN_8002CACC(void);                /* 8002CACC */
+void Sound_Reset(void);                /* 8002CACC */
 void Display_Init(void);                /* 8001EDAC */
 void Archive_OpenToc(const char *name); /* 8001F454 */
 void FUN_8001F8F0(void);                /* 8001F8F0 */
@@ -87,7 +87,7 @@ s32 FUN_80047F88(s32 mode);             /* 80047F88: > 0 while the GPU is still 
  *     update and frame times, then rand() until the GPU is idle (the random stream advances with the wait). */
 void Game_Main(void)
 {
-    FUN_80038268();
+    __main();
     FUN_80047C0C(0);
     SetDispMask(0);
     FUN_80047D80(0);
@@ -101,7 +101,7 @@ void Game_Main(void)
     Pad_Init();
     FUN_8002CA9C();
     Xa_Init();
-    FUN_8002CACC();
+    Sound_Reset();
     Display_Init();
     Archive_OpenToc(s_Bust2Bin);
     FUN_8001F8F0();

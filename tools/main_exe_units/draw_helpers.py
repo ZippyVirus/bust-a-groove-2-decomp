@@ -123,8 +123,37 @@ def _tile_state(rng):
     mem.append((col, _r(rng, 3) | rng.choice([0xFF, 0xFF, 0, 1, 2, 3, rng.randrange(256)]) << 24, 4))
     return dict(mem=mem, args=[rect, col, OT + 4 * rng.randrange(16)], clobber=_clobber(rng))
 
+
+def _rotated_state(rng):
+    mem = []
+    _draw_common(rng, mem)
+    sprite = FREE + 0x800
+    mem.append((sprite, _r(rng, 0x18), 0x18))
+    for off in (0x10, 0x12):
+        mem.append((sprite + off, rng.choice([0, 1, 7, 32, 255, 256, rng.randrange(0x10000)]), 2))
+    scale = rng.choice([0, 0x1000, 0x800, 0x2000, rng.randrange(0x4000), rng.getrandbits(32)])
+    args = [_r(rng, 4), _r(rng, 4), _r(rng, 4), _wide(rng, _s16(rng)), _wide(rng, _s16(rng)), sprite, scale,
+            _wide(rng, rng.choice([0, 0x400, 0x800, 0xC00, rng.randrange(0x10000)])), rng.choice([0, 0, 1, 2, 3, 4]),
+            OT + 4 * rng.randrange(16)]
+    return dict(mem=mem, args=args, clobber=_clobber(rng))
+
+
+def _gradient_state(rng):
+    mem = []
+    _draw_common(rng, mem)
+    rect, colours = FREE + 0x800, [FREE + 0x810 + 4 * k for k in range(4)]
+    mem.append((rect, _r(rng, 8), 8))
+    for c in colours:
+        mem.append((c, _r(rng, 3) | rng.choice([0xFF, 0xFF, 0, 1, 2, 3, rng.randrange(256)]) << 24, 4))
+    return dict(mem=mem, args=[rect, *colours, OT + 4 * rng.randrange(16)], clobber=_clobber(rng))
+
+
 UNITS = [
     dict(name='Font_DrawNumber', entry=0x8001FC48, source=DRAW, ret=32, stubs=DRAW_STUBS, state=_number_state),
     dict(name='Tile_AddRect', entry=0x8002E96C, source=DRAW, ret=0, state=_tile_state),
     dict(name='PolyFT4_DrawScaledCentered_Exe', entry=0x8002D68C, source=DRAW, ret=0, state=_ft4_state),
+]
+UNITS += [
+    dict(name='PolyFT4_DrawSpriteRotated', entry=0x8002D868, source=DRAW, ret=0, state=_rotated_state),
+    dict(name='PolyG4_AddRect', entry=0x8002EA88, source=DRAW, ret=0, state=_gradient_state),
 ]

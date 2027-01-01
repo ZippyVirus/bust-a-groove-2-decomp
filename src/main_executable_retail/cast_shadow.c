@@ -30,6 +30,8 @@
  * the parent's locals (the shadow matrix, a work matrix, the parent's argument area, the packet cursor).
  */
 
+#include "gte_asm.h"
+
 typedef unsigned char  u8;
 typedef short          s16;
 typedef int            s32;
@@ -68,8 +70,8 @@ extern u32     *g_OrderingTable;        /* 8006EE88 */
 extern int      g_DisplayBuffer;        /* 8006EE90 */
 
 void    PointList_Project(const void *p, u32 *xy, s32 *z, u32 n);                    /* 8001F278 */
-u8     *FlatMesh_LinkTris(int n, u8 *p, void *tris, u32 *xy, u32 *ot);              /* 8003811C (Speculative) */
-u8     *FlatMesh_LinkQuads(int n, u8 *p, void *quads, u32 *xy, u32 *ot);            /* 800381BC (Speculative) */
+u8     *FlatMesh_LinkTris(int n, u8 *p, const void *tris, const u32 *xy, u32 *ot);     /* 8003811C */
+u8     *FlatMesh_LinkQuads(int n, u8 *p, const void *quads, const u32 *xy, u32 *ot);   /* 800381BC */
 void    Copy32Bytes(void *dst, const void *src);                                     /* 8001F0C8 */
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);                              /* 8004572C */
 void    SetRotMatrix(MATRIX *m);                                                     /* 80045F4C */
@@ -165,4 +167,74 @@ void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
     g_PrimNext = p + 8;
     SetDrawTPage(p, 1, 1, GetTPage(0, 2, 0, 0));
     link_prim(g_OrderingTable + SHADOW_BUCKET, p);
+}
+
+/* ------------------------------------------------------------------------ */
+/* 8003811C  FlatMesh_LinkTris                           Likely              */
+/* Hand-written. The packets exist already, colour and all; each frame only
+ * needs the corners' new places. A triangle takes three points from `xy` by
+ * the upper bytes of its first word. NCLIP gives twice the triangle's area on
+ * the screen, negative or 0 when its back shows: then the packet is not
+ * linked. It is still stepped over, so the next packet stays with its own
+ * triangle. Returns the address behind the last packet.                     */
+typedef struct { u8 d, a, b, c; u32 rest; } FlatFace;       /* point numbers; d: quads only */
+
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 2 of 49 words, 36 bytes longer;
+ * hand-written assembly: loads and GTE instructions are interleaved, and swl writes three bytes at once. */
+u8 *FlatMesh_LinkTris(int n, u8 *p, const void *tris, const u32 *xy, u32 *ot)
+{
+    const FlatFace *face = tris;
+    int i;
+
+    if (n == 0)
+        return p;
+    i = 0;
+    do {
+        gte_lwc2(12, &xy[face->a]);
+        gte_lwc2(13, &xy[face->b]);
+        gte_lwc2(14, &xy[face->c]);
+        gte_cmd(GTE_NCLIP);
+        if ((int)gte_mfc2(24) > 0) {
+            gte_swc2(12, p + 8);
+            gte_swc2(13, p + 12);
+            gte_swc2(14, p + 16);
+            *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
+            *ot = (u32)p & 0xFFFFFF;
+        }
+        face++;
+        p += 0x14;                      /* POLY_F3 */
+    } while (++i != n);
+    return p;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 800381BC  FlatMesh_LinkQuads                          Likely              */
+/* The same with four corners; only the first three decide which side shows. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 56 words, 52 bytes longer;
+ * hand-written assembly, as FlatMesh_LinkTris. */
+u8 *FlatMesh_LinkQuads(int n, u8 *p, const void *quads, const u32 *xy, u32 *ot)
+{
+    const FlatFace *face = quads;
+    int i;
+
+    if (n == 0)
+        return p;
+    i = 0;
+    do {
+        gte_lwc2(12, &xy[face->a]);
+        gte_lwc2(13, &xy[face->b]);
+        gte_lwc2(14, &xy[face->c]);
+        gte_cmd(GTE_NCLIP);
+        if ((int)gte_mfc2(24) > 0) {
+            gte_swc2(12, p + 20);
+            gte_swc2(13, p + 16);
+            gte_swc2(14, p + 8);
+            *(u32 *)(p + 12) = xy[face->d];
+            *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
+            *ot = (u32)p & 0xFFFFFF;
+        }
+        face++;
+        p += 0x18;                      /* POLY_F4 */
+    } while (++i != n);
+    return p;
 }

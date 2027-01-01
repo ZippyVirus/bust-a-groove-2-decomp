@@ -13,6 +13,7 @@
  * playing state reset, the applied volume re-sent) is a stub too.
  */
 typedef unsigned char u8;
+typedef signed char s8;
 typedef unsigned short u16;
 typedef short s16;
 typedef int s32;
@@ -29,7 +30,9 @@ extern u8  g_SoundMode;         /* 8005E6B8: 0 stereo, 1 mono (sound_core.c) */
 
 void Xa_StopNow(void);                                       /* 800358C8 */
 int  CdControl(u8 com, const u8 *param, u8 *result);         /* 80043F5C */
+int  CdControlB(u8 com, const u8 *param, u8 *result);        /* 800441CC: 0 until the drive takes the command */
 int  CdMix(const u8 *atv);                                   /* 8004431C (CdMix | DsMix by signature) */
+int  Xa_ApplyCdMixVolume(unsigned volume);                   /* 800359A0 */
 
 /* 800356F8 Xa_Stop, Likely: stop now, then forget the track (track -1, flags 0, channel 0, clock 0, sector and start
  * -1) and send CdlMute (0x0B). Returns CdControl's result (callers ignore it). */
@@ -75,4 +78,33 @@ void Xa_RequestFade(unsigned frames)
     g_XaFadeTotal = n;
     g_XaFadeLeft = n;
     g_XaLoop |= 2;
+}
+
+/* 800358C8 Xa_StopNow, Confirmed: sound off, then CdlPause until the drive accepts it; no track plays any more, and the
+ * volume is set again for the next one (a fade may have turned it down). */
+extern u8 g_XaVolume;           /* 8008A35C: the applied level */
+void Xa_StopNow(void)
+{
+    CdControl(0x0B, 0, 0);                      /* CdlMute */
+    while (CdControlB(0x09, 0, 0) == 0)         /* CdlPause */
+        ;
+    g_XaTrack = -1;
+    g_XaClock = 0;
+    g_XaLoop = 0;
+    Xa_ApplyCdMixVolume(g_XaVolume);
+}
+
+/* 800359F8 Xa_PollPosition, Confirmed: asks the drive which sector it has just read (CdlGetlocL) and keeps minutes, seconds and
+ * sector in one word, 0x00MMSSFF. The answer's second byte is a time in BCD, so it is never above 0x59: a negative one
+ * means the drive had no answer, and the old place stays. Without a track the place is -1. */
+extern u8 g_XaLocation[8];      /* 8008A328: the drive's answer */
+void Xa_PollPosition(void)
+{
+    if (g_XaTrack == -1) {
+        g_XaStartSector = -1;
+        return;
+    }
+    CdControlB(0x10, 0, g_XaLocation);
+    if (((s8 *)g_XaLocation)[1] >= 0)
+        g_XaStartSector = g_XaLocation[2] + (g_XaLocation[1] << 8) + (g_XaLocation[0] << 16);
 }

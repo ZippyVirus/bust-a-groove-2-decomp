@@ -19,7 +19,7 @@ typedef unsigned int u32;
 typedef int s32;
 
 /* One registered SFX (12 bytes; sfx_lookup.c has the field roles). Only +0 is read here. */
-typedef struct SfxEntry { s16 vab; s16 program; u16 id; u16 attr; u16 pitch; u16 pad; } SfxEntry;
+typedef struct SfxEntry { s16 vab; s16 program; u16 id; u16 attr; u32 pitch; } SfxEntry;
 
 extern SfxEntry g_SfxTable[0x6E];   /* 80080678 */
 extern s32 g_SfxTableCount;         /* 8006EE98: entries registered (Sound_RegisterBankSfx appends) */
@@ -196,4 +196,123 @@ int Sound_SetMixLevel(int left_, int right_)
         left = right = right < left ? left : right;
     }
     return SsSetRVol(left, right);
+}
+
+/* 8002CACC Sound_Reset, Likely (Game_Main, once, after Sound_Init): every voice off, all volumes at their start values, no bank
+ * and no effect registered, every voice slot free. */
+extern s16 g_Volume674;             /* 80080674: 0x7F here; nothing in C reads it yet */
+extern s16 g_Volume6EEC0;           /* 8006EEC0: the same */
+extern u8  g_SoundHeaderHeap[0x116C0];   /* 8006EFB0: the headers of the open banks, one behind the other */
+void SsSetMVol(s16 left, s16 right);                                                     /* 8003988C */
+void SsSetMono(void);                                                                    /* 8003F25C */
+void SsSetStereo(void);                                                                  /* 8003F26C */
+void Sound_SetCdReverb(s32 on);                                                          /* 8002D614 */
+
+void Sound_Reset(void)
+{
+    int i;
+
+    SsUtAllKeyOff(0);
+    g_Volume674 = 0x7F;
+    g_Volume6EEC0 = 0x7F;
+    g_SfxMasterVolume = 0x1000;
+    g_SfxOptionVolume = 0x5A;
+    g_SoundBankCount = 0;
+    g_SoundBankCurrent = (s32)g_SoundHeaderHeap;
+    SsSetMVol(0x7F, 0x7F);
+    if (g_SoundMode == 1)
+        SsSetMono();
+    else
+        SsSetStereo();
+    Sound_SetCdReverb(0);
+    g_SfxTableCount = 0;
+    for (i = 0; i < 0x6E; i++)
+        g_SfxTable[i].vab = -1;
+    for (i = 0; i < 24; i++)
+        g_SfxSlots[i][0] = 0xFFFF;
+    for (i = 0; i < 8; i++)
+        g_SoundBankVab[i] = 0;
+}
+
+/* 8002CBE0 Sound_RegisterBankSfx(header, header size, samples, effects), Likely (Sound_OpenBankGroup): opens one bank of sounds.
+ * The header is copied to the header heap, because libsnd keeps reading it; the samples go to the sound chip's own memory.
+ * Then the bank's effects are added to the one table in which Sfx_Play looks for a number. Effect i plays program i of the
+ * bank, and bits 6..12 of its `attr` take that program's volume.
+ * Returns the bank's number, or -1. SystemError('V', n) reports which step failed: 0 the heap is full, 1 no bank free, 2 the
+ * samples do not fit, 3 more than 110 effects, 4 the transfer did not end. */
+typedef struct { u8 tones, mvol, prior, mode, mpan, reserved0; s16 attr; u32 reserved1, reserved2; } ProgAtr;
+typedef struct {                    /* PsyQ's VagAtr, 0x20 bytes */
+    u8 prior, mode, vol, pan, center, shift, min, max, vibW, vibT, porW, porT, pbmin, pbmax, reserved1, reserved2;
+    u16 adsr1, adsr2;
+    s16 prog, vag, reserved[4];
+} VagAtr;
+typedef struct { u16 id, attr; u32 pitch; } SfxRow;
+typedef struct { u32 count; SfxRow row[1]; } SfxList;
+s16  SsVabOpenHead(u8 *header, s16 bank);                                                /* 8003F6AC */
+s16  SsVabTransBody(const u8 *body, s16 bank);                                           /* 8003FE7C */
+s16  SsVabTransCompleted(s16 wait);                                                      /* 8004002C */
+s16  SsUtGetVagAtr(s16 bank, s16 program, s16 tone, VagAtr *attr);                       /* 8003BB1C */
+void SystemError(u8 code, s32 n);                                                        /* 8004B64C  BIOS */
+void *Memcpy_Fast(void *dst, const void *src, u32 n);                                    /* 8001F038 */
+
+int Sound_RegisterBankSfx(const void *vh, int size, const void *vb, const void *sedt)
+{
+    const SfxList *list = sedt;
+    VagAtr tone;
+    const SfxRow *row;
+    u32 i, count;
+    s16 bank;
+
+    if (g_SoundBankCurrent + size - (s32)g_SoundHeaderHeap > 0x116C0) {
+        SystemError('V', 0);
+        return -1;
+    }
+    g_SoundBankVab[g_SoundBankCount] = g_SoundBankCurrent;
+    Memcpy_Fast((void *)g_SoundBankCurrent, vh, size);
+    bank = SsVabOpenHead((u8 *)g_SoundBankCurrent, -1);
+    if (bank < 0) {
+        SystemError('V', 1);
+        return -1;
+    }
+    g_SoundBankCurrent += size;
+    if (SsVabTransBody(vb, bank) != bank) {
+        SystemError('V', 2);
+        return -1;
+    }
+    count = list->count;
+    if (count + g_SfxTableCount >= 0x6E) {
+        SystemError('V', 3);
+        return -1;
+    }
+    row = list->row;
+    for (i = 0; i < count; i++) {
+        SsUtGetVagAtr(bank, i, 0, &tone);
+        g_SfxTable[i + g_SfxTableCount].vab = bank;
+        g_SfxTable[i + g_SfxTableCount].program = i;
+        g_SfxTable[i + g_SfxTableCount].id = row->id;
+        { int vol = tone.vol << 6; g_SfxTable[i + g_SfxTableCount].attr = (row->attr & 0xC03F) | vol; }
+        g_SfxTable[i + g_SfxTableCount].pitch = row->pitch;
+        row++;
+    }
+    g_SfxTableCount += count;
+    if (SsVabTransCompleted(1) == -1) {
+        SystemError('V', 4);
+        return -1;
+    }
+    g_SoundBankCount++;
+    return bank;
+}
+
+/* 8002D33C Sfx_SetSlotPitch(slot, pitch), Likely: bends the sound that plays in a voice slot from the pitch it was started with to a
+ * new one. A pitch is note * 128 + fine. Returns -1 for a free slot or a negative pitch, else SsUtChangePitch's
+ * result. Nothing on the disc calls it. */
+int SsUtChangePitch(s16 voice, s16 vab, s16 program, s16 old_note, s16 old_fine, s16 note, s16 fine);    /* 8003B9EC */
+int Sfx_SetSlotPitch(int slot_, int pitch_)
+{
+    s16 slot = (s16)slot_, pitch = (s16)pitch_;
+
+    if (g_SfxSlots[slot][0] == 0xFFFF || pitch < 0)
+        return -1;
+    return SsUtChangePitch(slot, g_SfxSlots[slot][0] & 0x7FFF, g_SfxSlots[slot][1], g_SfxSlots[slot][2] >> 7,
+                           g_SfxSlots[slot][2] & 0x7F, pitch >> 7, pitch & 0x7F);
 }

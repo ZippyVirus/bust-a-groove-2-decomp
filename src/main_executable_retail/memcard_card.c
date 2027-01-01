@@ -163,3 +163,41 @@ void MemCard_Init(void)
     StartCARD();
     _bu_init();
 }
+
+/* ------------------------------------------------------------------------ */
+/* 800240AC  MemCard_CountBlocks                         Likely              */
+/* How many blocks the files take whose names match `pattern`. A card has 15
+ * blocks of 8192 bytes, and a file always takes whole ones: 8193 bytes are 2
+ * blocks. `files` receives the directory entries. Nothing on the disc calls
+ * it.                                                                       */
+typedef struct DirEntry {               /* PsyQ's struct DIRENTRY, 0x28 bytes */
+    char name[20];
+    s32 attr;
+    s32 size;                           /* +0x18 */
+    struct DirEntry *next;
+    s32 head;
+    char system[4];
+} DirEntry;
+
+DirEntry *firstfile(const char *pattern, DirEntry *entry);      /* 8004B8FC */
+DirEntry *nextfile(DirEntry *entry);                            /* 8004B75C */
+
+s32 MemCard_CountBlocks(const char *pattern, DirEntry *files)
+{
+    DirEntry *first = files;
+    s32 count = 0, blocks, i;
+
+    if (firstfile(pattern, files) == files) {
+        do {
+            count++;
+            files++;
+        } while (nextfile(files) == files);
+    }
+    blocks = 0;
+    files = first;
+    for (i = 0; i < count; i++) {
+        blocks += (files->size + 0x1FFF) / 0x2000;
+        files++;
+    }
+    return blocks;
+}

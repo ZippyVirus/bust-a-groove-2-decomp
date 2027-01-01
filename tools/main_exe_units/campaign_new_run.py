@@ -66,9 +66,17 @@ def map_state(rng):
     fill(mem, DATA_DST, 0x50, rng)
     return dict(mem=mem, args=[ARCHIVE], rets={'TimTable_DecompressUpload': [rng.randrange(1, 6) for _ in range(2)]})
 
+
+def defaults_state(rng):
+    return dict(mem=[], bytes=[(0x8005FB40, rng.randbytes(0xC0))], args=[])
+
+
 UNITS = [
     dict(name='Campaign_InitNewRun', entry=0x8001FE24, source=CAMP, ret=0, state=campaign_state,
          stubs={'rand': (0x8004B5DC, ())}),
     dict(name='CampaignMap_Load', entry=0x8003235C, source=CAMP, ret=0, state=map_state,
          stubs={'TimTable_DecompressUpload': (0x800302CC, (32, 32, 32)), 'Dbi_Install': (0x8001F7E0, (32, 32)), 'Sound_OpenBankGroup': (0x8002CDF4, (32, 32)), 'Memcpy_Fast': (0x8001F038, (32, 32, 32), m_copy)}),
+]
+UNITS += [
+    dict(name='Players_SetDefaults', entry=0x8001FEF4, source=CAMP, ret=0, state=defaults_state),
 ]

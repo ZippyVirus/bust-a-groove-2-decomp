@@ -1,6 +1,6 @@
 /*
  * overlay_loader.c -- mode overlay loading and the scene arena (Main Executable). Mode_LoadOverlay 8002A6C0 is
- * proven; Overlay_Install is only declared (it ends in the BIOS cache flush).
+ * proven; Overlay_Install is in archive_files.c.
  *
  * DECOMPILED from the USA bytes and proven equal to them by tools/main_exe_diff.py (units in
  * tools/main_exe_units/overlay_loader.py, randomized states). That is behaviour only; the byte-match score is in

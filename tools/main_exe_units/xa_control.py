@@ -41,6 +41,16 @@ def _volume(rng):
     return rng.choice([0, 1, 2, 30, 0x3C, 0x43, 0x50, 127, 128, 170, 255, 256, 0x1FF, rng.randrange(256),
                        rng.getrandbits(32)])   # fade values callers use: 30 / 0x3C / 0x43 / 0x50
 
+
+def _drive_state(rng):
+    state = _xa_state(rng, lambda r: [])
+    state['rets']['CdControlB'] = [0] * rng.randrange(4) + [1]          # the drive is busy for up to three tries
+    return state
+
+
+DRIVE_STUBS = {**XA_STUBS, 'CdControlB': (0x800441CC, (8, 32, 32))}
+
+
 UNITS = [
     dict(name='Xa_Stop', entry=0x800356F8, source=XA, ret=32, stubs=XA_STUBS,
          state=lambda rng: _xa_state(rng, lambda r: [])),
@@ -48,4 +58,8 @@ UNITS = [
          state=lambda rng: _xa_state(rng, lambda r: [_volume(r)])),
     dict(name='Xa_RequestFade', entry=0x80035A80, source=XA, ret=0, stubs=XA_STUBS,
          state=lambda rng: _xa_state(rng, lambda r: [_volume(r)])),
+]
+UNITS += [
+    dict(name='Xa_StopNow', entry=0x800358C8, source=XA, ret=0, stubs=DRIVE_STUBS, state=_drive_state),
+    dict(name='Xa_PollPosition', entry=0x800359F8, source=XA, ret=0, stubs=DRIVE_STUBS, state=_drive_state),
 ]

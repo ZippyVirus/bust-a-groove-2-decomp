@@ -346,7 +346,7 @@ static const u8 k_TypeOrder[32] = { 0, 6, 2, 4, 8, 1, 7, 3, 5, 9, 10, 11, 12, 13
  * called, also for a count of 0 (each returns at once).
  */
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 267 words, 456 bytes shorter;
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 441 words, 1152 bytes shorter;
  * open: no exact form found yet. */
 u8 *Mesh_Draw(Mesh *mesh, u8 *packets, s32 third, u32 *shared_xy, u16 *shared_z, u32 *lit)
 {

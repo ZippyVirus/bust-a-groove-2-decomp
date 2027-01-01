@@ -150,3 +150,103 @@ void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
         g_PrimNext += 2;
     }
 }
+
+/* 8002EA88 PolyG4_AddRect(rect, c0, c1, c2, c3, ot), Likely: Tile_AddRect with a colour for each corner; the GPU blends between
+ * them. Corners: 0 top left, 1 top right, 2 bottom left, 3 bottom right. c0[3] is the blend mode, 0xFF for solid.
+ * Nothing on the disc calls it. */
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, pad1; s16 x1, y1;
+                 u8 r2, g2, b2, pad2; s16 x2, y2; u8 r3, g3, b3, pad3; s16 x3, y3; } POLY_G4;       /* 0x24 */
+void PolyG4_AddRect(const s16 *rect, const u8 *c0, const u8 *c1, const u8 *c2, const u8 *c3, u32 *ot)
+{
+    POLY_G4 *p = (POLY_G4 *)g_PrimNext;
+
+    p->tag = 0x08000000;
+    p->code = 0x38;
+    p->x0 = rect[0];
+    p->y0 = rect[1];
+    p->x1 = rect[0] + rect[2];
+    p->y1 = rect[1];
+    p->x2 = rect[0];
+    p->y2 = rect[1] + rect[3];
+    p->x3 = rect[0] + rect[2];
+    p->y3 = rect[1] + rect[3];
+    p->r0 = c0[0];
+    p->g0 = c0[1];
+    p->b0 = c0[2];
+    p->r1 = c1[0];
+    p->g1 = c1[1];
+    p->b1 = c1[2];
+    p->r2 = c2[0];
+    p->g2 = c2[1];
+    p->b2 = c2[2];
+    p->r3 = c3[0];
+    p->g3 = c3[1];
+    p->b3 = c3[2];
+    ADD_PRIM(ot, p);
+    g_PrimNext = (u32 *)((u8 *)g_PrimNext + 0x24);
+    if (c0[3] != 0xFF) {
+        u32 mode = 0xE1000600;
+
+        p->code |= 2;
+        g_PrimNext[0] = 0x01000000;
+        mode |= c0[3] << 5;
+        g_PrimNext[1] = mode;
+        ADD_PRIM(ot, g_PrimNext);
+        g_PrimNext += 2;
+    }
+}
+
+/* 8002D868 PolyFT4_DrawSpriteRotated(r, g, b, x, y, sprite, scale, angle, semi, ot), Likely: a sprite from a sheet, turned by `angle`
+ * (4096 = a full turn) around its middle (x, y). With the half sizes w and h each corner is turned by
+ *     x' = (cos * w - sin * h) * 8 / 5        y' = sin * w + cos * h
+ * The factor 8 / 5 is there because the picture's 512 columns fill the same screen as 320 would: without it a turning
+ * square would look narrow. Nothing on the disc calls it. */
+typedef struct { u8 unk_00[14], u, v; u16 w, h, clut, tpage; } HudSprite;       /* 0x18 */
+extern s16 g_SinTable[];                /* 8004F800: sine * 4096; the cosine starts at [0x400] */
+void PolyFT4_DrawSpriteRotated(int r_, int g_, int b_, int x_, int y_, const HudSprite *sprite, int scale, int angle_,
+                               int semi, u32 *ot)
+{
+    u8 r = (u8)r_, g = (u8)g_, b = (u8)b_;
+    s16 x = (s16)x_, y = (s16)y_;
+    u16 angle = (u16)angle_;
+    int w = sprite->w / 2, h = sprite->h / 2;
+    int cosine, sine, x0, y0, x1, y1;
+    POLY_FT4 *p;
+
+    angle &= 0xFFF;
+    cosine = g_SinTable[angle + 0x400];
+    sine = g_SinTable[angle];
+    x0 = (cosine * w - sine * h) * scale >> 10;
+    x0 = x0 * 8 / 5 >> 10;
+    y0 = (sine * w + cosine * h) * scale >> 20;
+    w = -w;
+    x1 = (cosine * w - sine * h) * scale >> 10;
+    x1 = x1 * 8 / 5 >> 10;
+    y1 = (sine * w + cosine * h) * scale >> 20;
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u32 *)(p + 1);
+    SetPolyFT4(p);
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->x0 = x - x0;
+    p->y0 = y - y0;
+    p->u0 = p->u2 = sprite->u;
+    p->v0 = p->v1 = sprite->v;
+    p->clut = sprite->clut;
+    p->x1 = x - x1;
+    p->y1 = y - y1;
+    p->u1 = p->u3 = sprite->u + sprite->w - 1;
+    p->x2 = x + x1;
+    p->y2 = y + y1;
+    p->v2 = p->v3 = sprite->v + sprite->h - 1;
+    p->x3 = x + x0;
+    p->y3 = y + y0;
+    if (semi) {
+        SetSemiTrans(p, 1);
+        p->tpage = sprite->tpage | (semi - 1) << 5;
+    } else {
+        p->tpage = sprite->tpage;
+    }
+    ADD_PRIM(ot, p);
+}

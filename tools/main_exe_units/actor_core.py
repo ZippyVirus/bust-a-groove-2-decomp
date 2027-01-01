@@ -218,6 +218,18 @@ def base_state(rng):
     byts.append((FREE + 0x6400, rng.randbytes(0x20)))
     return dict(mem=mem, bytes=byts, args=[rng.choice([0, 1, 0, 1]), m], clobber=_clobber(rng))
 
+
+# ==== Min3 80035C9C, Ratio_ScaleToShort 80035D68 ========================================================================
+def min_state(rng):
+    size = rng.choice([2, 40, 1 << 31])
+    return dict(mem=[], args=[rng.randrange(-size, size) & 0xFFFFFFFF for _ in range(3)])
+
+
+def ratio_state(rng):
+    state = vec_state(rng)                      # the same numbers; only the first two are used
+    return state
+
+
 UNITS = [
     dict(name='Camera_InitMatch', entry=0x80013E50, source=ACTOR_SRC, ret=0, state=cam_state, stubs=CAM_STUBS),
     dict(name='Actor_StartEffect', entry=0x80019AE0, source=ACTOR_SRC, ret=0, state=effect_state, stubs=EFFECT_STUBS),
@@ -230,4 +242,9 @@ UNITS = [
          gte=dict(ref=[(0x8001EEF8, 0x8001F038)])),
     dict(name='Side_SetBaseMatrix', entry=0x8002B63C, source=ACTOR_SRC, ret=0, state=base_state),
     dict(name='Vec_ScaleToShort', entry=0x80035CFC, source=ACTOR_SRC, ret=0, state=vec_state, gte=VEC_GTE),
+]
+UNITS += [
+    dict(name='Min3', entry=0x80035C9C, source=ACTOR_SRC, ret=32, state=min_state),
+    dict(name='Ratio_ScaleToShort', entry=0x80035D68, source=ACTOR_SRC, ret=0, state=ratio_state,
+         gte=dict(ref=[(0x80035D68, 0x80035DC4)])),
 ]

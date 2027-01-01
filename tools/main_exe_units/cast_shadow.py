@@ -29,6 +29,9 @@ STUBS = {'PointList_Project': (0x8001F278, (32, 32, 32, 32)),
          'CompMatrix': (0x8004572C, (('mem', 32), ('mem', 32), 32), m_comp),
          'SetRotMatrix': (0x80045F4C, (('mem', 32),)), 'SetTransMatrix': (0x80045FDC, (('mem', 32),))}
 
+# The linkers are in the same file as their caller: without these switches the compiler merges them into it and no call is left.
+CALLS = ('-fno-inline', '-fno-partial-inlining', '-fno-ipa-cp', '-fno-ipa-sra', '-fno-ipa-ra')
+
 
 def _mesh(rng, add, k):
     a = MESHES + 0x40 * k
@@ -88,7 +91,28 @@ def shadow_state(rng):
                 rets={'FlatMesh_LinkTris': [rng.randrange(1 << 32)], 'FlatMesh_LinkQuads': [rng.randrange(1 << 32)]})
 
 
+# ---- the packet linkers, for real on the GTE model ---------------------------------------------------------------------
+FACES, XY = 0x80150000, 0x80151000
+
+
+def link_state(rng, size):
+    n = rng.choice([0, 1, 2, rng.randrange(1, 40)])
+    spread = rng.choice([8, 200, 0x8000])           # small: many points coincide, so NCLIP gives 0
+    xy = b''.join((rng.randrange(-spread, spread) & 0xFFFF).to_bytes(2, 'little') for _ in range(512))
+    return dict(mem=[(OT, rng.randrange(1 << 32), 4)], args=[n, PRIMS, FACES, XY, OT],
+                bytes=[(FACES, rng.randbytes(8 * n)), (XY, xy), (PRIMS, rng.randbytes(size * n + 0x20))],
+                gte_d=[(r, rng.randrange(1 << 32)) for r in (8, 9, 10, 11, 12, 13, 14)])
+
+
 UNITS = [
-    dict(name='FlatMesh_Draw', entry=0x8002A2E4, source=SRC, ret=32, state=draw_state, stubs=STUBS),
-    dict(name='Model_DrawReflection', nested=[0x8002A374], entry=0x8002A46C, source=SRC, ret=0, state=shadow_state, stubs=STUBS),
+    dict(name='FlatMesh_Draw', entry=0x8002A2E4, source=SRC, ret=32, state=draw_state, stubs=STUBS,
+         cflags=CALLS),
+    dict(name='Model_DrawReflection', nested=[0x8002A374], entry=0x8002A46C, source=SRC, ret=0, state=shadow_state, stubs=STUBS,
+         cflags=CALLS),
+]
+UNITS += [
+    dict(name='FlatMesh_LinkTris', entry=0x8003811C, source=SRC, ret=32, state=lambda rng: link_state(rng, 0x14),
+         gte=dict(ref=[(0x8003811C, 0x800381BC)])),
+    dict(name='FlatMesh_LinkQuads', entry=0x800381BC, source=SRC, ret=32, state=lambda rng: link_state(rng, 0x18),
+         gte=dict(ref=[(0x800381BC, 0x80038268)])),
 ]

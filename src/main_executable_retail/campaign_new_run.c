@@ -56,6 +56,19 @@ void Campaign_InitNewRun(void)
     g_CampaignFlag4C = 0;
 }
 
+/* ---- 8001FEF4 Players_SetDefaults, Likely (Title and Options calls it three times): player 1 is character 0, player 2
+ * character 2, costumes and stage 0. The same values as in Campaign_InitNewRun. -------------------------------- */
+void Players_SetDefaults(void)
+{
+    g_CampaignFlag71 = 0;
+    g_CampaignWords[0] = 0;
+    g_CampaignFlagBC[0] = 0;
+    g_CampaignWords[1] = 2;
+    g_CampaignFlagBC[1] = 0;
+    g_Stage = 0;
+    g_CampaignFlag4C = 0;
+}
+
 /* ---- 8003235C CampaignMap_Load(archive), Likely (Scene_LoadStep 80034014): the campaign map scene's TIMs, its code,
  * the dancer's map icon sheet, its sound bank and (when both sides are set) a data child copied to a buffer. ------ */
 extern u8  g_CampaignMapTims[];       /* 8005623C TimSprite table (0x30-byte records, name pointer first) */

@@ -149,9 +149,18 @@ def _cam_state(rng):
     return dict(mem=mem, args=[], clobber=_clobber(rng),
                 rets={'Random': [rng.getrandbits(32) for _ in range(3)]})
 
+
+def _buffer_state(rng):
+    return dict(mem=[(0x8005E7C8, rng.choice([0, 1]), 4), (0x80052E10, rng.getrandbits(32), 4)], args=[])
+
+
 UNITS = [
-    dict(name='Frame_Begin', entry=0x8002C7F0, source=FRAME, ret=0, stubs=FRAME_STUBS, state=_frame_state),
+    dict(name='Frame_Begin', entry=0x8002C7F0, source=FRAME, ret=0, stubs=FRAME_STUBS, state=_frame_state,
+         cflags=('-fno-inline', '-fno-ipa-ra')),
     dict(name='Frame_EndCleanup', entry=0x8002C9CC, source=FRAME, ret=32, stubs=FRAME_STUBS, state=_frame_state),
     dict(name='Frame_ResetGraphics', entry=0x8002CA20, source=FRAME, ret=32, stubs=FRAME_STUBS, state=_frame_state),
     dict(name='Exe_FrameUpdateA', entry=0x8001361C, source=FRAME, ret=0, stubs=CAM_STUBS, state=_cam_state),
+]
+UNITS += [
+    dict(name='PrimBuffer_Reset', entry=0x8002D650, source=FRAME, ret=0, state=_buffer_state),
 ]
