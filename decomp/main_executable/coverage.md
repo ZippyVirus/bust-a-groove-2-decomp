@@ -9,7 +9,7 @@ routines (GTE routines: also the GTE commands and the scratchpad). This is synth
 game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
 -O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
 by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
-finds in the retail bytes. 115 of 198 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
+finds in the retail bytes. 159 of 253 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
 `-fwrapv`, because the retail compiler lets signed arithmetic wrap.
 
 ## Pad judgement
@@ -49,3 +49,9 @@ NONMATCHING under CC1PSX 2.95.2 -O2 (`byte_match.csv`).
 | type | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | packet bytes | 20 | 24 | 28 | 32 | 36 | 44 | 28 | 32 | 28 | 36 | 40 | 52 | 68 | 88 | 36 | 44 |
+
+## Match camera
+
+`camera_paths.c`, `camera_motion.c`, `camera_events.c` and `camera_director.c` are 46 routines of the match camera
+(`80013FC4` to `80018794`), 44 of them byte-exact. `tools/main_exe_units/camera.py` runs them on one generated match state; libgte runs as
+retail bytes with the GTE emulated, and `rand()` is scripted. Story and method: `notes/main_program_camera_20261231/PROGRESS.md`.

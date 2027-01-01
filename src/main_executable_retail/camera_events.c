@@ -78,7 +78,6 @@ void Camera_StartStageEventShot(VEC4 *offset)
 {
     VEC4 target;
     s32 roll;
-    int beats;
     s32 ticks;
 
     switch (g_StageEventShotType) {

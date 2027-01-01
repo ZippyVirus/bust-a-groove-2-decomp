@@ -1243,6 +1243,282 @@
       "name": "_remove_ChgclrPAD",
       "confidence": "Likely",
       "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit _remove_ChgclrPAD."
+    },
+    {
+      "address": "800140EC",
+      "name": "Records_IndexPointers",
+      "confidence": "Confirmed",
+      "evidence": "A list of blocks {u32 size; data}, ended by size 0, becomes an array of data pointers. Returns how many. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014124",
+      "name": "CameraPath_ReadKey",
+      "confidence": "Confirmed",
+      "evidence": "One key of a path. Four key formats: eye / eye + target / eye + roll / all. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014300",
+      "name": "Camera_PlayPathUnscaled",
+      "confidence": "Confirmed",
+      "evidence": "A path that belongs to no slot table, at scale 1.0. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014328",
+      "name": "Camera_PlaySlot",
+      "confidence": "Confirmed",
+      "evidence": "Slots below 0x100 are the stage's own paths, from 0x100 on the shared list (the Fever package). Stages 0, 3 and 7 scale their paths per slot, stage 11 its Fever paths by 0x299. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001467C",
+      "name": "Camera_PlayPath",
+      "confidence": "Confirmed",
+      "evidence": "With a path, start it: speed > 0 = play it whole in `speed` ticks, otherwise -speed is the time step per tick (0x400 = a quarter key). Without one, advance the running path by one frame. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800166EC",
+      "name": "Camera_PlayPathWindow",
+      "confidence": "Confirmed",
+      "evidence": "Plays only the part [start, start + len) of a path cut into `parts` equal pieces, in `ticks` ticks (0 or less: -ticks is the step). Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80016808",
+      "name": "CameraOffset_SetDefaultFlags",
+      "confidence": "Confirmed",
+      "evidence": "The offset moves eye and target, except on stage 11. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001789C",
+      "name": "CameraPath_SampleKey",
+      "confidence": "Confirmed",
+      "evidence": "One key into the live eye, target and roll, scaled for the slot. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800178F0",
+      "name": "Camera_ScaleEyeTarget",
+      "confidence": "Confirmed",
+      "evidence": "Eye and target times scale / 256. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_paths.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80013FC4",
+      "name": "Actor_GetWorldCenter",
+      "confidence": "Confirmed",
+      "evidence": "The dancer's root; for the two pairs (characters 10 and 14) the middle between the dancer and the companion. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014068",
+      "name": "Actor_GetCameraTarget",
+      "confidence": "Confirmed",
+      "evidence": "The point a shot of this dancer looks at: its centre, with the height averaged with the standing height and raised by a per-character share of it. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001452C",
+      "name": "Camera_StartTrack",
+      "confidence": "Confirmed",
+      "evidence": "Tracking mode `sub` at scale 1.0. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014564",
+      "name": "Camera_BlendTo",
+      "confidence": "Confirmed",
+      "evidence": "Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014584",
+      "name": "Camera_Reset",
+      "confidence": "Confirmed",
+      "evidence": "The home view, held. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014628",
+      "name": "Camera_HoldUpdate",
+      "confidence": "Confirmed",
+      "evidence": "Mode 0; only a stage event outside the solos can turn the view. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014A6C",
+      "name": "Camera_Track",
+      "confidence": "Confirmed",
+      "evidence": "Mode 2. sub != 0 starts it (1 rail, 2 close-up, 3 stage event), 0 runs a frame. The rail is one of three paths; the camera does not fly along it but stands where the score difference puts it. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80014F54",
+      "name": "Camera_Blend",
+      "confidence": "Confirmed",
+      "evidence": "Mode 4. ticks != 0 starts a straight move of eye and target to the given points, 0 runs a frame of it; at the end the camera holds. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001510C",
+      "name": "Camera_ApplyShake",
+      "confidence": "Confirmed",
+      "evidence": "Three sine waves of unrelated speed, all fading with the ticks left, move eye and target together, so the picture shakes without turning. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800160D4",
+      "name": "Camera_RandomOrbitCut",
+      "confidence": "Confirmed",
+      "evidence": "Cut to a random place on a sphere around a dancer, looking at the floor line, the head or the chest. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800162A8",
+      "name": "Camera_UpdateGoalDistance",
+      "confidence": "Confirmed",
+      "evidence": "How far the eye still is from its goal. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80016328",
+      "name": "Camera_EaseToGoal",
+      "confidence": "Confirmed",
+      "evidence": "Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80016830",
+      "name": "Camera_UpdateRailGoal",
+      "confidence": "Confirmed",
+      "evidence": "The rail position follows the score. lead / 3, limited to one unit (0x1000) and doubled, selects a step of g_CamLeanSteps; g_CamLean eases towards it by 1/8. Lean 0 is the middle of the rail, +-0x1000 its ends. The key pair there gives the goal; the live view is put back. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; not byte-exact."
+    },
+    {
+      "address": "800177FC",
+      "name": "Camera_DancersMidpoint",
+      "confidence": "Confirmed",
+      "evidence": "Halfway between the two dancers, at their mean standing height. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80017998",
+      "name": "Camera_LookAt",
+      "confidence": "Confirmed",
+      "evidence": "The angles that turn the eye to `target`: pitch from the height over the ground distance, yaw from the ground direction; 4096 = a full turn. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80017F18",
+      "name": "Camera_InitRailDeck",
+      "confidence": "Confirmed",
+      "evidence": "The stage's three rails (slots base .. base + 2) as a shuffled deck, so that all three are seen before one comes back. Fisher-Yates: card i swaps with a random one of i .. 2. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001801C",
+      "name": "Camera_NextRailSlot",
+      "confidence": "Confirmed",
+      "evidence": "Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018060",
+      "name": "FUN_80018060",
+      "confidence": "Unknown",
+      "evidence": "An empty function without a caller in the executable. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018068",
+      "name": "Random",
+      "confidence": "Confirmed",
+      "evidence": "The library's rand(). Retail MIPS versus reconstructed C (src/main_executable_retail/camera_motion.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80017DE8",
+      "name": "Camera_ConcatTargetInverse",
+      "confidence": "Confirmed",
+      "evidence": "The camera matrix times the inverse of `target`. Only m[0][2] and m[2][0] change sign, which transposes a turn about the y axis. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80017E8C",
+      "name": "Stage_GetRigInverse",
+      "confidence": "Confirmed",
+      "evidence": "The rig's rotation, transposed. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80017EB8",
+      "name": "Stage_ToRigLocal",
+      "confidence": "Confirmed",
+      "evidence": "A world point in the rig's frame. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018088",
+      "name": "Camera_ClearStageEvent",
+      "confidence": "Confirmed",
+      "evidence": "Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800180E4",
+      "name": "Camera_StartStageEventShot",
+      "confidence": "Confirmed",
+      "evidence": "The shot a stage event asks for. Type 0: a path, over the event's length. 1..4: move towards the event from a distance. 5: stand at the last key of a path. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001834C",
+      "name": "Camera_ApplyEventLookTarget",
+      "confidence": "Confirmed",
+      "evidence": "Look at the event's point, if it gave one. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8001838C",
+      "name": "Camera_SetEventLookGoal",
+      "confidence": "Confirmed",
+      "evidence": "The event's point, otherwise the middle between the dancers. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800183E8",
+      "name": "Camera_UpdateStageEvent",
+      "confidence": "Confirmed",
+      "evidence": "The event's shot ends after its last beat, or when an attack takes the camera. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018434",
+      "name": "Camera_EndStageEvent",
+      "confidence": "Confirmed",
+      "evidence": "Hands the camera back; turn 0xFF makes the director choose a new shot. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018560",
+      "name": "ScreenFade_Reset",
+      "confidence": "Confirmed",
+      "evidence": "Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018584",
+      "name": "ScreenFlash_Start",
+      "confidence": "Confirmed",
+      "evidence": "A flash to white, added to the picture in five frames. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800185AC",
+      "name": "ScreenFade_Update",
+      "confidence": "Confirmed",
+      "evidence": "Mode 1 fades out, 2 fades in and ends at full, 3 holds. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80018680",
+      "name": "ScreenFade_Draw",
+      "confidence": "Confirmed",
+      "evidence": "A grey 512 x 240 tile over the screen, blended by g_ScreenFade.blend (1 = added). The draw-mode packet goes in front of it in the ordering table. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_events.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800156E8",
+      "name": "Camera_FeverShots",
+      "confidence": "Confirmed",
+      "evidence": "Fever mode 1, every frame: a new shot of the winner each 8 beats, never the same twice running; from beat 32 on the closing shot. Shorty's stage plays halves of its own paths. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_director.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80015BC0",
+      "name": "Camera_FeverMode2Shots",
+      "confidence": "Confirmed",
+      "evidence": "The other Fever mode runs one of three scripts: who is in the picture and for how many beats; after the script one closing shot. Player 2's shots are mirrored. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_director.c), tools/main_exe_diff.py; not byte-exact."
+    },
+    {
+      "address": "80016BA8",
+      "name": "Camera_StartDance",
+      "confidence": "Confirmed",
+      "evidence": "The intro flight is over: half a second of straight move to the first rail view, or, in practice and Dance View, to a fixed view from the front. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_director.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "80016E0C",
+      "name": "Camera_StartSectionShot",
+      "confidence": "Confirmed",
+      "evidence": "The song changed from one section to the next. Both dance or nobody: back to the rail. A solo: a random path of the stage around the dancer, stretched over the solo (8, 16 or 20 beats). Retail MIPS versus reconstructed C (src/main_executable_retail/camera_director.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "800176C0",
+      "name": "Camera_FeverFinaleCuts",
+      "confidence": "Confirmed",
+      "evidence": "The strobe of one Fever in four. Beats 29 to 31 cut once each and measure the length of a beat; during beat 32 a cut comes six times. Retail MIPS versus reconstructed C (src/main_executable_retail/camera_director.c), tools/main_exe_diff.py; byte-exact."
     }
   ],
   "globals": [
@@ -2135,6 +2411,678 @@
       "name": "g_XaChannel",
       "confidence": "Confirmed",
       "evidence": "2026-11-25: track & 7 at Xa_Play 800357E4; 0 at Xa_Stop 80035728."
+    },
+    {
+      "address": "8004F310",
+      "name": "g_CharTargetLift",
+      "type": "u8[18]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Per character, sixteenths of its height. Used by Actor_GetCameraTarget."
+    },
+    {
+      "address": "8004F324",
+      "name": "g_HeatShotScale",
+      "type": "u16[27]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 0, its own paths. Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F35C",
+      "name": "g_Stage3ShotScale",
+      "type": "u16[27]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F394",
+      "name": "g_Stage7ShotScale",
+      "type": "u16[27]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F3CC",
+      "name": "g_HeatFeverScale",
+      "type": "u16[7]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 0, Fever mode 1. Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F3DC",
+      "name": "g_Stage3FeverScale",
+      "type": "u16[7]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F3EC",
+      "name": "g_HeatFever2Scale",
+      "type": "u16[11]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 0, the other Fever mode. Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F404",
+      "name": "g_Stage3Fever2Scale",
+      "type": "u16[11]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8004F41A",
+      "name": "g_CamRailFlip",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track."
+    },
+    {
+      "address": "8004F53C",
+      "name": "g_FeverFinaleOn",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: One Fever in four. Used by Camera_FeverShots."
+    },
+    {
+      "address": "8004F540",
+      "name": "g_ShortyFeverWindows",
+      "type": "u8[][2]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: {slot, first sixteenth}. Used by Camera_FeverShots."
+    },
+    {
+      "address": "8004F59C",
+      "name": "g_FeverMode2Scripts",
+      "type": "FeverStep *[3]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8004F5A8",
+      "name": "g_Fever2FinaleOn",
+      "type": "u8",
+      "confidence": "Unknown",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8004F5AC",
+      "name": "g_CamLeanSteps",
+      "type": "u16[6]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: 0, 1000, 2000, 3000, 4000, 0xFFFF. Used by Camera_UpdateRailGoal."
+    },
+    {
+      "address": "8004F5B8",
+      "name": "g_PracticeEye",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: (0, 501, 2666). Used by Camera_StartDance."
+    },
+    {
+      "address": "8004F5C8",
+      "name": "g_ShortyPracticeEye",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartDance."
+    },
+    {
+      "address": "8004F5D8",
+      "name": "g_PracticeTarget",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: (0, 501, 0). Used by Camera_StartDance."
+    },
+    {
+      "address": "8004F5E8",
+      "name": "g_ShortySoloRows",
+      "type": "ShotRow[6]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: (row - 1) * 2 + player. Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8004F618",
+      "name": "g_ShortyOtherRows",
+      "type": "ShotRow[6]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8004F648",
+      "name": "g_FeverCutPeriod",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverFinaleCuts."
+    },
+    {
+      "address": "8004F64A",
+      "name": "g_FeverCutStart",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverFinaleCuts."
+    },
+    {
+      "address": "8004F64C",
+      "name": "g_CamRailCursor",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_NextRailSlot."
+    },
+    {
+      "address": "80052020",
+      "name": "g_ZeroVector",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_ClearStageEvent, Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E358",
+      "name": "g_CamBlendToEye",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Blend."
+    },
+    {
+      "address": "8005E368",
+      "name": "g_CamBlendToTarget",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Blend."
+    },
+    {
+      "address": "8005E378",
+      "name": "g_CamBlendFromEye",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Blend."
+    },
+    {
+      "address": "8005E388",
+      "name": "g_CamBlendFromTarget",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Blend."
+    },
+    {
+      "address": "8005E398",
+      "name": "g_CamBlendTimer",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Blend."
+    },
+    {
+      "address": "8005E39C",
+      "name": "g_CamBlendTicks",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Blend."
+    },
+    {
+      "address": "8005E3A0",
+      "name": "g_FeverFirstSlot",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005E3A1",
+      "name": "g_FeverSlotCount",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005E3A2",
+      "name": "g_FeverFinaleSlot",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005E3A3",
+      "name": "g_FeverLastPick",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005E3A4",
+      "name": "g_FeverFinaleBeat",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005E3A6",
+      "name": "g_FeverFinaleSide",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005E3A8",
+      "name": "g_Fever2Script",
+      "type": "FeverStep *",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3AC",
+      "name": "g_Fever2Step",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3AE",
+      "name": "g_Fever2ShotBeat",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3B0",
+      "name": "g_Fever2NextBeat",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3B4",
+      "name": "g_Fever2Sides",
+      "type": "u8[3]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3B7",
+      "name": "g_Fever2Draw",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3B8",
+      "name": "g_Fever2LastShort",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3B9",
+      "name": "g_Fever2LastLong",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3BA",
+      "name": "g_Fever2Unused",
+      "type": "s16",
+      "confidence": "Unknown",
+      "evidence": "2026-12-31: Used by Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005E3BC",
+      "name": "g_FeverCutCounter",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverFinaleCuts."
+    },
+    {
+      "address": "8005E3D8",
+      "name": "g_CamGoalTarget",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track, Camera_EaseToGoal, Camera_UpdateRailGoal, Camera_EndStageEvent, Camera_StartDance."
+    },
+    {
+      "address": "8005E414",
+      "name": "g_CamRailPath",
+      "type": "CamPath *",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track, Camera_UpdateRailGoal."
+    },
+    {
+      "address": "8005E420",
+      "name": "g_CamPrevSectionBeats",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_EndStageEvent."
+    },
+    {
+      "address": "8005E427",
+      "name": "g_CamTrackSide",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartTrack, Camera_Track."
+    },
+    {
+      "address": "8005E428",
+      "name": "g_CamPathTime",
+      "type": "u32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Key number, 20.12. Used by Camera_PlayPath, Camera_PlayPathWindow."
+    },
+    {
+      "address": "8005E42C",
+      "name": "g_CamPathStep",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Keys per tick, 20.12. Used by Camera_PlayPath, Camera_PlayPathWindow."
+    },
+    {
+      "address": "8005E438",
+      "name": "g_CamPathOffset",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlayPath, Camera_PlayPathWindow."
+    },
+    {
+      "address": "8005E448",
+      "name": "g_CamTrackTimer",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track."
+    },
+    {
+      "address": "8005E44C",
+      "name": "g_CamRailActive",
+      "type": "u8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: Used by Camera_Track."
+    },
+    {
+      "address": "8005E44D",
+      "name": "g_CamRailBase",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track, Camera_InitRailDeck."
+    },
+    {
+      "address": "8005E468",
+      "name": "g_CamRailDeckA",
+      "type": "s32[4]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_InitRailDeck."
+    },
+    {
+      "address": "8005E478",
+      "name": "g_CamRailDeckB",
+      "type": "s32[4]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_InitRailDeck."
+    },
+    {
+      "address": "8005E488",
+      "name": "g_CamRailDeckC",
+      "type": "s32[3]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_InitRailDeck."
+    },
+    {
+      "address": "8005E494",
+      "name": "g_CamRailDeckSize",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_InitRailDeck, Camera_NextRailSlot."
+    },
+    {
+      "address": "8005E498",
+      "name": "g_CamRailDeck",
+      "type": "s32 *",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_InitRailDeck, Camera_NextRailSlot."
+    },
+    {
+      "address": "8005E4A0",
+      "name": "g_CamPath",
+      "type": "CamPath *",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlayPath, Camera_PlayPathWindow, Camera_Reset."
+    },
+    {
+      "address": "8005E4A8",
+      "name": "g_CamTarget",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: The point looked at. Used by Camera_PlayPath, CameraPath_SampleKey, Camera_ScaleEyeTarget, Camera_Reset, Camera_HoldUpdate and 10 more."
+    },
+    {
+      "address": "8005E4B8",
+      "name": "g_CamTrackSub",
+      "type": "u32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: 1 rail, 2 close-up, 3 stage event. Used by Camera_Reset, Camera_Track."
+    },
+    {
+      "address": "8005E4BC",
+      "name": "g_CamGoalDist",
+      "type": "s32",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_UpdateGoalDistance."
+    },
+    {
+      "address": "8005E524",
+      "name": "g_StageEventCamBusy",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_ClearStageEvent, Camera_StartStageEventShot, Camera_EndStageEvent."
+    },
+    {
+      "address": "8005E550",
+      "name": "g_CamHomeTarget",
+      "type": "VEC4",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Reset, Camera_StartSectionShot."
+    },
+    {
+      "address": "8005E668",
+      "name": "g_SharedPathList",
+      "type": "PathList *",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8005F7C0",
+      "name": "g_BeatIndex",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track, Camera_StartStageEventShot, Camera_UpdateStageEvent, Camera_FeverShots, Camera_FeverMode2Shots and 1 more."
+    },
+    {
+      "address": "8005F7E0",
+      "name": "g_BeatTimes",
+      "type": "s16[]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Ticks. Used by Camera_StartStageEventShot, Camera_FeverMode2Shots, Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FB40",
+      "name": "g_BeatTick",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track, Camera_FeverShots, Camera_FeverMode2Shots, Camera_FeverFinaleCuts."
+    },
+    {
+      "address": "8005FB46",
+      "name": "g_StageEventCue",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartStageEventShot."
+    },
+    {
+      "address": "8005FB48",
+      "name": "g_SectionBeatsLeft",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_EndStageEvent, Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FB4A",
+      "name": "g_SectionTurn",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: 0 none, 1 player 1's solo, 2 player 2's solo, 3 both. Used by Camera_PlayPath, Camera_HoldUpdate, Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FB5C",
+      "name": "g_SectionFollowup",
+      "type": "u8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FB72",
+      "name": "g_SectionNoRow",
+      "type": "s8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FB89",
+      "name": "g_MatchWinner",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_FeverShots."
+    },
+    {
+      "address": "8005FBA0",
+      "name": "g_SectionRow",
+      "type": "u8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: 1..3. Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FBA1",
+      "name": "g_StageEventSlot",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartStageEventShot."
+    },
+    {
+      "address": "8005FBA8",
+      "name": "g_StageEventShotType",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartStageEventShot."
+    },
+    {
+      "address": "8005FBAA",
+      "name": "g_StageEventLen",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: High byte = beats. Used by Camera_StartStageEventShot."
+    },
+    {
+      "address": "8005FBB0",
+      "name": "g_FeverMode",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot."
+    },
+    {
+      "address": "8005FBCC",
+      "name": "g_ChartIntroBeats",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track, Camera_FeverShots, Camera_FeverMode2Shots."
+    },
+    {
+      "address": "8005FBE0",
+      "name": "g_StageLookTarget",
+      "type": "SVECTOR",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: .pad = use it. Used by Camera_ApplyEventLookTarget, Camera_SetEventLookGoal."
+    },
+    {
+      "address": "8005FBE8",
+      "name": "g_Score",
+      "type": "s32[2]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track."
+    },
+    {
+      "address": "8005FBF6",
+      "name": "g_BeatFlash",
+      "type": "u8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: Used by Camera_Track."
+    },
+    {
+      "address": "8005FC09",
+      "name": "g_SectionFollowupTurn",
+      "type": "u8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8005FC0D",
+      "name": "g_NextSectionType",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_Track."
+    },
+    {
+      "address": "8005FC14",
+      "name": "g_StageEventNoRig",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_StartStageEventShot."
+    },
+    {
+      "address": "8005FC15",
+      "name": "g_SectionRandomSlot",
+      "type": "u8",
+      "confidence": "Speculative",
+      "evidence": "2026-12-31: Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "8006EE78",
+      "name": "g_FrameCounter",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2026-12-31: Used by Camera_FeverFinaleCuts."
+    },
+    {
+      "address": "8008A2C8",
+      "name": "g_StageObject",
+      "type": "StageObject *",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Used by Camera_PlaySlot, CameraOffset_SetDefaultFlags, Camera_Track, Camera_RandomOrbitCut, Camera_InitRailDeck and 7 more."
+    },
+    {
+      "address": "801E71A0",
+      "name": "g_HeatFewerShots",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 0 overlay. Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "801E71A1",
+      "name": "g_HeatShortList",
+      "type": "u8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 0 overlay. Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "801EA08C",
+      "name": "g_Stage11Side",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 11 overlay: the giant's side. Used by Camera_Track, Camera_FeverShots, Camera_StartDance, Camera_StartSectionShot."
+    },
+    {
+      "address": "801EA090",
+      "name": "g_Stage11RowSlots",
+      "type": "s8[3]",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 11 overlay. Used by Camera_StartSectionShot."
+    },
+    {
+      "address": "801EA093",
+      "name": "g_Stage11OpeningShot",
+      "type": "s8",
+      "confidence": "Confirmed",
+      "evidence": "2026-12-31: Stage 11 overlay. Used by Camera_FeverShots."
     }
   ]
 }

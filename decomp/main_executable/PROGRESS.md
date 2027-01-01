@@ -140,3 +140,19 @@ These read as hand-written assembly or as PsyQ library code, so they stay behavi
 `Mesh_TransformVertices`, `Copy32Bytes`, `Vec_ScaleToShort`, `Matrix_ScaleByVector`, `Gte_Dot`, `MulMatrix0`, `CompMatrix`,
 `PadIrq_VblankPending`, `PadIrq_ResetJoyCtrl`, `Exe_8004BD18`, `_patch_pad`, `_remove_ChgclrPAD`. The signs: the first values go to `t` registers
 while `v1` and `a3` are free, `at` is used as an ordinary register, or the return address is kept in `t3` instead of on the stack.
+
+## Third set of patterns (the match camera)
+
+- **A value assigned once too often.** In `Camera_StartSectionShot` retail loads the upper half of `g_BeatTimes`' address at the top and uses it in 14
+  places, yet the value it was loaded for is gone. `ticks = g_BeatTimes[0];` before the `switch`, overwritten in every case, does this: the
+  late clean-up removes the load but keeps the half address, which the other uses already share. 42 exact words became 464.
+- **A switch value kept in its own variable.** `turn = g_SectionTurn; switch (turn)` loads it once; the later array index loads it again.
+- **One variable per job, again.** The opening shot of `Camera_FeverShots` needed its own `length` and `opening`, in the block that uses them. With the function's
+  `ticks` the value sat in a saved register. The same for the random pick in `Camera_StartSectionShot` (`pick`, then `slot = pick`).
+- **Repeat shared stores in every branch.** `count = 4;` after the beat time in both arms, not once after the `if`; the compiler merges equal tails
+  (`Camera_Track`, `Camera_InitRailDeck`, `Camera_StartSectionShot`).
+- **Header fields through scalar casts.** `*(u16 *)path` for a path's key count, not a struct member: this keeps loads and stores in source order.
+- **A table walked in a loop** goes through a local pointer assigned just before the loop (`steps = g_CamLeanSteps`) and an index.
+- **Reads first.** Where retail has loaded everything before it stores, so did the source: both values into variables, then the stores, then the call
+  (`Camera_FeverShots`).
+- **`(u16)((Random() & 1) + 0x100)`** stops the compiler from moving the constant into the later addition.

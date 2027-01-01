@@ -18,9 +18,9 @@ extern u16 g_Stage3FeverScale[7];       /* 8004F3DC */
 extern u16 g_HeatFever2Scale[11];       /* 8004F3EC stage 0, the other Fever mode */
 extern u16 g_Stage3Fever2Scale[11];     /* 8004F404 */
 
-/* 800140EC CameraList_Append (Confirmed): a list of blocks {u32 size; data}, ended by size 0, becomes an array of
+/* 800140EC Records_IndexPointers (Confirmed): a list of blocks {u32 size; data}, ended by size 0, becomes an array of
  * data pointers. Returns how many. */
-int CameraList_Append(u32 *list, u32 **index)
+int Records_IndexPointers(u32 *list, u32 **index)
 {
     int n = 0;
     u32 size;
@@ -157,7 +157,7 @@ void Camera_PlaySlot(u32 slot, s32 speed, VEC4 *offset)
 void Camera_PlayPath(CamPath *path, s32 speed, VEC4 *offset)
 {
     VEC4 eye, target;
-    u32 frac, key;
+    u32 frac;
     s32 roll;
     u8 mirror = 0;
 
