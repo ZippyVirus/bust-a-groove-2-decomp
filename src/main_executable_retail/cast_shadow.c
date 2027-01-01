@@ -114,20 +114,22 @@ void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
     u8 *packets;
     u8 *p;
 
-    void walk(Node *node)               /* 8002A374 */
+    void Model_DrawReflection_Walk(Node *node)          /* 8002A374 */
     {
         if (node == 0)
             return;
         map++;
         packets = node->packets[g_DisplayBuffer];
         if (node->type == 4) {
+            void *mesh = node->mesh;
+
             CompMatrix(&shadow, &nodes[*map].world, &work);
             SetRotMatrix(&work);
             SetTransMatrix(&work);
-            FlatMesh_Draw(node->mesh, packets);
+            FlatMesh_Draw(mesh, packets);
         }
-        walk(node->sibling);
-        walk(node->child);
+        Model_DrawReflection_Walk(node->sibling);
+        Model_DrawReflection_Walk(node->child);
     }
 
     if (light->vy <= 0)
@@ -152,7 +154,7 @@ void Model_DrawReflection(Node *root, Node *nodes, const u8 *map, MATRIX *m)
     link_prim(g_OrderingTable + SHADOW_BUCKET, p);
 
     map--;                                         /* the walker pre-increments */
-    walk(root);
+    Model_DrawReflection_Walk(root);
 
     p = g_PrimNext;                                /* drawn second: set and test the mask bit */
     g_PrimNext = p + 0xC;

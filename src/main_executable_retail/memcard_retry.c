@@ -28,6 +28,38 @@ int MemCard_ProbeRetry(int port)
     }
 }
 
+/* 80023DE8 MemCard_FormatRetry (Confirmed): up to six tries until MemCard_Format returns 0; 0 or -1. */
+int MemCard_Format(int port);               /* 800238EC */
+int MemCard_FormatRetry(int port)
+{
+    int tries;
+
+    for (tries = 1; ; ) {
+        if (MemCard_Format(port) != 0) {
+            if (tries++ < 6)
+                continue;
+            return -1;
+        }
+        return 0;
+    }
+}
+
+/* 80023E90 MemCard_LoadRetry (Confirmed): up to six tries until MemCard_Load returns 0; 0 or -1. */
+int MemCard_Load(int port);                 /* 80023C90 */
+int MemCard_LoadRetry(int port)
+{
+    int tries;
+
+    for (tries = 1; ; ) {
+        if (MemCard_Load(port) != 0) {
+            if (tries++ < 6)
+                continue;
+            return -1;
+        }
+        return 0;
+    }
+}
+
 /* 80023E3C MemCard_SaveRetry (Confirmed by its body: MemCard_Save up to six times until it returns 0): returns 0 or
  * the last failure. */
 int MemCard_SaveRetry(int port)

@@ -111,7 +111,16 @@ def card_state(rng, port_args=True):
             'close': [rng.randrange(1 << 32)]}
     return dict(mem=mem, args=[rng.choice([0, 0x10, 1])], rets=rets)
 
+
+def record_state(rng):
+    rec = card_record(rng, rng.random() < 0.5)
+    if rng.random() < 0.2:
+        rec = bytes(252) + rec[252:]
+    return dict(mem=[(CARD, int.from_bytes(rec, 'little'), 0x100)], args=[CARD])
+
+
 UNITS = [
+    dict(name='SaveRecord_Bad', entry=0x80023C48, source=MC, ret=32, state=record_state),
     dict(name='MemCard_Save', entry=0x800239CC, source=MC, ret=32, state=card_state, stubs=dict(CARD_IO)),
     dict(name='MemCard_Load', entry=0x80023C90, source=MC, ret=32, state=card_state, stubs=dict(CARD_IO)),
 ]

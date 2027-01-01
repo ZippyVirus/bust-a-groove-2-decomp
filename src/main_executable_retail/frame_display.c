@@ -52,7 +52,7 @@ void FUN_80047C0C(s32 mode);            /* 80047C0C ResetGraph? */
 void SetDispMask(s32 on);               /* 80047EF0 */
 void FUN_80047D80(s32 level);           /* 80047D80 SetGraphDebug? */
 void FUN_80045254(void);                /* 80045254 InitGeom? */
-void FUN_8001EEAC(void);                /* 8001EEAC */
+void Vram_ClearAll(void);                /* 8001EEAC */
 void FUN_8004031C(void);                /* 8004031C ResetCallback? */
 void FUN_800403AC(void (*cb)(void));    /* 800403AC VSyncCallback? */
 void FUN_80047E90(void (*cb)(void));    /* 80047E90 DrawSyncCallback? */
@@ -64,7 +64,7 @@ void Pad_Init(void);                    /* 80022838 Confirmed (pad_vibration.c) 
 void FUN_8002CA9C(void);                /* 8002CA9C */
 void Xa_Init(void);                     /* 8003564C */
 void FUN_8002CACC(void);                /* 8002CACC */
-void FUN_8001EDAC(void);                /* 8001EDAC */
+void Display_Init(void);                /* 8001EDAC */
 void Archive_OpenToc(const char *name); /* 8001F454 */
 void FUN_8001F8F0(void);                /* 8001F8F0 */
 void Pad_Read(u8 *pad);                 /* 80022940 */
@@ -92,7 +92,7 @@ void Game_Main(void)
     SetDispMask(0);
     FUN_80047D80(0);
     FUN_80045254();
-    FUN_8001EEAC();
+    Vram_ClearAll();
     FUN_8004031C();
     FUN_800403AC(Callback_8001ED0C);
     FUN_80047E90(Callback_8001ED54);
@@ -102,7 +102,7 @@ void Game_Main(void)
     FUN_8002CA9C();
     Xa_Init();
     FUN_8002CACC();
-    FUN_8001EDAC();
+    Display_Init();
     Archive_OpenToc(s_Bust2Bin);
     FUN_8001F8F0();
     g_FrameParity = 0;

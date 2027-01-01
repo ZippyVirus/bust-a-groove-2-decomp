@@ -1,4 +1,4 @@
-"""main_exe_diff units: the five billboard routines (src/main_executable_retail/sprite3d.c).
+"""main_exe_diff units: the six billboard routines (src/main_executable_retail/sprite3d.c).
 """
 
 import struct
@@ -47,7 +47,7 @@ def gte_regs(rng, h=None):
     return dict(gte_c=c, gte_d=d)
 
 
-# ---- the five billboard routines 8002DB48 / 8002DDE4 / 8002E064 / 8002E2E4 / 8002E580 -------------------------------
+# ---- the billboard routines 8002DB48 / 8002DDE4 / 8002E064 / 8002E2E4 / 8002E580 / 8002EC64 --------------------------
 SPRITE_SRC = READABLE / 'sprite3d.c'
 GTE_LIB = [(0x80045F4C, 0x80046030), (0x800460AC, 0x800460DC)]    # Set*Matrix, stsz3/stsxy3, RotTransPers
 SPR_POS, SPR_PRIMS, SPR_OT = 0x80150000, 0x80158000, 0x80160000
@@ -83,6 +83,7 @@ def sprite_state(rng, rotated=False):
     st.b(SPR_POS, struct.pack('<4h', *(rng.randint(-0x400, 0x400) for _ in range(3)), rng.randrange(-0x8000, 0x8000)))
     st.m(0x8006EE84, rng.choice([0x180, 0x180, 0x100, 0x200, rng.randint(1, 0x7FFF), -rng.randint(1, 0x7FFF)]), 4)
     st.m(0x80052E10, SPR_PRIMS, 4)
+    st.m(0x8005E560, rng.choice([0, 0x200, -0x100, rng.randrange(1 << 32)]), 4)
     st.b(SPR_PRIMS, rng.randbytes(0x30))
     st.b(SPR_OT, rng.randbytes(0x4400))
     wh = lambda: rng.choice([rng.randint(1, 0x80), rng.randint(-0x80, 0x100), rng.randrange(1 << 32)])
@@ -102,4 +103,5 @@ UNITS = [
     dict(name='Sprite3D_DrawFT4Base', entry=0x8002E2E4, source=SPRITE_SRC, ret=0, state=sprite_state, stubs={}, gte=dict(ref=[(0x8002E2E4, 0x8002E580)], native=GTE_LIB)),
     dict(name='Sprite3D_DrawFT4Rotated', entry=0x8002E580, source=SPRITE_SRC, ret=0,
          state=lambda r: sprite_state(r, True), stubs={}, gte=dict(ref=[(0x8002E580, 0x8002E96C)], native=GTE_LIB)),
+    dict(name='Sprite3D_DrawFT4Standing', entry=0x8002EC64, source=SPRITE_SRC, ret=0, state=sprite_state, stubs={}, gte=dict(ref=[(0x8002EC64, 0x8002EFFC)], native=GTE_LIB)),
 ]

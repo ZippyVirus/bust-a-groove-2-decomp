@@ -1,5 +1,5 @@
 /*
- * replay_reset.c -- Match_ReplayReset (Main Executable 80031E70, 1036 B). RETRY calls it, and it is the second path
+ * replay_reset.c -- Match_ReplayReset (Main Executable 80031E70, 1036 B, and its nested Model_ResetRowScale 80031E50). RETRY calls it, and it is the second path
  * into every character overlay's Setup routine (CharOverlay_Setup[side][id], 800549FC).
  *
  * DECOMPILED from the USA bytes and proven equal to them by tools/main_exe_diff.py (units in
@@ -8,7 +8,7 @@
  *
  * Per side whose dancer exists (character byte != 0xFF): the dancer's pose state goes back to its loaded rest pose
  * (flags 1,1,1,0; timers 0; scale 0x1000; the rest translation and the identity rotation twice; the root position),
- * then Actor_ResetPoseB (80019D18); the character's per-model scale rows go back to 0x1000 (three characters keep two
+ * then Actor_ClearEffect (80019D18); the character's per-model scale rows go back to 0x1000 (three characters keep two
  * fixed rows, two one fixed row, the rest the row their +0x80A byte selects); the companion of the side named by the
  * dancer's +5 byte gets its row reset too; the side's own companion gets the same pose reset (without byte 0); then
  * the character overlay's Setup runs again. Finally the stage objects reset (80031C1C, 8002F0E8) and the stage's
@@ -16,13 +16,47 @@
  */
 typedef unsigned char  u8;
 typedef unsigned short u16;
+typedef short          s16;
+typedef int            s32;
 typedef unsigned int   u32;
 
-typedef void (*ActorFn)(u8 *actor);
-typedef void (*StageInitFn)(u32 cursor);
+typedef struct { s32 vx, vy, vz, pad; } VECTOR;
+typedef struct Node {                   /* 0xB0 bytes, model_tree.c */
+    u8 rot[8];                          /* +0x00 */
+    s32 scale[4];                       /* +0x08 0x1000 = 1.0 */
+    u8 rest[0x98];
+} Node;
 
-extern u8 *g_DancerObjects[4];          /* 80060E30 {P1, P1 companion, P2, P2 companion} */
-extern u32 g_IdentityRotation[4];       /* 80052030 copied twice into each actor (rest rotation) */
+typedef struct Actor {
+    u8 flag_0, flag_1, flag_2, flag_3;  /* +0x0000 */
+    u8 character;                       /* +0x0004 0xFF = no dancer */
+    u8 side;                            /* +0x0005 */
+    u8 unk_6[0x22];
+    Node *nodes;                        /* +0x0028 */
+    u8 unk_2C[0x7DE];
+    u8 scale_row;                       /* +0x080A the node whose scale the attacks change */
+    u8 unk_80B[0x25];
+    s32 timer_830;                      /* +0x0830 */
+    u8 unk_834[0xC60];
+    s32 timer_1494, timer_1498;         /* +0x1494 */
+    u8 unk_149C[0x1C];
+    s32 root[3];                        /* +0x14B8 */
+    u8 unk_14C4[0x20];
+    VECTOR pos;                         /* +0x14E4 */
+    VECTOR rot_a, rot_b;                /* +0x14F4, +0x1504 */
+    VECTOR rest_pos;                    /* +0x1514 */
+    s32 rest_root[3];                   /* +0x1524 */
+    u8 unk_1530[0x14];
+    s16 scale;                          /* +0x1544 */
+    u8 unk_1546[4];
+    u8 flag_154A, flag_154B;            /* +0x154A */
+} Actor;
+
+typedef void (*ActorFn)(Actor *actor);
+typedef u8 *(*StageInitFn)(u32 cursor);
+
+extern Actor *g_DancerObjects[2][2];    /* 80060E30 {P1, P1 companion, P2, P2 companion} */
+extern VECTOR g_IdentityRotation;       /* 80052030 */
 #define CHAR_ROWS 19
 extern ActorFn CharOverlay_Setup[2][CHAR_ROWS];   /* 800549FC [side byte][character] */
 extern StageInitFn g_StageInitTable[];  /* 80055F98 [stage kind] */
@@ -32,85 +66,81 @@ extern u32 g_UnknownE6CC;               /* 8005E6CC */
 extern u8  g_MatchMusicStarted;         /* 8005F7C8 */
 
 void Frame_ResetGraphics(void);         /* 8002CA20 */
-void Actor_ResetPoseB(u8 *actor);       /* 80019D18 */
-void Model_ResetRowScale(u8 *row);      /* 80031E50: row +8, +0xC, +0x10 = 0x1000 */
+void Actor_ClearEffect(Actor *actor);   /* 80019D18 */
 void Stage_ResetObjects(void);          /* 80031C1C */
-void Stage_ResetObject(u8 *stage);      /* 8002F0E8 */
+void Stage_ResetObjectMatrices(u8 *stage);      /* 8002F0E8 */
 
-#define W(a, o) (*(u32 *)((a) + (o)))
+#define SET_VECTOR(d, s) ((d).vx = (s).vx, (d).vy = (s).vy, (d).vz = (s).vz, (d).pad = (s).pad)
 
-static void reset_pose(u8 *a, int with_flag0)
-{
-    u32 r0 = W(a, 0x1514), r1 = W(a, 0x1518), r2 = W(a, 0x151C), r3 = W(a, 0x1520);
-    if (with_flag0)
-        a[0] = 1;
-    a[1] = 1;
-    a[2] = 1;
-    a[3] = 0;
-    W(a, 0x830) = 0;
-    W(a, 0x1498) = 0;
-    W(a, 0x1494) = 0;
-    *(u16 *)(a + 0x1544) = 0x1000;
-    a[0x154A] = 0;
-    a[0x154B] = 0;
-    W(a, 0x14E4) = r0; W(a, 0x14E8) = r1; W(a, 0x14EC) = r2; W(a, 0x14F0) = r3;
-    W(a, 0x14F4) = g_IdentityRotation[0]; W(a, 0x14F8) = g_IdentityRotation[1];
-    W(a, 0x14FC) = g_IdentityRotation[2]; W(a, 0x1500) = g_IdentityRotation[3];
-    W(a, 0x1504) = g_IdentityRotation[0]; W(a, 0x1508) = g_IdentityRotation[1];
-    W(a, 0x150C) = g_IdentityRotation[2]; W(a, 0x1510) = g_IdentityRotation[3];
-    W(a, 0x14B8) = W(a, 0x1524);
-    W(a, 0x14BC) = W(a, 0x1528);
-    W(a, 0x14C0) = W(a, 0x152C);
-}
+#define RESET_POSE(a) \
+    (a)->flag_1 = 1; \
+    (a)->flag_2 = 1; \
+    (a)->flag_3 = 0; \
+    (a)->timer_830 = 0; \
+    (a)->timer_1498 = 0; \
+    (a)->timer_1494 = 0; \
+    (a)->scale = 0x1000; \
+    (a)->flag_154A = 0; \
+    (a)->flag_154B = 0; \
+    (a)->pos = (a)->rest_pos; \
+    SET_VECTOR((a)->rot_a, g_IdentityRotation); \
+    SET_VECTOR((a)->rot_b, g_IdentityRotation); \
+    (a)->root[0] = (a)->rest_root[0]; \
+    (a)->root[1] = (a)->rest_root[1]; \
+    (a)->root[2] = (a)->rest_root[2]
 
-static void reset_row(u8 *a)
-{
-    Model_ResetRowScale((u8 *)W(a, 0x28) + a[0x80A] * 0xB0);
-}
-
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 259 words, 460 bytes shorter;
- * open: no exact form found yet. */
 void Match_ReplayReset(void)
 {
-    int s;
+    s32 s;
+    Actor *a, *c;
+
+    void Model_ResetRowScale(Node *node)                /* 80031E50 */
+    {
+        node->scale[0] = 0x1000;
+        node->scale[1] = 0x1000;
+        node->scale[2] = 0x1000;
+    }
+
     Frame_ResetGraphics();
     for (s = 0; s < 2; s++) {
-        u8 *a = g_DancerObjects[s * 2], *c;
-        if (a[4] == 0xFF)
-            continue;
-        reset_pose(a, 1);
-        Actor_ResetPoseB(a);
-        switch (a[4]) {                                 /* 80031FAC */
-        case 8:
-            Model_ResetRowScale((u8 *)W(a, 0x28) + 0x840);
-            Model_ResetRowScale((u8 *)W(a, 0x28) + 0x1130);
-            break;
-        case 11:
-            Model_ResetRowScale((u8 *)W(a, 0x28) + 0x8F0);
-            Model_ResetRowScale((u8 *)W(a, 0x28) + 0x1080);
-            break;
-        case 17:
-            Model_ResetRowScale((u8 *)W(a, 0x28) + 0x790);
-            break;
-        case 13:
-            Model_ResetRowScale((u8 *)W(a, 0x28) + 0x2C0);
-            break;
-        default:
-            reset_row(a);
-            break;
+        Actor *(*pair)[2] = g_DancerObjects;
+
+        a = pair[s][0];
+        if (a->character != 0xFF) {
+            a->flag_0 = 1;
+            RESET_POSE(a);
+            Actor_ClearEffect(a);
+            switch (a->character) {                     /* 80031FAC */
+            case 8:
+                Model_ResetRowScale(&a->nodes[12]);
+                Model_ResetRowScale(&a->nodes[25]);
+                break;
+            case 11:
+                Model_ResetRowScale(&a->nodes[13]);
+                Model_ResetRowScale(&a->nodes[24]);
+                break;
+            case 17:
+                Model_ResetRowScale(&a->nodes[11]);
+                break;
+            case 13:
+                Model_ResetRowScale(&a->nodes[4]);
+                break;
+            default:
+                Model_ResetRowScale(&a->nodes[a->scale_row]);
+                break;
+            }
+            if (g_DancerObjects[a->side][1] != 0)       /* 80032090: the companion of the side byte's side */
+                Model_ResetRowScale(&g_DancerObjects[a->side][1]->nodes[g_DancerObjects[a->side][1]->scale_row]);
+            c = g_DancerObjects[s][1];                  /* 800320D4: this side's companion */
+            if (c != 0) {
+                RESET_POSE(c);
+                Actor_ClearEffect(g_DancerObjects[s][1]);
+            }
+            CharOverlay_Setup[a->side][a->character](a);        /* 800321AC */
         }
-        c = g_DancerObjects[a[5] * 2 + 1];              /* 80032090: the companion of the side byte's side */
-        if (c != 0)
-            reset_row(c);
-        c = g_DancerObjects[s * 2 + 1];                 /* 800320D4: this side's companion */
-        if (c != 0) {
-            reset_pose(c, 0);
-            Actor_ResetPoseB(g_DancerObjects[s * 2 + 1]);
-        }
-        CharOverlay_Setup[a[5]][a[4]](a);               /* 800321AC */
     }
     Stage_ResetObjects();
-    Stage_ResetObject(g_StageObject);
+    Stage_ResetObjectMatrices(g_StageObject);
     g_StageInitTable[*g_StageObject](g_ArenaCursor);
     g_UnknownE6CC = 0;
     g_MatchMusicStarted = 0;

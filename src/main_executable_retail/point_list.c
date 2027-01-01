@@ -5,7 +5,7 @@
  * tools/main_exe_units/point_list.py, randomized states). That is behaviour only; the byte-match score is in
  * decomp/main_executable/byte_match.csv.
  *
- * Projects n SVECTOR points: screen xy (SXY) -> xy[], depth -> z[]. Callers: FUN_80019690 800197B4, FUN_8002A2E4
+ * Projects n SVECTOR points: screen xy (SXY) -> xy[], depth -> z[]. Callers: Sparks_Draw 800197B4, FUN_8002A2E4
  * 8002A30C, the shadow FUN_8002BBB8 8002BC98; stage overlays use it before SetPolyFT4 quads.
  * Fewer than six points: the PsyQ helpers (RTPT through Gte_LoadRtpt3 / Gte_StoreSxy3 / Gte_StoreSz3, then
  * RotTransPers per left-over point, whose OTZ (SZ3 / 4) is stored * 4). Six or more: inline RTPT triples with the

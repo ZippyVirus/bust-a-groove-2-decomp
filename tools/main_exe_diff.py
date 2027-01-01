@@ -19,6 +19,9 @@ every GTE command with its register file, the final registers and the 1 KB scrat
 Long waits. `patches=[(address, old word, new word)]` changes the retail side before it runs, so that a wait of
 millions of tries fits a test; the unit compiles its C with the same short count (`cflags`).
 
+`nested=[address]` names functions that are nested in the routine (GNU C). They take their parent's frame in v0, so they have no entry of
+their own to call; they run, and are compared, as part of the parent. It is a record for the reader and the ledger test only.
+
 This shows equal behaviour on the generated states. It says nothing about matching bytes (decomp/main_executable/
 byte_match.csv records that).
 

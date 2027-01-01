@@ -37,7 +37,7 @@ u8   Model_CountNodes(u8 *object);                             /* 80029FE4 Confi
 u8  *ModelNode_InitMatrices(u8 *node, u8 *cursor);                   /* 80022578 Confirmed (model_tree.c) */
 u32  Records_IndexPointers(void *records, u32 *list);          /* 800140EC */
 u32  ClipList_Append(void *clips, u32 *list);                  /* 800123E8 (Likely role) */
-void Stage_InitClips(u8 *stage);                               /* 800316EC (Speculative name) */
+void Stage_CopyClipLengths(u8 *stage);                               /* 800316EC Confirmed (stage_objects.c) */
 void ClipList_BuildEvents(u32 *list, u32 *events, u32 count);  /* 80012490 (Likely role) */
 u8  *Model_BuildPackets(u8 *node, u8 *tex, u8 *cursor, int pass);   /* 8002254C Confirmed (model_tree.c) */
 
@@ -147,7 +147,7 @@ u32 Stage_BuildModel(int kind, u8 *dest, u8 **out, void *package, int child)
         P(st, 0xB4) = p;
         p += count * 4;
         W(st, 0xA8) = count;
-        Stage_InitClips(st);
+        Stage_CopyClipLengths(st);
         ClipList_BuildEvents((u32 *)P(st, 0xAC), (u32 *)P(st, 0xB4), W(st, 0xA8));
     } else {
         W(st, 0xA8) = 0;
