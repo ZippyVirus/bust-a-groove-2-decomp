@@ -97,14 +97,18 @@ typedef struct {
     u8 *draw;                   /* +0x14 per node, nonzero = Stage_DrawNode draws it */
     u8 pad18[8];
     StageNode *node;            /* +0x20 */
-    u8 pad24[4];
+    MATRIX *local;              /* +0x24 per node: its local matrix */
     MATRIX *object;             /* +0x28 per root object: its matrix (translation = the object's origin) */
-    u8 pad2c[8];
+    VECTOR *origin;             /* +0x2C per root object: its place in the file */
+    VECTOR *scale;              /* +0x30 per root object */
     MATRIX rig;                 /* +0x34 the stage rig: Camera_BuildView composes it in; t at +0x48 */
     u8 pad54[8];
     MATRIX light;               /* +0x5C light directions (g_LightSource) */
     MATRIX colour;              /* +0x7C light colours */
     u8 back[3];                 /* +0x9C ambient */
+    u8 pad9f[0x0D];
+    void **clip;                /* +0xAC motion clips of an animated object */
+    u16 *clipFrames;            /* +0xB0 their lengths */
 } StageRecordHead;
 
 #define STAGE_REC(off, type) (*(type *)((u8 *)g_StageObject + (off)))

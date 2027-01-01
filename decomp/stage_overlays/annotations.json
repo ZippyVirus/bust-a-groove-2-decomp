@@ -621,13 +621,13 @@
           "entry": "801E026C",
           "name": "StudioFloor_LightRow",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Lights the 33 points of a row, three at a time (NCDS). src/stage_overlays_retail/tv_studio/tv_studio_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/tv_studio_floor_diff.py)."
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Lights the 33 points of a row, three at a time (NCDS). src/stage_overlays_retail/tv_studio/tv_studio_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/stage_floor_diff.py)."
         },
         {
           "entry": "801E02D4",
           "name": "StudioFloor_ProjectRow",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Puts the 33 points of a row on the screen (RTPT). src/stage_overlays_retail/tv_studio/tv_studio_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/tv_studio_floor_diff.py)."
+          "evidence": "RETAIL-2027-01-01-STUDIO-REST: Puts the 33 points of a row on the screen (RTPT). src/stage_overlays_retail/tv_studio/tv_studio_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/stage_floor_diff.py)."
         },
         {
           "entry": "801E03CC",
@@ -1140,10 +1140,286 @@
       "program": "BUST2.BIN entry 233 item 0, loaded at 801DB1B8",
       "functions": [
         {
+          "entry": "801DB304",
+          "name": "CometStage_Setup",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Sets the objects, effects and cue flags at the start. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DB5D0",
+          "name": "CometStage_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Reads the song's cues, then runs the effects. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DB7D0",
+          "name": "CometStage_Nothing",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Empty routine. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DB7D8",
+          "name": "CometStage_DrawEffects",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: After the stage model. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DB9A0",
+          "name": "CometRocket_Crash",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: The flight back in, a machine of seven states. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DBC3C",
+          "name": "CometStage_TurnNode21",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Turns node 21, 8 units of 4096 per frame step. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DBCB4",
+          "name": "CometRocket_DrawSmoke",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Two rows of smoke after the crash. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC0C8",
+          "name": "CometRocket_TipOver",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: State 6: roll on, faster and faster. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC12C",
+          "name": "CometRocket_Shake",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: State 3: the impact. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC258",
+          "name": "CometRocket_InitCrash",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start values of the flight back in. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC3D8",
+          "name": "CometRocket_FlyIn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: State 2. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC4F0",
+          "name": "CometRocket_DrawFlame",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: The flame of the flight back in. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC700",
+          "name": "CometRocket_InitLaunch",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start values of the lift-off. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DC7A4",
+          "name": "CometRocket_Launch",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Wait, then lift off. src/stage_overlays_retail/comet/comet_rocket.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCAA0",
+          "name": "CometParade_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Puts the 11 parade figures at their start. src/stage_overlays_retail/comet/comet_parade.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCBAC",
+          "name": "CometParade_Start",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Send the next idle figure off. src/stage_overlays_retail/comet/comet_parade.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCC9C",
+          "name": "CometParade_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Walk, bob, draw. src/stage_overlays_retail/comet/comet_parade.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCF14",
+          "name": "CometParade_DrawPaused",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: One figure, without moving it. src/stage_overlays_retail/comet/comet_parade.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DCFE8",
+          "name": "CometCannon_InitPuff",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: A puff at the muzzle, aimed at a dancer. src/stage_overlays_retail/comet/comet_cannon.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD280",
+          "name": "CometCannon_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Swing, turn to the middle, fire. src/stage_overlays_retail/comet/comet_cannon.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD65C",
+          "name": "CometCannon_StepPuff",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Moves one puff and fades it. src/stage_overlays_retail/comet/comet_cannon.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD790",
+          "name": "CometCannon_DrawPuff",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Draws one puff. src/stage_overlays_retail/comet/comet_cannon.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD890",
+          "name": "CometDebris_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Clears the ten pieces of the rocket. src/stage_overlays_retail/comet/comet_debris.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DD9E8",
+          "name": "CometDebris_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start at the rocket, fly, land. src/stage_overlays_retail/comet/comet_debris.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DDC10",
+          "name": "CometDebris_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: While paused: only the first piece. src/stage_overlays_retail/comet/comet_debris.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DDCF4",
+          "name": "CometGate_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: The gate starts with width 0. src/stage_overlays_retail/comet/comet_gate.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DDD10",
+          "name": "CometGate_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: A dark half-transparent flat, widened from 0 to 1.27 times its size. src/stage_overlays_retail/comet/comet_gate.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DE100",
+          "name": "CometFirework_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: One spark and its shell. src/stage_overlays_retail/comet/comet_firework.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DE29C",
+          "name": "CometFirework_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Runs the shells and their three rings of sparks. src/stage_overlays_retail/comet/comet_firework.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DE550",
+          "name": "CometFirework_StepShell",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Climb, slower and slower; state 1 = burst. src/stage_overlays_retail/comet/comet_firework.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DE5B0",
+          "name": "CometFirework_StepTwinkle",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Spread, go dark, wait, twinkle while falling. src/stage_overlays_retail/comet/comet_firework.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DE948",
+          "name": "CometFirework_StepSpread",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Spread and fade. src/stage_overlays_retail/comet/comet_firework.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DEAAC",
+          "name": "CometFirework_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Draws one spark. src/stage_overlays_retail/comet/comet_firework.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DEB5C",
+          "name": "CometVisitors_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start values of the six visitors. src/stage_overlays_retail/comet/comet_gate.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DED94",
+          "name": "CometVisitors_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Wait, fly out, hop about. src/stage_overlays_retail/comet/comet_gate.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF084",
+          "name": "CometVisitors_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Draws a visitor, mirrored when it goes left, and its shadow. src/stage_overlays_retail/comet/comet_gate.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF2EC",
+          "name": "CometVisitors_DrawShadow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Smaller and lighter the higher the visitor is. src/stage_overlays_retail/comet/comet_gate.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF648",
+          "name": "CometStage_Sway",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Shear and stretch objects 3 and 4. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF720",
+          "name": "CometTex_ResetScroll",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Sets the scroll position to 0. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF734",
+          "name": "CometTex_Scroll",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Scroll a picture in VRAM, in four blocks. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DF9FC",
+          "name": "CometLamps_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Takes the 21 lamps' places from the vertices of node 18. src/stage_overlays_retail/comet/comet_lamps.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801DFBC8",
+          "name": "CometLamps_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Draws the 21 lamps. src/stage_overlays_retail/comet/comet_lamps.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
           "entry": "801DFD2C",
           "name": "CometBillboard_Base",
           "confidence": "Confirmed",
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFF8C",
+          "name": "CometScreen_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start values of the sliding puzzle. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E0024",
+          "name": "CometScreen_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: One step of the sliding puzzle on the big screen. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E0378",
+          "name": "CometSigns_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start values of the seven flickering signs. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E05D8",
+          "name": "CometSigns_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Exchange palettes. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
         },
         {
           "entry": "801E0744",
@@ -1152,16 +1428,184 @@
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
         },
         {
+          "entry": "801E0AE4",
+          "name": "CometBulbs_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Puts the bulbs of both frames on their edges. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E0BDC",
+          "name": "CometBulbs_StepA",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: 24 bulbs around node 11. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E0FC4",
+          "name": "CometBulbs_StepB",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: 16 bulbs around node 16. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1394",
+          "name": "CometBulb_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: The states of one bulb. src/stage_overlays_retail/comet/comet_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E156C",
+          "name": "CometRunner_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Start values of the animated figure (root object 0. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E15F8",
+          "name": "CometRunner_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Before, at and after the moment the visitors are out. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E16FC",
+          "name": "CometRunner_Pace",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Walks to and fro behind the gate. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E18C4",
+          "name": "CometRunner_Perform",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Flies out, then runs in a circle or plays one of two other clips. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1C88",
+          "name": "CometRunner_InitClip",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Clears the node-to-channel map and chooses clip 1. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1CE4",
+          "name": "CometRunner_StepClip",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Samples the figure's clip, poses its nodes and moves the clip time on. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1E48",
+          "name": "CometRunner_MapNodes",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Says which of the figure's nodes takes which channel of the clip. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1E78",
+          "name": "CometRunner_PoseNodes",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Builds the nodes' matrices from the sampled channels. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1F58",
+          "name": "CometDust_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Clears the ten puffs of dust. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E1FA4",
+          "name": "CometDust_Add",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Starts a puff of dust in the first free record. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E2050",
+          "name": "CometDust_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Moves, fades and draws the dust. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E220C",
+          "name": "Comet_Stepper",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Integer line stepper (Bresenham), the code of Shorty's 801DEB10 with another last test. src/stage_overlays_retail/comet/comet_stepper.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E2360",
+          "name": "CometSky_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Draws the two lists of background sprites and the ground below the horizon. src/stage_overlays_retail/comet/comet_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
           "entry": "801E28A0",
           "name": "CometBillboard_TurnedCam",
           "confidence": "Confirmed",
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
         },
         {
+          "entry": "801E2C5C",
+          "name": "CometStage_EventCamera",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Asks the match camera for its special shots. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
           "entry": "801E2D68",
           "name": "CometBillboard_BaseH",
           "confidence": "Confirmed",
           "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2FE8",
+          "name": "CometRunner_Heading",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: The angles from one point to another. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E30B8",
+          "name": "CometRunner_DrawShadow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Draws the figure's shadow, smaller and lighter the higher it is. src/stage_overlays_retail/comet/comet_runner.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E33A8",
+          "name": "CometFloor_LightRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Light the 21 points of a row, three at a time. src/stage_overlays_retail/comet/comet_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/stage_floor_diff.py)."
+        },
+        {
+          "entry": "801E3410",
+          "name": "CometFloor_ProjectRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Put the 21 points of a row on the screen. src/stage_overlays_retail/comet/comet_floor.c, hand-written assembly in retail, so the C is not byte-exact; same results on generated states (tools/stage_floor_diff.py)."
+        },
+        {
+          "entry": "801E3508",
+          "name": "CometFloor_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Called by the stage's pre-draw routine. src/stage_overlays_retail/comet/comet_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E3834",
+          "name": "CometFloor_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Make the packets; returns the first free byte behind them. src/stage_overlays_retail/comet/comet_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E3C5C",
+          "name": "CometStage_UpdateCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Empty callback. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E3C64",
+          "name": "CometStage_PreDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Callback before the stage model: floor, effects, lights. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E3C98",
+          "name": "CometStage_PostDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Callback after the stage model: CometStage_DrawEffects. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
+        },
+        {
+          "entry": "801E3CB8",
+          "name": "CometStage_InitCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-01-COMET: Callback at the start: set-up, lights, floor. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
         }
       ]
     }

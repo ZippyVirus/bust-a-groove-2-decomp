@@ -19,6 +19,7 @@
  * indexed by stage kind) is how one executable drives 13 different overlays loaded at the same address; the overlay
  * never calls the executable's stage code, it is called by it. */
 #include "shorty_stage.h"
+#include "../../character_overlays_retail/shared/copy_rotation.h"
 
 /* ---- overlay state (BSS unless noted; names ours) ---------------------------------------------------------- */
 extern s8  g_ShortyFinaleOn;            /* 801E663C step 15: doors open, lights to the finale preset */
@@ -212,17 +213,12 @@ void ShortyStage_Setup(StageRecordHead *stage)
 
 /* 801DB388: the dancers and the camera ride on root object 0 (the platform), turned 180 degrees about y and
  * raised 0x82 units */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 1 of 44 words, 8 bytes longer; the fixed $t0-$t3 five-word rotation copy is an assembler macro in retail; plain C here. */
 void ShortyStage_Update(StageRecordHead *stage)
 {
     MATRIX m;
     MATRIX *src = stage->node[0].local;
 
-    *(u32 *)&m.m[0][0] = *(u32 *)&src->m[0][0];         /* the 3x3 rotation (five words) */
-    *(u32 *)&m.m[0][2] = *(u32 *)&src->m[0][2];
-    *(u32 *)&m.m[1][1] = *(u32 *)&src->m[1][1];
-    *(u32 *)&m.m[2][0] = *(u32 *)&src->m[2][0];
-    *(u32 *)&m.m[2][2] = *(u32 *)&src->m[2][2];
+    COPY_ROTATION(&m, src);
     m.t[0] = stage->object[0].t[0];
     m.t[1] = stage->object[0].t[1] + 0x82;
     m.t[2] = stage->object[0].t[2];

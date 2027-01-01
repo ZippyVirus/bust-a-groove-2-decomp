@@ -7,7 +7,7 @@ table without that source's functions would look complete.
     python tools/overlay_score.py title --sources options.c     (keeps the other sources' rows)
     python tools/overlay_score.py character_overlays            (each function at the copy its ledger row names, and
                                                                  whole characters for both sides: side_ledger.csv)
-    python tools/overlay_score.py stage_overlays                (Shorty's stage, Comet's billboards, the credits)
+    python tools/overlay_score.py stage_overlays                (Shorty's stage, Comet's stage, the TV studio)
 """
 import argparse
 import csv

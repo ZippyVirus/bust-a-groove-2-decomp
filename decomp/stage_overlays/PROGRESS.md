@@ -1,17 +1,18 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 122 of 130 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 195 of 204 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
 | `ShortyStage_SetLightPreset` | 110 of 112 words, equal size | Two address additions have their operands in the other order. Index, pointer and cast forms were tried. |
 | `ShortySprite_Draw` | 337 of 357 words, equal size | Only the preamble differs: retail adds the base and the offset of the record after the matrix loads. The order of corners, matrix copy and pointer was varied without effect. |
-| `ShortyFx_FeverFx` | 187 of 216 words, equal size | Same instructions; four address halves held through the loop sit in other saved registers. About 590 spellings were tried. |
+| `ShortyFx_FeverFx` | 187 of 216 words, equal size | Same instructions; four address halves held through the loop sit in other saved registers. About 650 spellings were tried. |
 | `ShortyFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, hand-written assembly in retail (`$t` registers, a wait loop on `$at`). |
 | `ShortyFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, hand-written assembly like `LightRow`. |
 | `StudioFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, the same assembly with 31 in place of 19 as the last point. |
 | `StudioFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, as above. |
-| `ShortyStage_Update` | 40 differing rows, 8 bytes longer | Retail copies a rotation as five words through `$t0`-`$t3`, an assembler macro. The source here stays plain C. |
+| `CometFloor_LightRow` | 25 differing rows, 16 bytes longer | In use, but the same hand-written assembly with 19 as the last point. Same results as retail on 150 states. |
+| `CometFloor_ProjectRow` | 67 differing rows, 72 bytes longer | In use, as above. |
 
 ## How C becomes these bytes
 
@@ -43,10 +44,17 @@ still change it. This solved the last large functions.
 - **Indexes, not pointers moved by hand.** `cur[i].vx` and `q[i].x0` in `for (i = 0; i < 32; i++)`. The compiler makes the
   moving pointers itself and turns the end test into a signed pointer comparison, which is the sign to look for. With
   pointers written by hand it keeps a value that retail reads twice (`StudioFloor_Draw`, `ShortyFloor_Draw`).
+- **A loop that keeps `i + 1` from the top of its body** has a second local: `for (row = 0; row < 4; row = next) { next = row
+  + 1; ... }`, with other counters in the loops before and after it. That also made the compiler share an address half
+  through the whole function (`CometFirework_Step`, 91 rows to 0).
 - **`i << 2 >> 2` as an index is a stand-in.** In the last loop of `Studio_DrawCone` it gives the exact bytes, and plain `i`
   does not. It has the same value, but the original source surely had something else there.
 - **One moving pointer or two.** `p = &s->prop[i]` at the top of the body gives one pointer for the fields and the call.
   `s->prop[i]` written out each time gives two (`StoryComet_Update`).
+- **A loop end tested with `sltu` on a moving pointer** comes from a `u32` counter that indexes the table: `for (i = 0; i < 30; i++)`
+  with `channel[i]` (`CometRunner_PoseNodes`). A signed counter gives `slt`, and a pointer written by hand adds a test before the loop.
+- **A variable kept in a register through a loop and stored once behind it** needs the other reads to be struct fields.
+  `g_StageObject->clipFrames[n]` allows it, and the same read through a cast and an offset does not (`CometRunner_StepClip`).
 - **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
 
 ### Data
@@ -58,6 +66,8 @@ still change it. This solved the last large functions.
 - **The scratchpad is a local pointer set at the top** (`FloorPad *pad = (FloorPad *)0x1F800000;`) and used for every field.
   With the constant in a macro, or the pointer set inside the loop, the compiler knows the address too early and forms the
   sums in another order. This solved both floors.
+- **A table read many times in a loop is a local pointer set at the top** (`sprite = g_CometSkySprites`). Without it the compiler keeps
+  one address per field (`CometSky_Draw`).
 - **Screen points are `DVECTOR` read as one word** (`*(s32 *)&sxy[a][b]`). An `s32` array forms its addresses in another way.
 - **Keep the mesh pointer** (`StageMesh *m = node->mesh`) and read `m->v[n]` each time.
 - **An address used three times is formed once.** `VEC_SET(type, &p->lower[3], x, y, z)` takes a pointer, and the
@@ -76,8 +86,13 @@ still change it. This solved the last large functions.
 - **`ot - (n - 0xFFF)`** and `&ot[0xFFF - n]` are the same entry with other instructions (`StudioFloor_Draw`).
 - **Packets come from a post-increment:** `p = (*(POLY_FT4 **)&g_PrimNext)++` (`NEXT_PRIM` in `shorty_stage.h`). It
   keeps the old value in `$v0` and copies it.
+- **`setUVWH` and `setXYWH` are PsyQ's macros.** `u + (w - 1)` comes from `setUVWH(q, u, v, w - 1, h - 1)`, and `u + w - 1` written by
+  hand adds in another order (`CometSky_Draw`).
 - **`addPrim` uses PsyQ's bit fields** (24-bit address, 8-bit length), not masks written by hand.
 - **`a = b = value`** stores into `b` first.
+- **`state = order[step]; step++;` is not `state = order[step++];`.** The first reads `step` twice (`CometRunner_Pace`).
+- **The side of a comparison** can decide a register: `length * 2 <= time`, not `time >= length * 2` (`CometRunner_StepClip`).
+- **A rotation copied as five words through `$t0`-`$t3`** is the macro `COPY_ROTATION` (`ShortyStage_Update`, `CometStage_Setup`).
 - **Change the field, then test the field:** `f -= x; if (f < 1)`.
 - **`a - (b - 2)` is rewritten to `(a + 2) - b`.** Where retail forms `b - 2` first, both halves are locals, `a` before `b`:
   `width = g.w; tuck = g.kern - 2; step = width - tuck;` (`Stage12_DrawCredits`).
@@ -89,7 +104,18 @@ still change it. This solved the last large functions.
 - **`-x + C` is not `C - x`.** The first makes a negation and an addition.
 - **`sin * 0x400 >> 12` is not `sin >> 2`.** The first loads a signed halfword and shifts once. The second makes a
   pair of shifts.
+- **`x * 0x400 >> 12` for a quarter** also shows in plain coordinates: `lh` and one shift, where `x >> 2` stored in an `s16`
+  gives `lhu` and two shifts (`CometVisitors_Init`, `CometStage_Sway`).
+- **`a + C + (w - x)`** keeps `(w - x) + C` together. `a + (w - x + C)` is rewritten to `(a + C) + (w - x)` (`CometTex_Scroll`).
+- **A sheet used by a loop** is a pointer set at the top (`sheet = &g_CometSheets[4]`). Where retail forms the table's address
+  a second time, a second pointer is set inside the loop (`CometSigns_Init`).
+- **A record pointer declared before a matrix with an initialiser** is computed before the matrix is filled
+  (`CometVisitors_DrawShadow`).
 - **The order of a sum** decides which operand is loaded first: `sz[b] + ((sz[a] + sz[c]) >> 1)`.
+- **The order of plain assignments shows in the machine code.** A search that moves one line at a time and scores each
+  order found `CometRocket_InitCrash`, `CometRocket_InitLaunch` and `CometFirework_Init` within seconds.
+- **`{ 0xF00, 0, 0 }` is not `{ 0xF00, 0, 0, 0 }`.** With three quarters of the written numbers zero, the compiler clears the
+  local with `memset`. With two of three it copies it from a constant (`CometDebris_Step`).
 - **A chain of `if` on a state is a `switch`.** Its jump table has to be linked at the retail address before the code
   that loads it can match (`RODATA` in `tools/main_exe_score.py`).
 - **An event number is unsigned.** `sltiu` in a `switch`, or no range test at all before the values 0 to 3, is the sign
@@ -112,13 +138,25 @@ still change it. This solved the last large functions.
 
 ## Not in C yet
 
-- Comet's stage: 77 of its 81 function ends lie outside the ledger, which holds only the four billboard routines.
 - The other stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
 
-Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).
+Comet's stage, Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).
+Comet's 78 functions cover its 35,336 code bytes without a gap.
+
+`comet_gate.c` and `comet_runner.c` read the same constant at `801DB240`. The compiler shares constants only inside one file, so
+these two were probably one source file originally; the split here is ours.
 
 **Open:** what calls the five `Story*_Update` routines. The executable, the endings overlay and BUST2.BIN hold no call of
 them and no pointer to them; only the five event handlers are in a table (80099900).
+
+## Oddities of the retail code
+
+- `CometStage_Step`: while paused, a counter that is never counted draws only the first of the 11 parade figures.
+- `CometDebris_Draw` (while paused) never moves its pointer on, so it draws the first of the ten pieces ten times.
+- `CometStage_Setup` fills four firework shells, but the array has three. The fourth lies over the visitors' records, which
+  are filled right after it.
+
+- `CometRunner_Perform` plays its sound at most 15 times, and then never again until the stage is set up anew.
 
 ## Errors this work found
 
