@@ -179,13 +179,15 @@ typedef struct {                       /* the clip block, as in clip_stream.c */
     u8 unk_0C[0x174];
     u8 *stream[31][3];                 /* +0x180; the poses are at +0x3EC */
 } ClipState;
-void Clip_SeekFrame(ClipState *block, u32 arg, u8 *clip, u32 frame)
+#define BIND_CLIP(block, clip, arg) \
+    do { if ((clip) != (block)->clip) Clip_Bind(clip, arg, (u8 *)(block)); } while (0)
+
+void Clip_SeekFrame(ClipState *block, u16 arg, u8 *clip, u32 frame)
 {
     u32 ch, k, i;
     u8 step;
 
-    if (clip != block->clip)
-        Clip_Bind(clip, arg & 0xFFFF, (u8 *)block);
+    BIND_CLIP(block, clip, arg);
     step = clip[6];
     if (step >= 2) {
         if (frame == block->frames - 1)
