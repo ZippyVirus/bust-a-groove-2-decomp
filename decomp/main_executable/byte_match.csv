@@ -42,7 +42,7 @@ Camera_ApplyEventLookTarget,64,64,16,16,yes
 Camera_ApplyShake,336,336,84,84,yes
 Camera_Blend,440,440,110,110,yes
 Camera_BlendTo,32,32,8,8,yes
-Camera_BuildView,920,1016,55,254,no
+Camera_BuildView,920,920,230,230,yes
 Camera_ClearStageEvent,92,92,23,23,yes
 Camera_ConcatTargetInverse,164,164,41,41,yes
 Camera_DancersMidpoint,160,160,40,40,yes
@@ -65,12 +65,12 @@ Camera_Reset,164,164,41,41,yes
 Camera_ScaleEyeTarget,168,168,42,42,yes
 Camera_SetEventLookGoal,92,92,23,23,yes
 Camera_StartDance,612,612,153,153,yes
-Camera_StartResultShot,1164,1164,48,291,no
+Camera_StartResultShot,1164,1164,262,291,no
 Camera_StartSectionShot,2228,2228,557,557,yes
 Camera_StartStageEventShot,616,616,154,154,yes
 Camera_StartTrack,56,56,14,14,yes
 Camera_Track,1256,1256,314,314,yes
-Camera_UpdateAttackTarget,784,800,28,200,no
+Camera_UpdateAttackTarget,784,784,180,196,no
 Camera_UpdateGoalDistance,128,128,32,32,yes
 Camera_UpdateRailGoal,888,888,222,222,yes
 Camera_UpdateStageEvent,76,76,19,19,yes
@@ -90,7 +90,7 @@ Copy32Bytes,72,68,0,18,no
 CounterRing_Close,544,544,136,136,yes
 CounterRing_Grow,828,828,207,207,yes
 DanceViewState_Enter,104,104,26,26,yes
-DanceViewState_Update,1316,1316,324,329,no
+DanceViewState_Update,1316,1316,329,329,yes
 Dialog_DrawFrame,1788,1788,447,447,yes
 Dialog_DrawYesNo,716,716,179,179,yes
 Dialog_OpenYesNo,96,96,24,24,yes
@@ -101,7 +101,7 @@ Effect_BurstPartsA,588,588,147,147,yes
 Effect_BurstPartsB,636,636,159,159,yes
 Effect_BurstSpawnA,796,796,199,199,yes
 Effect_BurstSpawnB,848,836,76,212,no
-Effect_DancerPoint,192,192,36,48,no
+Effect_DancerPoint,192,192,48,48,yes
 Effect_DrawBurstFan,992,992,248,248,yes
 Effect_DrawBurstRing,2980,2980,745,745,yes
 Effect_DrawRingSprite,296,296,74,74,yes

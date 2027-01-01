@@ -11,7 +11,7 @@ ACTOR, COMP, OTHER, OTHER_COMP = 0x80150000, 0x80152000, 0x80154000, 0x80156000
 NODES = 0x80158000                                   # 4 x 0x1000 (23 nodes of 0xB0)
 STAGE, SHOT, WINNER, RING = 0x8015D000, 0x8015D100, 0x8015D200, 0x8015D300
 CLIPS = 0x8015D400                                   # pose tables (+0x824 pointers, +0x828 lengths)
-MSCRIPT = 0x8016F000                                 # RotMatrix model bytes
+MSCRIPT = 0x8016F000                                 # RotMatrixZYX model bytes
 STAGE_PTR, STAGE11_SIDE, DANCERS = 0x8008A2C8, 0x801EA08C, 0x80060E30
 NODE = 0xB0
 
@@ -47,7 +47,7 @@ def camera_target(uc, regs):
 
 
 def pose_sample(uc, regs):
-    """Pose_SampleRoot(actor, clip, data, out, frame): a function of clip, data and frame."""
+    """Clip_RootOffset(actor, clip, data, out, frame): a function of clip, data and frame."""
     sp = uc.reg_read(UC_MIPS_REG_SP)
     frame = struct.unpack('<I', _rd(uc, sp + 16, 4))[0]
     a1, a2 = regs[1], regs[2]
@@ -57,11 +57,11 @@ def pose_sample(uc, regs):
 
 
 RESULT_STUBS = {'Actor_GetCameraTarget': (0x80014068, (32, 32), camera_target), 'Random': (0x80018068, ()),
-                'Pose_SampleRoot': (0x800128CC, (32, 32, 32, 32, 32), pose_sample),
+                'Clip_RootOffset': (0x800128CC, (32, 32, 32, 32, 32), pose_sample),
                 'Camera_PlaySlot': (0x80014328, (32, 32, ('mem', 16))),
-                'Camera_DefaultResultShot': (0x80014584, ())}
+                'Camera_Reset': (0x80014584, ())}
 ATTACK_STUBS = {'Actor_GetCameraTarget': (0x80014068, (32, 32), camera_target),
-                'RotMatrix': (0x8001EEF8, (('mem', 6), 0), rot_matrix),
+                'RotMatrixZYX': (0x8001EEF8, (('mem', 6), 0), rot_matrix),
                 'ApplyMatrixSV': (0x80045D7C, (('mem', 32), ('mem', 6), 0), apply_sv)}
 
 # ---- state pieces ----------------------------------------------------------------------------------------------
