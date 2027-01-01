@@ -17,6 +17,11 @@ Archive_GetChild,36,36,9,9,yes
 Archive_LoadEntry,96,96,24,24,yes
 Archive_OpenToc,404,404,101,101,yes
 Archive_StartRead,180,180,45,45,yes
+Attract_Exit,192,192,48,48,yes
+Attract_Play,456,456,114,114,yes
+Attract_Setup,1180,1180,295,295,yes
+Attract_Start,140,140,35,35,yes
+Attract_Update,168,168,42,42,yes
 AutoSave_Enable,2508,1904,38,627,no
 AutoSave_Run,2468,1844,6,617,no
 Bpe_Decompress,412,488,0,122,no

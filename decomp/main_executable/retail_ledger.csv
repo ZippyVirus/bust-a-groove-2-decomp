@@ -98,6 +98,11 @@ function,8001CF0C,Effect_UpdateBurst19,284,C,synthetic
 function,8001D028,Effect_DrawBurstFan,992,C,synthetic
 function,8001D408,Effect_DrawBurstRing,2980,C,synthetic
 function,8001DFAC,Match_LoadSharedArchive,60,C,synthetic
+function,8001DFE8,Attract_Setup,1180,C,synthetic
+function,8001E484,Attract_Play,456,C,synthetic
+function,8001E64C,Attract_Exit,192,C,synthetic
+function,8001E70C,Attract_Update,168,C,synthetic
+function,8001E7B4,Attract_Start,140,C,synthetic
 function,8001E840,Game_Main,936,C,synthetic
 function,8001EEF8,RotMatrixZYX,320,C,synthetic
 function,8001F0C8,Copy32Bytes,72,C,synthetic
