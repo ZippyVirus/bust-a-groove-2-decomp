@@ -480,13 +480,13 @@
       "address": "8002414C",
       "name": "AutoSave_Enable",
       "confidence": "Likely",
-      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit AutoSave_Enable."
+      "evidence": "Behaviour equal to retail: tools/main_exe_diff.py unit AutoSave_Enable. 2027-01-01: byte-exact."
     },
     {
       "address": "80024EA0",
       "name": "AutoSave_Run",
       "confidence": "Confirmed",
-      "evidence": "2026-11-25: g_StateTable[32] (8004F778+0x80). Phase in g_FlowPhase, jump table 8001056C (0x65 words). Phase 1 tests g_Save+0x80 (80024F5C): 1 -> card save (probe 80023D90, backup B copy 80024FE4.., load+OR-merge 80025040..800250F8, settings/ranking 80025180..800251B4, MemCard_SaveRetry 800251C0), else phase 100. Phase 100 (800256F0..80025730) copies 80060A40/48/44 into g_GlobalState/g_NextOverlayMode/g_NextState. Behaviour equal to retail: tools/main_exe_diff.py unit AutoSave_Run."
+      "evidence": "2026-11-25: g_StateTable[32] (8004F778+0x80). Phase in g_FlowPhase, jump table 8001056C (0x65 words). Phase 1 tests g_Save+0x80 (80024F5C): 1 -> card save (probe 80023D90, backup B copy 80024FE4.., load+OR-merge 80025040..800250F8, settings/ranking 80025180..800251B4, MemCard_SaveRetry 800251C0), else phase 100. Phase 100 (800256F0..80025730) copies 80060A40/48/44 into g_GlobalState/g_NextOverlayMode/g_NextState. Behaviour equal to retail: tools/main_exe_diff.py unit AutoSave_Run. 2027-01-01: byte-exact."
     },
     {
       "address": "80026AC8",
@@ -552,7 +552,7 @@
       "address": "80029588",
       "name": "Mesh_Draw",
       "confidence": "Confirmed",
-      "evidence": "Trace of a Comet stage frame: 236,452 of 454,305 instructions inside it (77 calls). RETAIL-2026-12-11-SEAMS: re-read in Ghidra (task-owned ShortyWs30, untouched USA exe block, 80029600..8002973C): the per-vertex arrays the renderers read (xy at 1F800000, z at 1F800200 or the frame) are written only by Mesh_TransformVertices for indices 0..nverts-1 and by the copy-in loop (count +0xA8, table +0x10: xy[e >> 16] = shared_xy[e & 0xFFFF], z[e >> 16] = (s16) shared_z[e & 0xFFFF]). So a primitive corner can show another mesh's vertex only through a copy-in entry; a mesh with ncopy_in = 0 draws only its own vertices (any index >= nverts would read stale scratchpad: undefined data). Behaviour equal to retail: tools/main_exe_diff.py unit Mesh_Draw."
+      "evidence": "Trace of a Comet stage frame: 236,452 of 454,305 instructions inside it (77 calls). RETAIL-2026-12-11-SEAMS: re-read in Ghidra (task-owned ShortyWs30, untouched USA exe block, 80029600..8002973C): the per-vertex arrays the renderers read (xy at 1F800000, z at 1F800200 or the frame) are written only by Mesh_TransformVertices for indices 0..nverts-1 and by the copy-in loop (count +0xA8, table +0x10: xy[e >> 16] = shared_xy[e & 0xFFFF], z[e >> 16] = (s16) shared_z[e & 0xFFFF]). So a primitive corner can show another mesh's vertex only through a copy-in entry; a mesh with ncopy_in = 0 draws only its own vertices (any index >= nverts would read stale scratchpad: undefined data). Behaviour equal to retail: tools/main_exe_diff.py unit Mesh_Draw. 2027-01-01: byte-exact."
     },
     {
       "address": "80029D84",
@@ -1999,6 +1999,180 @@
       "name": "Effect_BurstPartsA",
       "confidence": "Confirmed",
       "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Effect_BurstPartsA. (actor, n): one frame of those sparks, phase 0 to 0x800 (name Likely). Byte-exact."
+    },
+    {
+      "address": "8001F038",
+      "name": "Memcpy_Fast",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Memcpy_Fast. Copies by words when both addresses are multiples of 4 (inline assembly), else through the BIOS. Returns dst + n after a word copy, dst after a BIOS copy. Byte-exact."
+    },
+    {
+      "address": "8001F110",
+      "name": "Matrix_ScaleColumns",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Matrix_ScaleColumns. Column j times scale[j], 4.12, on the GTE. Hand-written. Called by Model_DrawTreeTypedEntry and overlays."
+    },
+    {
+      "address": "8001F1C4",
+      "name": "Matrix_ScaleRows",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Matrix_ScaleRows. Row i times scale[i], 4.12, on the GTE. Hand-written. One caller: the ending TV studio (entry 245 item 0)."
+    },
+    {
+      "address": "8001F69C",
+      "name": "Archive_PollRead",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Archive_PollRead. CdReadSync(1, buffer): sectors still to come, 0 done, below 0 error. Byte-exact."
+    },
+    {
+      "address": "8001F720",
+      "name": "Archive_SeekEntry",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Archive_SeekEntry. Sends CdlSetloc for the first sector of a BUST2.BIN entry. No caller on the disc. Byte-exact."
+    },
+    {
+      "address": "8001F7A0",
+      "name": "func_8001F7A0",
+      "confidence": "Unknown",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit func_8001F7A0. Empty. No caller on the disc. Byte-exact."
+    },
+    {
+      "address": "8001F7A8",
+      "name": "Cd_SeekFile",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Cd_SeekFile. CdSearchFile, then CdlSeekL to the file. No caller on the disc. Byte-exact."
+    },
+    {
+      "address": "8001F7E0",
+      "name": "Overlay_Install",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Overlay_Install. Copies a DBI_ overlay to its place, clears its empty variables and flushes the instruction cache. Checks no size. Byte-exact."
+    },
+    {
+      "address": "8001F86C",
+      "name": "IsDfsMagic",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit IsDfsMagic. The word is \"DFS_\". Byte-exact."
+    },
+    {
+      "address": "8001F884",
+      "name": "IsDbiMagic",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit IsDbiMagic. The word is \"DBI_\". Byte-exact."
+    },
+    {
+      "address": "8001F8B4",
+      "name": "IsDf2Magic",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit IsDf2Magic. The word is \"DF2_\". Called by Archive_OpenToc. Byte-exact."
+    },
+    {
+      "address": "8001FEF4",
+      "name": "Players_SetDefaults",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Players_SetDefaults. Player 1 character 0, player 2 character 2, costumes and stage 0. Called three times by the title and Options overlay. Byte-exact."
+    },
+    {
+      "address": "800240AC",
+      "name": "MemCard_CountBlocks",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_CountBlocks. (pattern, directory entries): blocks of 8192 bytes that the matching files take. No caller on the disc. Byte-exact."
+    },
+    {
+      "address": "80024B18",
+      "name": "MemCard_BootLoad",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit MemCard_BootLoad. g_StateTable[1] (8004F77C): loads the save when the console starts, then state 33 with mode 4. Byte-exact."
+    },
+    {
+      "address": "8002CACC",
+      "name": "Sound_Reset",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Sound_Reset. Game_Main calls it once: voices off, volumes at their start values, no bank, no effect, all slots free. Byte-exact."
+    },
+    {
+      "address": "8002CBE0",
+      "name": "Sound_RegisterBankSfx",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Sound_RegisterBankSfx. (header, size, samples, effects): opens one bank and adds its effects to g_SfxTable. Returns the bank or -1. Byte-exact."
+    },
+    {
+      "address": "8002D33C",
+      "name": "Sfx_SetSlotPitch",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Sfx_SetSlotPitch. (slot, pitch): SsUtChangePitch for a playing voice slot. No caller on the disc. Byte-exact."
+    },
+    {
+      "address": "8002D650",
+      "name": "PrimBuffer_Reset",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit PrimBuffer_Reset. g_PrimNext = 80080BA8 + g_FrameParity * 0x4B80. Byte-exact."
+    },
+    {
+      "address": "8002D868",
+      "name": "PolyFT4_DrawSpriteRotated",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit PolyFT4_DrawSpriteRotated. A sprite turned and scaled around its middle, x stretched by 8/5. No caller on the disc. Byte-exact."
+    },
+    {
+      "address": "8002EA88",
+      "name": "PolyG4_AddRect",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit PolyG4_AddRect. A rectangle with one colour per corner, optional blend mode. Callers: Pander stage (entries 238 to 240). Byte-exact."
+    },
+    {
+      "address": "80034FC8",
+      "name": "DanceViewState_Update",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit DanceViewState_Update. g_StateTable[25] (8004F7DC): loads Dance View in steps, runs its overlay and draws the CANCEL / QUIT menu."
+    },
+    {
+      "address": "800354EC",
+      "name": "DanceViewState_Enter",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit DanceViewState_Enter. g_StateTable[24] (8004F7D8): prepares Dance View and goes to state 25. Byte-exact."
+    },
+    {
+      "address": "800358C8",
+      "name": "Xa_StopNow",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Xa_StopNow. Mute, CdlPause until the drive takes it, no track, volume set again. Byte-exact."
+    },
+    {
+      "address": "800359F8",
+      "name": "Xa_PollPosition",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Xa_PollPosition. CdlGetlocL; the place on the disc goes to 8008A34C as 00MMSSFF, -1 without a track. Byte-exact."
+    },
+    {
+      "address": "80035C9C",
+      "name": "Min3",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Min3. The smallest of three numbers. Hand-written."
+    },
+    {
+      "address": "80035D68",
+      "name": "Ratio_ScaleToShort",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit Ratio_ScaleToShort. Shifts both numbers of a fraction right by 17 - (fewest leading sign bits). Hand-written. A pair that is already short is shifted by the low 5 bits of a negative count, which leaves only signs."
+    },
+    {
+      "address": "8003811C",
+      "name": "FlatMesh_LinkTris",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit FlatMesh_LinkTris. (n, packets, faces, xy, ot): fills and links POLY_F3 packets that face the camera. Hand-written."
+    },
+    {
+      "address": "800381BC",
+      "name": "FlatMesh_LinkQuads",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit FlatMesh_LinkQuads. The same for POLY_F4; the first three corners decide which side shows. Hand-written."
+    },
+    {
+      "address": "80038268",
+      "name": "__main",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Behaviour equal to retail: tools/main_exe_diff.py unit __main. Empty. Called first by Game_Main: GCC puts that call at the start of every main(). Byte-exact."
     }
   ],
   "globals": [

@@ -44,11 +44,13 @@ def _volume(rng):
 
 def _drive_state(rng):
     state = _xa_state(rng, lambda r: [])
+    state['mem'].append((0x8008A329, rng.choice([0, 0x59, 0x80, 0xFF, rng.randrange(256)]), 1))       # the answer's seconds
     state['rets']['CdControlB'] = [0] * rng.randrange(4) + [1]          # the drive is busy for up to three tries
     return state
 
 
 DRIVE_STUBS = {**XA_STUBS, 'CdControlB': (0x800441CC, (8, 32, 32))}
+del DRIVE_STUBS['Xa_StopNow']           # here it is the routine under test
 
 
 UNITS = [

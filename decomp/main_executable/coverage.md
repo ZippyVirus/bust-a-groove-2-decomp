@@ -9,7 +9,7 @@ routines (GTE routines: also the GTE commands and the scratchpad). This is synth
 game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
 -O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
 by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
-finds in the retail bytes. 238 of 329 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
+finds in the retail bytes. 263 of 358 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
 `-fwrapv`, because the retail compiler lets signed arithmetic wrap.
 
 ## Pad judgement
@@ -70,3 +70,22 @@ the GTE matrix routines, except in the billboard tests, which emulate the GTE.
 and its end), `dancer_pose.c` (the joint matrices of a frame) and `dancer_draw.c` (pose, screen test, drawing, floor), and `ModeChange_Run` in `overlay_loader.c`.
 `dancer.h` holds the types they share. The nested walks run through the function that holds them. The clip decoder, the GTE
 matrix routines, the sounds and all overlays are stubs in these tests.
+
+## Every range has an owner
+
+Since 2027-01-01 no byte of the game's own code is without a row in the ledger: the 358 functions fill everything between the first routine and
+the start code at `80038270`, behind which the PsyQ library begins. The last 21 ranges were 29 small functions, and the ends of two
+functions whose size was wrong: `Mesh_Draw` is 1,764 bytes (not 1,068) and `Pose_BlendMatrix` 680 (not 416, with its helper `Pose_NormalizeRow`).
+
+| Functions | Source | Exact |
+|---|---|---|
+| Copying, seeking, magic numbers, `Overlay_Install` | `archive_files.c` | 9 of 9 |
+| `MemCard_BootLoad` (global state 1), `MemCard_CountBlocks` | `memcard_menu.c`, `memcard_card.c` | 2 of 2 |
+| `Sound_Reset`, `Sound_RegisterBankSfx`, `Sfx_SetSlotPitch` | `sound_core.c` | 3 of 3 |
+| `DanceViewState_Enter`, `DanceViewState_Update` (global states 24, 25) | `dance_view_state.c` | 1 of 2 (324 of 329 words) |
+| `PolyFT4_DrawSpriteRotated`, `PolyG4_AddRect`, `PrimBuffer_Reset` | `draw_helpers.c`, `frame_core.c` | 3 of 3 |
+| `Xa_StopNow`, `Xa_PollPosition`, `Players_SetDefaults`, `__main` | `xa_control.c`, `campaign_new_run.c`, `program_start.c` | 4 of 4 |
+| `Matrix_ScaleColumns`, `Matrix_ScaleRows`, `Min3`, `Ratio_ScaleToShort`, `FlatMesh_LinkTris`, `FlatMesh_LinkQuads` | `model_matrix_math.c`, `actor_core.c`, `cast_shadow.c` | hand-written assembly |
+
+Six of them have no caller in the program or in any code inside BUST2.BIN (calls, pointers and address pairs searched, nested archives
+unpacked): `Archive_SeekEntry`, `func_8001F7A0`, `Cd_SeekFile`, `MemCard_CountBlocks`, `Sfx_SetSlotPitch` and `PolyFT4_DrawSpriteRotated`.

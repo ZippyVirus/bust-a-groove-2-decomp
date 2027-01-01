@@ -153,7 +153,7 @@ void Tile_AddRect(const s16 *rect, const u8 *colour, u32 *ot)
 
 /* 8002EA88 PolyG4_AddRect(rect, c0, c1, c2, c3, ot), Likely: Tile_AddRect with a colour for each corner; the GPU blends between
  * them. Corners: 0 top left, 1 top right, 2 bottom left, 3 bottom right. c0[3] is the blend mode, 0xFF for solid.
- * Nothing on the disc calls it. */
+ * Its callers are in Pander's stage (BUST2.BIN entries 238 to 240). */
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, pad1; s16 x1, y1;
                  u8 r2, g2, b2, pad2; s16 x2, y2; u8 r3, g3, b3, pad3; s16 x3, y3; } POLY_G4;       /* 0x24 */
 void PolyG4_AddRect(const s16 *rect, const u8 *c0, const u8 *c1, const u8 *c2, const u8 *c3, u32 *ot)

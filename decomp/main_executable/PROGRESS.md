@@ -224,3 +224,21 @@ while `v1` and `a3` are free, `at` is used as an ordinary register, or the retur
 - **A variable of its own for a second count.** Reusing `count` for another list cost 155 of 210 words in `Actor_LoadCompanion`.
 - **Independent stores have an order.** Where only the order of stores differs, try the permutations by machine; each has one source order that fits.
 - **Not solved:** `Actor_LoadModelPackage` (511/616: three registers rotated) and `Effect_BurstSpawnB` (76/212: one loop pointer that retail does not share).
+
+## Eighth set of patterns (the last ranges, AutoSave, Mesh_Draw)
+
+- **Write a state machine out.** `AutoSave_Run` went from 6 to 617 of 617 words in one step: a plain `switch (g_FlowPhase)`, every message written as three stores, no
+  helper functions. The compiler itself merges equal ends of cases (*cross-jumping*); a helper in the source gives other code.
+- **Stores before a call keep their source order.** In `AutoSave_Enable` only the order of two assignments before a call was left (`g_FlowPhase = 101;` first).
+- **Write repeated calls out as well.** `Mesh_Draw` has 32 calls one after another, not a loop over a table: 0 to 429 of 441 words.
+- **Two variables for one value.** The last 12 words of `Mesh_Draw` needed a second pointer (`z = z_stack; depths = z;` and `depths = C; z = C;`) and the first
+  argument in a variable that is set before the `if`.
+- **`i < sizeof(a.b)`** is an unsigned comparison (`sltiu`) although `i` is an `int`.
+- **Copies:** a loop that copies 12 bytes and counts down from 5 is `for (i = 0; i < 6; i++) a.row[i] = b.row[i];` with a 12-byte struct. A loop that copies 16 bytes up to
+  an end address is the assignment of one large struct.
+- **Two statements for a long expression:** `x = e >> 10; x = x * 8 / 5 >> 10;` and `w = -w;` between the two pairs gave all 184 words of `PolyFT4_DrawSpriteRotated`.
+- **A field's volume first:** `vol = tone.vol << 6` in a variable, then `(attr & mask) | vol`.
+- **Inline assembly shows itself** by a `t` register in a function that otherwise looks compiled, and by a filled delay slot behind a load (`Memcpy_Fast`). The assembler
+  tool needs a tab in `.set<tab>noreorder`, or it adds `nop`s.
+- **Stack nobody uses** (16 bytes in `DanceViewState_Update`) is a local array that the source declares and never touches.
+- **Not solved:** `DanceViewState_Update` (324/329): `v0` and `v1` are swapped where the menu's state is read. About 120 rewrites did not change that.

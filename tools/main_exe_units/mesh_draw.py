@@ -159,6 +159,9 @@ def build_mesh(rng, base, slots, lit_room):
     nverts = rng.choice([0, 1, 2, 3, 4, 5, 8, 12, rng.randint(1, 0x40), rng.randint(0x40, 0x90)])
     nin = rng.choice([0, 0, 1, 3, rng.randint(0, 16), rng.randint(0, 0x30)])
     nout = rng.choice([0, 0, 1, 3, rng.randint(0, 16)]) if nverts else 0
+    if nverts and rng.random() < .1:            # the depths just fit the scratchpad (0x80), or just do not (0x81)
+        nin = rng.randint(0, 16)
+        nverts = rng.choice([0x80, 0x81]) - nin
     if nverts + nin > 0xFF:
         nin = 0xFF - nverts
     h = bytearray(rng.randbytes(0x120))

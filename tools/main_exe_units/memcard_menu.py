@@ -80,7 +80,8 @@ def menu_state(rng, phases):
     return dict(mem=mem, args=[], rets=rets, clobber=[rng.randrange(1 << 32) for _ in range(12)])
 
 
-ENABLE_PHASES = [0, 1, 2, 3, 4, 5, 20, 21, 22, 23, 24, 90, 91, 100, 101, 7, 50]
+ENABLE_PHASES = [0, 1, 2, 2, 2, 2, 2, 2, 3, 4, 5,      # 2 compares five settings: several states for each
+                  20, 21, 22, 23, 24, 90, 91, 100, 101, 7, 50]
 RUN_PHASES = [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 20, 21, 22, 23, 24, 30, 31, 100, 8, 60]
 
 

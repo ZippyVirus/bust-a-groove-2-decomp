@@ -92,8 +92,8 @@ MATRIX *Matrix_ScaleByVector(MATRIX *m, const s32 *scale)
     return m;
 }
 
-/* 8001F110: Matrix_ScaleColumns, Likely, hand-written. The same scaling once more: column j times scale[j]. Nothing on
- * the disc calls it; the game uses Matrix_ScaleByVector, which gives the same result. */
+/* 8001F110: Matrix_ScaleColumns, Likely, hand-written. The same scaling once more: column j times scale[j], the same
+ * result as Matrix_ScaleByVector. Model_DrawTreeTypedEntry (model_draw.c) and ten places in overlays call this one. */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 45 words, 80 bytes shorter;
  * hand-written assembly: GTE instructions, and a register order no C compiler makes. */
 MATRIX *Matrix_ScaleColumns(MATRIX *m, const s32 *scale)
@@ -107,7 +107,7 @@ MATRIX *Matrix_ScaleColumns(MATRIX *m, const s32 *scale)
 }
 
 /* 8001F1C4: Matrix_ScaleRows, Likely, hand-written. Row i times scale[i]: this stretches the finished picture along the
- * screen's axes, while scaling the columns stretches the model along its own. Nothing on the disc calls it. */
+ * screen's axes, while scaling the columns stretches the model along its own. Its one caller is the ending's TV studio (BUST2.BIN entry 245). */
 /* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 45 words, 80 bytes shorter;
  * hand-written assembly: as Matrix_ScaleColumns. */
 MATRIX *Matrix_ScaleRows(MATRIX *m, const s32 *scale)

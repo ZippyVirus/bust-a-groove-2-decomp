@@ -321,6 +321,8 @@ def run_unit(unit, states, work, image=None):
     stubs = unit.get('stubs', {})                         # name: (retail address, widths[, model])
     sa = {v[0]: (n, *v[1:]) for n, v in stubs.items()}
     sb = {syms.get(n, v[0]): (n, *v[1:]) for n, v in stubs.items()}
+    if unit['entry'] in sa:                               # both sides would run the stub: a test that tests nothing
+        raise RuntimeError(f'{unit["name"]} is a stub in its own unit')
     ga = gb = None
     if 'gte' in unit:
         cfg = unit['gte']
