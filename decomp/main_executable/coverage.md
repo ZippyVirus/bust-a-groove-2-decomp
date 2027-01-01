@@ -9,7 +9,7 @@ routines (GTE routines: also the GTE commands and the scratchpad). This is synth
 game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
 -O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
 by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
-finds in the retail bytes. 263 of 358 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
+finds in the retail bytes. 294 of 358 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
 `-fwrapv`, because the retail compiler lets signed arithmetic wrap.
 
 ## Pad judgement
@@ -89,3 +89,50 @@ functions whose size was wrong: `Mesh_Draw` is 1,764 bytes (not 1,068) and `Pose
 
 Six of them have no caller in the program or in any code inside BUST2.BIN (calls, pointers and address pairs searched, nested archives
 unpacked): `Archive_SeekEntry`, `func_8001F7A0`, `Cd_SeekFile`, `MemCard_CountBlocks`, `Sfx_SetSlotPitch` and `PolyFT4_DrawSpriteRotated`.
+
+## The PsyQ library
+
+Everything from `80038268` to the end of the text at `8004ED8C` (92,964 bytes) is Sony's PsyQ library, release 4.7. `library_ledger.csv` names
+its 471 functions (378 by the SDK's own names; 93 are static, and an object file does not keep those names) with library, object and the
+releases that hold the same object. This is identification, not C: `progress.py` counts it in a column of its own.
+
+| Library | Objects | Functions | Bytes |
+|---|---:|---:|---:|
+| LIBSND | 40 | 58 | 18,384 |
+| LIBCD | 31 | 63 | 16,896 |
+| LIBSPU | 32 | 50 | 13,840 |
+| LIBGPU | 25 | 80 | 13,504 |
+| LIBPAD | 8 | 48 | 11,760 |
+| LIBGTE | 53 | 60 | 11,328 |
+| LIBETC | 5 | 28 | 3,264 |
+| LIBAPI | 36 | 50 | 2,480 |
+| LIBCARD | 11 | 18 | 1,104 |
+| LIBC | 12 | 12 | 208 |
+| 2MBYTE.OBJ (start code) | 1 | 4 | 196 |
+
+```
+python tools/psyq_match_library.py --sdk <folder with your own PsyQ releases>            # report only
+python tools/psyq_match_library.py --sdk <folder> --write                                # update library_ledger.csv
+python tools/test_psyq_library.py                                                        # needs no SDK
+```
+
+How a match is proven: the object's code is compared with only those fields masked that its own relocation records name. Each masked field then
+has to give one address per name over the whole program, and linking the objects again at those addresses has to give the retail bytes back.
+Objects of fewer than 8 compared instructions count only when another object's field gives their address, or when they fill the
+gap between two identified objects of the same library exactly.
+
+| Release | Objects of the 254 it holds unchanged |
+|---|---:|
+| 4.7 | 253 (10 in no other release) |
+| 4.6 | 243 |
+| 4.5 | 202 |
+| 4.4 (Japan) | 201 |
+| 4.4 | 200 |
+| 3.5 | 72 |
+| 3.0 | 42 |
+
+One object is in none of them exactly: LIBCD's `BIOS_1` has the code of 4.7 but one other data byte. The entry for command 19h in its table of
+commands that need a parameter (`80058B80`) is 1 in the SDK and 0 in the game.
+
+Ten of these functions were already in C here (`__main`, `VSync`, `VSync_Wait`, `MulMatrix0`, `CompMatrix`, `Exe_8004BD18`, `PadIrq_ResetJoyCtrl`,
+`PadIrq_VblankPending`, `_patch_pad`, `_remove_ChgclrPAD`). The C stays for reading and counts as C; the library column leaves them out.

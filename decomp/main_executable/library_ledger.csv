@@ -1,0 +1,483 @@
+kind,address,name,bytes,library,object,releases,confidence,evidence
+function,80038268,__main,8,2MBYTE,2MBYTE,4.4-Japan 4.6 4.7,Confirmed,31 instructions equal
+function,80038270,__SN_ENTRY_POINT/stup2,36,2MBYTE,2MBYTE,4.4-Japan 4.6 4.7,Confirmed,31 instructions equal
+function,80038294,stup1,124,2MBYTE,2MBYTE,4.4-Japan 4.6 4.7,Confirmed,31 instructions equal
+function,80038310,stup0,28,2MBYTE,2MBYTE,4.4-Japan 4.6 4.7,Confirmed,31 instructions equal
+function,8003832C,SpuRGetAllKeysStatus,212,LIBSPU,SR_GAKS,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,73 instructions equal
+function,80038400,SpuGetAllKeysStatus,140,LIBSPU,SR_GAKS,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,73 instructions equal
+function,8003848C,_spu_init,640,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,8003870C,SPU_280,448,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,800388CC,_spu_FiDMA,188,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038988,_spu_Fr_,168,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038A30,_spu_t,640,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038CB0,_spu_Fw,132,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038D34,_spu_Fr,100,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038D98,_spu_FsetRXX,68,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038DDC,_spu_FsetRXXa,164,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038E80,_spu_FgetRXXa,60,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038EBC,_spu_FsetPCR,88,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038F14,SPU_A88,40,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038F3C,SPU_AB0,40,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038F64,_spu_Fw1ts,104,LIBSPU,SPU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,494 instructions equal
+function,80038FCC,_SpuInit,232,LIBSPU,S_INI,4.7,Confirmed,41 instructions equal
+function,800390B4,SpuStart,120,LIBSPU,S_INI,4.7,Confirmed,41 instructions equal
+function,8003912C,_SpuDataCallback,48,LIBSPU,S_DCB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8003915C,SpuSetCommonAttr,896,LIBSPU,S_SCA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,174 instructions equal
+function,800394DC,SsInit,64,LIBSND,SSINIT_C,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,8003951C,SpuInit,32,LIBSPU,S_I,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses SpuInit at this address
+function,8003953C,SpuClearReverbWorkArea,416,LIBSPU,S_CRWA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,73 instructions equal
+function,800396DC,_SpuIsInAllocateArea,128,LIBSPU,S_M_UTIL,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,58 instructions equal
+function,8003975C,_SpuIsInAllocateArea_,144,LIBSPU,S_M_UTIL,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,58 instructions equal
+function,800397EC,_SsInit,160,LIBSND,SSINIT,4.7,Confirmed,29 instructions equal
+function,8003988C,SsSetMVol,80,LIBSND,SSSMV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,19 instructions equal
+function,800398DC,SsSetRVol,144,LIBSND,SSSRV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,35 instructions equal
+function,8003996C,SpuSetReverbDepth,128,LIBSPU,S_SRD,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,24 instructions equal
+function,800399EC,SSSTART_0,560,LIBSND,SSSTART,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,156 instructions equal
+function,80039C1C,SsStart,32,LIBSND,SSSTART,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,156 instructions equal
+function,80039C3C,SsStart2,32,LIBSND,SSSTART,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,156 instructions equal
+function,80039C5C,SSSTART_270,76,LIBSND,SSSTART,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,156 instructions equal
+function,80039CA8,SSSTART_2BC,84,LIBSND,SSSTART,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,156 instructions equal
+function,80039CFC,SsSeqCalledTbyT,624,LIBSND,SSCALL,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,129 instructions equal
+function,80039F6C,_SsSndCrescendo,528,LIBSND,CRES,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,124 instructions equal
+function,8003A17C,_SsSndPause,160,LIBSND,PAUSE,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,37 instructions equal
+function,8003A21C,_SsSndPlay,48,LIBSND,PLAY,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8003A24C,_SsSeqPlay,252,LIBSND,MIDIREAD,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,391 instructions equal
+function,8003A348,_SsSeqGetEof,580,LIBSND,MIDIREAD,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,391 instructions equal
+function,8003A58C,_SsGetSeqData,944,LIBSND,MIDIREAD,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,391 instructions equal
+function,8003A93C,_SsReadDeltaValue,176,LIBSND,MIDITIME,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,42 instructions equal
+function,8003A9EC,_SsSndNextSep,256,LIBSND,NEXT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,62 instructions equal
+function,8003AAEC,_SsSndReplay,96,LIBSND,REPLAY,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,22 instructions equal
+function,8003AB4C,_SsSndStop,384,LIBSND,SSSTOP,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,114 instructions equal
+function,8003ACCC,SsSeqStop,40,LIBSND,SSSTOP,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,114 instructions equal
+function,8003ACF4,SsSepStop,56,LIBSND,SSSTOP,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,114 instructions equal
+function,8003AD2C,SsSetTickMode,336,LIBSND,SSTICK,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,49 instructions equal
+function,8003AE7C,_SsSndTempo,544,LIBSND,TEMPO,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,127 instructions equal
+function,8003B09C,SsUtAllKeyOff,336,LIBSND,UT_AKO,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,60 instructions equal
+function,8003B1EC,SpuSetVoiceAttr,1536,LIBSPU,S_SVA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,334 instructions equal
+function,8003B7EC,_spu_note2pitch,208,LIBSPU,S_N2P,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,115 instructions equal
+function,8003B8BC,_spu_pitch2note,304,LIBSPU,S_N2P,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,115 instructions equal
+function,8003B9EC,SsUtChangePitch,304,LIBSND,UT_CP,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,57 instructions equal
+function,8003BB1C,SsUtGetVagAtr,576,LIBSND,UT_GVA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,108 instructions equal
+function,8003BD5C,SsUtKeyOnV,876,LIBSND,UT_KEYV,4.6 4.7,Confirmed,187 instructions equal
+function,8003C0C8,SsUtKeyOffV,116,LIBSND,UT_KEYV,4.6 4.7,Confirmed,187 instructions equal
+function,8003C13C,SsUtSetReverbDepth,144,LIBSND,UT_RDEP,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,33 instructions equal
+function,8003C1CC,SpuSetReverbModeParam,1248,LIBSPU,S_SRMP,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,249 instructions equal
+function,8003C6AC,_spu_setReverbAttr,1232,LIBSPU,S_SRA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,244 instructions equal
+function,8003CB7C,SsUtSetReverbType,160,LIBSND,UT_REV,4.6 4.7,Confirmed,32 instructions equal
+function,8003CC1C,SpuSetReverb,240,LIBSPU,S_SR,4.7,Confirmed,36 instructions equal
+function,8003CD0C,SsUtReverbOn,32,LIBSND,UT_RON,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8003CD2C,SsUtSetVVol,144,LIBSND,UT_VVOL4,4.6 4.7,Confirmed,27 instructions equal
+function,8003CDBC,_SsVmDoAllocate,464,LIBSND,VM_ALOC2,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,83 instructions equal
+function,8003CF8C,_SsVmDamperOff,16,LIBSND,VM_DOFF,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses _SsVmDamperOff at this address
+function,8003CF9C,_SsVmFlush,1232,LIBSND,VM_F,4.5 4.6 4.7,Confirmed,217 instructions equal
+function,8003D46C,SpuSetNoiseVoice,48,LIBSPU,S_SNV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8003D49C,_SpuSetAnyVoice,704,LIBSPU,S_SAV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,133 instructions equal
+function,8003D75C,SpuGetNoiseVoice,48,LIBSPU,S_GNV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8003D78C,_SpuGetAnyVoice,48,LIBSPU,S_GAV,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,10 instructions equal
+function,8003D7BC,SpuSetReverbVoice,48,LIBSPU,S_SRV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8003D7EC,SpuGetReverbVoice,48,LIBSPU,S_GRV,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8003D81C,SpuSetKey,448,LIBSPU,S_SK,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,75 instructions equal
+function,8003D9DC,SpuGetVoiceEnvelope,32,LIBSPU,S_GVEX,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses SpuGetVoiceEnvelope at this address
+function,8003D9FC,_SsVmInit,848,LIBSND,VM_INIT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,114 instructions equal
+function,8003DD4C,SpuInitMalloc,96,LIBSPU,S_M_INIT,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,15 instructions equal
+function,8003DDAC,_spu_setInTransfer,40,LIBSPU,S_IT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,9 instructions equal
+function,8003DDD4,_spu_getInTransfer,24,LIBSPU,S_IT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,9 instructions equal
+function,8003DDEC,note2pitch,76,LIBSND,VM_N2P,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8003DE38,note2pitch2,104,LIBSND,VM_N2P,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8003DEA0,SsPitchFromNote,300,LIBSND,VM_N2P,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8003DFCC,vmNoiseOn,1392,LIBSND,VM_NO1,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,267 instructions equal
+function,8003E53C,SpuSetNoiseClock,80,LIBSPU,S_SNC,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,18 instructions equal
+function,8003E58C,_SsVmKeyOffNow,192,LIBSND,VM_NOWOF,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,23 instructions equal
+function,8003E64C,_SsVmKeyOnNow,1232,LIBSND,VM_NOWON,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,234 instructions equal
+function,8003EB1C,_SsVmSetSeqVol,1388,LIBSND,VM_SEQ,4.6 4.7,Confirmed,350 instructions equal
+function,8003F088,_SsVmGetSeqVol,100,LIBSND,VM_SEQ,4.6 4.7,Confirmed,350 instructions equal
+function,8003F0EC,_SsVmSeqKeyOff,176,LIBSND,VM_SEQ,4.6 4.7,Confirmed,350 instructions equal
+function,8003F19C,_SsVmVSetUp,192,LIBSND,VM_VSU,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,29 instructions equal
+function,8003F25C,SsSetMono,16,LIBSND,VS_MONO,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8003F26C,SsSetStereo,16,LIBSND,VS_MONO,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8003F27C,SsVabClose,176,LIBSND,VS_VAB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,31 instructions equal
+function,8003F32C,SpuFree,128,LIBSPU,S_M_F,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,26 instructions equal
+function,8003F3AC,_spu_gcSPU,768,LIBSPU,S_M_INT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,157 instructions equal
+function,8003F6AC,SsVabOpenHead,52,LIBSND,VS_VH2,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,29 instructions equal
+function,8003F6E0,VS_VH2_34,108,LIBSND,VS_VH2,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,29 instructions equal
+function,8003F74C,SpuMalloc,720,LIBSPU,S_M_M,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,139 instructions equal
+function,8003FA1C,SsVabOpenHeadSticky,52,LIBSND,VS_VH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,221 instructions equal
+function,8003FA50,SsVabFakeHead,52,LIBSND,VS_VH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,221 instructions equal
+function,8003FA84,VS_VH_68,8,LIBSND,VS_VH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,221 instructions equal
+function,8003FA8C,_SsVabOpenHeadWithMode,1008,LIBSND,VS_VH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,221 instructions equal
+function,8003FE7C,SsVabTransBody,192,LIBSND,VS_VTB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,35 instructions equal
+function,8003FF3C,SpuWrite,96,LIBSPU,S_W,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,19 instructions equal
+function,8003FF9C,SpuSetTransferStartAddr,96,LIBSPU,S_STSA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,16 instructions equal
+function,8003FFFC,SpuSetTransferMode,48,LIBSPU,S_STM,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses SpuSetTransferMode at this address
+function,8004002C,SsVabTransCompleted,48,LIBSND,VS_VTC,3.0 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8004005C,SpuIsTransferCompleted,176,LIBSPU,S_ITC,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,30 instructions equal
+function,8004010C,VSync,376,LIBETC,VSYNC,4.7,Confirmed,90 instructions equal
+function,80040284,VSync_Wait,152,LIBETC,VSYNC,4.7,Confirmed,90 instructions equal
+function,8004031C,ResetCallback,48,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,8004034C,InterruptCallback,48,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,8004037C,DMACallback,48,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,800403AC,VSyncCallback,52,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,800403E0,VSyncCallbacks,48,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040410,StopCallback,48,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040440,RestartCallback,48,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040470,CheckCallback,16,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040480,GetIntrMask,24,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040498,SetIntrMask,24,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,800404B0,INTR_194,216,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040588,INTR_26C,464,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040758,INTR_43C,328,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,800408A0,INTR_584,160,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,80040940,INTR_624,120,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,800409B8,INTR_69C,36,LIBETC,INTR,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,318 instructions equal
+function,800409DC,startIntrVSync,88,LIBETC,INTR_VB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,52 instructions equal
+function,80040A34,INTR_VB_58,108,LIBETC,INTR_VB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,52 instructions equal
+function,80040AA0,INTR_VB_C4,44,LIBETC,INTR_VB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,52 instructions equal
+function,80040ACC,INTR_VB_F0,48,LIBETC,INTR_VB,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,52 instructions equal
+function,80040AFC,startIntrDMA,76,LIBETC,INTR_DMA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,133 instructions equal
+function,80040B48,INTR_DMA_4C,384,LIBETC,INTR_DMA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,133 instructions equal
+function,80040CC8,INTR_DMA_1CC,172,LIBETC,INTR_DMA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,133 instructions equal
+function,80040D74,INTR_DMA_278,40,LIBETC,INTR_DMA,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,133 instructions equal
+function,80040D9C,SetVideoMode,20,LIBETC,VMODE,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses GetVideoMode at this address
+function,80040DB0,GetVideoMode,28,LIBETC,VMODE,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses GetVideoMode at this address
+function,80040DCC,StSetRing,48,LIBCD,CDROM,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,80040DFC,CdInit,144,LIBCD,EVENT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,59 instructions equal
+function,80040E8C,EVENT_90,60,LIBCD,EVENT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,59 instructions equal
+function,80040EC8,EVENT_CC,40,LIBCD,EVENT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,59 instructions equal
+function,80040EF0,EVENT_F4,40,LIBCD,EVENT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,59 instructions equal
+function,80040F18,EVENT_11C,52,LIBCD,EVENT,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,59 instructions equal
+function,80040F4C,CdPosToInt,128,LIBCD,SYS,4.6 4.7,Confirmed,32 instructions equal
+function,80040FCC,CdSearchFile,728,LIBCD,ISO9660,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,430 instructions equal
+function,800412A4,ISO9660_2D8,32,LIBCD,ISO9660,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,430 instructions equal
+function,800412C4,ISO9660_2F8,708,LIBCD,ISO9660,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,430 instructions equal
+function,80041588,ISO9660_5BC,164,LIBCD,ISO9660,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,430 instructions equal
+function,8004162C,ISO9660_660,668,LIBCD,ISO9660,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,430 instructions equal
+function,800418C8,ISO9660_8FC,116,LIBCD,ISO9660,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,430 instructions equal
+function,8004193C,CdRead2,132,LIBCD,CDREAD2,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,30 instructions equal
+function,800419C0,CDREAD2_84,44,LIBCD,CDREAD2,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,30 instructions equal
+function,800419EC,StClearRing,96,LIBCD,C_002,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses StClearRing at this address
+function,80041A4C,data_ready_callback,140,LIBCD,C_004,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,35 instructions equal
+function,80041AD8,StGetBackloc,100,LIBCD,C_004,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,35 instructions equal
+function,80041B3C,StSetStream,144,LIBCD,C_005,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,19 instructions equal
+function,80041BCC,StFreeRing,176,LIBCD,C_007,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,36 instructions equal
+function,80041C7C,init_ring_status,64,LIBCD,C_008,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,14 instructions equal
+function,80041CBC,StGetNext,192,LIBCD,C_009,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,30 instructions equal
+function,80041D7C,StSetMask,32,LIBCD,C_010,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses StSetMask at this address
+function,80041D9C,StCdInterrupt,2332,LIBCD,C_011,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,394 instructions equal
+function,800426B8,C_011_91C,44,LIBCD,C_011,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,394 instructions equal
+function,800426E4,C_011_948,424,LIBCD,C_011,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,394 instructions equal
+function,8004288C,BIOS_1_0,1380,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80042DF0,CD_sync,640,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043070,CD_ready,712,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043338,CD_cw,1036,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043744,CD_vol,136,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,800437CC,CD_flush,212,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,800438A0,CD_initvol,240,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043990,CD_initintr,76,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,800439DC,CD_init,480,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043BBC,CD_datasync,360,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043D24,CD_set_test_parmnum,12,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043D30,BIOS_1_14A4,220,LIBCD,BIOS_1,,Confirmed,908 instructions equal; 1 of its data bytes not
+function,80043E0C,CdIntToPos,272,LIBCD,S_002,4.6 4.7,Confirmed,68 instructions equal
+function,80043F1C,CdReady,32,LIBCD,S_013,4.6 4.7,Confirmed,another object uses CdReady at this address
+function,80043F3C,CdReadyCallback,32,LIBCD,S_015,4.6 4.7,Confirmed,another object uses CdReadyCallback at this address
+function,80043F5C,CdControl,316,LIBCD,S_016,4.6 4.7,Confirmed,193 instructions equal
+function,80044098,CdControlF,308,LIBCD,S_016,4.6 4.7,Confirmed,193 instructions equal
+function,800441CC,CdControlB,336,LIBCD,S_016,4.6 4.7,Confirmed,193 instructions equal
+function,8004431C,CdMix,32,LIBCD,S_020,4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004433C,CdDataCallback,48,LIBCD,S_023,4.6 4.7,Confirmed,11 instructions equal
+function,8004436C,CDR_1_0,52,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,800443A0,CDR_1_34,628,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,80044614,CDR_1_2A8,208,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,800446E4,CDR_1_378,488,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,800448CC,CdReadBreak,416,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,80044A6C,CdRead,412,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,80044C08,CdReadSync,260,LIBCD,CDR_1,4.6 4.7,Confirmed,453 instructions equal
+function,80044D0C,CdStatus,16,LIBCD,S_003,4.6 4.7,Confirmed,another object uses CdStatus at this address
+function,80044D1C,CdMode,16,LIBCD,S_004,4.6 4.7,Confirmed,another object uses CdMode at this address
+function,80044D2C,CdLastPos,16,LIBCD,S_006,4.6 4.7,Confirmed,another object uses CdLastPos at this address
+function,80044D3C,CdFlush,32,LIBCD,S_008,4.6 4.7,Confirmed,another object uses CdFlush at this address
+function,80044D5C,CdSyncCallback,32,LIBCD,S_014,4.6 4.7,Confirmed,another object uses CdSyncCallback at this address
+function,80044D7C,CdGetSector,32,LIBCD,S_021,4.6 4.7,Confirmed,another object uses CdGetSector at this address
+function,80044D9C,CD_getsector,256,LIBCD,BIOS_2,4.6 4.7,Confirmed,42 instructions equal
+function,80044E9C,CdGetSector2,32,LIBCD,S_022,4.6 4.7,Confirmed,another object uses CdGetSector2 at this address
+function,80044EBC,CD_getsector2,240,LIBCD,BIOS_3,4.6 4.7,Confirmed,40 instructions equal
+function,80044FAC,CdDataSync,32,LIBCD,S_024,4.6 4.7,Confirmed,another object uses CdDataSync at this address
+function,80044FCC,rsin,60,LIBGTE,GEO_00,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,38 instructions equal
+function,80045008,sin_1,148,LIBGTE,GEO_00,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,38 instructions equal
+function,8004509C,rcos,160,LIBGTE,GEO_01,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,29 instructions equal
+function,8004513C,SetFogNearFar,272,LIBGTE,FOG_02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,66 instructions equal
+mark,8004524C,LIBGTE_version,8,LIBGTE,MSC00,4.7,Confirmed,31 instructions equal
+function,80045254,InitGeom,136,LIBGTE,MSC00,4.7,Confirmed,31 instructions equal
+function,800452DC,SquareRoot0,144,LIBGTE,MSC01,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,34 instructions equal
+function,8004536C,InvSquareRoot,140,LIBGTE,MSC02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,163 instructions equal
+function,800453F8,VectorNormalS,20,LIBGTE,MSC02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,163 instructions equal
+function,8004540C,VectorNormal,48,LIBGTE,MSC02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,163 instructions equal
+function,8004543C,VectorNormalSS,48,LIBGTE,MSC02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,163 instructions equal
+function,8004546C,MSC02_100,192,LIBGTE,MSC02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,163 instructions equal
+function,8004552C,MatrixNormal,240,LIBGTE,MSC02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,163 instructions equal
+function,8004561C,MulMatrix0,272,LIBGTE,MTX_000,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,68 instructions equal
+function,8004572C,CompMatrix,352,LIBGTE,MTX_003,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,88 instructions equal
+function,8004588C,ApplyMatrixLV,352,LIBGTE,MTX_004,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,88 instructions equal
+function,800459EC,CompMatrixLV,592,LIBGTE,MTX_00C,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,148 instructions equal
+function,80045C3C,ApplyRotMatrixLV,320,LIBGTE,MTX_01,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,80 instructions equal
+function,80045D7C,ApplyMatrixSV,96,LIBGTE,MTX_06,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,24 instructions equal
+function,80045DDC,TransMatrix,48,LIBGTE,MTX_07,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,80045E0C,ScaleMatrix,320,LIBGTE,MTX_08,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,80 instructions equal
+function,80045F4C,SetRotMatrix,48,LIBGTE,MTX_09,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,80045F7C,SetLightMatrix,48,LIBGTE,MTX_10,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,80045FAC,SetColorMatrix,48,LIBGTE,MTX_11,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,80045FDC,SetTransMatrix,32,LIBGTE,MTX_12,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,80045FFC,ReadSZfifo3,32,LIBGTE,REG04,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004601C,ReadSXSYfifo,32,LIBGTE,REG06,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004603C,SetBackColor,32,LIBGTE,REG10,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004605C,SetFarColor,32,LIBGTE,REG11,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004607C,SetGeomOffset,32,LIBGTE,REG12,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004609C,SetGeomScreen,16,LIBGTE,REG13,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,800460AC,RotTransPers,48,LIBGTE,SMP_02,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,800460DC,RotTransPers3,96,LIBGTE,SMP_03,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,24 instructions equal
+function,8004613C,RotTrans,48,LIBGTE,SMP_04,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,8004616C,NormalClip,48,LIBGTE,SMP_05,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,8004619C,RotTransPers4,128,LIBGTE,CMB_00,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,32 instructions equal
+function,8004621C,RotAverage3,96,LIBGTE,CMB_01,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,24 instructions equal
+function,8004627C,RotAverage4,128,LIBGTE,CMB_02,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,32 instructions equal
+function,800462FC,TransposeMatrix,64,LIBGTE,FGO_00,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,16 instructions equal
+function,8004633C,RotMatrix,656,LIBGTE,FGO_01,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,149 instructions equal
+function,800465CC,RotMatrixYXZ,656,LIBGTE,FGO_02,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,149 instructions equal
+function,8004685C,RotMatrixZYX,656,LIBGTE,FGO_03,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,149 instructions equal
+function,80046AEC,RotMatrixX,416,LIBGTE,FGO_04,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,99 instructions equal
+function,80046C8C,RotMatrixY,416,LIBGTE,FGO_05,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,99 instructions equal
+function,80046E2C,RotMatrixZ,416,LIBGTE,FGO_06,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,99 instructions equal
+function,80046FCC,RotMatrixZXY,656,LIBGTE,FGO_08,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,149 instructions equal
+function,8004725C,RotMatrixZYX_gte,512,LIBGTE,RMAT_00,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,126 instructions equal
+function,8004745C,RotMatrixYXZ_gte,512,LIBGTE,RMAT_02,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,126 instructions equal
+function,8004765C,ratan2,384,LIBGTE,RATAN,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,89 instructions equal
+function,800477DC,_patch_gte,172,LIBGTE,PATCHGTE,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,41 instructions equal
+function,80047888,PATCHGTE_AC,52,LIBGTE,PATCHGTE,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,41 instructions equal
+function,800478BC,MatrixNormal_1,288,LIBGTE,GEO_03_2,4.6 4.7,Confirmed,67 instructions equal
+function,800479DC,LoadAverage12,80,LIBGTE,MSC06_1,4.6 4.7,Confirmed,20 instructions equal
+function,80047A2C,LoadAverageCol,128,LIBGTE,MSC06_6,4.6 4.7,Confirmed,32 instructions equal
+function,80047AAC,SetDQA,16,LIBGTE,REG03_14,4.6 4.7,Confirmed,another object uses SetDQA at this address
+function,80047ABC,SetDQB,16,LIBGTE,REG03_15,4.6 4.7,Confirmed,another object uses SetDQB at this address
+function,80047ACC,NormalColorCol,32,LIBGTE,SMP_7,4.6 4.7,Confirmed,8 instructions equal
+function,80047AEC,OuterProduct12,96,LIBGTE,SMP_00_9,4.6 4.7,Confirmed,24 instructions equal
+function,80047B4C,OuterProduct0,96,LIBGTE,SMP_00_1,4.6 4.7,Confirmed,24 instructions equal
+function,80047BAC,RotTransSV,48,LIBGTE,SMP_01_1,4.6 4.7,Confirmed,12 instructions equal
+function,80047BDC,RotTransPers3_nom,48,LIBGTE,NOM_2,4.6 4.7,Confirmed,12 instructions equal
+function,80047C0C,ResetGraph,372,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047D80,SetGraphDebug,92,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047DDC,SetGraphQueue,164,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047E80,GetGraphDebug,16,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047E90,DrawSyncCallback,96,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047EF0,SetDispMask,152,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047F88,DrawSync,104,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80047FF0,SYS_3E4,284,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004810C,ClearImage,144,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004819C,ClearImage2,152,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048234,LoadImage,96,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048294,StoreImage,96,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800482F4,MoveImage,184,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800483AC,ClearOTag,200,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048474,ClearOTagR,172,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048520,DrawPrim,92,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004857C,DrawOTag,112,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800485EC,PutDrawEnv,192,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800486AC,DrawOTagEnv,216,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048784,GetDrawEnv,52,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800487B8,PutDispEnv,1272,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048CB0,GetDispEnv,52,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048CE4,GetODE,48,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048D14,SetDrawArea,128,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048D94,SetDrawOffset,64,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048DD4,SetDrawEnv,504,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80048FCC,SYS_13C0,624,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004923C,SYS_1630,32,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004925C,SYS_1650,152,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800492F4,SYS_16E8,152,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004938C,SYS_1780,28,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,800493A8,SYS_179C,128,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049428,SYS_181C,24,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049440,SYS_1834,224,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049520,SYS_1914,560,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049750,SYS_1B44,572,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004998C,SYS_1D80,640,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049C0C,SYS_2000,20,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049C20,SYS_2014,8,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049C28,SYS_201C,64,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049C68,SYS_205C,72,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049CB0,SYS_20A4,48,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049CE0,SYS_20D4,36,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049D04,SYS_20F8,688,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,80049FB4,SYS_23A8,608,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A214,SYS_2608,316,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A350,SYS_2744,316,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A48C,SYS_2880,52,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A4C0,SYS_28B4,324,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A604,SYS_29F8,160,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A6A4,LoadImage2,236,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A790,StoreImage2,236,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A87C,MoveImage2,324,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004A9C0,DrawOTag2,252,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004AABC,_GPU_ResetCallback,40,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004AAE4,SYS_2ED8,40,LIBGPU,SYS,4.7,Confirmed,2271 instructions equal
+function,8004AB0C,LoadTPage,240,LIBGPU,E00,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,54 instructions equal
+function,8004ABFC,SetDefDrawEnv,192,LIBGPU,E03,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,46 instructions equal
+function,8004ACBC,SetDefDispEnv,64,LIBGPU,E04,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,16 instructions equal
+function,8004ACFC,GetTPage,64,LIBGPU,P00,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,16 instructions equal
+function,8004AD3C,GetClut,32,LIBGPU,P01,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AD5C,AddPrim,64,LIBGPU,P06,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,16 instructions equal
+function,8004AD9C,SetSemiTrans,48,LIBGPU,P10,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,11 instructions equal
+function,8004ADCC,SetPolyF3,32,LIBGPU,P12,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004ADEC,SetPolyFT3,32,LIBGPU,P13,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AE0C,SetPolyG3,32,LIBGPU,P14,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AE2C,SetPolyGT3,32,LIBGPU,P15,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AE4C,SetPolyF4,32,LIBGPU,P16,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AE6C,SetPolyFT4,32,LIBGPU,P17,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AE8C,SetPolyG4,32,LIBGPU,P18,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AEAC,SetPolyGT4,32,LIBGPU,P19,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AECC,SetSprt,32,LIBGPU,P22,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AEEC,SetTile,32,LIBGPU,P26,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AF0C,SetLineF2,32,LIBGPU,P27,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AF2C,SetLineG2,32,LIBGPU,P28,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AF4C,SetLineF3,32,LIBGPU,P29,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,8 instructions equal
+function,8004AF6C,SetDrawTPage,48,LIBGPU,P33,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,8004AF9C,SetDrawMove,96,LIBGPU,P34,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,24 instructions equal
+function,8004AFFC,SetPriority,48,LIBGPU,P39,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,12 instructions equal
+function,8004B02C,SetDrawMode,160,LIBGPU,P41,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,39 instructions equal
+function,8004B0CC,_bu_init,16,LIBAPI,C112,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B0DC,_card_info,16,LIBCARD,C171,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B0EC,_card_load,16,LIBCARD,C172,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B0FC,_card_clear,64,LIBCARD,CARD,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,14 instructions equal
+function,8004B13C,_card_write,16,LIBCARD,A78,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses _card_write at this address
+function,8004B14C,_new_card,16,LIBCARD,A80,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses _new_card at this address
+function,8004B15C,InitCARD,144,LIBCARD,INIT,4.7,Confirmed,48 instructions equal
+function,8004B1EC,StartCARD,72,LIBCARD,INIT,4.7,Confirmed,48 instructions equal
+function,8004B234,StopCARD,40,LIBCARD,INIT,4.7,Confirmed,48 instructions equal
+function,8004B25C,InitCARD2,16,LIBCARD,A74,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses InitCARD2 at this address
+function,8004B26C,StartCARD2,16,LIBCARD,A75,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses StartCARD2 at this address
+function,8004B27C,StopCARD2,16,LIBCARD,A76,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses StopCARD2 at this address
+function,8004B28C,_patch_card_info,68,LIBCARD,PATCH,4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8004B2D0,PATCH_44,112,LIBCARD,PATCH,4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8004B340,PATCH_B4,40,LIBCARD,PATCH,4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8004B368,_patch_card,148,LIBCARD,PATCH,4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8004B3FC,_patch_card2,112,LIBCARD,PATCH,4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8004B46C,_copy_memcard_patch,64,LIBCARD,PATCH,4.5 4.6 4.7,Confirmed,107 instructions equal
+function,8004B4AC,_ExitCard,128,LIBCARD,END,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,21 instructions equal
+mark,8004B52C,LIBC_version,8,LIBC,A63,4.7,Confirmed,8 instructions equal
+function,8004B534,puts,24,LIBC,A63,4.7,Confirmed,8 instructions equal
+function,8004B54C,setjmp,16,LIBC,C19,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses setjmp at this address
+function,8004B55C,strcat,16,LIBC,C21,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B56C,strcmp,16,LIBC,C23,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses strcmp at this address
+function,8004B57C,strncmp,16,LIBC,C24,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses strncmp at this address
+function,8004B58C,strncpy,16,LIBC,C26,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B59C,strlen,16,LIBC,C27,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B5AC,bzero,16,LIBC,C40,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses bzero at this address
+function,8004B5BC,memcpy,16,LIBC,C42,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses memcpy at this address
+function,8004B5CC,memset,16,LIBC,C43,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B5DC,rand,16,LIBC,C47,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B5EC,printf,16,LIBC,C63,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses printf at this address
+function,8004B5FC,InitHeap,16,LIBAPI,C57,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses InitHeap at this address
+function,8004B60C,FlushCache,16,LIBAPI,C68,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses FlushCache at this address
+function,8004B61C,GPU_cw,16,LIBAPI,C73,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses GPU_cw at this address
+mark,8004B62C,LIBAPI_version,8,LIBAPI,C114,4.7,Confirmed,8 instructions equal
+function,8004B634,_96_remove,24,LIBAPI,C114,4.7,Confirmed,8 instructions equal
+function,8004B64C,SystemError,16,LIBAPI,C161,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B65C,DeliverEvent,16,LIBAPI,A07,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses DeliverEvent at this address
+function,8004B66C,OpenEvent,16,LIBAPI,A08,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses OpenEvent at this address
+function,8004B67C,WaitEvent,16,LIBAPI,A10,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses WaitEvent at this address
+function,8004B68C,TestEvent,16,LIBAPI,A11,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses TestEvent at this address
+function,8004B69C,EnableEvent,16,LIBAPI,A12,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses EnableEvent at this address
+function,8004B6AC,ReturnFromException,16,LIBAPI,A23,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses ReturnFromException at this address
+function,8004B6BC,ResetEntryInt,16,LIBAPI,A24,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses ResetEntryInt at this address
+function,8004B6CC,HookEntryInt,16,LIBAPI,A25,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses HookEntryInt at this address
+function,8004B6DC,EnterCriticalSection,16,LIBAPI,A36,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses EnterCriticalSection at this address
+function,8004B6EC,ExitCriticalSection,16,LIBAPI,A37,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses ExitCriticalSection at this address
+function,8004B6FC,open,16,LIBAPI,A50,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B70C,lseek,16,LIBAPI,A51,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B71C,read,16,LIBAPI,A52,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B72C,write,16,LIBAPI,A53,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B73C,close,16,LIBAPI,A54,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B74C,format,16,LIBAPI,A65,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B75C,nextfile,16,LIBAPI,A67,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,fills a gap between identified objects
+function,8004B76C,ChangeClearPAD,16,LIBAPI,A91,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses ChangeClearPAD at this address
+function,8004B77C,ChangeClearRCnt,16,LIBAPI,L10,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses ChangeClearRCnt at this address
+function,8004B78C,SetRCnt,156,LIBAPI,COUNTER,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,72 instructions equal
+function,8004B828,GetRCnt,56,LIBAPI,COUNTER,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,72 instructions equal
+function,8004B860,StartRCnt,48,LIBAPI,COUNTER,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,72 instructions equal
+function,8004B890,StopRCnt,52,LIBAPI,COUNTER,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,72 instructions equal
+function,8004B8C4,ResetRCnt,56,LIBAPI,COUNTER,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,72 instructions equal
+function,8004B8FC,firstfile,412,LIBAPI,FIRST,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,144 instructions equal
+function,8004BA98,FIRST_19C,260,LIBAPI,FIRST,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,144 instructions equal
+function,8004BB9C,firstfile2,16,LIBAPI,A66,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses firstfile2 at this address
+function,8004BBAC,SetInitPadFlag,12,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BBB8,ReadInitPadFlag,16,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BBC8,PAD_init,144,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BC58,InitPAD,144,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BCE8,StartPAD,48,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BD18,Exe_8004BD18,120,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BD90,PadIrq_ResetJoyCtrl,104,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BDF8,PadIrq_VblankPending,68,LIBAPI,PAD,4.6 4.7,Confirmed,121 instructions equal
+function,8004BE3C,InitPAD2,16,LIBAPI,A18,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses InitPAD2 at this address
+function,8004BE4C,StartPAD2,16,LIBAPI,A19,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses StartPAD2 at this address
+function,8004BE5C,PAD_init2,16,LIBAPI,A21,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses PAD_init2 at this address
+function,8004BE6C,SysEnqIntRP,16,LIBAPI,L02,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses SysEnqIntRP at this address
+function,8004BE7C,SysDeqIntRP,16,LIBAPI,L03,3.0 3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,another object uses SysDeqIntRP at this address
+function,8004BE8C,EnablePAD,20,LIBAPI,PATCH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,26 instructions equal
+function,8004BEA0,DisablePAD,20,LIBAPI,PATCH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,26 instructions equal
+function,8004BEB4,_patch_pad,120,LIBAPI,PATCH,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,26 instructions equal
+function,8004BF2C,_remove_ChgclrPAD,112,LIBAPI,CHCLRPAD,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,21 instructions equal
+function,8004BF9C,PadSetAct,64,LIBPAD,PDCMD1,4.6 4.7,Confirmed,14 instructions equal
+function,8004BFDC,PadSetActAlign,124,LIBPAD,PDCMD2,4.6 4.7,Confirmed,82 instructions equal
+function,8004C058,PDCMD2_7C,40,LIBPAD,PDCMD2,4.6 4.7,Confirmed,82 instructions equal
+function,8004C080,PDCMD2_A4,204,LIBPAD,PDCMD2,4.6 4.7,Confirmed,82 instructions equal
+function,8004C14C,PadGetState,208,LIBPAD,PDENT2,4.6 4.7,Confirmed,47 instructions equal
+function,8004C21C,PadInfoMode,256,LIBPAD,PDENT3,4.6 4.7,Confirmed,54 instructions equal
+function,8004C31C,PadStartCom,204,LIBPAD,PDMAIINI,4.6 4.7,Confirmed,39 instructions equal
+function,8004C3E8,PadStopCom,68,LIBPAD,PDMAIINI,4.6 4.7,Confirmed,39 instructions equal
+function,8004C42C,PadInitDirect,176,LIBPAD,PDDIRINI,4.6 4.7,Confirmed,35 instructions equal
+function,8004C4DC,_padInitDirPort,240,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004C5CC,PDDIRRES_F0,104,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004C634,PDDIRRES_158,244,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004C728,PDDIRRES_24C,16,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004C738,PDDIRRES_25C,188,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004C7F4,PDDIRRES_318,636,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004CA70,PDDIRRES_594,32,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004CA90,PDDIRRES_5B4,272,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004CBA0,PDDIRRES_6C4,620,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004CE0C,_dirFailAuto,224,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004CEEC,PDDIRRES_A10,48,LIBPAD,PDDIRRES,4.6 4.7,Confirmed,539 instructions equal
+function,8004CF1C,_padIsVsync,104,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004CF84,_padIntPad,400,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004D114,_padInitSioMode,820,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004D448,PDRESRES_52C,240,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004D538,_padSioRW,548,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004D75C,_padSioRW2,636,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004D9D8,_padClrIntSio0,144,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DA68,_padWaitRXready,40,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DA90,_padSetCmd,16,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DAA0,_padSendAtLoadInfo,132,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DB24,_padRecvAtLoadInfo,624,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DD94,_padGetActSize,56,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DDCC,_padLoadActInfo,212,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DEA0,PDRESRES_F84,168,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004DF48,PDRESRES_102C,1016,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E340,_padCmdParaMode,32,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E360,PDRESRES_1444,20,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E374,PDRESRES_1458,32,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E394,PDRESRES_1478,32,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E3B4,PDRESRES_1498,32,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E3D4,PDRESRES_14B8,20,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E3E8,_padSetRC2wait,32,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E408,_padChkRC2wait,160,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E4A8,PDRESRES_158C,72,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E4F0,PDRESRES_15D4,216,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E5C8,PDRESRES_16AC,172,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E674,PDRESRES_1758,284,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+function,8004E790,PDRESRES_1874,1532,LIBPAD,PDRESRES,4.7,Confirmed,1538 instructions equal
+data,80056CC8,_spu_AllocBlockNum/_spu_AllocLastNum/_spu_memList,16,LIBSPU,S_M,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 16 bytes equal
+data,80056CD8,_spu_rev_startaddr,48,LIBSPU,S_RMP0,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 48 bytes equal
+data,80056D08,_spu_zerobuf,1024,LIBSPU,ZEROBUF,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 1024 bytes equal
+data,80057278,_spu_rev_param,688,LIBSPU,S_RMP2,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 688 bytes equal
+data,80057648,_stacksize,8,LIBSN,SNDEF,3.0 3.5 4.4 4.4-Japan 4.5 4.6,Confirmed,its address is in the code; 8 bytes equal
+data,80058CE0,rsin_tbl,2064,LIBGTE,SINCOS,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 2064 bytes equal
+data,80059500,SQRT,384,LIBGTE,SQRTBL,3.5 4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 384 bytes equal
+data,80059820,rcossin_tbl,16384,LIBGTE,CSTBL,4.4 4.4-Japan 4.5 4.6 4.7,Confirmed,its address is in the code; 16384 bytes equal

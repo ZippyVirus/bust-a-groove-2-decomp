@@ -17,6 +17,8 @@ TITLE_LEDGER_PATH = ROOT / 'decomp/title/retail_ledger.csv'
 TITLE_BYTE_MATCH_PATH = ROOT / 'decomp/title/byte_match.csv'
 MAIN_LEDGER_PATH = ROOT / 'decomp/main_executable/retail_ledger.csv'
 MAIN_BYTE_MATCH_PATH = ROOT / 'decomp/main_executable/byte_match.csv'
+# found in the objects of the PsyQ SDK by tools/psyq_match_library.py; never counted as C
+MAIN_LIBRARY_PATH = ROOT / 'decomp/main_executable/library_ledger.csv'
 
 # the resident text, 80011700..8004ED8C (PsyQ library code included)
 MAIN_EXE_TEXT_BYTES = 0x3ED8C - 0x1700
@@ -72,6 +74,19 @@ def load_ledger_stats(path, total_code_bytes=None, byte_match_path=None):
     }
 
 
+def load_library_stats(path, ledger_path):
+    """(functions, code bytes) identified as PsyQ library and not in the C ledger, so that the two never overlap.
+
+    Of a function that is in both, only the padding behind it is left: the C ledger does not count that.
+    """
+    with open(ledger_path, encoding='utf-8', newline='') as f:
+        in_c = {row['address'].upper(): int(row['bytes']) for row in csv.DictReader(f) if row['kind'] == 'function'}
+    with open(path, encoding='utf-8', newline='') as f:
+        rows = [row for row in csv.DictReader(f) if row['kind'] in ('function', 'mark')]
+    return (sum(row['kind'] == 'function' and row['address'].upper() not in in_c for row in rows),
+            sum(int(row['bytes']) - in_c.get(row['address'].upper(), 0) for row in rows))
+
+
 def load_game_flow_stats(path, byte_match_path=BYTE_MATCH_PATH):
     return load_ledger_stats(path, byte_match_path=byte_match_path)
 
@@ -89,12 +104,15 @@ def format_component_row(name, functions_label, stats):
         )
     else:
         exact = 'not scored'
+    functions, library_bytes = stats.get('library', (0, 0))
+    library = f'{functions} functions, {pct(library_bytes, code_bytes)} of bytes' if functions else '-'
     return (
         f'| {name} | {functions_label} | {code_bytes:,} '
         f"| {pct(stats['c_bytes'], code_bytes)} "
         f"| {pct(stats['captured_bytes'], code_bytes)} "
         f"| {pct(stats['synthetic_bytes'], code_bytes)} "
-        f"| {exact} |"
+        f"| {exact} "
+        f"| {library} |"
     )
 
 
@@ -122,12 +140,13 @@ def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None,
     whole_captured_bytes = sum(s['captured_bytes'] for s in components)
     whole_synthetic_bytes = sum(s['synthetic_bytes'] for s in components)
     whole_exact_bytes = sum(s['exact_bytes'] for s in components)
+    whole_library_bytes = sum(s.get('library', (0, 0))[1] for s in components)
 
     whole_c = pct(whole_c_bytes, whole_code_bytes)
 
     lines = [
-        '| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |',
-        '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+        '| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) | PsyQ library, identified (not C) |',
+        '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
         format_component_row('Game Flow', stats['functions'], stats),
     ]
     if dance_view_stats is not None:
@@ -145,7 +164,8 @@ def build_table(stats, dance_view_stats=None, title_stats=None, main_stats=None,
             f'| {whole_c} '
             f'| {pct(whole_captured_bytes, whole_code_bytes)} '
             f'| {pct(whole_synthetic_bytes, whole_code_bytes)} '
-            f'| {pct(whole_exact_bytes, whole_code_bytes)} |'
+            f'| {pct(whole_exact_bytes, whole_code_bytes)} '
+            f'| {pct(whole_library_bytes, whole_code_bytes)} |'
         )
     )
     return '\n'.join(lines)
@@ -184,6 +204,8 @@ def main():
     main_stats = None
     if MAIN_LEDGER_PATH.exists():
         main_stats = load_ledger_stats(MAIN_LEDGER_PATH, MAIN_EXE_TEXT_BYTES, MAIN_BYTE_MATCH_PATH)
+        if MAIN_LIBRARY_PATH.exists():
+            main_stats['library'] = load_library_stats(MAIN_LIBRARY_PATH, MAIN_LEDGER_PATH)
 
     table = build_table(game_flow_stats, dance_view_stats, title_stats, main_stats, load_overlay_stats())
     if args.write:

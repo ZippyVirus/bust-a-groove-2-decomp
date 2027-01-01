@@ -9,17 +9,17 @@ You need your own copy of the game; this repository contains no game data.
 ## Progress
 
 <!-- progress:start -->
-| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes |
-| Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored |
-| Title and Options | 70 reconstructed | 49,952 | 94.4% | 0.0% | 94.4% | 70 of 70 functions, 94.4% of bytes |
-| Main program | 358 reconstructed | 251,532 | 63.7% | 0.0% | 63.7% | 294 of 358 functions, 53.0% of bytes |
-| Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes |
-| Endings | 8 reconstructed | 24,148 | 42.9% | 0.0% | 42.9% | 7 of 8 functions, 14.0% of bytes |
-| Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 47 of 50 functions, 16.1% of bytes |
-| Stage overlays | 95 reconstructed | 443,012 | 10.1% | 0.0% | 10.1% | 87 of 95 functions, 8.9% of bytes |
-| Whole game | - | 1,135,356 | 35.0% | 4.0% | 30.3% | 29.0% |
+| Component | Functions | Code bytes | In C | Differential (captured) | Differential (synthetic) | Byte-exact (original compiler) | PsyQ library, identified (not C) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Game Flow | 109 | 58,404 | 100.0% | 77.4% | 9.8% | 91 of 102 functions, 63.3% of bytes | - |
+| Dance View | 4 reconstructed | 10,212 | 16.2% | 0.0% | 16.2% | not scored | - |
+| Title and Options | 70 reconstructed | 49,952 | 94.4% | 0.0% | 94.4% | 70 of 70 functions, 94.4% of bytes | - |
+| Main program | 358 reconstructed | 251,532 | 63.7% | 0.0% | 63.7% | 294 of 358 functions, 53.0% of bytes | 461 functions, 36.3% of bytes |
+| Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes | - |
+| Endings | 8 reconstructed | 24,148 | 42.9% | 0.0% | 42.9% | 7 of 8 functions, 14.0% of bytes | - |
+| Character overlays | 50 reconstructed | 271,136 | 17.6% | 0.0% | 17.6% | 47 of 50 functions, 16.1% of bytes | - |
+| Stage overlays | 95 reconstructed | 443,012 | 10.1% | 0.0% | 10.1% | 87 of 95 functions, 8.9% of bytes | - |
+| Whole game | - | 1,135,356 | 35.0% | 4.0% | 30.3% | 29.0% | 8.0% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the
@@ -32,7 +32,9 @@ differential proof named in its coverage note.
 **Main program** is the resident `SLUS_011.59`. Its code bytes are the whole text range `80011700..8004ED8C`, PsyQ
 library code included. "In C" counts the retail functions written in C in `src/main_executable_retail/` whose
 behaviour was checked against the retail bytes on generated states (`tools/main_exe_diff.py`; pad judgement and the
-mesh packet builder have their own tests). It does not mean those bytes are rebuilt; only the last column says that.
+mesh packet builder have their own tests). It does not mean those bytes are rebuilt; the column "Byte-exact" says that.
+The last column is code identified as PsyQ 4.7 library by comparing it with the SDK's object files
+([how](decomp/main_executable/coverage.md#the-psyq-library)). It is not C and is not part of any other column.
 
 ## Building
 

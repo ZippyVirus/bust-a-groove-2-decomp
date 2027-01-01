@@ -113,7 +113,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(len(lines), 4)
 
         header_cells = [c.strip() for c in lines[0].strip('|').split('|')]
-        self.assertEqual(header_cells[-1], 'Byte-exact (original compiler)')
+        self.assertEqual(header_cells[-2:], ['Byte-exact (original compiler)', 'PsyQ library, identified (not C)'])
 
         gf_cells = [c.strip() for c in lines[2].strip('|').split('|')]
         self.assertEqual(gf_cells[0], 'Game Flow')
@@ -123,6 +123,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(gf_cells[4], '50.0%')
         self.assertEqual(gf_cells[5], '25.0%')
         self.assertEqual(gf_cells[6], '22 of 102 functions, 7.9% of bytes')
+        self.assertEqual(gf_cells[7], '-')
 
         whole_bytes = progress.MAIN_EXE_TEXT_BYTES + 10000
         whole_cells = [c.strip() for c in lines[3].strip('|').split('|')]
@@ -156,6 +157,25 @@ class ProgressTests(unittest.TestCase):
         whole_cells = [c.strip() for c in lines[4].strip('|').split('|')]
         self.assertEqual(main_cells[:2], ['Main program', '3 reconstructed'])
         self.assertEqual(whole_cells[2], f'{progress.MAIN_EXE_TEXT_BYTES + 1000:,}')
+
+    def test_library_bytes_change_no_other_column(self):
+        ledger = self.tmp / 'c.csv'
+        ledger.write_text('kind,address,name,bytes,build,verification\nfunction,80038268,__main,8,C,synthetic\n', encoding='utf-8')
+        library = self.tmp / 'library.csv'
+        library.write_text('kind,address,name,bytes\nfunction,80038268,__main,8\nfunction,80038270,start,36\n'
+                           'mark,8004524C,version,8\ndata,80059500,SQRT,384\n', encoding='utf-8')
+        stats = progress.load_ledger_stats(ledger, 440)
+        before = progress.build_table(stats).splitlines()[2].split('|')
+        stats['library'] = progress.load_library_stats(library, ledger)
+        self.assertEqual(stats['library'], (1, 44))     # not the one in C, not the table
+        after = progress.build_table(stats).splitlines()[2].split('|')
+        self.assertEqual(before[:-2], after[:-2])
+        self.assertEqual(after[-2].strip(), '1 functions, 10.0% of bytes')
+
+    def test_library_and_c_fill_the_main_program(self):
+        c_bytes = progress.load_ledger_stats(progress.MAIN_LEDGER_PATH)['c_bytes']
+        _functions, library_bytes = progress.load_library_stats(progress.MAIN_LIBRARY_PATH, progress.MAIN_LEDGER_PATH)
+        self.assertEqual(c_bytes + library_bytes, progress.MAIN_EXE_TEXT_BYTES)
 
     def test_main_ledger_lists_every_proven_function(self):
         rows = csv.DictReader(progress.MAIN_LEDGER_PATH.read_text(encoding='utf-8').splitlines())
