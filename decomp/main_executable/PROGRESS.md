@@ -194,3 +194,17 @@ while `v1` and `a3` are free, `at` is used as an ordinary register, or the retur
 - **`volatile`** on both counters of vertical blanks, which the interrupt writes (`display_boot.c`).
 - **`s32` parameters** for values stored as 16 bits avoid a sign extension that retail does not have (`Display_SetSize`).
 - **Loop pointers set by statements** (`s = sparks; point = points;`) just before the loop, not in their declarations (`Sparks_Draw`).
+
+## Sixth set of patterns (clips and poses of the dancers)
+
+- **A table through a pointer to a struct** loads the table's address before the index: `struct { Fn a[2][19]; } *t = (void *)Table; t->a[side][id](x);`. The plain
+  `Table[side][id]` works out the index first. These few words were the last difference in `Actor_PoseAndDraw`.
+- **A local pointer to the scratchpad** for the fields (`MATRIX *m = (MATRIX *)0x1F800000; m->m[0][2] = -m->m[0][2];`), while the calls around it get the constant itself.
+  The constant in the field accesses folds into an absolute address, which retail does not have.
+- **Write an address out at both uses.** `&actor->light` twice, not once into a variable: the variable changed the register and the order of the code around it.
+- **A local that two `case` blocks share** is allocated for the whole function. That lets a divisor reuse the index register.
+- **`while ((type = e->type) != 0) switch (type)`** with an unsigned `type` gives retail's event loop: one load, one test, then the jump (`Anim_StepClip`).
+- **`if (a == 3 || a == 4)`** as a group of its own becomes one range check (`a - 3 < 2`, unsigned).
+- **Nested again:** `Model_ScreenMatrices` in `Actor_RequestClip`, `Model_RefreshMatrices` in `Actor_PoseAndDraw`. Both save `v0` on entry.
+- **Ghidra's function ends can be wrong.** `Actor_RequestClip` is 5,496 bytes, not 796, and `Actor_PoseAndDraw` 2,364, not 516. The "gaps" behind
+  them were their own code.

@@ -1,4 +1,5 @@
-"""main_exe_diff units: the routines of src/main_executable_retail/actor_package.c.
+"""main_exe_diff units: the routines of src/main_executable_retail/actor_package.c, and Actor_PoseAndDraw 8002BEB4 with its
+nested node walk 8002BDE0 (dancer_draw.c).
 """
 
 import struct
@@ -6,7 +7,6 @@ from functools import lru_cache
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 READABLE = ROOT / 'src/main_executable_retail'
-from unicorn.mips_const import UC_MIPS_REG_V0 as _A_V0
 _A_ACTOR, _A_OTHER, _A_PKG, _A_SLOTS, _A_CHILD = 0x80150000, 0x80164000, 0x80168000, 0x80166000, 0x80166010
 _A_NODES, _A_STAGE, _A_LOG = 0x80160000, 0x80161000, 0x8016F000
 _A_DANCERS = 0x80060E30
@@ -68,8 +68,13 @@ def _A_rtp(uc, regs):
     return vz & 0x1FFF
 
 
-def _A_from_cache(uc, regs):
-    _A_wr(uc, _A_LOG, _A_rd(uc, uc.reg_read(_A_V0), 32))
+def _A_transpose(uc, regs):                 # a stand-in that depends on every input byte
+    _A_wr(uc, regs[1], bytes((x * 3 + i) & 0xFF for i, x in enumerate(_A_rd(uc, regs[0], 32))))
+    return regs[1]
+
+
+def _A_normal(uc, regs):
+    _A_wr(uc, regs[1], bytes((x * 5 + 1) & 0xFF for x in _A_rd(uc, regs[0], 6)))
     return 0
 
 
@@ -90,23 +95,23 @@ _A_LOAD_STUBS = {
 _A_DRAW_STUBS = {
     'Copy32Bytes': (0x8001F0C8, (32, 32), _A_copy32),
     'CompMatrix': (0x8004572C, (32, 32, 32), _A_mix),
-    'TransposeMatrix': (0x800462FC, (_A_MEM32, 32)),
+    'TransposeMatrix': (0x800462FC, (_A_MEM32, 32), _A_transpose),
+    'VectorNormalSS': (0x8004543C, (('mem', 6), 32), _A_normal),
     'MulMatrix0': (0x8004561C, (32, 32, 32), _A_mix),
     'SetRotMatrix': (0x80045F4C, (_A_MEM32,)),
     'SetTransMatrix': (0x80045FDC, (_A_MEM32,)),
     'RotTransPers': (0x800460AC, (('mem', 6), 0, 0, 0), _A_rtp),
     'SetColorMatrix': (0x80045FAC, (32,)),
     'SetBackColor': (0x8004603C, (32, 32, 32)),
-    'Actor_PreUpdate': (0x8002BADC, (32,)),
-    'Pose_RootTree': (0x80012AE0, _A_POSE), 'Pose_Tree': (0x80012F84, _A_POSE),
-    'Pose_Blend': (0x8002BB14, (32, 32)),
-    'Pose_Finish': (0x80012E7C, (32, 32, _A_MEM12)),
-    'Pose_FromCache': (0x8002BDE0, (32,), _A_from_cache),
+    'Actor_SamplePoseOnScratchpad': (0x8002BADC, (32,)),
+    'Pose_RootTree': (0x80012AE0, _A_POSE), 'ModelTree_ComposeRoot': (0x80012F84, _A_POSE),
+    'ModelTree_ScaleY': (0x8002BB14, (32, 32)),
+    'ModelTree_FinishWorld': (0x80012E7C, (32, 32, _A_MEM12)),
     'Pose_CopyValidMatrices': (0x800135AC, (32, 32)),
     'Model_DrawTreeEntry': (0x80029D4C, (32,)),
     'Model_DrawReflection': (0x8002A46C, (32, 32, 32, 32)),
     'Actor_DrawShadow': (0x8002BBB8, (32, _A_MEM12, _A_MEM32)),
-    'Actor_PostUpdate': (0x80019BA4, (32,)),
+    'Actor_UpdateEffect': (0x80019BA4, (32,)),
     'Columbo_PrePose_P1': (0x801D0920, (32,)), 'Columbo_PrePose_P2': (0x801D7F74, (32,)),
     'Kelly_Pose_P1': (0x801CFFFC, _A_POSE), 'Kelly_Pose_P2': (0x801D7650, _A_POSE),
     'KittyN_Pose_P1': (0x801CD734, _A_POSE), 'KittyN_Pose_P2': (0x801D4550, _A_POSE),
@@ -185,7 +190,8 @@ def _A_draw_state(rng):
     pk(6, 'B', rng.choice([0, 0, 1, 2]))
     pk(0x28, 'I', _A_NODES)
     pk(0x1544, 'H', rng.choice([0x1000, 0x1000, rng.randrange(0x1000), rng.randrange(0x1000, 0x10000)]))
-    otz = rng.choice([0x10, 0x5F, 0x60, 0x100, 0x400, 0x800, 0x105F, 0x1060, 0x1FFF, rng.randrange(0x2000)])
+    otz = rng.choice([0x10, 0x5F, 0x60, 0x100, 0x400, 0x800, 0x105F, 0x1060, 0x1FFF, rng.randrange(0x2000),
+                      *(rng.randrange(0x60, 0x400) for _ in range(5))])
     lim = 0x24000 // otz if otz else 0
     flag = rng.choice([0, 0, 0, 0, 0, 0x4000])
     pick = lambda hi: rng.choice([-lim - 1, -lim, -lim + 1, 0, 0, 0, 0, 0, 0, hi - 1, hi,
@@ -195,17 +201,23 @@ def _A_draw_state(rng):
     pk(0x818, 'h', otz | flag | rng.choice([0, 0x2000]))
     put(_A_ACTOR, a)
     nodes = bytearray(rng.getrandbits(8 * 0x300).to_bytes(0x300, 'little'))
+    free = [0x94, 0x98]                                       # open sibling / child links; they lead to later nodes
     for k in range(4):
-        struct.pack_into('<I', nodes, 0xB0 * k + 0x9C, _A_NODES + 0xB0 * (k + 1))
+        struct.pack_into('<III', nodes, 0xB0 * k + 0x94, 0, 0, _A_NODES + 0xB0 * (k + 1))
+        if k:
+            struct.pack_into('<I', nodes, free.pop(rng.randrange(len(free))), _A_NODES + 0xB0 * k)
+            free += [0xB0 * k + 0x94, 0xB0 * k + 0x98]
     put(_A_NODES, nodes)
     stage = bytearray(rng.getrandbits(8 * 0x60).to_bytes(0x60, 'little'))
     stage[0] = rng.choice([0, 5, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 12, 1, 13, rng.randrange(256)])
+    if idv == 12 and rng.random() < 0.5:                      # Columbo's own rule on stage kind 12
+        stage[0] = 12
     put(_A_STAGE, stage)
     put(0x8005E4D0, rng.getrandbits(256).to_bytes(32, 'little'))                 # g_CameraView
     mem = []
     add = lambda adr, v, n: mem.append((adr, v, n))
     add(0x8008A2C8, _A_STAGE, 4)
-    add(0x80060CB8, rng.randrange(1 << 32), 4)                                    # g_DrawMatrixPtr
+    add(0x80060CB8, rng.randrange(1 << 32), 4)                                    # g_LightSource
     add(0x8005E7C4, rng.choice([0, 0, 0, 1]), 1)                                  # g_PauseFlag
     add(0x8005E53C, rng.choice([-1, 0, 1, 1, 1, 5]) & 0xFFFFFFFF, 4)              # g_floor_hidden
     add(0x801E4A4C, rng.choice([0, 1]), 1)
@@ -219,6 +231,6 @@ UNITS = [
          state=lambda rng: _A_load_state(rng, True), stubs={**_A_LOAD_STUBS, **_A_TABLE}),
     dict(name='Actor_LoadModelPackage', entry=0x80030A4C, source=READABLE / 'actor_package.c', ret=32,
          state=lambda rng: _A_load_state(rng, False), stubs={**_A_LOAD_STUBS, **_A_TABLE}),
-    dict(name='Actor_PoseAndDraw', entry=0x8002BEB4, source=READABLE / 'actor_package.c', ret=0, state=_A_draw_state,
+    dict(name='Actor_PoseAndDraw', nested=[0x8002BDE0], entry=0x8002BEB4, source=READABLE / 'dancer_draw.c', ret=0, state=_A_draw_state,
          stubs={**_A_DRAW_STUBS, **_A_TABLE}),
 ]

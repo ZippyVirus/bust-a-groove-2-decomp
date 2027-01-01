@@ -19,7 +19,7 @@
  * ModelTree_FinishWorld does the same from world matrices that are already set (no local step).
  * Object_BuildMatrices takes the stage path: local matrices stay untouched.
  * ModelTree_ScaleY squashes or stretches a whole tree vertically about the floor (y = 0).
- * Callers: Actor_PoseSelect 8002C0EC (and the generic pose 80012F84).
+ * Callers: Actor_PoseAndDraw 8002C0EC (and the generic pose 80012F84).
  */
 
 typedef unsigned char  u8;
@@ -84,7 +84,7 @@ void ModelTree_ComposeWorld(Node *node, MATRIX *parent_world, s32 *parent_scale)
 
 /* ------------------------------------------------------------------------ */
 /* 80012F84  ModelTree_ComposeRoot                       Confirmed           */
-/* The root node of a pose (Actor_PoseSelect: root = actor +0x7AC, blend =
+/* The root node of a pose (Actor_PoseAndDraw: root = actor +0x7AC, blend =
  * actor +0x1546, pos = actor +0x810). With blend < 4096 the root matrix and
  * the actor position move only blend/4096 of the way to the new pose each
  * call, which smooths a jump between two clips; 4096 takes the new pose.
@@ -190,7 +190,7 @@ void Object_BuildMatrices(Node *node, MATRIX *parent_world, s32 *parent_scale)
 }
 
 /* ------------------------------------------------------------------------ */
-/* The pose-only walk: world matrices alone, for a pose that is sampled but not drawn (Actor_PoseSelect 8002C0EC). */
+/* The pose-only walk: world matrices alone, for a pose that is sampled but not drawn (Actor_PoseAndDraw 8002C0EC). */
 extern u8 g_PoseNodeCount;              /* 8005E330 nodes walked below the root */
 
 void Pose_NodeTree(Node *node, MATRIX *parent_world, s32 *parent_scale);

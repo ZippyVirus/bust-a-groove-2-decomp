@@ -9,7 +9,7 @@ routines (GTE routines: also the GTE commands and the scratchpad). This is synth
 game states and not a byte match. Byte-match scores (`python tools/main_exe_score.py`, CC1PSX 2.95.2
 -O2 -G0) are in `byte_match.csv`; a function that is not exact carries a `NONMATCHING` comment. Words are compared
 by position, so one extra instruction early makes the rest of a function count as different. Sizes are the function ranges splat
-finds in the retail bytes. 218 of 312 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
+finds in the retail bytes. 229 of 320 are exact; the source patterns that made them so are in `PROGRESS.md`. The units compile with
 `-fwrapv`, because the retail compiler lets signed arithmetic wrap.
 
 ## Pad judgement
@@ -63,3 +63,10 @@ retail bytes with the GTE emulated, and `rand()` is scripted. Story and method: 
 `stage_objects.c` (a stage back to its start, and the calls into its overlay) and a sixth billboard in `sprite3d.c`. Walkers that are nested functions in
 retail have no entry of their own to test; they run through the function that holds them. Stage and character overlays are stubs in these tests, and so are
 the GTE matrix routines, except in the billboard tests, which emulate the GTE.
+
+## Clips and poses of the dancers
+
+10 routines, all byte-exact: `animation_request.c` (`Actor_RequestClip`, which was 796 bytes long here and is 5,496), `clip_step.c` (a clip's frame, its events
+and its end), `dancer_pose.c` (the joint matrices of a frame) and `dancer_draw.c` (pose, screen test, drawing, floor), and `ModeChange_Run` in `overlay_loader.c`.
+`dancer.h` holds the types they share. Two node walks are nested functions and run through the function that holds them. The clip decoder, the GTE
+matrix routines, the sounds and all overlays are stubs in these tests.

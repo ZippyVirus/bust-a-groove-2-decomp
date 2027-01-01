@@ -205,6 +205,7 @@ function,8002B6A4,Actor_SamplePose,1080,C,synthetic
 function,8002BADC,Actor_SamplePoseOnScratchpad,56,C,synthetic
 function,8002BB14,ModelTree_ScaleY,164,C,synthetic
 function,8002BBB8,Actor_DrawShadow,552,C,synthetic
+function,8002BDE0,Model_RefreshMatrices,212,C,synthetic
 function,8002BEB4,Actor_PoseAndDraw,2364,C,synthetic
 function,8002C7F0,Frame_Begin,476,C,synthetic
 function,8002C9CC,Frame_EndCleanup,84,C,synthetic

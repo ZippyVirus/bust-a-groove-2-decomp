@@ -540,7 +540,7 @@
       "address": "80027B10",
       "name": "Actor_RequestClip",
       "confidence": "Confirmed",
-      "evidence": "Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_RequestClip."
+      "evidence": "2027-01-01: Starts a dance or reaction clip for an actor: picks the clip and its fade from the request number, the character and the stage, then calls Anim_StepClip. Whole routine 80027B10..80029087 (5,496 bytes) with the nested walk Model_ScreenMatrices. Retail MIPS versus reconstructed C (src/main_executable_retail/animation_request.c), tools/main_exe_diff.py; byte-exact. Earlier: Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_RequestClip."
     },
     {
       "address": "80029088",
@@ -635,8 +635,8 @@
     {
       "address": "8002BEB4",
       "name": "Actor_PoseAndDraw",
-      "confidence": "Likely",
-      "evidence": "2026-11-25: Unless paused (8005E7C4): pre-pose table 80052CE0[side*19+char] (8002C07C..8002C0A8), pose/draw, post-pose table 80052D78[side*19+char] (8002C738..8002C768), then Actor_UpdateEffect 80019BA4 (8002C7B8). Called at the end of Anim_StepClip (8002B3D4). Draw part not decompiled. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_PoseAndDraw."
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: A dancer's frame: pose, screen test with a margin of 0x24000 / depth, drawing, then a reflection or a shadow by the kind of stage. Whole routine 8002BEB4..8002C7EF (2,364 bytes). Retail MIPS versus reconstructed C (src/main_executable_retail/dancer_draw.c), tools/main_exe_diff.py; byte-exact. Earlier: 2026-11-25: Unless paused (8005E7C4): pre-pose table 80052CE0[side*19+char] (8002C07C..8002C0A8), pose/draw, post-pose table 80052D78[side*19+char] (8002C738..8002C768), then Actor_UpdateEffect 80019BA4 (8002C7B8). Called at the end of Anim_StepClip (8002B3D4). Draw part not decompiled. Behaviour equal to retail: tools/main_exe_diff.py unit Actor_PoseAndDraw."
     },
     {
       "address": "8002C7F0",
@@ -1879,6 +1879,72 @@
       "name": "Model_ResetRowScale",
       "confidence": "Confirmed",
       "evidence": "2027-01-01: Nested function of Match_ReplayReset: a node's scale back to 1.0 on all three axes. Retail MIPS versus reconstructed C (src/main_executable_retail/replay_reset.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002A798",
+      "name": "ModeChange_Run",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The step between two modes: stops the music, loads the overlay of g_NextOverlayMode, stops all sounds and makes g_NextState the current state. Retail MIPS versus reconstructed C (src/main_executable_retail/overlay_loader.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002A7DC",
+      "name": "Actor_RebaseRootOnClipChange",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: When a new clip starts, places the actor's origin so that the clip's first root position falls on where the dancer stands now. Retail MIPS versus reconstructed C (src/main_executable_retail/clip_step.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002A938",
+      "name": "Anim_PeekEndFlags",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Will the clip reach its end soon? Bit 0: the clip's length is reached within two steps (the product is doubled); bit 1: the clip plays once. Retail MIPS versus reconstructed C (src/main_executable_retail/clip_step.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002ABA8",
+      "name": "Anim_StepClip",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: One frame of a clip: advances or starts it, runs the clip's events (sounds, character events) and the fade, clamps the travel, then calls Actor_PoseAndDraw. The events follow the clip's key table. Retail MIPS versus reconstructed C (src/main_executable_retail/clip_step.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002B40C",
+      "name": "Actor_InitControl",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Sets up a dancer's clip controller and the actor's position, origin and scale from the start position; the kind of stage and the character decide the size. Retail MIPS versus reconstructed C (src/main_executable_retail/dancer_pose.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002B6A4",
+      "name": "Actor_SamplePose",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The joint matrices of the current frame: two neighbouring key poses are kept in a cache of two and blended by the frame's fraction; clips can store a pose for every 2nd, 4th or 8th frame only. Retail MIPS versus reconstructed C (src/main_executable_retail/dancer_pose.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002BADC",
+      "name": "Actor_SamplePoseOnScratchpad",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Actor_SamplePose with the stack moved to the scratchpad, the processor's fast memory, during the call. Retail MIPS versus reconstructed C (src/main_executable_retail/dancer_pose.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8002BDE0",
+      "name": "Model_RefreshMatrices",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Nested function of Actor_PoseAndDraw: light and screen matrices of every node again, used while the game is paused and the pose stays as it is. Retail MIPS versus reconstructed C (src/main_executable_retail/dancer_draw.c), tools/main_exe_diff.py; byte-exact."
+    },
+    {
+      "address": "8004543C",
+      "name": "VectorNormalSS",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: PsyQ VectorNormalSS: short vector to length 1.0 (4096). Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
+    },
+    {
+      "address": "800462FC",
+      "name": "TransposeMatrix",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: PsyQ TransposeMatrix: (in, out), rows become columns. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
+    },
+    {
+      "address": "800479DC",
+      "name": "LoadAverage12",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: PsyQ LoadAverage12: weighted sum of two vectors, weights in 1/4096. Seen from its callers in dancer_pose.c and dancer_draw.c; name by behaviour."
     }
   ],
   "globals": [
@@ -3744,6 +3810,48 @@
       "type": "u8[]",
       "confidence": "Likely",
       "evidence": "2027-01-01: Load buffer behind an overlay. Used by Game_ResetToBoot."
+    },
+    {
+      "address": "80080676",
+      "name": "g_SfxSide",
+      "type": "s16",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: Which side a character's sound belongs to (-1 player 1, 1 player 2). Set by Anim_StepClip before a character's sound."
+    },
+    {
+      "address": "8005E53C",
+      "name": "g_floor_hidden",
+      "type": "s32",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: Second word of g_CamPos (8005E538): the camera's height. Above 0 the floor is seen from above, and Actor_PoseAndDraw adds the reflection or the shadow; the stage floors are not drawn below 0."
+    },
+    {
+      "address": "80060DF8",
+      "name": "g_StageLightMatrix",
+      "type": "MATRIX",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The light directions turned with the stage's view matrix, on stage kinds 0 and 5. Used by Actor_PoseAndDraw (older CE files call it g_StageViewMatrix)."
+    },
+    {
+      "address": "80060E24",
+      "name": "g_PoseActor_KittyN",
+      "type": "Actor *",
+      "confidence": "Confirmed",
+      "evidence": "2027-01-01: The dancer that Kitty-N's overlay poses. Set by Actor_PoseAndDraw."
+    },
+    {
+      "address": "801E4A4C",
+      "name": "g_Stage9Reflect",
+      "type": "u8",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: In the overlay of stage kind 9: reflections on. Read by Actor_PoseAndDraw."
+    },
+    {
+      "address": "801E53C7",
+      "name": "g_Stage6Reflect",
+      "type": "u8",
+      "confidence": "Likely",
+      "evidence": "2027-01-01: In the overlay of stage kind 6: reflections on. Read by Actor_PoseAndDraw."
     }
   ]
 }

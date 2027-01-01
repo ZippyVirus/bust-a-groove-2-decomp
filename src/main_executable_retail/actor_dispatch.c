@@ -29,7 +29,7 @@ void Actor_SendEvent(u8 *actor, int event)
 }
 
 /* 800306B4  Actor_SendClipEvent(actor, value, frames)                                             Likely (name)
- * A type-0x10 clip event (the clip-event loop in Actor_SetClip 8002ABA8, call at 8002AF60): the character's
+ * A type-0x10 clip event (the clip-event loop in Anim_StepClip 8002ABA8, call at 8002AF60): the character's
  * CharOverlay_HandlerC[side][id] with the event value and the request's frames. The side byte is not masked (the
  * companion side bit would index past the table; no caller passes a companion). */
 void Actor_SendClipEvent(u8 *actor, int value, int frames)

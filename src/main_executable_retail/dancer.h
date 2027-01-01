@@ -85,7 +85,7 @@ typedef struct Actor {
     u32 next_clip;                     /* +0x1550 clip of the next frame */
     u32 frame;                         /* +0x1554 */
     u32 next_frame;                    /* +0x1558 */
-    MATRIX draw_slot;                  /* +0x155C */
+    MATRIX light;                      /* +0x155C light directions */
     MATRIX color;                      /* +0x157C SetColorMatrix source */
     u8 back_rgb[3];                    /* +0x159C SetBackColor r, g, b */
 } Actor;
@@ -130,7 +130,7 @@ AT(Actor, scale_a, 0x14E4);
 AT(Actor, spawn, 0x1524);
 AT(Actor, squash, 0x1544);
 AT(Actor, clip, 0x154C);
-AT(Actor, draw_slot, 0x155C);
+AT(Actor, light, 0x155C);
 AT(Actor, back_rgb, 0x159C);
 _Static_assert(sizeof(AnimCtrl) == 0x4C, "controller stride");
 AT(AnimCtrl, root_offset, 0x28);
