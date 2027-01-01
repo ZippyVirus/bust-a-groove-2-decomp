@@ -4,7 +4,8 @@
  * still, one second out. A fade is a rectangle over the whole screen whose colour is subtracted from the picture. */
 #include "bag2_options.h"
 
-extern s32 g_FlowSubStep;       /* 8005E7C0 frames in the current step */
+extern s32 g_FlowTime;          /* 8005E7C0 frames in the current step. It is g_FlowSubStep in the other files;
+                                 * the name decides two registers in Logos_DrawOne, and retail's cannot be that one. */
 extern s32 g_MovieActive;       /* 8005E6A0 1 = the movie player owns the display (the main loop draws nothing) */
 extern s32 g_LogoSprite;        /* 801919F0 left half of the current logo, 0 2 4 6 */
 extern TimSprite g_LogoSprites[];       /* 8009BB84 eight halves, filled from archive row 9 */
@@ -24,10 +25,15 @@ void Logos_Finish(void);                        /* 8008FEF8 */
 
 #define LOGO_FRAMES 60          /* length of each step */
 
+/* The two halves of the current logo. Taking the address first keeps retail's order of the two address loads. */
+#define LEFT (&g_LogoSprites[0])[g_LogoSprite]
+#define RIGHT (&g_LogoSprites[1])[g_LogoSprite]
+
 /* 8008F858: main state 2. The archive is loaded until its magic is right and unpacked behind itself. */
 void Logos_Init(void)
 {
     u8 info[8];
+    u8 *info_at;
     u32 size;
     u8 *unpacked;
 
@@ -35,16 +41,17 @@ void Logos_Init(void)
     g_UnknownE6CC = 0;
     Frame_ResetGraphics();
     Display_SetSize(0x200, 0xF0);
+    info_at = info;             /* set here, not in the call: retail holds it in a register over the loop */
     do {
         size = Archive_LoadEntrySize(9, g_RankingArchive);
     } while (!IsBpeMagic(g_RankingArchive));
     unpacked = g_RankingArchive + ((size + 3) / 4) * 4;
-    Bpe_Decompress(g_RankingArchive, unpacked, info);
+    Bpe_Decompress(g_RankingArchive, unpacked, info_at);
     TimTable_DecompressUpload(g_LogoSprites, unpacked, 0);
     g_LogoSprite = 0;
     g_FlowPhase = 0;
     g_FlowStep = 0;
-    g_FlowSubStep = 0;
+    g_FlowTime = 0;
     g_GlobalState = 3;
 }
 
@@ -86,7 +93,7 @@ void Logos_PlayMovie(void)
         Frame_ResetGraphics();
         Display_SetSize(0x200, 0xF0);
         g_FlowStep = 0;
-        g_FlowSubStep = 0;
+        g_FlowTime = 0;
         g_FlowPhase++;
     }
 }
@@ -98,10 +105,10 @@ void Logos_DrawOne(void)
     u8 colour[4];
     int dark;
 
-    g_FlowSubStep++;
+    g_FlowTime++;
     switch (g_FlowStep) {
     case 0:
-        dark = g_FlowSubStep * 255 / LOGO_FRAMES;
+        dark = g_FlowTime * 255 / LOGO_FRAMES;
         if (dark > 255)
             dark = 255;
         dark = 255 - dark;
@@ -114,22 +121,22 @@ void Logos_DrawOne(void)
         rect[2] = 0x200;
         rect[3] = 0xF0;
         Tile_AddRect(rect, colour, g_OrderingTable);
-        if (g_FlowSubStep >= LOGO_FRAMES) {
-            g_FlowSubStep = 0;
+        if (g_FlowTime >= LOGO_FRAMES) {
+            g_FlowTime = 0;
             g_FlowStep++;
         }
         break;
     case 1:
         g_FlowStep = 2;
-        g_FlowSubStep = 0;
+        g_FlowTime = 0;
     case 2:
-        if (g_FlowSubStep >= LOGO_FRAMES) {
-            g_FlowSubStep = 0;
+        if (g_FlowTime >= LOGO_FRAMES) {
+            g_FlowTime = 0;
             g_FlowStep++;
         }
         break;
     case 3:
-        dark = g_FlowSubStep * 255 / LOGO_FRAMES;
+        dark = g_FlowTime * 255 / LOGO_FRAMES;
         if (dark > 255)
             dark = 255;
         colour[0] = dark;
@@ -141,21 +148,17 @@ void Logos_DrawOne(void)
         rect[2] = 0x200;
         rect[3] = 0xF0;
         Tile_AddRect(rect, colour, g_OrderingTable);
-        if (g_FlowSubStep >= LOGO_FRAMES) {
+        if (g_FlowTime >= LOGO_FRAMES) {
             g_LogoSprite += 2;
             g_FlowPhase++;
             g_FlowStep = 0;
-            g_FlowSubStep = 0;
+            g_FlowTime = 0;
             return;
         }
         break;
     }
-    SPRITE_ADD(g_LogoSprites[g_LogoSprite], 0x80, 0x80, 0x80, 0, 0, g_LogoSprites[g_LogoSprite].u,
-               g_LogoSprites[g_LogoSprite].v, g_LogoSprites[g_LogoSprite].clut, g_LogoSprites[g_LogoSprite].w,
-               g_LogoSprites[g_LogoSprite].h);
-    SPRITE_ADD((&g_LogoSprites[1])[g_LogoSprite], 0x80, 0x80, 0x80, 0x100, 0, (&g_LogoSprites[1])[g_LogoSprite].u,
-               (&g_LogoSprites[1])[g_LogoSprite].v, (&g_LogoSprites[1])[g_LogoSprite].clut,
-               (&g_LogoSprites[1])[g_LogoSprite].w, (&g_LogoSprites[1])[g_LogoSprite].h);
+    SPRITE_ADD(LEFT, 0x80, 0x80, 0x80, 0, 0, LEFT.u, LEFT.v, LEFT.clut, LEFT.w, LEFT.h);
+    SPRITE_ADD(RIGHT, 0x80, 0x80, 0x80, 0x100, 0, RIGHT.u, RIGHT.v, RIGHT.clut, RIGHT.w, RIGHT.h);
 }
 
 /* 8008FEF8: after the last logo, on to the opening movie (main state 4). */
@@ -164,6 +167,6 @@ void Logos_Finish(void)
     Frame_EndCleanup();
     g_FlowPhase = 0;
     g_FlowStep = 0;
-    g_FlowSubStep = 0;
+    g_FlowTime = 0;
     g_GlobalState = 4;
 }
