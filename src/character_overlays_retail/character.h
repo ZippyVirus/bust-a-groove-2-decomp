@@ -91,7 +91,8 @@ typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an ar
     struct Node *child;                /* +0x98 the events hang a hand's shape here */
     struct Node *next;                 /* +0x9C */
     u32 type;                          /* +0xA0 what there is to draw, 0 = nothing (Likely) */
-    u8 unkA4[0x0C];
+    u32 unkA4;
+    u8 *packets[2];                    /* +0xA8 its packets, one set for each display buffer */
 } Node;
 
 typedef struct Actor {
@@ -187,6 +188,7 @@ extern u8 *g_PrimNext;                     /* 80052E10 next free byte of the pac
 extern u32 *g_OrderingTable;               /* 8006EE88 this frame's */
 extern u32 g_MatchTimer;                   /* 8006EE78 */
 extern u32 g_FrameCount;                   /* 8006EE80 */
+extern s32 g_DisplayBuffer;                /* 8006EE90 0 or 1: the one that is drawn into */
 extern s32 g_FrameStep;                    /* 8006EE8C frames since the last update */
 extern Stage *g_StageObject;               /* 8008A2C8 */
 extern s16 g_GameType;                     /* 8005E6A4 1 = 1P, 2 = VS, 3 = practice, 4 = Dance View, 5 = ending */
@@ -207,6 +209,7 @@ void Tile_AddRect(RECT *rect, CVECTOR *color, u32 *ot);                     /* 8
 void Effect_DancerPoint(SVECTOR *in, SVECTOR *out, int side);               /* 8002EFFC */
 void Object_BuildMatrices(Node *nodes, MATRIX *m, s32 *scale);              /* 80013430 a model's matrices from its root's */
 void ModelNode_DrawIfInFront(Node *nodes);                                  /* 80029D84 */
+u8 *Mesh_Draw(void *mesh, u8 *packets, MATRIX *m, u32 *seam_xy, u16 *seam_z, u32 *lit); /* 80029588 */
 void Matrix_ScaleColumns(MATRIX *m, VECTOR *scale);                          /* 8001F110 */
 int Gte_Dot(VECTOR *a, VECTOR *b);                                          /* 80035C48 */
 void PointList_Project(SVECTOR *points, DVECTOR *screen, s32 *z, int count); /* 8001F278 */
@@ -219,6 +222,8 @@ int rand(void);                                                             /* 8
 MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);                      /* 8004572C */
 MATRIX *ScaleMatrix(MATRIX *m, VECTOR *scale);                              /* 80045E0C */
 void SetRotMatrix(MATRIX *m);                                               /* 80045F4C */
+void SetLightMatrix(MATRIX *m);                                             /* 80045F7C */
+SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);                /* 80045D7C */
 void SetTransMatrix(MATRIX *m);                                             /* 80045FDC */
 MATRIX *RotMatrixX(int angle, MATRIX *m);                                   /* 80046AEC */
 MATRIX *RotMatrixY(int angle, MATRIX *m);                                   /* 80046C8C */
@@ -256,6 +261,7 @@ int Stage11_Event3C78(int what, SVECTOR *at, VECTOR *unused, int kind);     /* 8
 #define AT_OFFSET(type, field, offset) _Static_assert(__builtin_offsetof(type, field) == offset, #field)
 AT_OFFSET(Node, local, 0x28);
 AT_OFFSET(Node, child, 0x98);
+AT_OFFSET(Node, packets, 0xA8);
 AT_OFFSET(Actor, nodes, 0x28);
 AT_OFFSET(Actor, channel, 0x7CC);
 AT_OFFSET(Actor, part, 0x7EA);

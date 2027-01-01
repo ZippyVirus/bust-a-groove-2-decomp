@@ -86,3 +86,8 @@ COPIES = {
     'Tsutomu - Costume 2 - P2': [182, 0],
     'Tsutomu Ending Host': [485, 0],
 }
+
+
+def disc_name(folder):
+    """The character's name in COPIES, from the name of its folder."""
+    return {'chichi_sally': 'Chichi and Sally'}.get(folder, folder.replace('_', ' ').title())

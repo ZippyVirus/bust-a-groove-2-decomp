@@ -311,34 +311,6 @@ def sushi_row_state(base):
     return state
 
 
-# ---- Chichi and Sally ----------------------------------------------------------------------------------------------
-def chichi_state(base):
-    def state(rng):
-        mem, blobs = [], []
-        a = actor(rng)
-        a[5] = rng.choice([0, 1, 0, 1, 2, 3, rng.randrange(256)])
-        blobs.append((ACTOR, a))
-        tex_state(rng, mem, blobs)
-        for k in range(4):
-            blobs.append((DANCERS[k], actor(rng, DANCER_NODES + 0x100 * k)))
-            mem.append((DANCER_TABLE + 4 * k, DANCERS[k], 4))
-        blobs.append((DANCER_NODES, nodes(rng, 8)))
-        blobs.append((base + 0x358C, _rb(rng, 16)))
-        lights = _rb(rng, 8)
-        for k in range(2):
-            struct.pack_into('<h', lights, 4 * k, rng.choice([0, 0, 8, 0x78, 0x80, 0x80, rng.randrange(0x81),
-                                                              rng.randrange(-0x8000, 0x8000)]))
-            lights[4 * k + 2] = rng.choice([0, 1, 1, rng.randrange(256)])
-        blobs.append((base + 0x47A0, lights))
-        t = rng.randrange(1 << 32)
-        mem.append((MATCH_TIMER, rng.choice([t & ~0x70, t, t]), 4))
-        mem.append((FRAME_STEP, rng.choice([0, 1, 2, 3, 4, rng.randrange(1 << 32)]), 4))
-        mem.append((ORDER_TABLE, OT + 4 * rng.randrange(0x400), 4))
-        k = rng.choice([0, 1, 0, 1, 0x10000, 0x10001])
-        return dict(mem=mem, bytes=blobs, args=[ACTOR, k], clobber=clobber(rng))
-    return state
-
-
 # ---- units ---------------------------------------------------------------------------------------------------------
 UNITS = []
 
@@ -366,8 +338,6 @@ _add('SushiBoy_Event', 'sushi_boy_3E64.c', 'Sushi Boy', 0x3E64, sushi_event_stat
      lambda b: {**dict([MOVE_IMAGE]), **GF})
 _add('MichaelDoi_Event', 'michael_doi_1A8C.c', 'Michael Doi', 0x1A8C, doi_event_state,
      lambda b: {**dict([MOVE_IMAGE]), **GF})
-_add('ChichiSally_DrawLight', 'chichi_sally_2A58.c', 'Chichi and Sally', 0x2A58, chichi_state,
-     lambda b: {**dict([MOVE_IMAGE]), **GTE, 'Sprite3D_DrawFT4': (0x8002DDE4, SPRITE_W)})
 
 for host in HOSTS:
     UNITS.append(dict(name=f'FL_EndingHost_Event_{host.replace("-", "").replace(" ", "")}', symbol='EndingHost_Event',

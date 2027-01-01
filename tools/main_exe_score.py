@@ -29,7 +29,8 @@ RODATA = {'scene_install': 0x80010D58, 'hit_effects': 0x80010248, 'burst_particl
           'scene_load_step': 0x80010DA0, 'shorty_stage_core': 0x801DB1BC, 'tv_studio_stage': 0x801DB228,
           'ending_credits_camera': 0x8008F7E4, 'ending_director_command': 0x8008F72C,
           'ending_update': 0x8008F794, 'title_screen': 0x8008F7F4,
-          'ranking': 0x8008F6DC, 'logos': 0x8008F6CC, 'opening': 0x8008F738}
+          'ranking': 0x8008F6DC, 'logos': 0x8008F6CC, 'opening': 0x8008F738,
+          'hiro_0124': 0x801CC514}
 
 
 def run(tool, *args):

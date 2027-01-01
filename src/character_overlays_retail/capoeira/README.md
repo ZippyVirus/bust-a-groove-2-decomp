@@ -48,8 +48,8 @@ What happens to the target is decided in the frame in which the bar is judged:
 
 ## Worth knowing
 
-- **He shares the whole attack with Chichi and Sally,** 18 routines, the same instructions. Only the addresses, the sound
-  bank and the beam's texture differ.
+- **He shares the whole attack with Chichi and Sally,** 18 routines. The addresses, the sound bank and the beam's texture
+  differ, and the order of one pair of stores (`SET_WHOLE`).
 - **Two saucers at the same time:** the actor counts the hits (`shrinks`). While there are two, the first attack does not
   let the target grow and leaves that to the second.
 - **A slip in retail:** when the companion grows again, the routine uses the number of the *target's* head node for it.

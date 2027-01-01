@@ -4,6 +4,8 @@
  * OVL_SIDE below). Only caller: Hiro_Event (ovl+0x3654, hiro_3654.c) for events 0x712, 0x713, 0x71C, 0x71D and
  * (from event 0x708) 0x726. Events 0x715..0x71B, 0x71E, 0x720..0x725 do nothing. */
 
+#include "../shared/copy_rotation.h"
+
 typedef unsigned char u8;
 typedef short s16;
 typedef unsigned short u16;
@@ -87,10 +89,6 @@ int MoveImage(RECT *rect, int x, int y);          /* 800482F4 PsyQ libgpu */
 #define OVL_SIDE 0
 #endif
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 57 differing rows, 28 bytes longer. One cause: retail copies the 5-word poses with
- * a fixed instruction block (lw $t0-$t3, sw $t0-$t3, lw $t0, sw $t0) that no C assignment or memcpy gives, so the
- * original had an assembler macro there. With that block in place of the two pose assignments, every other
- * instruction of this source matches retail (checked in a scratch build). */
 void Hiro_PropEvent(Actor *actor, s16 event)
 {
     ModelNode *n = actor->nodes;
@@ -115,7 +113,7 @@ void Hiro_PropEvent(Actor *actor, s16 event)
         prop = g_PropObjects[OVL_SIDE][0];
         if (g_GameType == 4)
             return;
-        Hiro_PropHold.pose = *prop->pose_src;
+        COPY_ROTATION(&Hiro_PropHold.pose, prop->pose_src);
         Hiro_PropHold.pos[0] = prop->world.t[0];
         Hiro_PropHold.pos[1] = prop->world.t[1];
         Hiro_PropHold.pos[2] = prop->world.t[2];
@@ -149,7 +147,7 @@ void Hiro_PropEvent(Actor *actor, s16 event)
         Hiro_Event(actor, 0x70B);
         prop = &g_PropObjects[OVL_SIDE][0][1];      /* the prop's node 1 */
         Copy32Bytes(&n[25].world, &n[12].world);
-        f->pose = *n[25].pose_src;
+        COPY_ROTATION(&f->pose, n[25].pose_src);
         ApplyMatrixLV(&n[25].world, &Hiro_FlightOffset, &u.v);
         u.v.vx += n[25].world.t[0];
         u.v.vy += n[25].world.t[1];

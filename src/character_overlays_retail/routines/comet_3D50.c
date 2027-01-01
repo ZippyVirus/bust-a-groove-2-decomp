@@ -56,27 +56,27 @@ extern u8 Comet_FrameC;                /* ovl+0x60B6 */
 extern u8 Comet_Flag;                  /* ovl+0x60BA */
 extern u8 Comet_ShownA;                /* ovl+0x60BB node shown by each slot */
 extern u8 Comet_ShownB;                /* ovl+0x60BC */
-extern u8 Comet_Node0;             /* ovl+0x60BD */
-extern u8 Comet_Node1;             /* ovl+0x60BE */
-extern u8 Comet_Node2;             /* ovl+0x60BF */
-extern u8 Comet_Node3;             /* ovl+0x60C0 */
-extern u8 Comet_Node4;             /* ovl+0x60C1 */
-extern u8 Comet_Node5;             /* ovl+0x60C2 */
-extern u8 Comet_Node6;             /* ovl+0x60C3 */
-extern u8 Comet_Node7;             /* ovl+0x60C4 */
-extern u8 Comet_Node8;             /* ovl+0x60C5 */
-extern u8 Comet_Node9;             /* ovl+0x60C6 */
-extern u8 Comet_Node10;            /* ovl+0x60C7 */
-extern u8 Comet_Node11;            /* ovl+0x60C8 */
-extern u8 Comet_Node12;            /* ovl+0x60C9 */
+extern u8 comet_joint_zero;         /* ovl+0x60BD */
+extern u8 comet_joint_one;          /* ovl+0x60BE */
+extern u8 comet_joint_two;          /* ovl+0x60BF */
+extern u8 comet_joint_three;        /* ovl+0x60C0 */
+extern u8 comet_joint_four;         /* ovl+0x60C1 */
+extern u8 comet_joint_five;         /* ovl+0x60C2 */
+extern u8 comet_joint_six;          /* ovl+0x60C3 */
+extern u8 comet_joint_seven;        /* ovl+0x60C4 */
+extern u8 comet_joint_eight;        /* ovl+0x60C5 */
+extern u8 comet_joint_nine;         /* ovl+0x60C6 */
+extern u8 comet_joint_ten;          /* ovl+0x60C7 */
+extern u8 comet_joint_eleven;       /* ovl+0x60C8 */
+extern u8 comet_joint_twelve;       /* ovl+0x60C9 */
 
 #define COMET 2
 
 /* node s draws node d; the remap byte of node r takes d (every byte is read again) */
 #define SHOW(shown, s, d, r) \
-    nodes[Comet_Node##s].shape = &nodes[Comet_Node##d]; \
-    a->remap[Comet_Node##r - Comet_Node10] = Comet_Node##d; \
-    shown = Comet_Node##d;
+    nodes[comet_joint_##s].shape = &nodes[comet_joint_##d]; \
+    a->remap[comet_joint_##r - comet_joint_ten] = comet_joint_##d; \
+    shown = comet_joint_##d;
 
 /* strip A: copy frame n onto the displayed place, unless it is there already */
 #define STRIP_A(n) \
@@ -130,28 +130,28 @@ void Comet_Event(Actor *a, unsigned code)
 
     switch (code) {
     case 1:
-        SHOW(Comet_ShownA, 0, 1, 11)
+        SHOW(Comet_ShownA, zero, one, eleven)
         break;
     case 2:
-        SHOW(Comet_ShownA, 0, 2, 11)
+        SHOW(Comet_ShownA, zero, two, eleven)
         break;
     case 3:
-        SHOW(Comet_ShownA, 0, 3, 11)
+        SHOW(Comet_ShownA, zero, three, eleven)
         break;
     case 4:
-        SHOW(Comet_ShownB, 4, 5, 12)
+        SHOW(Comet_ShownB, four, five, twelve)
         break;
     case 5:
-        SHOW(Comet_ShownB, 4, 6, 12)
+        SHOW(Comet_ShownB, four, six, twelve)
         break;
     case 6:
-        SHOW(Comet_ShownB, 4, 7, 12)
+        SHOW(Comet_ShownB, four, seven, twelve)
         break;
     case 0x4B0:
-        SHOW(Comet_ShownA, 0, 8, 11)
+        SHOW(Comet_ShownA, zero, eight, eleven)
         break;
     case 0x4B1:
-        SHOW(Comet_ShownB, 4, 9, 12)
+        SHOW(Comet_ShownB, four, nine, twelve)
         break;
     case 0x65:
         STRIP_A(0)

@@ -1,14 +1,15 @@
 /*
  * shared/ufo.c -- the attack of Capoeira and of Chichi and Sally: a flying saucer shrinks the opponent. Both overlays have
- * these 16 routines, the same instructions in the same order. How shared files work:
+ * these 16 routines, the same instructions in the same order but for one pair. How shared files work:
  * decomp/character_overlays/HOW_TO_ADD.md.
  *
  * The saucer (the third model of the character's package) comes in on a circle round the target and draws ten plates
  * behind it. Over the target it lets down a beam, which swings. A hit makes the target small; the saucer flies off, and the
  * target grows again. A counter sends the saucer over the attacker instead.
  *
- * The including file has to define, besides OWN(): UFO_SFX(n), a sound of the character's bank, and BEAM_TEX, the texture
- * record of the beam. Its header declares the variables (ufo.h has their types).
+ * The including file has to define, besides OWN(): UFO_SFX(n), a sound of the character's bank; BEAM_TEX, the texture
+ * record of the beam; and SET_WHOLE(scale), which sets width and height to 1.0: the only place where the two overlays
+ * differ, in the order of two stores. Its header declares the variables (ufo.h has their types).
  */
 
 #define SET3(v, x) ((v).vx = (x), (v).vy = (x), (v).vz = (x))
@@ -198,8 +199,7 @@ void OWN(UfoUpdate)(Actor *a)
                 if (opp->scale_b.vy > 0x1000) {
                     opp->scale_b.vy -= g_FrameStep * 16;
                 } else {
-                    opp->scale_b.vy = 0x1000;
-                    opp->scale_b.vx = 0x1000;
+                    SET_WHOLE(opp->scale_b);
                     ufo_on = 0;
                 }
                 if (g_DancerObjects[a->side ^ 1][1] != 0) {

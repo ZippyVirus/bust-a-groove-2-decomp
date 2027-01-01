@@ -1,11 +1,8 @@
 # Character overlays: progress and source patterns
 
-Byte match: 142 of 144 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 178 of 178 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
-| Open function | State | Reason |
-| --- | --- | --- |
-| `Comet_Setup` | 481 of 491 words, equal size | One register pair is swapped: retail holds `Comet_Node3` in `$t9` and `Comet_Node8` in `$t8`. About 230 orders of the stores, copies and links were tried. |
-| `Hiro_PropEvent` | 57 differing rows, 28 bytes longer | Retail copies two 5-word poses with a fixed instruction block, which must have been an assembler macro. With that block in a scratch build, every other instruction matches. The source here stays plain C. |
+No function is open.
 
 ## How C becomes these bytes
 
@@ -120,6 +117,26 @@ Each pattern below was confirmed by at least one function that became exact.
 - **A colour worked out inside the assignment,** `p->r1 = 255 - i * 25`, is byte arithmetic (`nor`). A variable for it costs a
   register or an `andi 0xff`.
 - **A value used on both sides of stores to memory** is read again unless it is in a variable: `z = depth[1] = f();`, then `z`.
+
+### From Chichi and Sally
+
+- **A routine that takes a value in `$v0` and calls itself** is a GNU C nested function. Written that way, with the work areas as
+  locals of the outer routine, both walks were exact at the first try.
+- **The order of two pointers at the top of a routine** decides which address is worked out first: `Node *n` before `Head *h`
+  in `ChichiSally_HeadEvent`, the other way round in `ChichiSally_HeadUpdate`.
+- **A stack frame that nothing uses** is a local that only other characters' version of the routine needs (`RECT` in the event
+  handler).
+- **The same for a `case 0` that does nothing:** it changes the compare tree.
+- **One shared routine, two orders of the same two stores.** The original text was not quite the same in both characters. A macro
+  in each header holds the difference.
+
+### The last two
+
+- **`Hiro_PropEvent`** has the same copy macro in assembly as Shorty's hair, now in `shared/copy_rotation.h`. Retail has a `nop`
+  before it, because the pointer was loaded just before. The step after the compiler adds one only if the macro's first load
+  is a line of its own.
+- **`Comet_Setup`** stood at 481 of 491 words through about 230 orders of its statements. Other names for its 13 node numbers
+  settled it: of 96 ways to name them, 10 give retail's bytes.
 
 ### Byte-exact is not enough by itself
 

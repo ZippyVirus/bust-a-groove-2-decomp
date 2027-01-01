@@ -28,51 +28,54 @@ typedef struct Actor {
     ModelNode *nodes;                      /* +0x028 node list */
 } Actor;
 
-extern unsigned char Comet_Node0;           /* ovl+0x60BD node numbers of the loaded layout (BSS) */
-extern unsigned char Comet_Node1;           /* ovl+0x60BE */
-extern unsigned char Comet_Node2;           /* ovl+0x60BF */
-extern unsigned char Comet_Node3;           /* ovl+0x60C0 */
-extern unsigned char Comet_Node4;           /* ovl+0x60C1 */
-extern unsigned char Comet_Node5;           /* ovl+0x60C2 */
-extern unsigned char Comet_Node6;           /* ovl+0x60C3 */
-extern unsigned char Comet_Node7;           /* ovl+0x60C4 */
-extern unsigned char Comet_Node8;           /* ovl+0x60C5 */
-extern unsigned char Comet_Node9;           /* ovl+0x60C6 */
-extern unsigned char Comet_Node10;          /* ovl+0x60C7 */
-extern unsigned char Comet_Node11;          /* ovl+0x60C8 */
-extern unsigned char Comet_Node12;          /* ovl+0x60C9 */
+extern unsigned char comet_joint_zero;      /* ovl+0x60BD node numbers of the loaded layout (BSS) */
+extern unsigned char comet_joint_one;       /* ovl+0x60BE */
+extern unsigned char comet_joint_two;       /* ovl+0x60BF */
+extern unsigned char comet_joint_three;     /* ovl+0x60C0 */
+extern unsigned char comet_joint_four;      /* ovl+0x60C1 */
+extern unsigned char comet_joint_five;      /* ovl+0x60C2 */
+extern unsigned char comet_joint_six;       /* ovl+0x60C3 */
+extern unsigned char comet_joint_seven;     /* ovl+0x60C4 */
+extern unsigned char comet_joint_eight;     /* ovl+0x60C5 */
+extern unsigned char comet_joint_nine;      /* ovl+0x60C6 */
+extern unsigned char comet_joint_ten;       /* ovl+0x60C7 */
+extern unsigned char comet_joint_eleven;    /* ovl+0x60C8 */
+extern unsigned char comet_joint_twelve;    /* ovl+0x60C9 */
 void Comet_Event(Actor *actor, int flag);    /* ovl+0x3D50 (shape as Columbo_Event) */
 void Comet_InitProps(Actor *actor, int which);  /* ovl+0x47EC (calls ovl+0x3D50 twice) */
 void Comet_InitA4(Actor *actor);                /* ovl+0xA4 */
 
 #define COPY_POSE(n, d, s) ((n)[d].pose_28 = (n)[s].pose_28, (n)[d].pose = (n)[s].pose)
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 481 of 491 words, equal size. The only difference is one swapped register pair:
- * retail holds Comet_Node3 in $t9 and Comet_Node8 in $t8. About 230 orders of the stores, copies and links did not
- * change it. */
+/* The names of the node numbers matter: the compiler orders the addresses by a hash of them, and with others $t8 and $t9 have
+ * each other's. These fit; whether they are the original's is Unknown. */
 void Comet_Setup(Actor *actor)
 {
     ModelNode *n;
     if (actor->layout == 0) {
-        Comet_Node0 = 0x10; Comet_Node1 = 0x11; Comet_Node2 = 0x15; Comet_Node3 = 0x16; Comet_Node4 = 0x13; Comet_Node5 = 0x14; Comet_Node6 = 0x17;
-        Comet_Node7 = 0x18; Comet_Node8 = 0x1A; Comet_Node9 = 0x19; Comet_Node10 = 0x1B; Comet_Node11 = 0x26; Comet_Node12 = 0x28;
+        comet_joint_zero = 0x10; comet_joint_one = 0x11; comet_joint_two = 0x15; comet_joint_three = 0x16;
+        comet_joint_four = 0x13; comet_joint_five = 0x14; comet_joint_six = 0x17;
+        comet_joint_seven = 0x18; comet_joint_eight = 0x1A; comet_joint_nine = 0x19; comet_joint_ten = 0x1B;
+        comet_joint_eleven = 0x26; comet_joint_twelve = 0x28;
     } else {
-        Comet_Node0 = 0x10; Comet_Node1 = 0x12; Comet_Node2 = 0x19; Comet_Node3 = 0x1A; Comet_Node4 = 0x15; Comet_Node5 = 0x17; Comet_Node6 = 0x1B;
-        Comet_Node7 = 0x1C; Comet_Node8 = 0x1E; Comet_Node9 = 0x1D; Comet_Node10 = 0x1F; Comet_Node11 = 0x2A; Comet_Node12 = 0x2C;
+        comet_joint_zero = 0x10; comet_joint_one = 0x12; comet_joint_two = 0x19; comet_joint_three = 0x1A;
+        comet_joint_four = 0x15; comet_joint_five = 0x17; comet_joint_six = 0x1B;
+        comet_joint_seven = 0x1C; comet_joint_eight = 0x1E; comet_joint_nine = 0x1D; comet_joint_ten = 0x1F;
+        comet_joint_eleven = 0x2A; comet_joint_twelve = 0x2C;
     }
     n = actor->nodes;
-    COPY_POSE(n, Comet_Node2, Comet_Node1);
-    COPY_POSE(n, Comet_Node6, Comet_Node5);
-    COPY_POSE(n, Comet_Node3, Comet_Node1);
-    COPY_POSE(n, Comet_Node7, Comet_Node5);
-    COPY_POSE(n, Comet_Node8, Comet_Node1);
-    COPY_POSE(n, Comet_Node9, Comet_Node5);
-    n[Comet_Node2].link_94 = n[Comet_Node1].link_94;
-    n[Comet_Node3].link_94 = n[Comet_Node1].link_94;
-    n[Comet_Node8].link_94 = n[Comet_Node1].link_94;
-    n[Comet_Node6].link_94 = n[Comet_Node5].link_94;
-    n[Comet_Node7].link_94 = n[Comet_Node5].link_94;
-    n[Comet_Node9].link_94 = n[Comet_Node5].link_94;
+    COPY_POSE(n, comet_joint_two, comet_joint_one);
+    COPY_POSE(n, comet_joint_six, comet_joint_five);
+    COPY_POSE(n, comet_joint_three, comet_joint_one);
+    COPY_POSE(n, comet_joint_seven, comet_joint_five);
+    COPY_POSE(n, comet_joint_eight, comet_joint_one);
+    COPY_POSE(n, comet_joint_nine, comet_joint_five);
+    n[comet_joint_two].link_94 = n[comet_joint_one].link_94;
+    n[comet_joint_three].link_94 = n[comet_joint_one].link_94;
+    n[comet_joint_eight].link_94 = n[comet_joint_one].link_94;
+    n[comet_joint_six].link_94 = n[comet_joint_five].link_94;
+    n[comet_joint_seven].link_94 = n[comet_joint_five].link_94;
+    n[comet_joint_nine].link_94 = n[comet_joint_five].link_94;
     Comet_Event(actor, 0);
     Comet_InitProps(actor, -1);
     Comet_InitA4(actor);

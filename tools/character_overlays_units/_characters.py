@@ -13,6 +13,7 @@ import struct
 
 import unicorn.mips_const as R
 
+from _copies import disc_name
 from overlay_units import CFLAGS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -137,6 +138,12 @@ def project_points(uc, _regs):
     return 0
 
 
+def mesh_draw(uc, _regs):
+    """Mesh_Draw: what it writes depends on the ordering table it is given, a global."""
+    write(uc, arg(uc, 1), digest(read(uc, arg(uc, 0), 16), read(uc, 0x8006EE88, 4))[:16])
+    return arg(uc, 1) + 16
+
+
 def mem(n):
     return 'mem', n
 
@@ -155,9 +162,12 @@ STUBS = {
     'Copy32Bytes': (0x8001F0C8, (32, mem(0x20)), copy_matrix),
     'SetColorMatrix': (0x80045FAC, (mem(0x12),)),
     'SetBackColor': (0x8004603C, (32, 32, 32)),
+    # its last three arguments are work areas in the caller's frame, which C does not place
+    'Mesh_Draw': (0x80029588, (32, 32, mem(0x20)), mesh_draw),
     'Object_BuildMatrices': (0x80013430, (32, mem(0x20), mem(12))),
     'ModelNode_DrawIfInFront': (0x80029D84, (32,)),
     'SetRotMatrix': (0x80045F4C, (mem(0x12),), set_matrix(0, 0x12)),
+    'SetLightMatrix': (0x80045F7C, (mem(0x12),)),
     'SetTransMatrix': (0x80045FDC, (mem(0x20),), set_matrix(1, 0x20)),
     'RotMatrixX': (0x80046AEC, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
     'RotMatrixY': (0x80046C8C, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
@@ -170,6 +180,7 @@ STUBS = {
     'TransposeMatrix': (0x800462FC, (mem(0x12), 32), hashed([(0, 0x12)], [(1, 0x12)], ret=1)),
     'MatrixNormal_1': (0x800478BC, (mem(0x12), 32), hashed([(0, 0x12)], [(1, 0x12)], ret=1)),
     'ratan2': (0x8004765C, (32, 32)),
+    'ApplyMatrixSV': (0x80045D7C, (mem(0x12), mem(6), 32), hashed([(0, 0x12), (1, 6)], [(2, 6)], ret=2)),
     'RotTransSV': (0x80047BAC, (mem(6), 32, 32), hashed([(0, 6)], [(1, 6), (2, 4)], current=True)),
     'RotTransPers': (0x800460AC, (mem(6), 32, 32, 32), rot_trans_pers),
     'RotTransPers4': (0x8004619C, (*[mem(6)] * 4, *[32] * 6), rot_trans_pers4),
@@ -272,14 +283,15 @@ def table(at, count, name):
 
 
 def units(folder, cid, routines, code_end, constants, state, arguments, returns=(), tables=(), undefined=None,
-          gte=None, registers=None, disc=None):
+          gte=None, registers=None, nested=None):
     """One unit for each routine and side. `routines` {name: overlay offset}, in order, up to `code_end`; `constants` the
     offset of overlay.c's own read-only data; `state(st, base, side)` writes the character's variables;
     `arguments(name, rng, base, side)` gives one call's; `returns` the routines with a result; `tables` [(offset, count,
     stub name)]; `undefined` {routine: [(offset, bytes)]}, see tools/overlay_copies_diff.py; `gte` {routine: (start, end)},
     the overlay's GTE code that the routine runs; `registers` {routine: f(rng)}, the registers {name: value} a hand-written
-    routine takes, and leaves its result in; `disc` the character's name in the archive's list, if it is not the folder's."""
-    name = disc or folder.replace('_', ' ').title()
+    routine takes, and leaves its result in; `nested` {routine: the one it is written in}: a GNU C nested function has no
+    entry of its own, so its unit runs the outer one."""
+    name = disc_name(folder)
     ends = [*list(routines.values())[1:], code_end]
     out = []
     for side, base in enumerate(BASES):
@@ -292,13 +304,15 @@ def units(folder, cid, routines, code_end, constants, state, arguments, returns=
                     for k in range(count):
                         st.w32(base + at + 4 * k, STATE_STUBS + 16 * k)
                 regs = registers[routine](st.rng) if routine in (registers or {}) else {}
-                return dict(mem=[], bytes=st.blobs, rets=st.rets, args=arguments(routine, st.rng, base, side), regs=regs,
+                return dict(mem=[], bytes=st.blobs, rets=st.rets, args=arguments((nested or {}).get(routine, routine), st.rng, base, side), regs=regs,
                             results=tuple(regs),
                             clobber=[st.rng.randrange(1 << 32) for _ in range(12)])
             callees = dict(STUBS)
             for at, count, label in tables:
                 callees.update(table(at, count, label))
             more = {'gte': dict(ref=[tuple(base + at for at in gte[routine])])} if routine in (gte or {}) else {}
+            if routine in (nested or {}):
+                more['run'] = (base + routines[nested[routine]], nested[routine])
             out.append(dict(name=f'{routine}_P{side + 1}', symbol=routine, entry=base + offset, source=SRC / folder /
                             'overlay.c', ret=32 if routine in returns else 0, state=make, cflags=CFLAGS, stubs=callees,
                             overlay=f'{name} - Costume 1 - P{side + 1}', ovl_base=base,

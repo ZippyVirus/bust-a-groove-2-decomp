@@ -23,7 +23,7 @@ UNIT_DIR = TOOLS_DIR / 'character_overlays_units'
 sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(UNIT_DIR))
 import main_exe_diff as m  # noqa: E402
-from _copies import COPIES  # noqa: E402
+from _copies import COPIES, disc_name  # noqa: E402,F401
 
 
 class Machine(m.Machine):
@@ -62,6 +62,8 @@ def run_unit(unit, states, work, archive, base):
     body, at = copy_code(archive, unit['overlay']), unit['ovl_base'] & 0x1FFFFF
     image[at:at + len(body)] = body
     Machine.undefined = unit.get('undefined', ())
+    if 'run' in unit:                                     # a nested function: run the routine it is written in
+        unit = dict(unit, entry=unit['run'][0], symbol=unit['run'][1])
     return m.run_unit(unit, states, work, image)
 
 

@@ -15,6 +15,8 @@
 #define UFO_SFX(n) (0x1A00 + (n))
 #define BEAM_TEX (&g_CapoeiraTex[P2][1])
 
+#define SET_WHOLE(scale) ((scale).vy = 0x1000, (scale).vx = 0x1000)
+
 #define CAPOEIRA 10
 
 extern TexRecord g_CapoeiraTex[2][3];  /* 80053CCC the executable's texture records for character 10, both sides */

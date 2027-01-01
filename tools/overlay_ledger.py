@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-from overlay_copies_diff import shared_names
+from overlay_copies_diff import disc_name, shared_names
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = re.compile(r'/\* NONMATCHING \(CC1PSX[^\n]*\*/\n')
@@ -80,7 +80,7 @@ def add_names(doc, rows, proof, folder_of=None):
 
 def add_character(doc, folder, rows):
     """Name a whole character's routines (`rows` of side_ledger.csv, P1) and the variables of its header."""
-    copy = f'{folder.name.replace("_", " ").title()} - Costume 1 - P1'
+    copy = f'{disc_name(folder.name)} - Costume 1 - P1'
     proof = (f'tools/character_overlays_units/{folder.name}.py: retail MIPS of both sides versus this C on generated '
              'states (tools/overlay_copies_diff.py).')
     new = {r['address']: dict(address=r['address'], component=copy, name=r['name'], confidence='Confirmed',

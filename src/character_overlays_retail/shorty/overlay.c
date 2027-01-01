@@ -7,6 +7,7 @@
  * file. Which routines give retail's exact bytes: decomp/character_overlays/byte_match.csv.
  */
 #include "shorty.h"
+#include "../shared/copy_rotation.h"
 
 #define SHORTY 5
 
@@ -18,16 +19,6 @@
 
 /* a random size, 0.5 to 1.5 of 256 */
 #define RANDOM_SIZE() (((0x4000 - rand()) << 9 >> 16) + 0x100)
-
-/* Copies a matrix without its place. Retail does it with these very instructions, in a macro: the last store comes too
- * early for the load before it, which no compiler writes. So it stores the word before it, which is the same one in the
- * identity matrix. */
-#define COPY_ROTATION(to, from) \
-    __asm__ volatile(".set push; .set noreorder; " \
-        "lw $8, 0(%0); lw $9, 4(%0); lw $10, 8(%0); lw $11, 12(%0); " \
-        "sw $8, 0(%1); sw $9, 4(%1); sw $10, 8(%1); sw $11, 12(%1); " \
-        "lw $8, 16(%0); sw $8, 16(%1); .set pop" \
-        : : "r"(from), "r"(to) : "$8", "$9", "$10", "$11", "memory")
 
 static __inline__ void SetVector(VECTOR *v, s32 x, s32 y, s32 z)
 {

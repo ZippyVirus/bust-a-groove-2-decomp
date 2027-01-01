@@ -15,6 +15,7 @@ import overlay_copies_diff as copies
 import main_exe_diff
 from bag2_decomp import compile_psyq, toolchain
 import capoeira
+import chichi_sally
 import columbo
 import shorty
 import strike
@@ -166,6 +167,32 @@ CHARACTERS = {
             'Capoeira_PostPose': ('Capoeira_AttackUpdate(a);', ''),
             'Capoeira_Setup': ('PLACE_LIKE(21, 15);', 'PLACE_LIKE(21, 18);'),
         }),
+    'chichi_sally': dict(
+        id=14, disc='Chichi and Sally', routines=chichi_sally.ROUTINES, units=chichi_sally.UNITS, data=(0x3558, 0x42B0),
+        tables=dict(setup='ChichiSally_NodeMap', init='ChichiSally_Setup', event='ChichiSally_Event',
+                    attack='ChichiSally_AttackEvent', pre_pose='ChichiSally_PrePose', post_pose='ChichiSally_PostPose'),
+        empty=[],
+        broken={
+            **broken_ufo('ChichiSally'),
+            'ChichiSally_HeadReset': ('lights[SALLY].on = 0;', ''),
+            'ChichiSally_HeadEvent': ('code == 2417', 'code == 2416'),
+            'ChichiSally_HeadsUpdate': ('i < 2', 'i < 1'),
+            'ChichiSally_LightIfShown': ('a->shown_b == 1', '1'),
+            'ChichiSally_HeadUpdate': ('h->phase >= 2048', 'h->phase > 2048'),
+            'ChichiSally_DrawLight': ('size * 3 >> 2', 'size * 3 >> 3'),
+            'ChichiSally_NodeMap': ('channel[12] = 13', 'channel[12] = 11'),
+            'ChichiSally_Event': ('case 2417:', ''),
+            'ChichiSally_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'ChichiSally_Blink': ('chichi_sally_blink_time < 12', 'chichi_sally_blink_time < 11'),
+            'ChichiSally_PrePose': ('ChichiSally_HeadsUpdate(a);', ''),
+            'ChichiSally_PostPose': ('ChichiSally_LightIfShown(a, CHICHI);', 'ChichiSally_LightIfShown(a, SALLY);'),
+            'ChichiSally_CompanionPost': ('SALLY', 'CHICHI'),
+            'ChichiSally_Setup': ('ChichiSally_Blink(a, -1);', ''),
+            'ChichiSally_TreeWalkA': ('number == 4', 'number == 5'),
+            'ChichiSally_DrawTreeA': ('number = -1;', 'number = 0;'),
+            'ChichiSally_TreeWalkB': ('&n->light', '&n->world'),
+            'ChichiSally_DrawTreeB': ('number = -1;', 'number = -2;'),
+        }),
 }
 
 
@@ -277,8 +304,8 @@ class WholeCharacters(unittest.TestCase):
                 for u in (u for u in ch['units'] if u['symbol'] in ch['broken']):
                     with self.subTest(u['name']):
                         routine, (right, wrong) = u['symbol'], ch['broken'][u['symbol']]
-                        # a C routine, or one of the few that are assembly in retail too
-                        start, end = re.search(rf'^[^\n;]*\b{routine}\([^;{{]*\)\n\{{.*?^\}}|'
+                        # a C routine (a nested one is indented), or one of the few that are assembly in retail too
+                        start, end = re.search(rf'^( *)[^\n;]*\b{routine}\([^;{{]*\)\n\1\{{.*?^\1\}}|'
                                                rf'^TEXT\({routine}\) ": ".*?\.size " TEXT\({routine}\)', text, re.M | re.S).span()
                         self.assertIn(right, text[start:end])
                         bad = folder / f'{routine}.c'
