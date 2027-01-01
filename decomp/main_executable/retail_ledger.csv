@@ -192,10 +192,17 @@ function,8002A2E4,FlatMesh_Draw,144,C,synthetic
 function,8002A374,Model_DrawReflection_Walk,248,C,synthetic
 function,8002A46C,Model_DrawReflection,596,C,synthetic
 function,8002A6C0,Mode_LoadOverlay,216,C,synthetic
+function,8002A798,ModeChange_Run,68,C,synthetic
+function,8002A7DC,Actor_RebaseRootOnClipChange,124,C,synthetic
 function,8002A858,Actor_ClampRootTravel,224,C,synthetic
+function,8002A938,Anim_PeekEndFlags,148,C,synthetic
 function,8002A9CC,Clip_NextKey,144,C,synthetic
 function,8002AA5C,Anim_FitStep,332,C,synthetic
+function,8002ABA8,Anim_StepClip,2148,C,synthetic
+function,8002B40C,Actor_InitControl,560,C,synthetic
 function,8002B63C,Side_SetBaseMatrix,104,C,synthetic
+function,8002B6A4,Actor_SamplePose,1080,C,synthetic
+function,8002BADC,Actor_SamplePoseOnScratchpad,56,C,synthetic
 function,8002BB14,ModelTree_ScaleY,164,C,synthetic
 function,8002BBB8,Actor_DrawShadow,552,C,synthetic
 function,8002BEB4,Actor_PoseAndDraw,2364,C,synthetic

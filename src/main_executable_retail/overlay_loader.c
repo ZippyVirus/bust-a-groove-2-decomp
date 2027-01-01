@@ -71,3 +71,18 @@ void Mode_LoadOverlay(u32 mode)
     }
     Overlay_Install((const u32 *)frame, g_OverlayBase);
 }
+
+/* 8002A798  ModeChange_Run: one step of the main loop's state machine, the change to another game mode. The music stops,
+ * the mode's overlay replaces the old one, the sounds stop, and the state that was asked for begins. */
+extern u8  g_NextOverlayMode;               /* 80060CC4 */
+extern int g_NextState;                     /* 80060CC0 */
+extern int g_GlobalState;                   /* 8005E7B4 */
+extern void Xa_Stop(void);                  /* 800356F8 */
+extern void Sfx_StopAll(void);              /* 8002CF88 */
+void ModeChange_Run(void)
+{
+    Xa_Stop();
+    Mode_LoadOverlay(g_NextOverlayMode);
+    Sfx_StopAll();
+    g_GlobalState = g_NextState;
+}

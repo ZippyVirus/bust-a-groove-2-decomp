@@ -11,7 +11,7 @@
  * clip parameter (length in ticks, or 0xF8000000 = play at the clip's own rate). Void: no caller reads v0.
  *
  * Clip numbers: the request `clip` is logical; the routine resolves a physical clip (index into the actor's clip
- * tables) and hands it to Actor_SetClip 8002ABA8:
+ * tables) and hands it to Anim_StepClip 8002ABA8:
  *     0..42     logical dance moves  -> g_ClipMapLogical, Pander's 0/1 alternation, 10 transition substitutions
  *     43..99    further moves        -> g_ClipMapHigh (QUIRK: 43..49 read the substitution table's last bytes)
  *     100..199  states               -> g_StateClipMap; 160..164 dance start, 180..185 / 190..195 staged starts
@@ -63,7 +63,7 @@ extern u8 g_P2PairHandB;                  /* 801D7A0C P2 character data: hand no
 /* ---- callees ------------------------------------------------------------------------------------------------- */
 void Pose_CopyValidMatrices(MATRIX *src, MATRIX *dst);  /* 800135AC 30 entries, skips t[0] == 0x80000000 */
 void Copy32Bytes(void *dst, const void *src);           /* 8001F0C8 */
-void Actor_SetClip(AnimCtrl *c, int mode, int clip, int speed, s32 param);  /* 8002ABA8 */
+void Anim_StepClip(AnimCtrl *c, int mode, int clip, int speed, s32 param);  /* 8002ABA8 */
 void Model_DrawTreeEntry(Node *root);                   /* 80029D4C */
 void Actor_DrawShadow(Actor *a, VECTOR *scale, MATRIX *m); /* 8002BBB8 */
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2); /* 8004572C PsyQ (GTE) */
@@ -116,13 +116,13 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
             mode = 1;                  /* forced request: keeps the queued wait */
         else
             ctrl->wait = 0;
-        ctrl->blend_step = 0x400;
-        ctrl->blend_limit = 0x100;
+        ctrl->blend_start = 0x400;
+        ctrl->blend_rate = 0x100;
         if (clip < 43) {
             /* 80027C6C: logical moves */
             if (clip < 2 && actor->clip >= 2) {
-                ctrl->blend_step = 0x200;
-                ctrl->blend_limit = 0x40;
+                ctrl->blend_start = 0x200;
+                ctrl->blend_rate = 0x40;
             }
             clip = g_ClipMapLogical[clip];
             if (actor->kind == 6 && clip == 0 && actor->clip == 0)
@@ -138,8 +138,8 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
         } else if (clip < 200) {
             /* 80027D58: states */
             if (clip == 106) {         /* standing idle: slow blend */
-                ctrl->blend_step = 0x200;
-                ctrl->blend_limit = 0x40;
+                ctrl->blend_start = 0x200;
+                ctrl->blend_rate = 0x40;
             }
             if (clip >= 160 && clip < 165 && !PRACTICE_OR_VIEW) {
                 /* 80027DA4: dance start (Fever) */
@@ -286,12 +286,12 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
 
                 if (n >= 500) {
                     n = 0x45;
-                    ctrl->blend_step = 0x400;
-                    ctrl->blend_limit = 0x100;
+                    ctrl->blend_start = 0x400;
+                    ctrl->blend_rate = 0x100;
                 } else {
                     n = 0x46;
-                    ctrl->blend_step = 0x200;
-                    ctrl->blend_limit = 0x40;
+                    ctrl->blend_start = 0x200;
+                    ctrl->blend_rate = 0x40;
                 }
                 frames = actor->clip_desc[clip]->frames;
                 if (clip_param >= 0 && frames >= 4) {
@@ -306,8 +306,8 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
                 ctrl->queued_clip = clip;
                 clip = n;
                 if (partner) {
-                    comp->blend_step = ctrl->blend_step;
-                    comp->blend_limit = ctrl->blend_limit;
+                    comp->blend_start = ctrl->blend_start;
+                    comp->blend_rate = ctrl->blend_rate;
                     comp->queued_param = ctrl->queued_param;
                     comp->wait = ctrl->wait;
                     comp->queued_clip = pair_clip;
@@ -365,8 +365,8 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
             }
         }
         /* 80028798: every request gives the companion controller the same blend */
-        comp->blend_step = ctrl->blend_step;
-        comp->blend_limit = ctrl->blend_limit;
+        comp->blend_start = ctrl->blend_start;
+        comp->blend_rate = ctrl->blend_rate;
     } else if (ctrl->wait > 0) {
         /* 800287B0: mode 0 counts the queued wait down and starts the queued clip when it runs out */
         ctrl->wait -= g_FrameStep;
@@ -405,7 +405,7 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
     }
 
     /* 800288B4 */
-    Actor_SetClip(ctrl, mode, clip, speed, clip_param);
+    Anim_StepClip(ctrl, mode, clip, speed, clip_param);
     if (IS_PAIR(actor) && mode != 0 && !g_PairStaged[actor->side]) {
         if (g_PairCentre[actor->side]) {
             actor->root.t[0] = mid.vx;
@@ -423,38 +423,38 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
     if (g_GameType != 4 && actor->kind == 5) {
         if (actor->side == 0) {
             if (g_DancerObjects[0][1]->active)
-                Actor_SetClip(&g_SideAnimCtrl[0][1], mode, clip, speed, clip_param);
+                Anim_StepClip(&g_SideAnimCtrl[0][1], mode, clip, speed, clip_param);
         } else {
             if (g_DancerObjects[1][1]->active)
-                Actor_SetClip(&g_SideAnimCtrl[1][1], mode, clip, speed, clip_param);
+                Anim_StepClip(&g_SideAnimCtrl[1][1], mode, clip, speed, clip_param);
         }
     }
     if (g_GameType != 4 && actor->kind == 6) {
         if (actor->side == 0) {
             if (g_DancerObjects[0][1]->active)
-                Actor_SetClip(&g_SideAnimCtrl[0][1], mode, clip, speed, clip_param);
+                Anim_StepClip(&g_SideAnimCtrl[0][1], mode, clip, speed, clip_param);
         } else {
             if (g_DancerObjects[1][1]->active)
-                Actor_SetClip(&g_SideAnimCtrl[1][1], mode, clip, speed, clip_param);
+                Anim_StepClip(&g_SideAnimCtrl[1][1], mode, clip, speed, clip_param);
         }
     }
 
     /* 80028B08: id 10's companion plays its own clip */
     if (actor->kind == 10 && !g_PairFollows[actor->side] && partner->active) {
         if (mode != 0) {
-            Actor_SetClip(comp, mode, pair_clip, speed, pair_param);
+            Anim_StepClip(comp, mode, pair_clip, speed, pair_param);
             if (g_PairCentre[actor->side] && !g_PairStaged[actor->side]) {
                 partner->root.t[0] = mid.vx;
                 partner->root.t[2] = mid.vz;
             }
         } else {
-            Actor_SetClip(comp, 0, clip, speed, clip_param);
+            Anim_StepClip(comp, 0, clip, speed, clip_param);
         }
     }
     /* 80028BC4: id 14's companion always plays its own clip */
     if (actor->kind == 14 && partner->active) {
         if (mode != 0) {
-            Actor_SetClip(comp, mode, pair_clip, speed, pair_param);
+            Anim_StepClip(comp, mode, pair_clip, speed, pair_param);
             if (!g_PairStaged[actor->side]) {
                 if (g_PairCentre[actor->side]) {
                     partner->root.t[0] = mid.vx;
@@ -465,7 +465,7 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
                 }
             }
         } else {
-            Actor_SetClip(comp, 0, clip, speed, clip_param);
+            Anim_StepClip(comp, 0, clip, speed, clip_param);
         }
     }
 

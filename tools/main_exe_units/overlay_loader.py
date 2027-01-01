@@ -71,8 +71,16 @@ def _M_ml_state(rng):
         mode = rng.randrange(8)
     return dict(mem=mem, args=[mode], rets={}, clobber=[_M_rand(rng, 4) for _ in range(12)])
 
+def _M_change_state(rng):
+    return dict(mem=[(0x80060CC4, rng.randrange(256), 1), (0x80060CC0, _M_rand(rng, 4), 4), (0x8005E7B4, _M_rand(rng, 4), 4)],
+                clobber=[_M_rand(rng, 4) for _ in range(12)])
+
+
 UNITS = [
     dict(name='ModeOverlay_Load', symbol='Mode_LoadOverlay', entry=0x8002A6C0, source=READABLE / 'overlay_loader.c',
          ret=0, state=_M_ml_state,
          stubs={'Archive_LoadEntry': (0x8001F6C0, (16, 32), _M_ml_load), 'Bpe_Decompress': (0x80035DC4, (('mem', 16), 32, 32), _M_ml_bpe), 'Overlay_Install': (0x8001F7E0, (('mem', 16), 32))}),
+    dict(name='ModeChange_Run', entry=0x8002A798, source=READABLE / 'overlay_loader.c', ret=0, state=_M_change_state,
+         stubs={'Xa_Stop': (0x800356F8, ()), 'Mode_LoadOverlay': (0x8002A6C0, (32,)), 'Sfx_StopAll': (0x8002CF88, ())},
+         cflags=('-fno-inline',)),
 ]

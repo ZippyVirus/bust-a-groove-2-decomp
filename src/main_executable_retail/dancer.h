@@ -22,7 +22,9 @@ typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 #define COPY_VECTOR(d, s) ((d).vx = (s).vx, (d).vy = (s).vy, (d).vz = (s).vz, (d).pad = (s).pad)
 
 typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an array of these */
-    u8 head[0x2C];
+    u8 head[0x18];
+    VECTOR bind;                       /* +0x18 place relative to the parent */
+    s32 unk_28;
     MATRIX world;                      /* +0x2C world matrix; t[1] (+0x44) = height */
     MATRIX light;                      /* +0x4C */
     MATRIX screen;                     /* +0x6C camera x world */
@@ -35,11 +37,11 @@ typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an ar
 } Node;
 
 typedef struct {                       /* a clip's descriptor */
-    u16 id;
+    u16 loop_shift;                    /* +0 added to the frame number before the loop's turn is looked for */
     u16 frames;                        /* +2 frame count */
-    u8 unk_04;
-    u8 flag;                           /* +5 nonzero: Anim_PeekEndFlags sets bit 1 (meaning Unknown) */
-    u16 key[1];                        /* +6 per frame: nonzero = a key frame */
+    u8 in_place;                       /* +4 nonzero: the root is not moved on when the clip starts again */
+    u8 once;                           /* +5 nonzero: stays on the last frame, else it loops */
+    u16 key[1];                        /* +6 frames - 1 entries: nonzero = a key frame. The clip's events follow */
 } ClipDesc;
 
 typedef struct Actor {
@@ -91,20 +93,22 @@ typedef struct Actor {
 typedef struct {                       /* clip controller, 0x4C bytes; two per side (main dancer, companion) */
     Actor *actor;                      /* +0x00 */
     u16 blend;                         /* +0x04 cross-fade progress, 0x1000 = done */
-    u16 blend_step;                    /* +0x06 its step per frame (0x400 normal, 0x200 slow) */
-    u16 blend_limit;                   /* +0x08 (0x100 normal, 0x40 slow) */
+    u16 blend_start;                   /* +0x06 where it starts for a new clip (0x400 normal, 0x200 slow) */
+    u16 blend_rate;                    /* +0x08 added per frame (0x100 normal, 0x40 slow) */
     u8 key_frame;                      /* +0x0A (anim_fit_step.c) */
-    u8 hold;                           /* +0x0B */
-    u8 unk_0C[4];
+    u8 hold;                           /* +0x0B nonzero: fitted to the clip's end, not to its next key frame */
+    u8 clamp_travel;                   /* +0x0C nonzero: the dancer stays within word_38 of root_offset */
+    u8 silent;                         /* +0x0D nonzero: a new clip sends no reset events */
+    u8 unk_0E[2];
     u32 fraction;                      /* +0x10 4.28 fraction of a frame */
     s32 rate;                          /* +0x14 added per tick */
-    s32 span;                          /* +0x18 */
-    s32 duration;                      /* +0x1C */
-    s32 unk_20;
-    s32 key;                           /* +0x24 */
+    s32 span;                          /* +0x18 ticks to the next key frame, -1 = no more */
+    s32 duration;                      /* +0x1C the clip's length in ticks */
+    s32 ticks_left;                    /* +0x20 */
+    s32 key;                           /* +0x24 the key frame being approached */
     VECTOR root_offset;                /* +0x28 swapped with the companion's */
-    s32 word_38;                       /* +0x38 swapped together with root_offset */
-    s32 word_3C;                       /* +0x3C */
+    s32 word_38;                       /* +0x38 how far the dancer may travel; swapped together with root_offset */
+    s32 word_3C;                       /* +0x3C its value at the start */
     u8 queued_clip;                    /* +0x40 clip (or two-part index) to start when wait runs out */
     s32 wait;                          /* +0x44 ticks until the queued clip starts (<= 0: nothing queued) */
     s32 queued_param;                  /* +0x48 clip parameter for the queued clip */

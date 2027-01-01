@@ -28,7 +28,7 @@ Excluded (documented): mode 0 with ids 10 / 14 while cur_clip is 0x84 / 0x85 -- 
 holding the caller's registers; only other ids ever play 0x84 / 0x85 (ids 10 / 14 get 0x86 / 0x87), so play never
 reaches it.
 
-Stubs (recorded calls with argument widths): Actor_SetClip 8002ABA8 (the clip start, its own routine);
+Stubs (recorded calls with argument widths): Anim_StepClip 8002ABA8 (the clip start, its own routine);
 CompMatrix 8004572C, SetColorMatrix 80045FAC, SetBackColor 8004603C, LoadAverage12 800479DC (PsyQ GTE: unicorn has no
 COP2); Model_DrawTreeEntry 80029D4C, Actor_DrawShadow
 8002BBB8 (draw paths). Stack-pointer arguments are recorded with width 0 (frames differ); instead the models copy
@@ -222,7 +222,7 @@ def load_average12(uc, regs):
 
 
 STUBS = {
-    'Actor_SetClip': (0x8002ABA8, (32, 32, 32, 32, 32)),
+    'Anim_StepClip': (0x8002ABA8, (32, 32, 32, 32, 32)),
     'CompMatrix': (0x8004572C, (32, 32, 0), comp_matrix),
     'SetColorMatrix': (0x80045FAC, (32,)),
     'SetBackColor': (0x8004603C, (32, 32, 32)),
