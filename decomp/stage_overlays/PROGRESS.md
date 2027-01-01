@@ -1,6 +1,6 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 100 of 108 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 122 of 130 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -45,6 +45,8 @@ still change it. This solved the last large functions.
   pointers written by hand it keeps a value that retail reads twice (`StudioFloor_Draw`, `ShortyFloor_Draw`).
 - **`i << 2 >> 2` as an index is a stand-in.** In the last loop of `Studio_DrawCone` it gives the exact bytes, and plain `i`
   does not. It has the same value, but the original source surely had something else there.
+- **One moving pointer or two.** `p = &s->prop[i]` at the top of the body gives one pointer for the fields and the call.
+  `s->prop[i]` written out each time gives two (`StoryComet_Update`).
 - **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
 
 ### Data
@@ -90,6 +92,13 @@ still change it. This solved the last large functions.
 - **The order of a sum** decides which operand is loaded first: `sz[b] + ((sz[a] + sz[c]) >> 1)`.
 - **A chain of `if` on a state is a `switch`.** Its jump table has to be linked at the retail address before the code
   that loads it can match (`RODATA` in `tools/main_exe_score.py`).
+- **An event number is unsigned.** `sltiu` in a `switch`, or no range test at all before the values 0 to 3, is the sign
+  (`StoryPander_Event`, `StoryKelly_Event`).
+- **An empty `case` leaves a trace.** `case 2: break;` adds no code of its own, but the compiler then tests the middle value
+  first (`StoryComet_DrawSprite`).
+- **Two values picked by `if` chains are two locals.** With one local for both, two registers change places
+  (`height` and `speed` in `StoryComet_DrawSprite`).
+- **`x - 0x1C + 7` stored in a byte adds 0xEB**, and `x - 0x15` adds -21 (`StoryShorty_DrawSprite`).
 - **Rotated billboards:** first the four products `>> 12`, then the four divisions. The main program's
   `Sprite3D_DrawFT4Rotated` has the same form.
 
@@ -103,7 +112,13 @@ still change it. This solved the last large functions.
 
 ## Not in C yet
 
-The block 801DC018..801DD8E0 before `Studio_Command` in the TV studio's overlay (22 function ends, about 6 KB).
+- Comet's stage: 77 of its 81 function ends lie outside the ledger, which holds only the four billboard routines.
+- The other stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
+
+Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).
+
+**Open:** what calls the five `Story*_Update` routines. The executable, the endings overlay and BUST2.BIN hold no call of
+them and no pointer to them; only the five event handlers are in a table (80099900).
 
 ## Errors this work found
 
