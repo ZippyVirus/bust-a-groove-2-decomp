@@ -188,3 +188,64 @@ void Object_BuildMatrices(Node *node, MATRIX *parent_world, s32 *parent_scale)
     Object_BuildMatrices(node->sibling, parent_world, parent_scale);
     Object_BuildMatrices(node->child, &world, scale);
 }
+
+/* ------------------------------------------------------------------------ */
+/* The pose-only walk: world matrices alone, for a pose that is sampled but not drawn (Actor_PoseSelect 8002C0EC). */
+extern u8 g_PoseNodeCount;              /* 8005E330 nodes walked below the root */
+
+void Pose_NodeTree(Node *node, MATRIX *parent_world, s32 *parent_scale);
+
+/* 80012AE0  Pose_RootTree                               Confirmed           */
+/* ModelTree_ComposeRoot without the light and screen matrices. Starts the node count at 0. */
+void Pose_RootTree(Node *node, MATRIX *parent_world, s32 *parent_scale, MATRIX *root, s32 blend, s32 *pos)
+{
+    s32 scale[3];
+    MATRIX world;
+    s32 target[3];
+
+    g_PoseNodeCount = 0;
+    child_scale(scale, parent_scale, node);
+    node->local->t[0] = (node->local->t[0] * parent_scale[0]) >> 7;
+    node->local->t[1] = (node->local->t[1] * parent_scale[1]) >> 7;
+    node->local->t[2] = (node->local->t[2] * parent_scale[2]) >> 7;
+    if (blend < 0x1000) {
+        target[0] = parent_world->t[0] + node->local->t[0];
+        target[1] = parent_world->t[1] + node->local->t[1];
+        target[2] = parent_world->t[2] + node->local->t[2];
+        LoadAverage12(target, pos, blend, 0x1000 - blend, pos);
+    } else {
+        pos[0] = parent_world->t[0] + node->local->t[0];
+        pos[1] = parent_world->t[1] + node->local->t[1];
+        pos[2] = parent_world->t[2] + node->local->t[2];
+    }
+    CompMatrix(parent_world, node->local, &world);
+    if (blend < 0x1000) {
+        Pose_BlendMatrix(&world, root, root, blend, 1);
+        LoadAverage12(world.t, root->t, blend, 0x1000 - blend, root->t);
+    } else {
+        Copy32Bytes(root, &world);
+    }
+    Copy32Bytes(&node->world, root);
+    Pose_NodeTree(node->sibling, parent_world, parent_scale);
+    Pose_NodeTree(node->child, root, scale);
+}
+
+/* 80012D34  Pose_NodeTree                               Confirmed           */
+/* ModelTree_ComposeWorld without the light and screen matrices; the world matrix stays unscaled. Counts its nodes. */
+void Pose_NodeTree(Node *node, MATRIX *parent_world, s32 *parent_scale)
+{
+    s32 scale[3];
+    MATRIX world;
+
+    if (node == 0)
+        return;
+    g_PoseNodeCount++;
+    child_scale(scale, parent_scale, node);
+    node->local->t[0] = (node->trans[0] * parent_scale[0]) >> 12;
+    node->local->t[1] = (node->trans[1] * parent_scale[1]) >> 12;
+    node->local->t[2] = (node->trans[2] * parent_scale[2]) >> 12;
+    CompMatrix(parent_world, node->local, &world);
+    Copy32Bytes(&node->world, &world);
+    Pose_NodeTree(node->sibling, parent_world, parent_scale);
+    Pose_NodeTree(node->child, &world, scale);
+}

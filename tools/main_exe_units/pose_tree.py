@@ -107,7 +107,21 @@ def root_state(rng):
     return st
 
 
+def pose_state(rng):
+    st = root_state(rng)
+    st['mem'].append((0x8005E330, rng.randrange(256), 1))
+    return st
+
+
+def pose_node_state(rng):
+    st = compose_state(rng)
+    st['mem'].append((0x8005E330, rng.choice([0, 1, 250, 255, rng.randrange(256)]), 1))
+    return st
+
+
 UNITS = [
+    dict(name='Pose_RootTree', entry=0x80012AE0, source=SRC, ret=0, state=pose_state, stubs=ROOT_STUBS),
+    dict(name='Pose_NodeTree', entry=0x80012D34, source=SRC, ret=0, state=pose_node_state, stubs=STUBS),
     dict(name='ModelTree_ComposeRoot', entry=0x80012F84, source=SRC, ret=0, state=root_state, stubs=ROOT_STUBS),
     dict(name='ModelTree_ComposeWorld', entry=0x80013208, source=SRC, ret=0, state=compose_state, stubs=STUBS),
     dict(name='ModelTree_FinishWorld', entry=0x80012E7C, source=SRC, ret=0, state=compose_state, stubs=STUBS),

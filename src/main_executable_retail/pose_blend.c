@@ -24,6 +24,8 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;      /* PsyQ; t[0] ==
 #define RSQRT_TABLE ((const u8 *)0x80010000)    /* 1/sqrt in 4.12 by the top bits of a squared length (s16 entries,
                                                  * indexed from 0x40: an index below reads under the table) */
 
+/* NONMATCHING: Pose_LerpRow and Pose_NormalizeRow are hand-written assembly in retail (arguments in t registers, GTE
+ * instructions in the delay slots), so no C source gives their bytes. Their behaviour is proven inside Pose_BlendMatrix. */
 /* 800120CC Pose_LerpRow: out = (a * t >> 12 << 12 + b * u) >> 12 on the GTE (GPF sf=1, then GPL sf=1), stored as three
  * halfwords. Fifth argument on the stack. */
 static void Pose_LerpRow(const s16 *a, const s16 *b, s32 t, s32 u, s16 *out)

@@ -80,6 +80,18 @@ int MemCard_Save(int port)
     return 0;
 }
 
+/* 80023C48 SaveRecord_Bad(record), Confirmed: 0 when word 63 is the XOR of words 0..62, else -1. */
+int SaveRecord_Bad(const u8 *record)
+{
+    u32 sum = 0, i;
+
+    for (i = 0; i < 63; i++)
+        sum ^= ((const u32 *)record)[i];
+    if (((const u32 *)record)[i] != sum)
+        return -1;
+    return 0;
+}
+
 /* 80023C90 MemCard_Load(port), Confirmed: read the two records (file offset 512) and load the first valid one. */
 int MemCard_Load(int port)
 {
