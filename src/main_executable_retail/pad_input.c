@@ -119,14 +119,14 @@ int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frame
  * tolerance the first wrong bit before any match already fails (errors starts
  * at the limit). Wrong bits are tested over 16 bits of pressed & ~want & 0xF0FA.
  */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 61 of 68 words, same size;
- * the registers of the pressed and wanted masks are swapped. */
 int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
                            int tolerance,int side)
 {
     int i,bit,errors=tolerance;
     for(i=0;i<frames;i++) {
-        u16 pressed=*(u16 *)(history+index*8+2)&ENTRY_MASK(side);
+        int raw=*(u16 *)(history+index*8+2);
+        int pressed;
+        pressed=raw&ENTRY_MASK(side);
         if(pressed) {
             u16 want=*seq;
             int wrong=pressed&~want&0xF0FA;
@@ -134,7 +134,7 @@ int PadJudge_MatchBackward(u8 *history,int index,const u16 *seq,int frames,
                 for(bit=0;bit<16;bit++,wrong>>=1)
                     if((wrong&1) && ++errors>tolerance)return -1;
             }
-            if(*seq && (pressed&want)==want) {seq++;errors=0;}
+            if(*seq && (pressed&*seq)==*seq) {seq++;errors=0;}
         }
         if(--index<0)index=147;
     }

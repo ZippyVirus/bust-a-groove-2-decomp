@@ -72,7 +72,7 @@ Camera_StartTrack,56,56,14,14,yes
 Camera_Track,1256,1256,314,314,yes
 Camera_UpdateAttackTarget,784,800,28,200,no
 Camera_UpdateGoalDistance,128,128,32,32,yes
-Camera_UpdateRailGoal,888,888,216,222,no
+Camera_UpdateRailGoal,888,888,222,222,yes
 Camera_UpdateStageEvent,76,76,19,19,yes
 CampaignMap_Load,428,428,107,107,yes
 Campaign_InitNewRun,208,208,52,52,yes
@@ -92,7 +92,7 @@ CounterRing_Grow,828,828,207,207,yes
 DanceViewState_Enter,104,104,26,26,yes
 DanceViewState_Update,1316,1316,324,329,no
 Dialog_DrawFrame,1788,1788,447,447,yes
-Dialog_DrawYesNo,716,716,139,179,no
+Dialog_DrawYesNo,716,716,179,179,yes
 Dialog_OpenYesNo,96,96,24,24,yes
 Dialog_UpdateYesNo,620,620,155,155,yes
 Display_Init,256,256,64,64,yes
@@ -134,7 +134,7 @@ FlatMesh_Draw,144,144,36,36,yes
 FlatMesh_LinkQuads,172,224,3,56,no
 FlatMesh_LinkTris,160,196,2,49,no
 Font_DrawNumber,248,248,62,62,yes
-Font_DrawText,728,728,151,182,no
+Font_DrawText,728,728,182,182,yes
 Font_Init,128,128,32,32,yes
 Font_TextWidth,228,228,57,57,yes
 Frame_Begin,476,476,119,119,yes
@@ -244,7 +244,7 @@ PadIrq_ResetJoyCtrl,104,68,1,26,no
 PadIrq_VblankPending,64,52,8,16,no
 PadJudge_CountCommandSteps,412,412,103,103,yes
 PadJudge_FinishBar,388,388,97,97,yes
-PadJudge_MatchBackward,272,272,61,68,no
+PadJudge_MatchBackward,272,272,68,68,yes
 PadJudge_OpenWindow,88,88,22,22,yes
 PadJudge_ReadBar,708,708,177,177,yes
 PadJudge_RecognizeCommand,568,568,142,142,yes
@@ -274,7 +274,7 @@ Ratio_ScaleToShort,92,100,1,25,no
 Records_IndexPointers,56,56,14,14,yes
 RotMatrixZYX,320,388,4,97,no
 SaveRecord_Bad,72,72,18,18,yes
-Scene_AllocStageWork,268,268,65,67,no
+Scene_AllocStageWork,268,268,67,67,yes
 Scene_BuildP1,628,632,10,158,no
 Scene_BuildP2,648,652,18,163,no
 Scene_ClearMissingSide,212,212,33,53,no
@@ -296,7 +296,7 @@ Shadow_BuildPrims,228,228,57,57,yes
 Shadow_InitCircle,116,116,29,29,yes
 SharedArchive_LoadEntry8,224,224,56,56,yes
 Side_SetBaseMatrix,104,104,26,26,yes
-Sound_CloseBanksFrom,256,256,61,64,no
+Sound_CloseBanksFrom,256,256,64,64,yes
 Sound_Init,48,48,12,12,yes
 Sound_OpenBankGroup,148,148,26,37,no
 Sound_RegisterBankSfx,532,532,133,133,yes

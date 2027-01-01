@@ -160,8 +160,6 @@ void Stage_Install(u8 *archive)
 /* ==== 800329B4 Scene_AllocStageWork (Likely) ======================================================================
  * Marks who is played by the CPU (actor +7: both in the attract demo, the side the player is not on in the
  * campaign, practice and dance view, P2 in the ending, nobody in VERSUS) and takes the stage's work memory. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 65 of 67 words, same size;
- * open: no exact form found yet. */
 void Scene_AllocStageWork(void)
 {
     int cpu1, cpu2;

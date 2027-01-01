@@ -100,8 +100,9 @@ typedef struct { unsigned addr : 24, len : 8; } P_TAG;
 #define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
 
 /* One sprite from the font sheet at texel (du, dv) of the sheet: a draw-mode packet and a SPRT from the packet
- * allocator, linked so that the draw mode comes first. 0x80 in r, g, b leaves the texture colours unchanged. */
-#define FONT_SPRITE(r, g, b, sx, sy, du, dv, sw, sh, palette) { \
+ * allocator, linked so that the draw mode comes first. 0x80 in r, g, b leaves the texture colours unchanged. clut0 is palette 0
+ * of the font; the two users reach it in different ways, which shows in their register use. */
+#define FONT_SPRITE(r, g, b, sx, sy, du, dv, sw, sh, palette, clut0) { \
     SPRT *s = (SPRT *)g_PrimNext; \
     DR_TPAGE *tp = (DR_TPAGE *)s; \
     int tpage; \
@@ -116,7 +117,7 @@ typedef struct { unsigned addr : 24, len : 8; } P_TAG;
     s->y0 = sy; \
     s->u0 = font->u + du; \
     s->v0 = font->v + dv; \
-    s->clut = g_FontPalettes.clut + (palette) * CLUT_ROW; \
+    s->clut = (clut0) + (palette) * CLUT_ROW; \
     s->w = sw; \
     s->h = sh; \
     SetDrawTPage(tp, 1, 1, tpage); \
@@ -204,11 +205,10 @@ int Dialog_UpdateYesNo(int alt_sound)
 /* ------------------------------------------------------------------------ */
 /* 80026D94  Dialog_DrawYesNo                            Confirmed           */
 /* Once the box is open (state >= 2): the YES and NO labels, then the frame. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 139 of 179 words, same size;
- * same instructions, four saved registers dealt out differently. */
 void Dialog_DrawYesNo(void)
 {
     TimSprite *font = &g_FontSheet;
+    TimSprite *pal = &(&g_FontSheet)[1];
     YesNoBox *box = &g_DialogBox;
     int palette;
 
@@ -217,11 +217,11 @@ void Dialog_DrawYesNo(void)
     palette = LABEL_PALETTE_LIT;
     if (g_DialogCursor != 0)
         palette = LABEL_PALETTE;
-    FONT_SPRITE(0x80, 0x80, 0x80, box->x + 8, box->y + 3, 0x80, 0x70, 0x2B, 8, palette);     /* YES */
+    FONT_SPRITE(0x80, 0x80, 0x80, box->x + 8, box->y + 3, 0x80, 0x70, 0x2B, 8, palette, pal->clut);     /* YES */
     palette = LABEL_PALETTE;
     if (g_DialogCursor != 0)
         palette = LABEL_PALETTE_LIT;
-    FONT_SPRITE(0x80, 0x80, 0x80, box->x + 8, box->y + 14, 0x80, 0x78, 0x2B, 8, palette);    /* NO */
+    FONT_SPRITE(0x80, 0x80, 0x80, box->x + 8, box->y + 14, 0x80, 0x78, 0x2B, 8, palette, pal->clut);    /* NO */
     Dialog_DrawFrame(box->x, box->y, box->target_w, box->target_h, 0x80, 0x80, 0x80, 0);
 }
 
@@ -260,10 +260,10 @@ void Dialog_DrawFrame(int x, int y, int w, int h, u8 r, u8 g, u8 b, int unused)
     TimSprite *font = &g_FontSheet;
 
     Prim_FillRect(0xD8, 0xD8, 0xD8, x + 8, y + 8, w, h, 0);
-    FONT_SPRITE(r, g, b, x,         y,         0x60, 0x70, 8, 8, FRAME_PALETTE);   /* top-left */
-    FONT_SPRITE(r, g, b, x + w + 8, y,         0x78, 0x70, 8, 8, FRAME_PALETTE);   /* top-right */
-    FONT_SPRITE(r, g, b, x,         y + h + 8, 0x40, 0x78, 8, 8, FRAME_PALETTE);   /* bottom-left */
-    FONT_SPRITE(r, g, b, x + w + 8, y + h + 8, 0x58, 0x78, 8, 8, FRAME_PALETTE);   /* bottom-right */
+    FONT_SPRITE(r, g, b, x,         y,         0x60, 0x70, 8, 8, FRAME_PALETTE, g_FontPalettes.clut);   /* top-left */
+    FONT_SPRITE(r, g, b, x + w + 8, y,         0x78, 0x70, 8, 8, FRAME_PALETTE, g_FontPalettes.clut);   /* top-right */
+    FONT_SPRITE(r, g, b, x,         y + h + 8, 0x40, 0x78, 8, 8, FRAME_PALETTE, g_FontPalettes.clut);   /* bottom-left */
+    FONT_SPRITE(r, g, b, x + w + 8, y + h + 8, 0x58, 0x78, 8, 8, FRAME_PALETTE, g_FontPalettes.clut);   /* bottom-right */
     /* edges: one 8x8 tile stretched over the side's length: top, bottom, left, right */
     Prim_DrawTexturedQuad(r, g, b, x + 8, y, font->u + 0x68, font->v + 0x70,
                           g_FontPalettes.clut + FRAME_PALETTE * CLUT_ROW, 8, 8, w, 8, font->tpage, 0, 0, g_OrderingTable);

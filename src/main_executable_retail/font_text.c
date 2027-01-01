@@ -54,8 +54,6 @@ int  strlen(const char *s);                    /* 8004B59C */
  * QUIRK: palette >= 16 takes the CLUT of g_FontSheets[1] (palette - 16), but the
  * texture page always comes from g_FontSheets[0] (lhu 0x16 of 80052048).
  * Returns the advance in pixels (font 0 adds one pixel between glyphs).        */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 151 of 182 words, same size;
- * register of the font sheet address and order of the argument loads. */
 typedef struct { unsigned addr : 24, len : 8; } P_TAG;
 #define ADD_PRIM(ot, p) (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SPRT;
@@ -66,6 +64,7 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
 {
     int i, n, advance;
     const TimSprite *sheet;
+    const TimSprite *sheets = &g_FontSheet;
 
     if (palette < 16) {
         sheet = &g_FontSheet;
@@ -102,7 +101,7 @@ int Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 fon
         s = (SPRT *)(tp + 1);
         g_PrimNext = (u32 *)(s + 1);
         SetSprt(s);
-        page = &g_FontSheet;
+        page = sheets;
         tpage = page->tpage;
         if (semi != 0) {
             SetSemiTrans(s, 1);

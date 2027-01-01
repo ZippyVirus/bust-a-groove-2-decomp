@@ -283,8 +283,6 @@ void Camera_EaseToGoal(void)
     g_CamTarget.z += (g_CamGoalTarget.z - g_CamTarget.z) >> 3;
 }
 
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 216 of 222 words, same size. Only the first easing step (lead > 0) differs: retail keeps
- * the difference in v0 and copies it to v1 for the rounding, as if the lean were added in another order. */
 /* 80016830 Camera_UpdateRailGoal (Confirmed): the rail position follows the score. lead / 3, limited to one unit
  * (0x1000) and doubled, selects a step of g_CamLeanSteps; g_CamLean eases towards it by 1/8. Lean 0 is the middle of
  * the rail, +-0x1000 its ends. The key pair there gives the goal; the live view is put back. */
@@ -310,7 +308,7 @@ void Camera_UpdateRailGoal(s32 lead, u8 flip)
                 want = steps[i];
                 if (want > 0x1000)
                     want = 0x1000;
-                g_CamLean = (want - g_CamLean) / 8 + g_CamLean;
+                { s32 d = want - g_CamLean; d /= 8; g_CamLean += d; }
                 break;
             }
         } else if (lead < 0) {

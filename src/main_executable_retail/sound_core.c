@@ -37,7 +37,7 @@ extern u8  g_SoundMode;             /* 8005E6B8: 0 stereo, 1 mono (both channels
 
 int  Sound_RegisterBankSfx(const void *vh, int size, const void *vb, const void *sedt);   /* 8002CBE0 */
 int  Sound_SetReverbDepth(s16 left, s16 right);                                          /* 8002D518 */
-int  SsVabClose(s16 vab);                                                                /* 8003F27C */
+void SsVabClose(s16 vab);                                                                /* 8003F27C */
 void SsUtAllKeyOff(s16 mode);                                                            /* 8003B09C */
 void SpuGetAllKeysStatus(s8 *status);                                                    /* 80038400 */
 int  SsUtKeyOffV(s16 voice);                                                             /* 8003C0C8 */
@@ -78,8 +78,6 @@ int Sound_OpenBankGroup(const u8 *group, u32 index)
  * rewinds the header heap to bank `first`'s header, closes the libsnd VABs first..count-1 (by number, as opened), cuts the SFX table back to
  * the first entry (from 1) whose VAB is >= first (entry 0's VAB >= first: no SFX left; no such entry: count kept) and
  * leaves `first` banks open. */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 61 of 64 words, same size;
- * v0 and v1 swapped in three instructions. */
 void Sound_CloseBanksFrom(int first_)
 {
     s16 first = (s16)first_;
