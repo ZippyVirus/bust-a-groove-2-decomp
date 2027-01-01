@@ -57,23 +57,24 @@ void CometFirework_Init(CometSpark *s, CometSpark *shell, s8 row, s8 k) /* 801DE
 
 void CometFirework_Step(void)                                           /* 801DE29C */
 {
-    s32 i, k;
+    s32 i, k, row, next;
 
     SetRotMatrix(&g_CameraView);
     SetTransMatrix(&g_CameraView);
     for (i = 0; i < 3; i++)
         if (g_CometShells[i].state == 0) CometFirework_StepShell(&g_CometShells[i]);
     if (g_CometShells[0].state == 1) {
-        for (i = 0; i < 4; i++)
-            for (k = 0; k < 8; k++) {
-                if (g_CometShells[0].state != 1) break;
-                CometFirework_StepTwinkle(&g_CometSparks0[i][k], &g_CometShells[0], i);
+        for (row = 0; row < 4; row = next) {
+            next = row + 1;
+            for (k = 0; k < 8 && g_CometShells[0].state == 1; k++) {
+                CometFirework_StepTwinkle(&g_CometSparks0[row][k], &g_CometShells[0], row);
                 if (g_CometShells[1].state == 1) {
-                    CometFirework_StepTwinkle(&g_CometSparks1[i][k], &g_CometShells[1], i);
+                    CometFirework_StepTwinkle(&g_CometSparks1[row][k], &g_CometShells[1], row);
                     if (g_CometShells[2].state == 1)
-                        CometFirework_StepSpread(&g_CometSparks2[i][k], &g_CometShells[2], i);
+                        CometFirework_StepSpread(&g_CometSparks2[row][k], &g_CometShells[2], row);
                 }
             }
+        }
         if (g_CometSparks0[3][7].state == 1 && g_CometSparks1[3][7].state == 1 && g_CometSparks2[3][7].state == 1)
             g_CometShells[0].state = 0;
     }
