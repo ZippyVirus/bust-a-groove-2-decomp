@@ -63,12 +63,8 @@ typedef struct { u32 tag, code[1]; } DR_TPAGE;
 
 /* memory views */
 #define B(p, o)   (*(u8  *)((u8 *)(p) + (o)))
-#define SB8(p, o) (*(s8  *)((u8 *)(p) + (o)))
 #define H(p, o)   (*(s16 *)((u8 *)(p) + (o)))
-#define UH(p, o)  (*(u16 *)((u8 *)(p) + (o)))
 #define W(p, o)   (*(s32 *)((u8 *)(p) + (o)))
-#define UW(p, o)  (*(u32 *)((u8 *)(p) + (o)))
-#define MUL(a, b) ((s32)((u32)(s32)(a) * (u32)(s32)(b)))     /* mult / mflo: the low word */
 
 extern StageObject *g_StageObject;     /* 8008A2C8 */
 extern s8 g_Stage11Side;               /* 801EA08C BAG2 Robo-Z Gold's stage: the giant side */
@@ -83,7 +79,7 @@ extern TimSprite g_EffectSheets[4];    /* 80055FCC */
 extern u16 g_SfxSlots[][4];            /* 8006EEE8 +0 vab | 0x8000, 0xFFFF = free */
 extern s16 g_CameraRot[3];             /* 8005E500 (Likely: the camera's rotation angles) */
 extern MATRIX g_CameraView;            /* 8005E4D0 */
-extern HitFrame HitA_Frames[];          /* 8004F738 */
+extern HitFrame HitA_Frames[];         /* 8004F738 */
 extern s32 HitA_SmallClut[];           /* 8004F754 CLUT row per frame of the 16x16 sparks */
 extern HitFrame HitB_Frames[8];        /* 8004F6F8 */
 extern s16 Burst_LevelSize[5];         /* 8004F748 ids 15..19: size x stage scale / 256 */
@@ -108,16 +104,7 @@ void SetSemiTrans(void *p, int abe);                                     /* 8004
 int GetTPage(int tp, int abr, int x, int y);                             /* 8004ACFC */
 void SetDrawTPage(void *p, int dfe, int dtd, int tpage);                 /* 8004AF6C */
 
-/* The stage kind the attack and effect code tests for kind 11 (BAG2 Robo-Z Gold's stage, a 1/14-size rider). */
-#define ATTACK_KIND(st) B(st, 0)
-
 #define FX(a)          ((u8 *)(a) + 0x15A0)
-#define NODE(a)        ((u8 *)UW(a, 0x28) + B(a, 0x80A) * 0xB0)          /* the effect anchor node */
-#define NODE_X(a)      (W(NODE(a), 0x40) + H(NODE(a), 0x2E) * 2)
-#define HUD0_U         g_EffectSheets[0].u
-#define HUD0_V         g_EffectSheets[0].v
-#define HUD0_TPAGE     g_EffectSheets[0].tpage
-#define HUD1_CLUT      g_EffectSheets[1].clut
 
 typedef struct { u8 unk_00[0x2E]; s16 move_x, unk_30[2], move_y, unk_36[2], move_z, unk_3C[2]; s32 pos[3]; u8 unk_4C[0x64]; } EffectNode;  /* 0xB0 */
 typedef struct {                       /* 0x30 */
@@ -175,41 +162,38 @@ typedef struct {
 
 /* 8001A640 Effect_StartHitA (Likely; Actor_StartEffect id 1): eight particles on a circle around the anchor,
  * radius 100 (kind 11: 300 for the giant, 64 for the rider; character 10 always 200). */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 83 of 156 words, 4 bytes longer;
- * six rows: the compiler moves the constant 11 out of the loop, retail loads it inside. */
 void Effect_StartHitA(EffectActor *actor)
 {
     s32 c[3];
     HitEffect *fx = &actor->hit;
-    EffectSpark *spark = actor->hit.spark;
-    int i, v;
+    EffectSpark *spark;
+    int i;
 
     EFFECT_ANCHOR(actor, c);
     for (i = 0; i < 8; i++) {
-        v = 100;
-        spark[i].radius = v;
-        if (ATTACK_KIND(g_StageObject) == 11) {
+        spark = &fx->spark[i];
+        spark->radius = 100;
+        if (g_StageObject->kind == 11) {
             if (actor->side != g_Stage11Side)
-                spark[i].radius = 64;
+                spark->radius = 64;
             else
-                spark[i].radius = 300;
+                spark->radius = 300;
         }
         if (actor->id == 10)
-            spark[i].radius = 200;
-        v = 0x80;
-        spark[i].bright = v;
-        spark[i].angle = i << 9;
-        spark[i].age = 0;
-        spark[i].blend = 0;
-        spark[i].frame = 0;
-        spark[i].on = 1;
+            spark->radius = 200;
+        spark->bright = 0x80;
+        spark->age = 0;
+        spark->angle = i << 9;
+        spark->blend = 0;
+        spark->frame = 0;
+        spark->on = 1;
         if (!(i & 1))
-            spark[i].size = 16;
+            spark->size = 16;
         else
-            spark[i].size = 6;
-        spark[i].x = (g_SinTable[spark[i].angle & 0xFFF] * spark[i].radius >> 12) + c[0];
-        spark[i].z = (g_SinTable[(spark[i].angle & 0xFFF) + 0x400] * spark[i].radius >> 12) + c[2];
-        spark[i].y = c[1];
+            spark->size = 6;
+        spark->x = (g_SinTable[spark->angle & 0xFFF] * spark->radius >> 12) + c[0];
+        spark->z = (g_SinTable[(spark->angle & 0xFFF) + 0x400] * spark->radius >> 12) + c[2];
+        spark->y = c[1];
     }
     fx->state = 0;
     fx->sounding = 0;
