@@ -9,8 +9,10 @@
 extern TimSprite g_CometSheets[];           /* 80054E54 the stage's texture sheets (TIM table rows) */
 extern ShortyRect g_CometSmokeRects[16];    /* 801E3D0C */
 extern ShortyRect g_CometFlameRects[2];     /* 801E3D8C */
+extern ShortyRect g_CometFigureRects[6];    /* 801E3D9C */
 extern u8 g_PauseFlag;                      /* 8005E7C4 nonzero = paused */
 
+MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);                         /* 8004633C */
 s32 SquareRoot0(s32 v);                                           /* 800452DC */
 void Sprite3D_DrawFT4Rotated(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E580 */
      u8 u, u8 v, u16 clut, s32 w, s32 h, u16 tpage, s32 scale, u16 angle, s32 semi, u32 *ot);
@@ -114,6 +116,11 @@ extern s8 g_CometVisitorsDone;              /* 801E6BED */
 extern s8 g_CometLaunched;                  /* 801E6BEB the rocket is gone */
 extern s8 g_CometCrashed;                   /* 801E6BEC the rocket has hit the stage */
 
+s32 Comet_Stepper(s16 x, s16 y, s16 tx, s16 ty, s16 *out, s16 n); /* 801E220C shorty/stepper.c */
+void CometBillboard_Turned(u8 r, u8 g, u8 b, SVECTOR *pos, /* 801E0744 */
+     u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, u16 angle, s32 semi, u32 *ot);
+void CometBillboard_BaseH(u8 r, u8 g, u8 b, SVECTOR *pos, /* 801E2D68 */
+     u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, s32 semi, u32 *ot);
 void CometFloor_Draw(void);                                       /* 801E3508 */
 u8 *CometFloor_Init(u8 *arena);                                   /* 801E3834 */
 void CometStage_TurnNode21(void);                                 /* 801DBC3C */

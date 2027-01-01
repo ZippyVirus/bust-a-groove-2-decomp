@@ -27,7 +27,7 @@ EXE_BASE = 0x80010000
 # retail address of the jump table a source emits: the code that loads it can only match if it is there
 RODATA = {'scene_install': 0x80010D58, 'hit_effects': 0x80010248, 'burst_particles': 0x80010270, 'memcard_screens': 0x80010704, 'memcard_menu': 0x800103D4, 'camera_events': 0x80010180, 'clip_step': 0x80010CE0, 'dancer_draw': 0x80010D24, 'actor_effect': 0x800101F0, 'model_load': 0x80010380, 'model_tree': 0x80010398, 'actor_core': 0x80010198, 'archive_load': 0x800102B4, 'burst_fade': 0x80010290, 'hit_effects': 0x80010248,
           'scene_load_step': 0x80010DA0, 'shorty_stage_core': 0x801DB1BC, 'tv_studio_stage': 0x801DB228,
-          'tv_studio_credits': 0x801DBF5C, 'story_comet': 0x801DB1C4, 'comet_floor': 0x801DB2DC, 'comet_rocket': 0x801DB1F4, 'comet_stage': 0x801DB1BC,
+          'tv_studio_credits': 0x801DBF5C, 'story_comet': 0x801DB1C4, 'comet_floor': 0x801DB2DC, 'comet_rocket': 0x801DB1F4, 'comet_stage': 0x801DB1BC, 'comet_cannon': 0x801DB220, 'comet_debris': 0x801DB230,
            'story_shorty': 0x801DB20C,
           'ending_credits_camera': 0x8008F7E4, 'ending_director_command': 0x8008F72C,
           'ending_update': 0x8008F794, 'title_screen': 0x8008F7F4,

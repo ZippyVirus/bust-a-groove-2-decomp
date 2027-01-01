@@ -97,7 +97,7 @@ typedef struct {
     u8 *draw;                   /* +0x14 per node, nonzero = Stage_DrawNode draws it */
     u8 pad18[8];
     StageNode *node;            /* +0x20 */
-    u8 pad24[4];
+    MATRIX *local;              /* +0x24 per node: its local matrix */
     MATRIX *object;             /* +0x28 per root object: its matrix (translation = the object's origin) */
     VECTOR *origin;             /* +0x2C per root object: its place in the file */
     VECTOR *scale;              /* +0x30 per root object */
