@@ -24,19 +24,26 @@ def _M_rand(rng, n):
 
 
 # ---- ModeOverlay_Load 8002A6C0 (readable/overlay_loader.c, Mode_LoadOverlay) ----------------------------------------
-# The staging buffers live in the routine's own frame, so their addresses are the
-# behaviour: the modelled stubs log each buffer pointer's distance below the caller's stack pointer (main_exe_diff.SP) into
-# LOG (compared RAM). Archive_LoadEntry writes the next scripted header word (garbage, then the magic the mode wants)
+# The staging buffers are separate locals. Where a compiler puts them in the frame is its own choice (the retail compiler's
+# build of this C is byte-exact, which proves retail's addresses), so the modelled stubs log which buffer each call gets:
+# 1, 2, 3 in order of first use, and +0x100 when it starts inside one of the two large ones. LOG is compared RAM.
+# Archive_LoadEntry writes the next scripted header word (garbage, then the magic the mode wants)
 # and 12 header bytes; IsDbiMagic / IsBpeMagic run natively; Bpe_Decompress writes a header derived from its source;
 # Overlay_Install (it ends in the BIOS cache flush) records the 16 header bytes and the destination.
-_M_SP0 = 0x801CC000
+_M_BUFFERS = []                # the buffers seen in this run, in order of first use
 _M_ML_SCRIPT = FREE + 0x100
 
 
 def _M_ml_log(uc, ptrs):
     n = struct.unpack('<I', _M_rd(uc, _M_LOG, 4))[0]
+    if n == 0:
+        _M_BUFFERS.clear()
+    for p in ptrs:
+        if p not in _M_BUFFERS:
+            _M_BUFFERS.append(p)
     for k, p in enumerate(ptrs):
-        _M_wr(uc, _M_LOG + 8 + 4 * ((n * 3 + k) % 60), struct.pack('<I', (_M_SP0 - p) & 0xFFFFFFFF))
+        close = any(0 < p - q < 0xA820 for q in _M_BUFFERS[:2])      # the first two are the large ones
+        _M_wr(uc, _M_LOG + 8 + 4 * ((n * 3 + k) % 60), struct.pack('<I', _M_BUFFERS.index(p) + 1 + 0x100 * close))
     _M_wr(uc, _M_LOG, struct.pack('<I', n + 1))
 
 

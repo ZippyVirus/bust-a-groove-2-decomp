@@ -47,7 +47,7 @@ void Overlay_Install(const u32 *dbi, u8 *dest);             /* 8001F7E0 */
  * harmless, because the previous mode's data there is dead and the next mode has not loaded anything yet.
  *
  * The frame: outgoing argument words at sp+0, `body` at sp+0x10, `file` at sp+0xA830, the work word at sp+0x15050, s0..s2
- * and ra in the top 16 bytes. The proof logs each buffer's distance below the caller's stack pointer. */
+ * and ra in the top 16 bytes. */
 void Mode_LoadOverlay(u32 mode)
 {
     u8 body[0xA820]; u8 file[0xA820]; u32 work;
