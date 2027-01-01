@@ -12,6 +12,24 @@ Byte match: 88 of 95 functions (`byte_match.csv`, `python tools/overlay_score.py
 | `ShortyFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, hand-written assembly like `LightRow`. |
 | `ShortyStage_Update` | 40 differing rows, 8 bytes longer | Retail copies a rotation as five words through `$t0`-`$t3`, an assembler macro. The source here stays plain C. |
 
+## In progress: the rest of the ending TV studio (2027-01-01)
+
+New sources under `src/stage_overlays_retail/tv_studio/`, not yet in `retail_ledger.csv`. Rows that differ on the first try:
+
+| Function | Address | Words | Differing rows |
+| --- | --- | --- | --- |
+| `Studio_DrawLamps` | 801DE2A4 | 139 | 3 |
+| `Studio_DrawBulbs` (was `Studio_DrawAudienceBack`) | 801DE4D0 | 234 | 50 |
+| `Studio_AudiencePose1`, `2`, `3` | 801DE970, 801DEB24, 801DEBE8 | 109, 49, 60 | 3, 1, 1 |
+| `Studio_DrawPerson` | 801DECD8 | 486 | 155 |
+| `Studio_UnitFall` | 801DF85C | 23 | exact |
+| `Studio_ClipToFloor` | 801DF8B8 | 36 | exact |
+| `Studio_DrawCone` | 801DF948 | 585 | 305 |
+| `StudioFloor_LightRow`, `ProjectRow`, `Draw`, `Init` | 801E026C, 801E02D4, 801E03CC, 801E06E0 | 26, 62, 197, 96 | no C yet |
+
+The four floor routines are dead code: nothing calls `Draw` or `Init`. `LightRow` and `ProjectRow` are Shorty's hand-written ones
+with 31 in place of 19 as the last point. The block 801DC018..801DD8E0 before `Studio_Command` (22 function ends) has no C.
+
 ## How C becomes these bytes
 
 The compiler builds expressions, removes repeated ones, moves constant work out of loops, chooses registers and
