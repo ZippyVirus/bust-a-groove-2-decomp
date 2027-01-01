@@ -14,6 +14,7 @@ import unittest
 import overlay_copies_diff as copies
 import main_exe_diff
 from bag2_decomp import compile_psyq, toolchain
+import capoeira
 import columbo
 import shorty
 import strike
@@ -26,6 +27,31 @@ TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x80056
 
 # routines that only look alike: the same steps with other numbers
 ALIKE = []
+
+
+def broken_ufo(character):
+    """One wrong detail for each routine of shared/actors.c and shared/ufo.c."""
+    return {f'{character}_{routine}': change for routine, change in {
+        'GetActors': ('out[0] = g_DancerObjects[a->side][0]', 'out[0] = g_DancerObjects[a->side][1]'),
+        'SwapActors': ('actors[3] = t;', ''),
+        'AttackReset': ('ufo_attack.wait = 0;', ''),
+        'AttackStart': ('a->shrinks < 2', 'a->shrinks < 1'),
+        'AttackUpdate': ('attack_actors[0]', 'attack_actors[2]'),
+        'UfoUpdate': ('opp->nodes[24].bind.scale', 'opp->nodes[23].bind.scale'),
+        'AttackJudge': ('if (ufo_attack.left <= 0)', 'if (ufo_attack.left < 0)'),
+        'BeamReset': ('0x2000 / ', '0x1000 / '),
+        'BeamUpdate': ('ufo_attack.swing = 0x2000;', ''),
+        'ChainInit': ('i == count - 1', 'i == count'),
+        'ChainFollow': ('link->pos.vz = link->prev->old.vz', 'link->pos.vz = link->prev->old.vy'),
+        'BeamDraw': ('beam_frame > 13', 'beam_frame > 12'),
+        'LineDraw': ('setRGB1(p, r1, g1, b1)', 'setRGB1(p, r1, g1, b0)'),
+        'UfoArrive': ('centre.vy + 200', 'centre.vy + 201'),
+        'UfoCircleIn': ('* 25 >> 12', '* 24 >> 12'),
+        'UfoCircleOut': ('ufo.radius > 900', 'ufo.radius >= 900'),
+        'UfoDraw': ('ufo_turn + 128', 'ufo_turn + 127'),
+        'PlateDraw': ('v[3].vx = 30;', 'v[3].vx = 31;'),
+    }.items()}
+
 
 CHARACTERS = {
     'strike': dict(
@@ -122,6 +148,23 @@ CHARACTERS = {
             'Shorty_ColumboPrePose': ('Shorty_ColumboJump(a);', ''),
             'Shorty_PostPose': ('/ 120', '/ 121'),
             'Shorty_Setup': ('shorty_head = 14', 'shorty_head = 15'),
+        }),
+    'capoeira': dict(
+        id=10, disc='Capoeira', routines=capoeira.ROUTINES, units=capoeira.UNITS, data=(0x2D60, 0x39A4),
+        tables=dict(setup='Capoeira_NodeMap', init='Capoeira_Setup', event='Capoeira_Event', attack='Capoeira_AttackEvent',
+                    pre_pose='Capoeira_PrePose', post_pose='Capoeira_PostPose'),
+        empty=[],
+        broken={
+            **broken_ufo('Capoeira'),
+            'Capoeira_FlashOff': ('capoeira_flashes = 0;', ''),
+            'Capoeira_PaletteEvent': ('case 2001:\n        capoeira_flashes = 0;', 'case 2001:'),
+            'Capoeira_PaletteCycle': ('g_MatchTimer >> 2', 'g_MatchTimer >> 3'),
+            'Capoeira_NodeMap': ('part[5] = 6', 'part[5] = 5'),
+            'Capoeira_Event': ('n[14].child = &n[19]', 'n[14].child = &n[18]'),
+            'Capoeira_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Capoeira_PrePose': ('Capoeira_PaletteCycle(a);', ''),
+            'Capoeira_PostPose': ('Capoeira_AttackUpdate(a);', ''),
+            'Capoeira_Setup': ('PLACE_LIKE(21, 15);', 'PLACE_LIKE(21, 18);'),
         }),
 }
 
@@ -221,7 +264,7 @@ class WholeCharacters(unittest.TestCase):
             source = ROOT / 'src/character_overlays_retail' / name / 'overlay.c'
             text = copies.whole_source(source)
             untested = {u['symbol'] for u in ch['units'] if u['symbol'] not in ch['broken']}
-            self.assertEqual(untested, {r for r in ch['routines'] if re.fullmatch('[A-Z][a-z]+_PrePose', r)})
+            self.assertEqual(untested, set(ch.get('empty', [f'{name.title()}_PrePose'])))
             with tempfile.TemporaryDirectory(prefix='character_broken_') as work:
                 # beside a copy of the headers, so that the includes still work
                 folder = Path(work) / 'src' / name

@@ -1,4 +1,4 @@
-"""prove_exe units: the overlay Setup routines of Kelly (4), Bi-O (9), Capoeira (10), Sushi Boy (13) and Michael Doi
+"""prove_exe units: the overlay Setup routines of Kelly (4), Bi-O (9), Sushi Boy (13) and Michael Doi
 (15), decomp/character_overlays/setup/*.c, NEW CE 2026-11-27 (same pattern as character_setups.py, Columbo).
 
 One C per character, compiled at each copy's base (P1 801CC510, P2 801D3B64). The overlay's own callees are stubs at
@@ -6,10 +6,7 @@ base + offset; CE copies run the effect-module stub first (FX_REGISTER(), fx_reg
 CharOverlay_Setup (executable 800549FC, word side * 19 + id). Bi-O's P2 overlay is a smaller build: its Setup and
 callees sit at other offsets than P1 (one C, callees selected by OVL_BASE), so each side has its own entry.
 
-Copies: every costume 1 / 2 copy of the retail inventory that the CE image also holds. Capoeira's costume-2 copies
-(retail archive rows 161/162) are byte-identical aliases of costume 1 in retail (inventory module dbi_89_1 / dbi_90_0),
-so the costume-1 retail proof covers them; the CE image has no vanilla Capoeira costume-2 copy (those rows hold
-another module there), so no unit names them (a unit runs in every mode and would find no CE copy).
+Copies: every costume 1 / 2 copy of the retail inventory.
 
 State: an actor record in free RAM (random bytes; +6 costume; +0x28 = the node list), a node list of 50 random
 0xB0-byte nodes, random bytes over the overlay data Setup writes (Kelly's map, Sushi Boy's state byte), the Game Flow
@@ -38,10 +35,6 @@ CHARACTERS = {
         1: (0x252C, {'BiO_Event_P2': (0x2258, (P, P)), 'BiO_ResetVectors_P2': (0x414, ()),
                      'BiO_ResetFlags_P2': (0x64, (P,))})},
         ('Bi-O - Costume 1', 'Bi-O - Costume 2'), []),
-    'Capoeira': ('capoeira_setup.c', 'Capoeira_Setup', _COMMON(0x2BBC, {
-        'Capoeira_Event': (0x294C, (P, P)), 'Capoeira_ResetVectors': (0x104, ()),
-        'Capoeira_ResetFlag': (0x25CC, (P,))}),
-        ('Capoeira - Costume 1',), []),
     'Sushi Boy': ('sushi_boy_setup.c', 'SushiBoy_Setup', _COMMON(0x452C, {
         'Sushi_Event': (0x3E64, (P, P)), 'Sushi_PropState': (0x4314, (P, P)),
         'Sushi_InitEffects': (0x4FC, (P,)), 'Sushi_PlaceProps': (0x4, (P,))}),

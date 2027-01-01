@@ -45,6 +45,202 @@
       "evidence": "RETAIL-2026-12-05-BAG2CHARS: ovl+0x5A70. struct RoboBss (0x1BE2, offset-asserted): hands, channels +0x8, ball +0xE0, particles +0x110, bolts +0x390, actors +0x430, flash +0x440, motion +0x451, smoke +0x460, rings +0xF60, sparks +0x18E0. Retail USA bytes (BUST2.BIN row 103 child 1 / row 104 child 0; the costume-2 rows are byte-identical), read in Ghidra; src/character_overlays_retail/roboz_gold/overlay.c (with bag2_sprites.c), differential-tested against the retail bytes (BAG2CE tools/test_bag2_character_overlays.py, 100 seeds x both sides). Since the byte-matching pass (2026-12-06) the C has no struct RoboBss: each field is its own global (roboz_gold_*) at its retail address (OVL, bag2_usa.h), checked after the link."
     },
     {
+      "address": "801CF270",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "beam_picture",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the beam in its texture page"
+    },
+    {
+      "address": "801CF278",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "beam_palette",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the palette row of each frame"
+    },
+    {
+      "address": "801CF294",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_scale",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: set again for each drawing"
+    },
+    {
+      "address": "801CFEB4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "beam_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: 0..13"
+    },
+    {
+      "address": "801CFEB6",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_turn",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the saucer spins"
+    },
+    {
+      "address": "801CFEB8",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "plate_depth",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801CFEBC",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "plate_p",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801CFEC0",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "plate_flag",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801CFEC4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "plate_tpage",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801CFED4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "plate_scale",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801CFEE4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_missed",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: 1 = the attack missed"
+    },
+    {
+      "address": "801CFEE6",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_on",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: 1 = an attack runs"
+    },
+    {
+      "address": "801CFEF4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_attack",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801CFF14",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "beam",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the beam hangs from the saucer like a chain"
+    },
+    {
+      "address": "801D0154",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "beam_point",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: what is drawn of it: the saucer, then its links from 1 on"
+    },
+    {
+      "address": "801D01E4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801D0204",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "attack_actors",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: attacker, its companion, target, its companion"
+    },
+    {
+      "address": "801D0214",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_power",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the attack's power when it was last judged"
+    },
+    {
+      "address": "801D0224",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "plates",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the plates that trail the saucer"
+    },
+    {
+      "address": "801D0364",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_view",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: camera x the target's matrix"
+    },
+    {
+      "address": "801D0384",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_hum",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: the sound slot of the beam's hum"
+    },
+    {
+      "address": "801D0386",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "ufo_judged",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: 1 = the hit has been decided"
+    },
+    {
+      "address": "801D0388",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "stage_told",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: stage 11's answer, 0 = not yet"
+    },
+    {
+      "address": "801D0389",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "capoeira_flashes",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: 1 = his palette flashes"
+    },
+    {
+      "address": "801D0394",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "capoeira_palette",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801D03B4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "capoeira_rgb",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h: its one colour, 5 bits each"
+    },
+    {
+      "address": "801D03B7",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "capoeira_hand_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
+      "address": "801D03B8",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "capoeira_hand_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/capoeira/capoeira.h"
+    },
+    {
       "address": "801CE958",
       "component": "Columbo - Costume 1 - P1",
       "name": "columbo_eye",
@@ -1623,27 +1819,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CEAE8",
-      "component": "Capoeira - Costume 1 - P1",
-      "name": "Capoeira_PaletteEvent",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CEC18",
-      "component": "Capoeira - Costume 1 - P1",
-      "name": "Capoeira_PaletteCycle",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CF0CC",
-      "component": "Capoeira - Costume 1 - P1",
-      "name": "Capoeira_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801CEF68",
       "component": "Chichi and Sally - Costume 1 - P1",
       "name": "ChichiSally_DrawLight",
@@ -1894,6 +2069,195 @@
       "name": "Tsutomu_Setup",
       "confidence": "Confirmed",
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
+    },
+    {
+      "address": "801CC574",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5F0",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC614",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC664",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC7F4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC848",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_UfoUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD4CC",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_AttackJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD6F0",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_BeamReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD760",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_BeamUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD97C",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_ChainInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDA20",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_ChainFollow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDAB8",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_BeamDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDD8C",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_LineDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDF00",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_UfoArrive",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE0D4",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_UfoCircleIn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE34C",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_UfoCircleOut",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE588",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_UfoDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE794",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_PlateDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEADC",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_FlashOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEAE8",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_PaletteEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEC18",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_PaletteCycle",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED4C",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEE5C",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF064",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF08C",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF0AC",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF0CC",
+      "component": "Capoeira - Costume 1 - P1",
+      "name": "Capoeira_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/capoeira.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC514",

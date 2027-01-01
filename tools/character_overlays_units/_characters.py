@@ -127,6 +127,16 @@ def rot_trans_pers4(uc, _regs):
     return depth(h[24:])
 
 
+def project_points(uc, _regs):
+    """PointList_Project: a screen point and a depth for each of `count` points. The callers add two depths."""
+    points, screen, z, count = (arg(uc, k) for k in range(4))
+    for k in range(count):
+        h = digest(k, read(uc, points + 8 * k, 6), read(uc, CURRENT, 16))
+        write(uc, screen + 4 * k, h[:4])
+        write(uc, z + 4 * k, struct.pack('<i', 4 * depth(h[4:]) + h[7] % 4))
+    return 0
+
+
 def mem(n):
     return 'mem', n
 
@@ -137,6 +147,9 @@ STUBS = {
     'rand': (0x8004B5DC, ()),
     'Sfx_Play': (0x8002D230, (32,) * 4),
     'Sfx_PlayInSlot': (0x8002D050, (32,) * 5),
+    'Sfx_StopVoice': (0x8002D2DC, (32,)),
+    'PointList_Project': (0x8001F278, (32, 32, 32, 32), project_points),
+    'LoadImage': (0x80048234, (mem(8), mem(32))),
     'MoveImage': (0x800482F4, (mem(8), 32, 32)),
     'CompMatrix': (0x8004572C, (mem(0x20), mem(0x20), 32), hashed([(0, 0x20), (1, 0x20)], [(2, 0x20)], ret=2)),
     'Copy32Bytes': (0x8001F0C8, (32, mem(0x20)), copy_matrix),
@@ -151,6 +164,7 @@ STUBS = {
     'RotMatrixZ': (0x80046E2C, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
     'RotMatrixZYX': (0x8001EEF8, (mem(0x28), 32), hashed([(0, 0x28)], [(1, 0x12)], ret=1)),
     'Matrix_ScaleColumns': (0x8001F110, (mem(0x12), mem(12)), hashed([(0, 0x12), (1, 12)], [(0, 0x12)])),
+    'ScaleMatrix': (0x80045E0C, (mem(0x12), mem(12)), hashed([(0, 0x12), (1, 12)], [(0, 0x12)], ret=0)),
     'VectorNormal': (0x8004540C, (mem(12), 32), hashed([(0, 12)], [(1, 12)])),
     'Gte_Dot': (0x80035C48, (mem(12), mem(12))),
     'TransposeMatrix': (0x800462FC, (mem(0x12), 32), hashed([(0, 0x12)], [(1, 0x12)], ret=1)),
@@ -161,6 +175,8 @@ STUBS = {
     'RotTransPers4': (0x8004619C, (*[mem(6)] * 4, *[32] * 6), rot_trans_pers4),
     'GetTPage': (0x8004ACFC, (32,) * 4),
     'SetPolyFT4': (0x8004AE6C, (32,), set_poly(9, 0x2C)),
+    'SetPolyGT3': (0x8004AE2C, (32,), set_poly(9, 0x34)),
+    'SetLineG2': (0x8004AF2C, (32,), set_poly(4, 0x50)),
     'SetPolyG4': (0x8004AE8C, (32,), set_poly(8, 0x38)),
     'SetSemiTrans': (0x8004AD9C, (32, 32), set_semi_trans),
     'SetDrawTPage': (0x8004AF6C, (32, 32, 32, 16), set_draw_tpage),
@@ -172,7 +188,7 @@ STUBS = {
     'GameFlow_Empty76D4': (0x800976D4, (32,)),
     'GameFlow_Empty76DC': (0x800976DC, (32,)),
     'Stage11_Event3C1C': (0x801E3C1C, (32,)),
-    'Stage11_Event3C78': (0x801E3C78, (32, 32, 32, 32)),
+    'Stage11_Event3C78': (0x801E3C78, (32, mem(8), mem(16), 32)),
 }
 
 
@@ -256,14 +272,14 @@ def table(at, count, name):
 
 
 def units(folder, cid, routines, code_end, constants, state, arguments, returns=(), tables=(), undefined=None,
-          gte=None, registers=None):
+          gte=None, registers=None, disc=None):
     """One unit for each routine and side. `routines` {name: overlay offset}, in order, up to `code_end`; `constants` the
     offset of overlay.c's own read-only data; `state(st, base, side)` writes the character's variables;
     `arguments(name, rng, base, side)` gives one call's; `returns` the routines with a result; `tables` [(offset, count,
     stub name)]; `undefined` {routine: [(offset, bytes)]}, see tools/overlay_copies_diff.py; `gte` {routine: (start, end)},
     the overlay's GTE code that the routine runs; `registers` {routine: f(rng)}, the registers {name: value} a hand-written
-    routine takes, and leaves its result in."""
-    name = folder.replace('_', ' ').title()
+    routine takes, and leaves its result in; `disc` the character's name in the archive's list, if it is not the folder's."""
+    name = disc or folder.replace('_', ' ').title()
     ends = [*list(routines.values())[1:], code_end]
     out = []
     for side, base in enumerate(BASES):

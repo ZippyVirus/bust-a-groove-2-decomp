@@ -43,6 +43,17 @@ typedef struct {                       /* 0x24 bytes */
     u8 r2, g2, b2, pad2; s16 x2, y2;
     u8 r3, g3, b3, pad3; s16 x3, y3;
 } POLY_G4;
+typedef struct {                       /* 0x28 bytes */
+    u32 tag;
+    u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut;
+    u8 r1, g1, b1, pad1; s16 x1, y1; u8 u1, v1; u16 tpage;
+    u8 r2, g2, b2, pad2; s16 x2, y2; u8 u2, v2; u16 pad3;
+} POLY_GT3;
+typedef struct {                       /* 0x14 bytes */
+    u32 tag;
+    u8 r0, g0, b0, code; s16 x0, y0;
+    u8 r1, g1, b1, pad1; s16 x1, y1;
+} LINE_G2;
 typedef struct { u32 tag; u32 code[1]; } DR_TPAGE;
 
 /* links primitive p in front of the ordering table's entry ot */
@@ -62,7 +73,11 @@ typedef struct { u32 tag; u32 code[1]; } DR_TPAGE;
      (p)->x2 = (xc), (p)->y2 = (yc), (p)->x3 = (xd), (p)->y3 = (yd))
 
 /* ---- the dancers ---- */
-typedef struct { u32 w[10]; } NodeBind;    /* a node's first 40 bytes, as the model file has them */
+typedef struct {                       /* a node's first 40 bytes, as the model file has them */
+    SVECTOR turn;                      /* +0x00 */
+    VECTOR scale;                      /* +0x08 0x1000 = 1.0 */
+    u32 unk18[4];
+} NodeBind;
 
 typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an array of these */
     NodeBind bind;                     /* +0x00 */
@@ -106,7 +121,7 @@ typedef struct Actor {
     u16 squash;                        /* +0x1544 height scale of the pose, 0x1000 = 1.0; 0 = not squashed yet (Likely) */
     u16 blend, tween;                  /* +0x1546 */
     u8 squashes;                       /* +0x154A squashing attacks that hit it and are not over (Likely) */
-    u8 unk154B;
+    u8 shrinks;                        /* +0x154B shrinking attacks that hit it and are not over (Likely) */
     u32 clip;                          /* +0x154C the clip playing */
     u8 unk1550[0x0C];
     MATRIX light;                      /* +0x155C light directions */
@@ -132,7 +147,8 @@ typedef struct MatchSide {             /* 0x32 bytes: a side's command and judge
     s16 attack_timer;                  /* +0x1E two bars at launch, counted down */
     u8 unk20[4];
     s16 bar_timer;                     /* +0x24 one bar's frames while an attack is on */
-    u8 unk26[6];
+    s16 attack_power;                  /* +0x26 1 at launch, 1 more for each counter */
+    u8 unk28[4];
     u8 attack_state;                   /* +0x2C 0 none, 1 launched, 2 countered */
     u8 hit;                            /* +0x2D 1 = this side was hit in this bar */
     u8 unk2E[4];
@@ -179,10 +195,12 @@ extern u8 g_JudgeTick;                     /* 8005FBC8 1 in the frame in which a
 extern u8 g_CamFlagE524;                   /* 8005E524 set: no screen effects, unless the next one is set (Unknown) */
 extern u8 g_StageEventShotType;            /* 8005FBA8 a stage event's camera shot, 0 = none */
 extern MatchSide g_MatchSide[2];           /* 8005FC18 */
+extern u16 g_SfxSlots[24][4];              /* 8006EEE8 [slot]: [0] 0xFFFF = free, [3] the number of its sound */
 
 /* ---- the executable's functions ---- */
 int Sfx_Play(int id, int left, int right, int pitch);                       /* 8002D230 */
 int Sfx_PlayInSlot(int slot, int id, int left, int right, int pitch);       /* 8002D050 */
+int Sfx_StopVoice(int slot);                                                /* 8002D2DC */
 void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, s32 semi, u32 *ot); /* 8002D68C */
 void Sprite3D_DrawFT4(u8 r, u8 g, u8 b, SVECTOR *at, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, s32 scale, s32 semi, u32 *ot); /* 8002DDE4 */
 void Tile_AddRect(RECT *rect, CVECTOR *color, u32 *ot);                     /* 8002E96C */
@@ -191,6 +209,7 @@ void Object_BuildMatrices(Node *nodes, MATRIX *m, s32 *scale);              /* 8
 void ModelNode_DrawIfInFront(Node *nodes);                                  /* 80029D84 */
 void Matrix_ScaleColumns(MATRIX *m, VECTOR *scale);                          /* 8001F110 */
 int Gte_Dot(VECTOR *a, VECTOR *b);                                          /* 80035C48 */
+void PointList_Project(SVECTOR *points, DVECTOR *screen, s32 *z, int count); /* 8001F278 */
 void Copy32Bytes(MATRIX *dst, MATRIX *src);                                 /* 8001F0C8 */
 MATRIX *RotMatrixZYX(Node *node, MATRIX *m);                                /* 8001EEF8 a node's rotation, the game's own */
 
@@ -198,6 +217,7 @@ MATRIX *RotMatrixZYX(Node *node, MATRIX *m);                                /* 8
 void *memset(void *at, int value, int size);                                /* 8004B5CC */
 int rand(void);                                                             /* 8004B5DC */
 MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);                      /* 8004572C */
+MATRIX *ScaleMatrix(MATRIX *m, VECTOR *scale);                              /* 80045E0C */
 void SetRotMatrix(MATRIX *m);                                               /* 80045F4C */
 void SetTransMatrix(MATRIX *m);                                             /* 80045FDC */
 MATRIX *RotMatrixX(int angle, MATRIX *m);                                   /* 80046AEC */
@@ -212,11 +232,14 @@ int ratan2(int y, int x);                                                   /* 8
 int RotTransPers(SVECTOR *v, DVECTOR *screen, s32 *p, s32 *flag);           /* 800460AC */
 int RotTransPers4(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, DVECTOR *sa, DVECTOR *sb, DVECTOR *sc, DVECTOR *sd, s32 *p, s32 *flag); /* 8004619C */
 void RotTransSV(SVECTOR *in, SVECTOR *out, s32 *flag);                      /* 80047BAC */
+int LoadImage(RECT *rect, void *pixels);                                    /* 80048234 */
 int MoveImage(RECT *rect, int x, int y);                                    /* 800482F4 */
 u16 GetTPage(int mode, int blend, int x, int y);                            /* 8004ACFC */
 void SetSemiTrans(void *prim, int on);                                      /* 8004AD9C */
+void SetPolyGT3(POLY_GT3 *prim);                                            /* 8004AE2C */
 void SetPolyFT4(POLY_FT4 *prim);                                            /* 8004AE6C */
 void SetPolyG4(POLY_G4 *prim);                                              /* 8004AE8C */
+void SetLineG2(LINE_G2 *prim);                                              /* 8004AF2C */
 void SetDrawTPage(DR_TPAGE *prim, int dfe, int dtd, int tpage);             /* 8004AF6C */
 
 /* ---- Game Flow ---- */
@@ -227,10 +250,11 @@ void GameFlow_Empty76DC(Actor *a);                                          /* 8
 /* ---- stage 11's overlay (only there while g_StageObject->kind is 11) ---- */
 extern s8 g_Stage11Side;                   /* 801EA08C the side its event is about (Likely) */
 void Stage11_Event3C1C(int what);                                           /* 801E3C1C (Unknown) */
-int Stage11_Event3C78(int what, SVECTOR *at, int a, int b);                 /* 801E3C78 (Unknown; returns 0 or 1) */
+int Stage11_Event3C78(int what, SVECTOR *at, VECTOR *unused, int kind);     /* 801E3C78 one frame of the stage's reaction; 1 = over */
 
 #if __GNUC__ >= 4                      /* CC1PSX 2.95 has no _Static_assert */
 #define AT_OFFSET(type, field, offset) _Static_assert(__builtin_offsetof(type, field) == offset, #field)
+AT_OFFSET(Node, local, 0x28);
 AT_OFFSET(Node, child, 0x98);
 AT_OFFSET(Actor, nodes, 0x28);
 AT_OFFSET(Actor, channel, 0x7CC);
@@ -240,6 +264,7 @@ AT_OFFSET(Actor, scale_a, 0x14E4);
 AT_OFFSET(Actor, clip, 0x154C);
 AT_OFFSET(MatchSide, hit, 0x2D);
 AT_OFFSET(Actor, squashes, 0x154A);
+AT_OFFSET(Actor, shrinks, 0x154B);
 AT_OFFSET(Actor, back_r, 0x159C);
 AT_OFFSET(Stage, matrix, 0x34);
 AT_OFFSET(Stage, wind, 0x54);

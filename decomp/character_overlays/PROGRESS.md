@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 118 of 120 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 142 of 144 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -106,6 +106,20 @@ Each pattern below was confirmed by at least one function that became exact.
   of `Shorty_HairSpring`.
 - **Assembly routines through the same build:** all on one line, with `;`, beginning with a directive. The step after the
   compiler adds a `nop` behind a load where it thinks one is needed, and it leaves such a line alone.
+
+### From Capoeira
+
+- **A pointer tested in the table, then loaded into a variable:** `if (table[i] != 0) { c = table[i]; ... }` loads into one
+  register and copies it to another (`lw v1; beq v1; move a2,v1`). `c = table[i]; if (c != 0)` has no copy, and
+  `if ((c = table[i]) != 0)` has none either.
+- **A call's result that goes into a global of another width:** `g_short = f();` works out the global's address before the
+  call and keeps it in a saved register. `slot = f(); g_short = slot;` works it out after the call.
+- **Two packets in a row:** `p = (*(POLY_GT3 **)&g_PrimNext)++; mode = (*(DR_TPAGE **)&g_PrimNext)++;` leaves one store; the
+  compiler drops the first one.
+- **`(x << 4) / 8` stays a shift and a division;** `x * 16 / 8` becomes `x * 2`.
+- **A colour worked out inside the assignment,** `p->r1 = 255 - i * 25`, is byte arithmetic (`nor`). A variable for it costs a
+  register or an `andi 0xff`.
+- **A value used on both sides of stores to memory** is read again unless it is in a variable: `z = depth[1] = f();`, then `z`.
 
 ### Byte-exact is not enough by itself
 

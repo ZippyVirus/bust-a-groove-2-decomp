@@ -1,17 +1,15 @@
-"""prove_exe units: character-overlay routines the FINAL LINK rewrites, group 1 (Tsutomu, Robo-Z Gold, Capoeira,
-Columbo). NEW CE 2026-11-27; notes/ce_census_20261126/HANDOFF.md (Final link).
+"""prove_exe units: character-overlay routines the FINAL LINK rewrites, group 1 (Tsutomu, Robo-Z Gold). NEW CE 2026-11-27; notes/ce_census_20261126/HANDOFF.md (Final link).
 
     python tools/prove_exe.py --units FL_Tsutomu_GetActors_C1_P1,... --states 1000 --modes retail,ce,final
 
 decomp/character_overlays/final_link/<character>_<offset>.c: one C per routine, compiled at each copy's base (P1
-801CC510, P2 801D3B64; costume 1 and 2 copies alike; Capoeira's costume 2 copies are replaced by the BAG1 port in CE,
-so only costume 1 is proven). Tsutomu's P2 copy is a smaller build (code 0x408 lower, data 0x1CD8 lower relative to
+801CC510, P2 801D3B64; costume 1 and 2 copies alike). Tsutomu's P2 copy is a smaller build (code 0x408 lower, data 0x1CD8 lower relative to
 the base): its routines have their own offsets and the C selects the P2 addresses by OVL_BASE.
 
 What the final link changed (tools/relayout.py apply; the C states it as `#if BAG2CE_LINKED`):
   - native_tables index edit: CharTexSlots (800548CC, [2][19] pointers) moved to 8005E4C0 with 32 rows per side; the
     side * 76 multiply chains became side << 7 (CHAR_ROWS). The row index in these routines is the character's own
-    constant id (Tsutomu 3, Capoeira 10, Robo-Z Gold 11, Columbo 12), so the side axis carries the difference: every
+    constant id (Tsutomu 3, Robo-Z Gold 11), so the side axis carries the difference: every
     state draws side 0 or 1 and writes the slot pointer of both sides (translated to the new home in final mode).
   - victim_framing.patch_readers (Tsutomu): Tsutomu_GetActors stores g_FramingH = Tsutomu_Framing[id < 18 ? id :
     BaseCharacter[id]] and the attack start / reframe read it. The final fixture binds g_FramingH from the selected
@@ -234,24 +232,6 @@ def sparks_state(base):
     return state
 
 
-# ---- Capoeira ------------------------------------------------------------------------------------------------------
-def capo_state(kind):
-    def state(rng, base):
-        mem, blobs = [], []
-        side = rng.choice([0, 1])
-        blobs.append((CHR, bytes(actor(rng, side, 10))))
-        blobs += tex_slots(rng, mem, 10)
-        data = rbytes(rng, 0x30)                   # ovl+0x3E78..0x3EA8
-        data[1] = rng.choice([0, 1, 1, rng.randrange(256)])                        # g_CapoCycleOn (+0x3E79)
-        data[0x2C] = rng.choice([0x10, 0x1F, rng.randrange(256)])                   # g_CapoColour[0] (+0x3EA4)
-        blobs.append((base + 0x3E78, bytes(data)))
-        mem.append((MATCH_TIMER, rng.randrange(1 << 32), 4))
-        args = [CHR] if kind == 'cycle' else [CHR, rng.choice([2000, 2001, 2000, 2001, 2001 | 0x10000,
-                                                                (2000 - 0x10000) & 0xFFFFFFFF, rng.randrange(1 << 32)])]
-        return dict(mem=mem, bytes=blobs, args=args, clobber=clobber(rng), rets={})
-    return state
-
-
 UNITS = []
 
 
@@ -284,7 +264,3 @@ add('Tsutomu_Event', 'Tsutomu_Event', 'tsutomu_2B44.c', 'Tsutomu', BOTH, {b: TS[
                      ('Tsutomu_Ovl2A28' if b == P1 else 'Tsutomu_Ovl2A28_P2'): (b + TS[b]['ovl2a28'], (32,))})
 add('RoboZGold_DrawSparks', 'RoboZGold_DrawSparks', 'robo_z_gold_3244.c', 'Robo-Z Gold', BOTH,
     {P1: 0x3244, P2: 0x3244}, sparks_state, stubs=lambda b: dict([SPRITE]))
-add('Capoeira_PaletteEvent', 'Capoeira_PaletteEvent', 'capoeira_25D8.c', 'Capoeira', ('Costume 1',),
-    {P1: 0x25D8, P2: 0x25D8}, lambda b: (lambda rng: capo_state('event')(rng, b)), stubs=lambda b: dict([LOAD_IMAGE]))
-add('Capoeira_PaletteCycle', 'Capoeira_PaletteCycle', 'capoeira_2708.c', 'Capoeira', ('Costume 1',),
-    {P1: 0x2708, P2: 0x2708}, lambda b: (lambda rng: capo_state('cycle')(rng, b)), stubs=lambda b: dict([LOAD_IMAGE]))
