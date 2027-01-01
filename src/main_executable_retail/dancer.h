@@ -53,7 +53,12 @@ typedef struct Actor {
     u8 costume;                        /* +0x006 */
     u8 giant;                          /* +0x007 */
     u8 visible;                        /* +0x008 drawn in this frame */
-    u8 unk_009[0x1F];
+    u8 unk_009[3];
+    s32 *model;                        /* +0x00C the model file; its first word is the node count */
+    void *clips;                       /* +0x010 the clip file, shared with the companion */
+    u8 *packets;                       /* +0x014 where the model's drawing packets start */
+    u8 *shadow_packets[2];             /* +0x018 and those of the shadow, per display buffer */
+    u32 *shadow[2];                    /* +0x020 set by Shadow_BuildPrims */
     Node *nodes;                       /* +0x028 */
     MATRIX pose[30];                   /* +0x02C this frame's joint matrices; t[0] == 0x80000000: unused */
     MATRIX kept[30];                   /* +0x3EC the last drawn pose, for cross-fades */
@@ -88,7 +93,8 @@ typedef struct Actor {
     MATRIX light;                      /* +0x155C light directions */
     MATRIX color;                      /* +0x157C SetColorMatrix source */
     u8 back_rgb[3];                    /* +0x159C SetBackColor r, g, b */
-} Actor;
+    u8 unk_159F[0x189];
+} Actor;                               /* 0x1728 bytes; the loader puts the nodes right behind it */
 
 typedef struct {                       /* clip controller, 0x4C bytes; two per side (main dancer, companion) */
     Actor *actor;                      /* +0x00 */
@@ -132,6 +138,7 @@ AT(Actor, squash, 0x1544);
 AT(Actor, clip, 0x154C);
 AT(Actor, light, 0x155C);
 AT(Actor, back_rgb, 0x159C);
+_Static_assert(sizeof(Actor) == 0x1728, "actor size");
 _Static_assert(sizeof(AnimCtrl) == 0x4C, "controller stride");
 AT(AnimCtrl, root_offset, 0x28);
 AT(AnimCtrl, queued_clip, 0x40);

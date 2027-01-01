@@ -245,7 +245,7 @@ function,80030310,TimTable_Resolve,752,C,synthetic
 function,80030600,Actor_SendEvent,180,C,synthetic
 function,800306B4,Actor_SendClipEvent,80,C,synthetic
 function,80030704,Actor_LoadCompanion,840,C,synthetic
-function,80030A4C,Actor_LoadModelPackage,1132,C,synthetic
+function,80030A4C,Actor_LoadModelPackage,2464,C,synthetic
 function,800313EC,Fever_LoadStep,768,C,synthetic
 function,800316EC,Stage_CopyClipLengths,84,C,synthetic
 function,80031740,Stage_BuildModel,1244,C,synthetic
