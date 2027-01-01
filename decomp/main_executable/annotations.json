@@ -72,7 +72,7 @@
       "address": "800128CC",
       "name": "Clip_RootOffset",
       "confidence": "Likely",
-      "evidence": "Root offset of a clip frame (retail hand-written GTE assembly; decompiled for the widescreen work). Behaviour equal to retail: tools/main_exe_diff.py unit Clip_RootOffset."
+      "evidence": "Root offset of a clip frame (compiled C around GTE inline assembly, byte-exact; decompiled for the widescreen work). Behaviour equal to retail: tools/main_exe_diff.py unit Clip_RootOffset."
     },
     {
       "address": "800129DC",
@@ -1530,7 +1530,7 @@
       "address": "800122E0",
       "name": "Pose_NormalizeRow",
       "confidence": "Confirmed",
-      "evidence": "Scales a vector to length 1 with the table of 1/sqrt at 80010000. Hand-written assembly (t registers); its tail 800123A4 belongs to Pose_BlendMatrix. Proven inside Pose_BlendMatrix. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_blend.c), tools/main_exe_diff.py; NONMATCHING, hand-written assembly."
+      "evidence": "Scales a vector to length 1 with the table of 1/sqrt at 80010000. Part of the block of inline assembly in Pose_BlendMatrix (t registers), which is compiled C around it; byte-exact there. Proven inside Pose_BlendMatrix. Retail MIPS versus reconstructed C (src/main_executable_retail/pose_blend.c), tools/main_exe_diff.py; NONMATCHING, hand-written assembly."
     },
     {
       "address": "800123E8",

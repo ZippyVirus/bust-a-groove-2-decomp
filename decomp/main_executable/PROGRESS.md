@@ -136,10 +136,21 @@ wrote it out: sprite corners (`Sprite3D_*`), text sprites, ring steps, the effec
 
 ### Not output of this compiler
 
-These read as hand-written assembly or as PsyQ library code, so they stay behavioural reconstructions: the `MeshPrim_Type*` family,
-`Mesh_TransformVertices`, `Copy32Bytes`, `Vec_ScaleToShort`, `Matrix_ScaleByVector`, `Gte_Dot`, `MulMatrix0`, `CompMatrix`,
-`PadIrq_VblankPending`, `PadIrq_ResetJoyCtrl`, `Exe_8004BD18`, `_patch_pad`, `_remove_ChgclrPAD`. The signs: the first values go to `t` registers
-while `v1` and `a3` are free, `at` is used as an ordinary register, or the return address is kept in `t3` instead of on the stack.
+These stay behavioural reconstructions. Batch 7 read every listing again; 56 of the 64 functions that are not exact are of this kind.
+
+| Kind | Functions | What shows it |
+|---|---|---|
+| Assembly of the game (47) | the 32 `MeshPrim_Type*` | `s0` and `s1` are saved in the caller's argument area, the stack pointer never moves; `t` registers first |
+| | `Mesh_TransformVertices`, `Mesh_LightNormals` | `t` registers first, `at` as a wait counter, GTE instructions between |
+| | `Pose_LerpRow`, `Gte_Dot`, `Matrix_ScaleByVector`, `Matrix_ScaleColumns`, `Matrix_ScaleRows`, `RotMatrixZYX` | the same signs, or values loaded for the GTE between other work |
+| | `Bpe_Decompress` | saves `s0` and `s1` to the scratchpad, not the stack |
+| | `Vec_ScaleToShort`, `FlatMesh_LinkTris`, `FlatMesh_LinkQuads` | return address in `t3`, or `t` registers used first |
+| | `Min3`, `Ratio_ScaleToShort`, `Copy32Bytes` | results in `t` registers while `v0`, `v1` and `a3` are free |
+| PsyQ library, assembly (4) | `MulMatrix0`, `CompMatrix`, `_patch_pad`, `_remove_ChgclrPAD` | GTE code; the two pad patches keep `ra` in a global and use `addi` |
+| PsyQ library, C from another compiler setup (5) | `VSync`, `VSync_Wait`, `PadIrq_VblankPending`, `PadIrq_ResetJoyCtrl`, `Exe_8004BD18` | normal `v0`/`v1` use and stack frames, but every global is reached through an assembler macro (`lui at` before a store) |
+
+`Pose_BlendMatrix`, `PointList_Project`, `Model_DrawReflection`, `Clip_SeekFrame` and `Camera_BuildView` once looked hand-written too. They are compiled C, some around one block
+of inline assembly: a stack frame, `s` registers and compiler-made address loads in front of the block give it away. Look at the first 20 instructions before calling a function assembly.
 
 ## Third set of patterns (the match camera)
 
@@ -242,3 +253,30 @@ while `v1` and `a3` are free, `at` is used as an ordinary register, or the retur
   tool needs a tab in `.set<tab>noreorder`, or it adds `nop`s.
 - **Stack nobody uses** (16 bytes in `DanceViewState_Update`) is a local array that the source declares and never touches.
 - **Not solved:** `DanceViewState_Update` (324/329): `v0` and `v1` are swapped where the menu's state is read. About 120 rewrites did not change that.
+
+## Ninth set of patterns (effects, cameras, model set-up, packets)
+
+- **One loop, one set of variables.** `Mesh_BuildPackets` has 32 loops. Its texture slot and blend mode are declared inside each loop, not once for the function; the packet
+  pointer then gets retail's register by itself. Loop over structs, not byte offsets: 137 to 1,930 of 1,930 words.
+- **A colour is a struct of four bytes.** `packet->c0 = record->c0;` gives `lwl`/`lwr`/`swl`/`swr`. Sign of it elsewhere: a spilled argument is loaded into a new register
+  every time (`v1`, `a1`, `a2`, `a3`, `t0`, `t1`), because those copies need spare registers.
+- **Index first in an address** (`addu a0,index,base`): `(T *)(i * sizeof(T) + (u32)base)`. `&base[i]` and `base + i` give the other order.
+- **Separate buffers on the stack.** `Mode_LoadOverlay` has `u8 body[0xA820]; u8 file[0xA820]; u32 work;`. One big array gives other address code. The size of the last one
+  decides the frame: 8 bytes instead of 4 was wrong by 8.
+- **C around one block of assembly:** `__asm__ volatile` with the scratchpad pointer as input, `.set<tab>noreorder`, `.set<tab>noat` if `$1` is used, GTE commands as `.word`. A
+  subroutine may stand inside the block (`Pose_BlendMatrix`). One `Scratch *s` set at the top, used in the C and passed to the block, fixed the registers
+  (`Camera_BuildView`, `Pose_BlendMatrix`).
+- **A macro in `do { } while (0)`** leaves marks that stop instructions from moving across it: `ADD_PRIM`, `BIND_CLIP`, the matrix-zeroing macro in `Actor_BindData`.
+- **A cursor advanced in two steps:** `p += size; p = ALIGN4(p);`. And one variable per role (`end` for the last cursor) in `Stage_BuildModel`.
+- **A pointer and its copy:** `prim = g_PrimNext; tp = prim; ...; prim += 8; g_PrimNext = prim;` (`Model_DrawReflection`). In the bursts: `(*(type **)&g_PrimNext)++`.
+- **Packet links as a bit field:** `P_TAG.addr`, 24 bits (`Actor_DrawShadow`).
+- **`for (i = 0; i < n - 2; i += 3)`** with `n - 2` in the condition, not in a variable (`PointList_Project`).
+- **Return types of callees matter:** a callee that returns a value swaps `v0` and `v1` after the call (`RotMatrix` returns `MATRIX *`, `SsVabClose` an `int`).
+- **`turn == 1 || turn == 2`** is `(u32)(turn - 1) < 2` where retail has one comparison.
+- **`d = want - x; d /= 8; x += d;`** in three statements; raw and masked values in separate `int`s; globals written out at each use.
+- **No `const`** on a table whose loads stay in order with stores.
+- **Not solved,** after a bounded search by machine each: `Scene_LoadStep` 1832/1833 (one `addiu` that is an `ori` in ours), `Camera_FeverMode2Shots` 293/325, `Actor_LoadModelPackage`
+  511/616, `Camera_UpdateAttackTarget` 180/196 (two pairs of registers swapped), `Camera_StartResultShot` 262/291 (29 words in another order), `Sound_OpenBankGroup` 26/37
+  (registers only), `Effect_BurstSpawnB` 76/212, `Clip_Open` 44/92.
+- **Units and frame layout.** The behaviour units build with another compiler, which orders locals its own way. A unit must not compare addresses of locals: `ModeOverlay_Load`
+  now logs which buffer each call gets. Retail's addresses are proven by the exact match.
