@@ -167,7 +167,7 @@ extern s32 g_CameraFocus;               /* 8005E4BC: -1 each frame (name Specula
 extern s32 g_CameraShake;               /* 8005E4C8 */
 extern u8  g_CameraDefaultPath[];       /* 80052020 */
 
-void FUN_8002F1A8(void);                                   /* 8002F1A8 */
+void Stage_RunUpdate(void);                                   /* 8002F1A8 */
 void Camera_IntroStart(void);                              /* 80016BA8 (name Speculative) */
 u32  Random(void);                                         /* 80018068 */
 void FUN_800180E4(void *shot);                             /* 800180E4 */
@@ -207,7 +207,7 @@ void Exe_FrameUpdateA(void)
 {
     u8 shot[16];
 
-    FUN_8002F1A8();
+    Stage_RunUpdate();
     if (g_CameraPhase == 0 && (!(g_BeatAheadIndex < g_ChartIntroBeats) || g_CameraMode == 0)) {
         g_CameraPhase = 1;
         Camera_IntroStart();

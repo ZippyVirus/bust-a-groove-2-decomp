@@ -101,14 +101,14 @@ void Model_ScreenMatrices(Node *node)
 s32 Model_CountNodes(Node *root)
 {
     s32 count = 0;
-    void walk(Node *node)               /* 80029F88 */
+    void Model_CountNodes_Walk(Node *node)              /* 80029F88 */
     {
         if (node == 0)
             return;
         count++;
-        walk(node->sibling);
-        walk(node->child);
+        Model_CountNodes_Walk(node->sibling);
+        Model_CountNodes_Walk(node->child);
     }
-    walk(root);
+    Model_CountNodes_Walk(root);
     return count;
 }

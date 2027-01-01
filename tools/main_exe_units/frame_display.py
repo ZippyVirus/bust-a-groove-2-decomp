@@ -88,11 +88,11 @@ def game_main_state(rng):
 
 GM_STUBS = {n: (a, w) for n, a, w in (
     ('FUN_80038268', 0x80038268, ()), ('FUN_80047C0C', 0x80047C0C, (32,)), ('SetDispMask', 0x80047EF0, (32,)),
-    ('FUN_80047D80', 0x80047D80, (32,)), ('FUN_80045254', 0x80045254, ()), ('FUN_8001EEAC', 0x8001EEAC, ()),
+    ('FUN_80047D80', 0x80047D80, (32,)), ('FUN_80045254', 0x80045254, ()), ('Vram_ClearAll', 0x8001EEAC, ()),
     ('FUN_8004031C', 0x8004031C, ()), ('FUN_800403AC', 0x800403AC, (32,)), ('FUN_80047E90', 0x80047E90, (32,)),
     ('Timer_Init', 0x80022758, ()), ('FUN_80023EE4', 0x80023EE4, ()), ('FUN_80022838', 0x80022838, ()),
     ('FUN_8002CA9C', 0x8002CA9C, ()), ('Xa_Init', 0x8003564C, ()), ('FUN_8002CACC', 0x8002CACC, ()),
-    ('FUN_8001EDAC', 0x8001EDAC, ()), ('Archive_OpenToc', 0x8001F454, (('mem', 10),)), ('FUN_8001F8F0', 0x8001F8F0, ()),
+    ('Display_Init', 0x8001EDAC, ()), ('Archive_OpenToc', 0x8001F454, (('mem', 10),)), ('FUN_8001F8F0', 0x8001F8F0, ()),
     ('Pad_Read', 0x80022940, (32,)), ('Timer_Get32', 0x800227EC, ()), ('VSync', 0x8004010C, (32,)),
     ('Pad_SetVibration', 0x80022BE4, (32, 32, 32)), ('Timer_Reset', 0x800227C4, ()),
     ('PutDispEnv', 0x800487B8, (32,)), ('DrawOTagEnv', 0x800486AC, (32, 32)),

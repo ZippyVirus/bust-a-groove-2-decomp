@@ -54,7 +54,7 @@ def _frame_state(rng):
 
 # Exe_FrameUpdateA ----------------------------------------------------------------------------------------------------
 CAM_STUBS = dict(FRAME_STUBS, **{
-    'FUN_8002F1A8': (0x8002F1A8, ()),
+    'Stage_RunUpdate': (0x8002F1A8, ()),
     'Camera_IntroStart': (0x80016BA8, ()),
     'Random': (0x80018068, ()),
     'FUN_800180E4': (0x800180E4, (32,)),

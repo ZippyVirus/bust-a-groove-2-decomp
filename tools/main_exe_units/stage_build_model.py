@@ -69,7 +69,7 @@ _M_SB_STUBS = {
     'Stage_CountNodes': (0x80029FE4, (32,)),
     'Model_NodeMatrix': (0x80022578, (32, 32), lambda uc, r: (r[1] + 0x20) & 0xFFFFFFFF),
     'Records_IndexPointers': (0x800140EC, (32, 32)), 'ClipList_Append': (0x800123E8, (32, 32)),
-    'Stage_InitClips': (0x800316EC, (32,)), 'ClipList_BuildEvents': (0x80012490, (32, 32, 32)),
+    'Stage_CopyClipLengths': (0x800316EC, (32,)), 'ClipList_BuildEvents': (0x80012490, (32, 32, 32)),
     'Model_BindTextures': (0x8002254C, (32, 32, 32, 32), lambda uc, r: (r[2] + 8 + 4 * r[3]) & 0xFFFFFFFF),
 }
 

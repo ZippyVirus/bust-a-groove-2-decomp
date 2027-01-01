@@ -132,39 +132,40 @@ u8 *FlatMesh_BuildPrims(u8 *mesh, u8 *p)
  *   4     flat grey polygons         5+ SystemError('H', 0x3A2), then carries on with the children   */
 u8 *Model_BuildPackets(Node *root, void *texture, u8 *cursor, int buffer)
 {
-    u8 *build(Node *node, void *texture, u8 *cursor)       /* 800223D8 */
+    u8 *Model_BuildPackets_Walk(Node *node, void *texture, u8 *cursor)     /* 800223D8 */
     {
-        if (node == 0)
-            return cursor;
-        switch (node->type) {
-        case 0:
-        case 3:
-            node->packet_bytes = 0;
-            break;
-        case 1:
-            node->packets[buffer] = cursor;
-            node->packet_bytes = (u32)cursor;
-            cursor = Mesh_BuildPackets(node->mesh, texture, cursor);
-            node->packet_bytes = (u32)cursor - node->packet_bytes;
-            break;
-        case 2:
-            node->packets[buffer] = cursor;
-            node->packet_bytes = (u32)cursor;
-            cursor = Mesh_BuildPackets(((Node *)node->mesh)->mesh, texture, cursor);
-            node->packet_bytes = (u32)cursor - node->packet_bytes;
-            break;
-        case 4:
-            node->packets[buffer] = cursor;
-            node->packet_bytes = (u32)cursor;
-            cursor = FlatMesh_BuildPrims(node->mesh, cursor);
-            node->packet_bytes = (u32)cursor - node->packet_bytes;
-            break;
-        default:
-            SystemError('H', 0x3A2);
-            break;
+        if (node != 0) {
+            switch (node->type) {
+            case 1:
+                node->packets[buffer] = cursor;
+                node->packet_bytes = (u32)cursor;
+                cursor = Mesh_BuildPackets(node->mesh, texture, cursor);
+                node->packet_bytes = (u32)cursor - node->packet_bytes;
+                break;
+            case 2:
+                node->packets[buffer] = cursor;
+                node->packet_bytes = (u32)cursor;
+                cursor = Mesh_BuildPackets(((Node *)node->mesh)->mesh, texture, cursor);
+                node->packet_bytes = (u32)cursor - node->packet_bytes;
+                break;
+            case 0:
+            case 3:
+                node->packet_bytes = 0;
+                break;
+            case 4:
+                node->packets[buffer] = cursor;
+                node->packet_bytes = (u32)cursor;
+                cursor = FlatMesh_BuildPrims(node->mesh, cursor);
+                node->packet_bytes = (u32)cursor - node->packet_bytes;
+                break;
+            default:
+                SystemError('H', 0x3A2);
+                break;
+            }
+            cursor = Model_BuildPackets_Walk(node->sibling, texture, cursor);
+            cursor = Model_BuildPackets_Walk(node->child, texture, cursor);
         }
-        cursor = build(node->sibling, texture, cursor);
-        return build(node->child, texture, cursor);
+        return cursor;
     }
-    return build(root, texture, cursor);
+    return Model_BuildPackets_Walk(root, texture, cursor);
 }

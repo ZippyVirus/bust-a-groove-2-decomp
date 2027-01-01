@@ -2,8 +2,8 @@
 
 The character overlays and stage overlays are not loaded: every distinct overlay address in CharOverlay_Setup
 (800549FC, 2 x 19) and g_StageInitTable (80055F98) is a stub recording its argument. Executable callees:
-Frame_ResetGraphics, Actor_ClearEffect, Stage_ResetObjects and Stage_ResetObject are stubs; Model_ResetRowScale
-(80031E50) runs.
+Frame_ResetGraphics, Actor_ClearEffect, Stage_ResetObjects and Stage_ResetObjectMatrices are stubs; the nested
+Model_ResetRowScale (80031E50) is part of the routine.
 """
 import struct
 from pathlib import Path
@@ -26,7 +26,7 @@ STAGE_KINDS = [k for k, a in enumerate(STAGE_INIT) if a]          # kinds whose 
 ACT, COMP, MODEL, STAGE_OBJ = 0x80100000, 0x80104000, 0x80110000, 0x80120000
 
 STUBS = {'Frame_ResetGraphics': (0x8002CA20, ()), 'Actor_ClearEffect': (0x80019D18, (32,)),
-         'Stage_ResetObjects': (0x80031C1C, ()), 'Stage_ResetObject': (0x8002F0E8, (32,))}
+         'Stage_ResetObjects': (0x80031C1C, ()), 'Stage_ResetObjectMatrices': (0x8002F0E8, (32,))}
 for a in sorted({a for a in SETUP if OVERLAY(a)}):
     STUBS[f'CharOverlay_Setup_{a:08X}'] = (a, (32,))
 for a in sorted({a for a in STAGE_INIT if a}):            # 80010D54 (executable) reaches the BIOS: a stub too

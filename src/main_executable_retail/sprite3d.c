@@ -1,6 +1,7 @@
 /*
- * sprite3d.c -- the five billboard routines (main executable): Sprite3D_DrawFT4 8002DDE4, Sprite3D_DrawFT4Cam
- * 8002DB48, Sprite3D_DrawFT4Mirror 8002E064, Sprite3D_DrawFT4Base 8002E2E4, Sprite3D_DrawFT4Rotated 8002E580.
+ * sprite3d.c -- the six billboard routines (main executable): Sprite3D_DrawFT4 8002DDE4, Sprite3D_DrawFT4Cam
+ * 8002DB48, Sprite3D_DrawFT4Mirror 8002E064, Sprite3D_DrawFT4Base 8002E2E4, Sprite3D_DrawFT4Rotated 8002E580,
+ * Sprite3D_DrawFT4Standing 8002EC64.
  *
  * DECOMPILED from the USA bytes and proven equal to them by tools/main_exe_diff.py (units in
  * tools/main_exe_units/sprite3d.py, randomized states). That is behaviour only; the byte-match score is in
@@ -27,6 +28,7 @@ typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
 extern MATRIX g_CameraView;                         /* 8005E4D0 */
+extern s32 g_CamRoll;                               /* 8005E560 4096 = a full turn */
 extern s32 g_GeomScreenH;                           /* 8006EE84 */
 extern u8 *g_PrimNext;                              /* 80052E10 */
 extern s16 g_SinTable[];                            /* 8004F800: sin, then cos at +0x400 */
@@ -192,5 +194,63 @@ void Sprite3D_DrawFT4Rotated(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_,
     p->y2 = sxy.vy + cy;
     p->x3 = sxy.vx + ax;
     p->y3 = sxy.vy + ay;
+    addPrim(ot + otz - 0x60, p);
+}
+
+/* 8002EC64: a picture that stands on its point and leans with the camera's roll, so that it stays upright on the stage. (sx, sy) is
+ * the middle of its lower edge; b = half that edge, t = the way from the lower to the upper edge, both turned by g_CamRoll:
+ *   b = (cos * w, sin * w), t = (-sin * 2h, cos * 2h), x then / 5 * 32 / otz and y * 4 / otz.
+ * It does not look at g_GeomScreenH: the size is right for one zoom only. */
+void Sprite3D_DrawFT4Standing(u32 r_, u32 g_, u32 b_, const SVECTOR *pos, u32 u_, u32 v_, u32 clut_, s32 w_, s32 h_,
+                              u32 tpage_, s32 scale, s32 semi, u32 *ot)
+{
+    SPRITE3D_ARGS;
+    SVECTOR sxy;
+    s32 depth, flag, otz, cs, sn, tx, ty, bx, by;
+    POLY_FT4 *p;
+
+    SetRotMatrix(&g_CameraView);
+    SetTransMatrix(&g_CameraView);
+    otz = RotTransPers(pos, (s32 *)&sxy, &depth, &flag);
+    if ((u32)(otz - 0x60) >= 0x1000)
+        return;
+    if (flag < 0)
+        return;
+    cs = g_SinTable[(g_CamRoll & 0xFFF) + 0x400];
+    sn = g_SinTable[g_CamRoll & 0xFFF];
+    tx = (cs * w - (sn << 1) * h) * scale >> 12;
+    ty = (sn * w + (cs << 1) * h) * scale >> 12;
+    bx = cs * w * scale >> 12;
+    by = sn * w * scale >> 12;
+    tx = tx * 32 / 5 / otz;
+    ty = ty * 4 / otz;
+    bx = bx * 32 / 5 / otz;
+    by = by * 4 / otz;
+    tx -= bx;
+    ty -= by;
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
+    SetPolyFT4(p);
+    if (semi) {
+        SetSemiTrans(p, 1);
+        tpage |= (semi - 1) << 5;
+    }
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = p->u2 = u;
+    p->v0 = p->v1 = v;
+    p->clut = clut;
+    p->u1 = p->u3 = u + w - 1;
+    p->tpage = tpage;
+    p->v2 = p->v3 = v + h - 1;
+    p->x3 = sxy.vx + bx;
+    p->y3 = sxy.vy + by;
+    p->x2 = sxy.vx - bx;
+    p->y2 = sxy.vy - by;
+    p->x1 = p->x3 - tx;
+    p->y1 = p->y3 - ty;
+    p->x0 = p->x2 - tx;
+    p->y0 = p->y2 - ty;
     addPrim(ot + otz - 0x60, p);
 }
