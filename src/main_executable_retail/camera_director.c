@@ -53,7 +53,7 @@ extern s8 g_Stage11RowSlots[3];         /* 801EA090 stage 11 overlay */
  * same twice running; from beat 32 on the closing shot. Shorty's stage plays halves of its own paths. */
 void Camera_FeverShots(s32 *winner, VEC4 *offset)
 {
-    s32 ticks, span;
+    s32 ticks;
     u32 shared, pick, slot;
 
     if (g_CamPrevFever == 0) {
@@ -69,12 +69,15 @@ void Camera_FeverShots(s32 *winner, VEC4 *offset)
             break;
         case 11:
             if (g_MatchWinner - 1 == (s8)(g_Stage11Side ^ 1)) {
+                s32 length, opening;
+
                 g_FeverFirstSlot = 14;
                 g_FeverSlotCount = 2;
-                offset->flags = 0;
-                span = BEAT_TICKS(32);
+                length = BEAT_TICKS(32);
+                opening = g_Stage11OpeningShot + 11;
                 g_FeverFinaleSlot = 14;
-                Camera_PlaySlot(g_Stage11OpeningShot + 11, span + span * 14 / 32, offset);
+                offset->flags = 0;
+                Camera_PlaySlot(opening, length + length * 14 / 32, offset);
                 return;
             }
             /* fall through */
