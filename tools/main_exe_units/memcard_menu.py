@@ -83,9 +83,24 @@ def menu_state(rng, phases):
 ENABLE_PHASES = [0, 1, 2, 3, 4, 5, 20, 21, 22, 23, 24, 90, 91, 100, 101, 7, 50]
 RUN_PHASES = [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 20, 21, 22, 23, 24, 30, 31, 100, 8, 60]
 
+
+BOOT_STUBS = {**MENU_STUBS, 'Xa_ApplyTrackVolume': (0x80035BE0, (32,)), 'SsSetMono': (0x8003F25C, ()),
+              'SsSetStereo': (0x8003F26C, ())}
+
+
+def boot_state(rng):
+    state = menu_state(rng, [0, 1, 2, 3, 4, 100, 5, 99])
+    state['mem'].append((SAVE_INSTANCES[0] + 0x10, rng.choice([0, 1]), 1))
+    state['rets']['MemCard_LoadRetry'] = [rng.choice([0, 0, 1, 0xFFFFFFFF])]
+    return state
+
+
 UNITS = [
     dict(name='AutoSave_Enable', entry=0x8002414C, source=MENU, ret=0, stubs=MENU_STUBS,
          state=lambda rng: menu_state(rng, ENABLE_PHASES)),
     dict(name='AutoSave_Run', entry=0x80024EA0, source=MENU, ret=0, stubs=MENU_STUBS,
          state=lambda rng: menu_state(rng, RUN_PHASES)),
+]
+UNITS += [
+    dict(name='MemCard_BootLoad', entry=0x80024B18, source=MENU, ret=0, stubs=BOOT_STUBS, state=boot_state),
 ]
