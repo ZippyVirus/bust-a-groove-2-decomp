@@ -169,6 +169,7 @@ STUBS = {
     'SetRotMatrix': (0x80045F4C, (mem(0x12),), set_matrix(0, 0x12)),
     'SetLightMatrix': (0x80045F7C, (mem(0x12),)),
     'SetTransMatrix': (0x80045FDC, (mem(0x20),), set_matrix(1, 0x20)),
+    'RotMatrix': (0x8004633C, (mem(6), 32), hashed([(0, 6)], [(1, 0x12)], ret=1)),
     'RotMatrixX': (0x80046AEC, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
     'RotMatrixY': (0x80046C8C, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),
     'RotMatrixZ': (0x80046E2C, (32, mem(0x12)), hashed([(1, 0x12)], [(1, 0x12)], [0], ret=1)),

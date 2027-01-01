@@ -130,6 +130,26 @@ Each pattern below was confirmed by at least one function that became exact.
 - **One shared routine, two orders of the same two stores.** The original text was not quite the same in both characters. A macro
   in each header holds the difference.
 
+### From Comet
+
+- **Score P2 too.** P1 was exact in all 49 routines while P2 missed words in five. P2's code starts from its own row of the
+  texture table and uses P1's offsets, so each side's source named an array of its own. `table[P2][2]` puts the row into the
+  offset instead.
+- **`lw 8(base + i * 4)`** is an array inside a struct, `who.target[i]`. `who[2 + i]` adds the 2 to `i` first.
+- **Loops that walk a pointer and fetch the next element:** `for (b = first, t = x[0], i = 0; i < 2; i++, t = x[i], b++)`. With
+  `b++` before `t = x[i]` the test at the end gets the other register. Both orders occur in one attack.
+- **All fields at a distance from one in the middle** (`-8(s0)`, `0(s0)`, `8(s0)`): a pointer to that field is a variable,
+  `SVECTOR *speed = &b->speed;`. A scale that is reached through `address + 0x1504` is the same: `VECTOR *size = &t->scale_c;`.
+- **A difference used twice stays an expression.** `time - start` in both places was exact after some 5,000 other spellings of
+  `GlowDraw` with a variable for it were not. The compiler makes the common part itself and gives it another register.
+- **`a[0] = a[1] = b[0] = b[1] = 0` in one statement** works out the addresses from the last to the first.
+- **The same tail in both branches, again:** `NodeMap` keeps small constants in registers over the join only if the last four
+  assignments stand in both branches.
+- **A branch that the compiler moved to the end** comes back when the source has the test the other way round:
+  `if (x == 2) { ...; return 2; } ...; return 0;`.
+- **A walk past the end of an array is undefined C.** Retail's loops read `target[2]`. GCC 12 then drops the loop's test, and only
+  the unit showed it. Declare what is read.
+
 ### The last two
 
 - **`Hiro_PropEvent`** has the same copy macro in assembly as Shorty's hair, now in `shared/copy_rotation.h`. Retail has a `nop`

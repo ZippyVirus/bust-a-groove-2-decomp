@@ -17,6 +17,7 @@ from bag2_decomp import compile_psyq, toolchain
 import capoeira
 import chichi_sally
 import columbo
+import comet
 import shorty
 import strike
 
@@ -51,6 +52,50 @@ def broken_ufo(character):
         'UfoCircleOut': ('ufo.radius > 900', 'ufo.radius >= 900'),
         'UfoDraw': ('ufo_turn + 128', 'ufo_turn + 127'),
         'PlateDraw': ('v[3].vx = 30;', 'v[3].vx = 31;'),
+    }.items()}
+
+
+def broken_cage(character):
+    """The same for shared/actors.c, cage.c and the two sprites."""
+    return {f'{character}_{routine}': change for routine, change in {
+        'GetActors': ('out[2] = g_DancerObjects[a->side ^ 1][0]', 'out[2] = g_DancerObjects[a->side][0]'),
+        'SwapActors': ('actors[3] = t;', ''),
+        'AttackReset': ('cage_ring[i].age = 0;', 'cage_ring[i].age = 1;'),
+        'AttackStart': ('cage_stage_event = 0;', ''),
+        'AttackUpdate': ('cage_timer[i] += g_FrameStep;', 'cage_timer[i]++;'),
+        'StateIdle': ('return 1;', 'return 0;'),
+        'StateRise': ('speed.vy = -3;', 'speed.vy = -2;'),
+        'StateFly': ('step < 2000', 'step < 3000'),
+        'StateDrop': ('(cage_frames[slot] >> 1)', '(cage_frames[slot] >> 1) - 1'),
+        'StateJudge': ('return 2;', 'return 1;'),
+        'StateShrink': ('j < 2', 'j < 3'),
+        'StateHop': ('cage_state[slot]++;', ''),
+        'StateHopGlow': ('b->frame++;', ''),
+        'StateGrow': ('size->vz >= 0x1000', 'size->vz >= 0xFFF'),
+        'StateRest': ('cage_timer[slot] += g_FrameStep;', ''),
+        'StateMiss': ('- cage_timer[slot] < 0', '- cage_timer[slot] <= 0'),
+        'StateCounter': ('cage_state[slot] = CAGE_FLY;', 'cage_state[slot] = CAGE_DROP;'),
+        'BouncersOn': ('t->id == 6', 't->id == 2'),
+        'Burst': ('p->to_z = to.vz;', ''),
+        'BouncersInit': ('rand() % 4', 'rand() % 3'),
+        'BouncersDraw': ('b->kind == 2', 'b->kind == 3'),
+        'GlowDraw': ('* 8 + 100', '* 8 + 99'),
+        'ParticlesOff': ('i < PARTICLES', 'i < PARTICLES - 1'),
+        'ParticleAdd': ('i == PARTICLES', 'i == PARTICLES - 1'),
+        'ParticlesMove': ('p->y < 0', 'p->y < 9'),
+        'ParticlesDraw': ('q->vy += 90;', 'q->vy += 91;'),
+        'RingsUpdate': ('r->age >= 32', 'r->age > 32'),
+        'RingsLand': ('r->step = 0;', ''),
+        'FlashAdd': ('s->life = 16;', 's->life = 15;'),
+        'FlashesDraw': ('s->life <= 16', 's->life <= 15'),
+        'RingSpawn': ('height = 250', 'height = 249'),
+        'RingDraw': ('depth[i] + depth[0]', 'depth[i] + depth[1]'),
+        'SparksOff': ('i < CAGE_SPARKS', 'i < CAGE_SPARKS - 1'),
+        'SparkAdd': ('rand() & 0x7F', 'rand() & 0x3F'),
+        'SparksMove': ('if (s->vy < 4)', 'if (s->vy < 5)'),
+        'SparksDraw': ('+ 320', '+ 256'),
+        'SpriteTurned': ('/ 5 / depth', '/ 6 / depth'),
+        'SpriteStanding': ('- y * 2', '- y'),
     }.items()}
 
 
@@ -192,6 +237,23 @@ CHARACTERS = {
             'ChichiSally_DrawTreeA': ('number = -1;', 'number = 0;'),
             'ChichiSally_TreeWalkB': ('&n->light', '&n->world'),
             'ChichiSally_DrawTreeB': ('number = -1;', 'number = -2;'),
+        }),
+    'comet': dict(
+        id=2, disc='Comet', routines=comet.ROUTINES, units=comet.UNITS, data=(0x5314, 0x60B4),
+        tables=dict(setup='Comet_NodeMap', init='Comet_Setup', event='Comet_Event', attack='Comet_AttackEvent',
+                    pre_pose='Comet_PrePose', post_pose='Comet_PostPose'),
+        broken={
+            **broken_cage('Comet'),
+            'Comet_NodeMap': ('part[13] = 23', 'part[13] = 22'),
+            'Comet_TreeWalkA': ('number == 4', 'number == 5'),
+            'Comet_DrawTreeA': ('number = -1;', 'number = 0;'),
+            'Comet_TreeWalkB': ('case 22:', 'case 21:'),
+            'Comet_DrawTreeB': ('number = -1;', 'number = -2;'),
+            'Comet_Event': ('SHOW(comet_shown_b, four, nine, twelve)', 'SHOW(comet_shown_b, four, eight, twelve)'),
+            'Comet_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Comet_Blink': ('comet_blink_time < 30', 'comet_blink_time < 29'),
+            'Comet_PostPose': ('g_MatchTimer / 120', 'g_MatchTimer / 121'),
+            'Comet_Setup': ('comet_joint_nine = 29;', 'comet_joint_nine = 28;'),
         }),
 }
 

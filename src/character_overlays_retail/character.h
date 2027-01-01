@@ -225,6 +225,7 @@ void SetRotMatrix(MATRIX *m);                                               /* 8
 void SetLightMatrix(MATRIX *m);                                             /* 80045F7C */
 SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);                /* 80045D7C */
 void SetTransMatrix(MATRIX *m);                                             /* 80045FDC */
+MATRIX *RotMatrix(SVECTOR *turn, MATRIX *m);                                /* 8004633C */
 MATRIX *RotMatrixX(int angle, MATRIX *m);                                   /* 80046AEC */
 MATRIX *RotMatrixY(int angle, MATRIX *m);                                   /* 80046C8C */
 MATRIX *RotMatrixZ(int angle, MATRIX *m);                                   /* 80046E2C */
