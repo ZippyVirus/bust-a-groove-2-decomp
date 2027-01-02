@@ -30,7 +30,9 @@ TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x80056
           'pre_pose': (0x80052CE0, 19), 'post_pose': (0x80052D78, 19)}
 
 # routines that only look alike: the same steps with other numbers
-ALIKE = []
+ALIKE = [
+    ['Capoeira_NodeMap', 'HustleKong_NodeMap'],            # each dancer's own list of nodes; 7 of the 14 body parts differ
+]
 
 
 def broken_ufo(character):

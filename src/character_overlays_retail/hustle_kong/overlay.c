@@ -1,5 +1,5 @@
 /*
- * overlay.c -- Hustle Kong's overlay (character id 17), BAG2 USA: all 35 routines, in retail's order. 29 of them come from
+ * overlay.c -- Hustle Kong's overlay (character id 17), BAG2 USA: all 35 routines, in retail's order. 30 of them come from
  * ../shared/: his attack is Hiro's, and his blink is Columbo's.
  *
  * Retail: BUST2.BIN row 115 child 1 (P1, loaded at 801CC510) and row 116 child 0 (P2, 801D3B64); the second costume's files
@@ -143,19 +143,7 @@ void HustleKong_PrePose(Actor *a)
 {
 }
 
-/* About every 256th frame he blinks. */
-void HustleKong_PostPose(Actor *a)
-{
-    u32 i;
-
-    for (i = 0; i < g_FrameStep; i++) {
-        if ((rand() & 0xFF) == 0 && g_PauseFlag == 0)
-            HustleKong_Blink(a, 1);
-        else
-            HustleKong_Blink(a, 0);
-    }
-    HustleKong_AttackUpdate(a);
-}
+#include "../shared/post_pose.c"
 
 /* node d starts as node s does */
 #define COPY_POSE(n, d, s) ((n)[d].local = (n)[s].local, (n)[d].bind = (n)[s].bind)

@@ -283,19 +283,7 @@ void Columbo_PrePose(Actor *a)
 {
 }
 
-/* Every frame, after his pose: the blink (a new one starts in 1 of 256 frames) and the attack. */
-void Columbo_PostPose(Actor *a)
-{
-    u32 i;
-
-    for (i = 0; i < g_FrameStep; i++) {
-        if ((rand() & 0xFF) == 0 && g_PauseFlag == 0)
-            Columbo_Blink(a, 1);
-        else
-            Columbo_Blink(a, 0);
-    }
-    Columbo_AttackUpdate(a);
-}
+#include "../shared/post_pose.c"
 
 /* On every load, and when a match starts again. */
 void Columbo_Setup(Actor *a)

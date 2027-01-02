@@ -6,7 +6,7 @@ bytes with the retail compiler (CC1PSX 2.95.2), for both sides, and so does the 
 | File | What is in it |
 |---|---|
 | `hustle_kong.h` | variables and routines, each with its offset in the overlay, and the numbers the shared files ask for |
-| `overlay.c` | the routines, in retail's order; 29 of them come from `../shared/` |
+| `overlay.c` | the routines, in retail's order; 30 of them come from `../shared/` |
 | `data.c` | the module number and the data block |
 | `commands.inc` | the button commands, by name and as buttons |
 
@@ -44,7 +44,7 @@ node of his hand.
 
 - **Hands:** the events 1..3 choose one of three shapes for one hand, 4..6 for the other.
 - **Face:** 101..103 show one of three shapes of the eyes: open, half shut, shut. A blink starts by chance, 1 in 256 for each
-  frame; it is Columbo's (`../shared/blink_plain.c`).
+  frame; it is Columbo's, and so is what calls it (`../shared/blink_plain.c`, `post_pose.c`).
 - **Pad:** 901..903 are the events that shake the pad of a player in a match.
 
 ## Worth knowing

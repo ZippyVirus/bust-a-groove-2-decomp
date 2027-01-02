@@ -1,6 +1,6 @@
 /*
- * shared/blink_plain.c -- one frame of a blink with everything that blinks at once. Columbo has it, Sushi Boy, and Shorty for
- * her companion, word for word. Their headers say what the three variables are called: PLAIN_BLINK (1 = a blink runs),
+ * shared/blink_plain.c -- one frame of a blink with everything that blinks at once. Columbo has it, Sushi Boy, Hustle Kong, and
+ * Shorty for her companion, word for word. Their headers say what the three variables are called: PLAIN_BLINK (1 = a blink runs),
  * PLAIN_TIME (frames since it started) and PLAIN_FRAME (0 open, 1 half shut, 2 shut); and the number of the event that shows
  * open eyes, PLAIN_EVENT. The next two events show the other frames. blink.c is the one that can also wink.
  */
