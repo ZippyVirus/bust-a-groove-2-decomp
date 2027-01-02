@@ -19,6 +19,7 @@ VARIABLE = re.compile(r'^extern [^(;]*?(\w+)(?:\[\w+\])*;\s*/\* ovl\+0x([0-9A-F]
 STAGES = {
     'robo_z_gold': (241, 'Robo-Z Gold'),
     'shorty': (242, 'Shorty'),
+    'bio': (231, 'Bi-O'),
     'comet': (233, 'Comet'),
     'hiro': (235, 'Hiro'),
     'tsutomu': (244, 'Tsutomu'),

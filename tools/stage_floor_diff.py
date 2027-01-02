@@ -1,10 +1,10 @@
-"""Behaviour proof of the two hand-written floor helpers of Comet's stage and of the ending TV studio.
+"""Behaviour proof of the two hand-written floor helpers of Bi-O's and Comet's stages and of the ending TV studio.
 
 ..Floor_LightRow and ..Floor_ProjectRow are assembly in retail, so their C cannot give the same bytes. Both sides run on
 the same random RAM and GTE state; RAM, saved registers and the whole GTE register file must agree. ..Floor_Draw and
 ..Floor_Init are byte-exact and need no such check. Shorty's copy is tested by shorty_stage_diff.py.
 
-    python tools/stage_floor_diff.py [--stage comet|tv_studio] [--states N] [--mutants]
+    python tools/stage_floor_diff.py [--stage bio|comet|tv_studio] [--states N] [--mutants]
 """
 import argparse
 import random
@@ -19,6 +19,7 @@ SOURCES = H.ROOT / 'src/stage_overlays_retail'
 # source, BUST2.BIN entry, (LightRow, ProjectRow, the first byte behind them), the normal (8 bytes) and the colour (4) LightRow
 # loads, the loops' limit
 STAGES = {
+    'bio': ('bio/bio_floor.c', 231, 'BioFloor', (0x801E1D3C, 0x801E1DDC, 0x801E1F00), 0x801E2DEC, 9),
     'comet': ('comet/comet_floor.c', 233, 'CometFloor', (0x801E33A8, 0x801E3410, 0x801E3508), 0x801E4438, 19),
     'tv_studio': ('tv_studio/tv_studio_floor.c', 245, 'StudioFloor', (0x801E026C, 0x801E02D4, 0x801E03CC), 0x801E83EC, 31),
 }

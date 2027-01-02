@@ -29,6 +29,8 @@ RODATA = {'scene_install': 0x80010D58, 'hit_effects': 0x80010248, 'burst_particl
           'scene_load_step': 0x80010DA0, 'shorty_stage_core': 0x801DB1BC, 'tv_studio_stage': 0x801DB228,
           'tv_studio_credits': 0x801DBF5C, 'story_comet': 0x801DB1C4, 'comet_floor': 0x801DB2DC, 'comet_rocket': 0x801DB1F4, 'comet_stage': 0x801DB1BC, 'comet_cannon': 0x801DB220, 'comet_debris': 0x801DB230, 'comet_gate': 0x801DB240, 'comet_runner': 0x801DB240, 'comet_screen': 0x801DB264,
            'story_shorty': 0x801DB20C, 'tsutomu_mover': 0x801DB1BC,
+          'bio_stage': 0x801DB1BC, 'bio_walkers': 0x801DB1C4, 'bio_screen': 0x801DB1C8, 'bio_sheets': 0x801DB1D8,
+          'bio_sky': 0x801DB1F8, 'bio_floor': 0x801DB218,
           'ending_credits_camera': 0x8008F7E4, 'ending_director_command': 0x8008F72C,
           'ending_update': 0x8008F794, 'title_screen': 0x8008F7F4,
           'ranking': 0x8008F6DC, 'logos': 0x8008F6CC, 'opening': 0x8008F738}

@@ -5,7 +5,7 @@ routine reads, and retail's routine and the C run from the same memory. They mus
 and rand, on the return value, on the saved registers and on the GTE. The floor helpers that are assembly in retail have
 their own check, stage_floor_diff.py.
 
-    python tools/stage_near_miss_diff.py [--states N] [--only NAME] [--mutants]
+    python tools/stage_near_miss_diff.py [--states N] [--stage bio|tsutomu] [--only NAME] [--mutants]
 """
 import argparse
 import random
@@ -19,11 +19,18 @@ import shorty_stage_diff as d  # noqa: E402
 import stage_decomp_harness as H  # noqa: E402
 
 SOURCES = H.ROOT / 'src/stage_overlays_retail'
-ENTRY, KIND, MODEL_CHILD = 244, 3, 8    # Tsutomu's stage in BUST2.BIN; its number in the game; its model in the package
+# the folder: the stage's entry in BUST2.BIN; its number in the game; its model in the package
+STAGES = {'bio': (231, 9, 11), 'tsutomu': (244, 3, 8)}
+# Tsutomu's stage
 NODES, OBJECTS = 54, 13
 DRAGON, CHAIN = 0x801E322C, 0x801E3804
 CONFETTI, CONFETTI_WAY, WIND = 0x801E2404, 0x801E2804, 0x801E3204
 MATCH_FRAMES = 0x8006EE80
+# Bi-O's stage
+WAVES, CURTAINS, BANNERS = 0x801E3090, 0x801E3CC0, 0x801E4490
+CURTAIN_SCALES, CURTAIN_NODES = 0x801E2BC4, 0x801E2C04
+BIO_NODES = 54
+LIGHT_BLENDS = (0x80060710, 0x800608E0)
 
 # the stage clears lists with the BIOS routine memset, A(2Bh), which has no code in this RAM image
 BIOS_MEMSET = '''
@@ -109,8 +116,97 @@ def draw_wall(rng, ram, gte):
     return [*nodes, rng.choice([4, 4, 1, 2, 3, 7])], d.look_at(rng, ram, gte, middle)
 
 
+def spread(rng, ram, at, points, size):
+    """Write `points` points about a random place, each within `size` of it; returns the place."""
+    middle = [rng.randrange(-4000, 4000), rng.randrange(-1500, 1500), rng.randrange(-4000, 4000)]
+    for k in range(points):
+        half(ram, at + 8 * k, *(v + rng.randrange(-size, size + 1) for v in middle))
+    return middle
+
+
+def waves_init(rng, ram, gte):
+    mesh = H.u32(ram, node(ram, 4) + 0x8C)
+    for k in range(30, 38):
+        half(ram, H.u32(ram, mesh + 4) + 8 * k, *(rng.randrange(-0x8000, 0x8000) for _ in range(3)))
+    lo = WAVES & 0x1FFFFF
+    ram[lo:lo + 0x5A0] = rng.randbytes(0x5A0)
+    return [], gte
+
+
+def wave_shades(rng, ram):
+    for w in (WAVES, WAVES + 0x2D0):
+        for k in range(45):
+            H.p32(ram, w + 0x168 + 4 * k, rng.randrange(0x1000))
+            half(ram, w + 0x21C + 2 * k, rng.randrange(-20, 21))
+            half(ram, w + 0x276 + 2 * k, rng.choice([0, 0, 0, 1, 2]))
+
+
+def waves_step(rng, ram, gte):
+    wave_shades(rng, ram)
+    middle = spread(rng, ram, WAVES, 45, 500)
+    spread(rng, ram, WAVES + 0x2D0, 45, 500)
+    return [], d.look_at(rng, ram, gte, [middle[0], -500, middle[2]])
+
+
+def wave_draw(rng, ram, gte):
+    wave_shades(rng, ram)
+    n = rng.randrange(2)
+    wave = WAVES + 0x2D0 * n
+    return [n, wave, 2, 3, wave + 0x276], d.look_at(rng, ram, gte, spread(rng, ram, wave, 45, rng.choice([100, 500])))
+
+
+def curtains_init(rng, ram, gte):
+    for k in range(2):
+        n = struct.unpack_from('<h', ram, (CURTAIN_NODES + 2 * k) & 0x1FFFFF)[0]
+        for axis in range(3):
+            H.p32(ram, node(ram, n) + 0x40 + 4 * axis, rng.randrange(-0x3000, 0x3000))
+            H.p32(ram, CURTAIN_SCALES + 16 * k + 4 * axis, rng.randrange(-0x3000, 0x3000))
+    lo = CURTAINS & 0x1FFFFF
+    ram[lo:lo + 0x7D0] = rng.randbytes(0x7D0)
+    return [], gte
+
+
+def curtain_draw(rng, ram, gte):
+    n = rng.randrange(2)
+    curtain = CURTAINS + 0x3E8 * n
+    at = [rng.randrange(-4000, 4000), rng.randrange(-1000, 1000), rng.randrange(-4000, 4000)]
+    half(ram, curtain, *at)
+    for axis in range(3):
+        H.p32(ram, curtain + 0x290 + 4 * axis, rng.randrange(0x800, 0x1801))
+    for k in range(45):
+        half(ram, curtain + 8 + 8 * k, rng.randrange(-800, 801), rng.randrange(-800, 801), rng.randrange(-300, 300))
+    return [n, curtain + 8, 2, 3], d.look_at(rng, ram, gte, at)
+
+
+def banner_draw(rng, ram, gte):
+    return [BANNERS], d.look_at(rng, ram, gte, spread(rng, ram, BANNERS, 10, 300))
+
+
+def show_nodes(rng, ram, gte):
+    draw = H.u32(ram, H.u32(ram, H.G_STAGE_OBJECT) + 0x14) & 0x1FFFFF
+    ram[draw:draw + BIO_NODES] = bytes(rng.randrange(3) for _ in range(BIO_NODES))
+    return [rng.choice([0, 0, 1, 2])], gte
+
+
+def light_preset(rng, ram, gte):
+    lo, hi = (a & 0x1FFFFF for a in LIGHT_BLENDS)
+    ram[lo:hi] = rng.randbytes(hi - lo)
+    return [rng.randrange(4), rng.randrange(1, 300)], gte
+
+
 # routine: (source, retail address, states, must it draw, the state maker, one deliberate fault)
 ROUTINES = {
+    'BioStage_ShowNodes': ('bio/bio_stage.c', 0x801DB7C4, 60, False, show_nodes, ('draw[51] = 0', 'draw[50] = 0')),
+    'BioStage_SetLightPreset': ('bio/bio_sky.c', 0x801E03B4, 60, False, light_preset,
+                                ('g_LightElapsedB[i] = 0', 'g_LightElapsedB[i] = 1')),
+    'BioWaves_Init': ('bio/bio_waves.c', 0x801DCB98, 60, False, waves_init, ('if (j == 0 || j == 8)', 'if (j == 0 || j == 7)')),
+    'BioWaves_Step': ('bio/bio_waves.c', 0x801DCF1C, 60, True, waves_step, ('* 5 >> 10', '* 5 >> 11')),
+    'BioWave_Draw': ('bio/bio_waves.c', 0x801DD390, 150, True, wave_draw,
+                     ('if ((edge + k + cols)[1] == 1)', 'if ((edge + k + cols)[0] == 1)')),
+    'BioCurtains_Init': ('bio/bio_sheets.c', 0x801DEB44, 60, False, curtains_init,
+                         ('SET_VECTOR(corner[3], 800, -1600, 0)', 'SET_VECTOR(corner[3], 800, -1601, 0)')),
+    'BioCurtain_Draw': ('bio/bio_sheets.c', 0x801DEDF8, 150, True, curtain_draw, ('y > 0 && y < 260', 'y > 0 && y < 240')),
+    'BioBanner_Draw': ('bio/bio_sheets.c', 0x801DF534, 150, True, banner_draw, ('            h = 11;', '            h = 12;')),
     'TsutomuChain_Turn': ('tsutomu/tsutomu_dragon.c', 0x801DFC50, 60, False, chain_turn,
                           ('for (i = 510; i >= 0; i--, to--', 'for (i = 510; i > 0; i--, to--')),
     'TsutomuChain_Init': ('tsutomu/tsutomu_dragon.c', 0x801DFB08, 12, False, chain_init,
@@ -137,6 +233,21 @@ def compile_source(source, home, work):
     return H.compile_c(source, work, defines=(f'-I{home}',), extra_symbols=shared)
 
 
+def folder(name):
+    return ROUTINES[name][0].split('/')[0]
+
+
+def run_scene(stage, bios):
+    """The stage as the retail code installed it, and three frames of it."""
+    scene = H.Scene(*STAGES[stage], bios=bios)
+    scene.camera()
+    snaps = []
+    for _ in range(3):
+        scene.frame()
+        snaps.append((bytes(scene.ram), dict(H.get_gte(scene.machine.gte))))
+    return scene, snaps
+
+
 def check(name, scene, snaps, compiled, states):
     """(None or the first difference, how many states drew something)"""
     _source, entry, _states, draws, make, _fault = ROUTINES[name]
@@ -157,7 +268,7 @@ def check(name, scene, snaps, compiled, states):
         y = candidate.run(bytes(other), syms[name], args, gte=gte, rets={'rand': H.RandSeq(seed)})
         for key in UNSET_GTE.get(name, ()):
             del x['gte'][key], y['gte'][key]
-        problem = H.compare(x, y, mask)
+        problem = H.compare(x, y, mask, 0 if name.startswith('Bio') else 32)     # all of Bi-O's are void
         if problem:
             return f'state {i}: {problem[:300]}', drew
         drew += H.u32(x['ram'], H.G_PRIM_NEXT) != H.u32(ram, H.G_PRIM_NEXT)
@@ -169,23 +280,20 @@ def check(name, scene, snaps, compiled, states):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--states', type=int, help='states for each routine instead of its own number')
+    ap.add_argument('--stage', choices=sorted(STAGES), action='append', help='only this stage')
     ap.add_argument('--only', choices=sorted(ROUTINES), action='append')
     ap.add_argument('--mutants', action='store_true', help='check that one deliberate fault in each routine is caught')
     opts = ap.parse_args()
     if opts.states is not None and opts.states <= 0:
         ap.error('--states must be positive')
-    names, failed, built = opts.only or list(ROUTINES), 0, {}
+    names, failed, built = opts.only or [n for n in ROUTINES if folder(n) in (opts.stage or STAGES)], 0, {}
     with tempfile.TemporaryDirectory(prefix='stage_near_miss_') as work:
         work = Path(work)
         (work / 'memset.c').write_text(BIOS_MEMSET)
         bios, _ = H.compile_c(work / 'memset.c', work / 'bios', base=0x80000000 + H.BIOS_A0, end=H.RET)
-        scene = H.Scene(ENTRY, KIND, MODEL_CHILD, bios=bios)
-        scene.camera()
-        snaps = []
-        for _ in range(3):
-            scene.frame()
-            snaps.append((bytes(scene.ram), dict(H.get_gte(scene.machine.gte))))
+        scenes = {stage: run_scene(stage, bios) for stage in dict.fromkeys(map(folder, names))}
         for name in names:
+            scene, snaps = scenes[folder(name)]
             source, entry, states, _draws, _make, (old, new) = ROUTINES[name]
             source, states = SOURCES / source, opts.states or states
             if opts.mutants:

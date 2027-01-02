@@ -2,15 +2,16 @@
 
 ## State
 
-Tsutomu's stage (BUST2.BIN entry 244 item 0) is complete in C: 75 routines, 27,512 bytes, 69 of them byte-exact. The six
-near misses behave like retail (`tools/stage_near_miss_diff.py`). Shorty's, Comet's and the TV studio were finished before.
+Bi-O's stage (BUST2.BIN entry 231 item 0) is complete in C: 62 routines, 29,400 bytes, 52 of them byte-exact. The ten others
+behave like retail (`tools/stage_near_miss_diff.py`, `tools/stage_floor_diff.py`). Shorty's, Comet's and Tsutomu's stages and the
+TV studio were finished before; of Hiro's stage only the strobe is done.
 
-- **Why this stage was next:** it had the least code of the ten normal stages that were left. The others have 29,456 (Bi-O),
+- **Why this stage was next:** it had the least code of the nine normal stages that were left. The others have
   29,644 (Capoeira), 29,720 (Pander), 34,060 (Strike), 36,424 (Hiro), 36,692 (Kitty-N), 40,812 (Heat), 44,704 (Robo-Z Gold)
-  and 46,540 (Kelly). None shares much code with a finished stage: Strike most, 2,748 bytes.
-- **Next:** Bi-O (entry 231) is the smallest left. Strike (entry 243) is the one that reuses most finished code.
+  and 46,540 (Kelly) bytes. None shares much code with a finished stage: Strike most, 2,748 bytes.
+- **Next:** Capoeira is the smallest left. Strike (entry 243) is the one that reuses most finished code.
 
-Byte match: 267 of 282 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 319 of 344 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -29,6 +30,16 @@ Byte match: 267 of 282 functions (`byte_match.csv`, `python tools/overlay_score.
 | `TsutomuChain_Init` | 77 of 82 words, equal size | Retail copies the chain's address to a second register before the last loop. 70 forms were tried; the nearest adds the offset in the copy. |
 | `TsutomuDragon_Rise` | 139 of 146 words, equal size | Retail reads the time again after it has formed the rest of the sum. About 220 forms of the sum were tried. |
 | `TsutomuConfetti_Draw` | 224 of 236 words, equal size | Retail fills a branch delay slot with the packet pointer's address half and reads the CLUT later. |
+| `BioStage_ShowNodes` | 65 of 66 words, equal size | Retail copies the address half of `g_StageObject` from another register; the C forms it again. |
+| `BioStage_SetLightPreset` | 110 of 112 words, equal size | The same routine and the same two rows as `ShortyStage_SetLightPreset`. |
+| `BioWave_Draw` | 302 of 308 words, equal size | Retail forms the address of the shades in `$v0`, the C in `$a0`. Eight rows differ. |
+| `BioWaves_Init` | 3 of 225 words, 12 bytes shorter | Retail leaves its outer loops unoptimised. With `goto` loops the size is equal and 165 words match, but that is no readable source. |
+| `BioWaves_Step` | 4 of 98 words, 16 bytes longer | As above: with `goto` loops 20 rows differ, and retail adds `phase` to the record before the index. About 1,000 forms were tried. |
+| `BioCurtains_Init` | 96 of 106 words, equal size | Only the place of `li -1600` in the preamble differs. About 450 orders were tried. |
+| `BioCurtain_Draw` | 112 of 255 words, 4 bytes longer | `NEXT_PRIM` gives one register copy that retail lacks (4 rows); without the macro the address of `g_PrimNext` is formed too early. |
+| `BioBanner_Draw` | 154 of 168 words, equal size | The same packet pointer as in `BioCurtain_Draw`, written without the macro. About 1,500 forms were tried for the two. |
+| `BioFloor_LightRow` | 10 of 51 words, 44 bytes longer | In use; the same hand-written assembly as Comet's with 9 as the last point. Same results as retail on 150 states. |
+| `BioFloor_ProjectRow` | 0 of 95 words, 88 bytes longer | In use, as above. |
 
 ## How C becomes these bytes
 
@@ -75,6 +86,9 @@ still change it. This solved the last large functions.
   two blocks shows which one was written.
 - **A value set in the `for` header is set again at the end of the loop.** Written once above the loop, it stays there.
 - **Counters 1 to 8 with `i * 8 + k`** keep their own start value. Counting from 0 and adding 8 is folded.
+- **A table walked up to its end mark:** `i = 0; do { ...list[i]...; i++; } while (list[i] != 0xFF);` (`BioStage_ShowNodes`).
+- **The pointer may step as the last statement** (`p++;`) while the header counts, or a separate counter may serve the early loops of
+  a function and another one its last loop (`BioSky_Step`).
 - **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
 
 ### Data
@@ -102,7 +116,20 @@ still change it. This solved the last large functions.
 - **`u16` locals give `lhu`** where the same code with `s16` gives `lh` (`ShortyFx_Panels`).
 - **`ot_bias[i] -= x` and `ot_bias[0] -= x`** give the compiler different knowledge about what else a store may change.
 
+- **Palette copies take pointers to the sheets** (`TimSprite *sheet6 = &g_BioSheets[6]`), one local per sheet, all set at the top in the
+  order retail forms them. With `g_BioSheets[6]` written out the addresses are shared differently (`BioStorm_Init`, `BioTex_Cycle`).
+- **A field read as its low byte** is `table[n].vx & 0xFF` into a `u8` local. `(u8)table[n].vx` loads the whole halfword
+  (`BioFloor_Init`).
+
 ### Statements
+
+- **A fixed row before a changing one** (`12 + step`) needs the fixed part in a local of its own (`COPY_CLUT_STEP`), and `y = top + 2;`
+  before `y + i` keeps the two additions apart.
+- **A limit in a local** (`s32 wide = 2500; if (x > wide)`) gives `slt` with a register.
+- **A bound used twice is a local:** `y = floor - 100; if (pos >= y) pos = y;` (`BioDrips_Step`).
+- **Angles in two steps:** `heading = -angle; heading &= 0x3FF;` with an `s16` local (`BioSky_Step`). One expression loads another width.
+- **`x * 7` as `(x << 2) + (x << 1) + x`** keeps the three parts; the compiler turns `x * 7` into `x * 8 - x` (`BioSky_Step`).
+- **The smaller of two values** is `if (a < b) x = a; else x = b;`, not `x = b; if (a < b) x = a;`.
 
 - **Write an index or a table entry out each time** (`shade[(ring - 1) & 1]`, `table[person].vx`). A local for it lets the
   compiler keep the value (`Studio_DrawCone`, `Studio_DrawPerson`, `Studio_DrawBulbs`).
@@ -174,10 +201,10 @@ still change it. This solved the last large functions.
 
 ## Not in C yet
 
-- The other nine stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
+- The other seven stages' overlays have no ledger rows, and Hiro's has only the strobe. `robo_z_gold/` has its own evidence and is not counted here.
 
-Comet's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
-(2027-01-01). Tsutomu's 75 functions cover `801DB20C` to `801E1D84` without a gap.
+Bi-O's, Comet's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
+(2027-01-02). Bi-O's 62 functions cover `801DB238` to `801E2510` without a gap. Tsutomu's 75 functions cover `801DB20C` to `801E1D84` without a gap.
 Comet's 78 functions cover its 35,336 code bytes without a gap.
 
 `comet_gate.c` and `comet_runner.c` read the same constant at `801DB240`. The compiler shares constants only inside one file, so
@@ -196,6 +223,12 @@ them and no pointer to them; only the five event handlers are in a table (800999
 - `TsutomuStage_DrawWall` computes a vector from an entry past the end of its list of three and never uses it.
 - `TsutomuDragon_Rise` copies the unset fourth half of a local vector into the dragon's place.
 - `CometRunner_Perform` plays its sound at most 15 times, and then never again until the stage is set up anew.
+
+- `BioWave_Draw` ignores its first argument and always takes the shades of the first sheet.
+- `BioFlames_Init` picks pictures 0 to 8, but only four exist.
+- `BioDrips_Step` passes a picture's place in the sheet as the size of the sprite.
+- `BioPuffs_Step` returns as soon as one puff ends, so the puffs behind it are not drawn in that frame.
+- `BioFloor_Draw` tests the depths of the first of its two rows of points every time, also when the second holds the new row.
 
 ## Errors this work found
 
