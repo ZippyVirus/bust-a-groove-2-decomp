@@ -110,7 +110,7 @@ s32 BioFade_Step(s8 way)
 /* 801DE03C */
 void BioTex_Cycle(void)
 {
-    TimSprite *s5 = &g_BioSheets[5], *s1 = &g_BioSheets[1], *s6, *s0;
+    TimSprite *sheet5 = &g_BioSheets[5], *sheet1 = &g_BioSheets[1], *sheet6, *sheet0;
     RECT r;
     s16 i;
 
@@ -121,32 +121,33 @@ void BioTex_Cycle(void)
         g_BioCycleA = (g_BioCycleA + 1) & 1;
     if (g_BioCycleTick == 1)
         g_BioCycleB = (g_BioCycleB + 1) & 1;
-    COPY_CLUT(s5, g_BioCycleA, s1, 0)
-    COPY_CLUT_STEP(s5, 2, g_BioCycleA, s1, 1)
-    COPY_CLUT_STEP(s5, 4, g_BioCycleA, s1, 2)
-    COPY_CLUT_STEP(s5, 6, g_BioCycleA, s1, 3)
-    COPY_CLUT_STEP(s5, 8, g_BioCycleA, s1, 4)
-    COPY_CLUT_STEP(s5, 10, g_BioCycleA, s1, 5)
-    COPY_CLUT_STEP(s5, 12, g_BioCycleA, s1, 7)
-    COPY_CLUT_STEP(s5, 14, g_BioCycleA, s1, 8)
+    COPY_CLUT(sheet5, g_BioCycleA, sheet1, 0)
+    COPY_CLUT_STEP(sheet5, 2, g_BioCycleA, sheet1, 1)
+    COPY_CLUT_STEP(sheet5, 4, g_BioCycleA, sheet1, 2)
+    COPY_CLUT_STEP(sheet5, 6, g_BioCycleA, sheet1, 3)
+    COPY_CLUT_STEP(sheet5, 8, g_BioCycleA, sheet1, 4)
+    COPY_CLUT_STEP(sheet5, 10, g_BioCycleA, sheet1, 5)
+    COPY_CLUT_STEP(sheet5, 12, g_BioCycleA, sheet1, 7)
+    COPY_CLUT_STEP(sheet5, 14, g_BioCycleA, sheet1, 8)
     {
         s16 list[8] = { 0, 1, 2, 3, 3, 2, 1, 0 };
+        s32 y;
 
-        s6 = &g_BioSheets[6];
-        s0 = &g_BioSheets[0];
+        sheet6 = &g_BioSheets[6];
+        sheet0 = &g_BioSheets[0];
         for (i = 0; i < 3; i++) {
             g_BioCycleWait[i] = (g_BioCycleWait[i] + 1) & 3;
             if (g_BioCycleWait[i] == 0)
                 g_BioCycleStep[i] = (g_BioCycleStep[i] + 1) & 7;
-            r.x = s6->clut_rect.x;
-            r.y = s6->clut_rect.y + list[g_BioCycleStep[i]];
+            r.x = sheet6->clut_rect.x;
+            r.y = sheet6->clut_rect.y + list[g_BioCycleStep[i]];
             r.w = 16;
             r.h = 1;
-            { s32 y = s0->clut_rect.y + 2;
-            MoveImage(&r, s0->clut_rect.x, y + i); }
+            y = sheet0->clut_rect.y + 2;
+            MoveImage(&r, sheet0->clut_rect.x, y + i);
         }
-        COPY_CLUT(s6, list[g_BioCycleStep[0]] + 4, s0, 5)
+        COPY_CLUT(sheet6, list[g_BioCycleStep[0]] + 4, sheet0, 5)
     }
-    COPY_CLUT_STEP(s6, 8, g_BioCycleA, s0, 7)
-    COPY_CLUT_STEP(s6, 10, g_BioCycleA, s0, 8)
+    COPY_CLUT_STEP(sheet6, 8, g_BioCycleA, sheet0, 7)
+    COPY_CLUT_STEP(sheet6, 10, g_BioCycleA, sheet0, 8)
 }

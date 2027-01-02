@@ -150,6 +150,7 @@ s32 BioFall_Step(void)
 }
 
 /* 801DEB44 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 96 of 106 words, same size; the constant -1600 is formed earlier in retail. */
 void BioCurtains_Init(void)
 {
     BioCurtain *c = g_BioCurtains;
@@ -201,6 +202,7 @@ void BioCurtains_Step(void)
 }
 
 /* 801DEDF8 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 112 of 255 words, 4 bytes longer; retail loads the packet pointer without a copy. */
 void BioCurtain_Draw(s16 n, SVECTOR *point, s16 nx, s16 ny)
 {
     BioCurtain *c = &g_BioCurtains[n];
@@ -229,8 +231,7 @@ void BioCurtain_Draw(s16 n, SVECTOR *point, s16 nx, s16 ny)
     PointList_Project(point, (s32 *)sxy, sz, cols * rows);
     for (i = 0; i < (1 << ny); i++) {
         for (j = 0; j < (1 << nx); j++) {
-            p = (POLY_FT4 *)g_PrimNext;
-            g_PrimNext = (u8 *)(p + 1);
+            p = NEXT_PRIM(POLY_FT4);
             k = j + i * cols;
             SetPolyFT4(p);
             p->r0 = 150;
@@ -310,6 +311,7 @@ void BioBanners_Step(void)
 }
 
 /* 801DF534 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 154 of 168 words, same size; retail forms the address of g_PrimNext last. */
 void BioBanner_Draw(SVECTOR *point)
 {
     DVECTOR sxy[10];

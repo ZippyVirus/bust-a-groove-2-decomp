@@ -35,6 +35,7 @@ void BioFloor_ProjectRow(s32 z, s16 *x, u32 *sxy, u32 *sz, s32 *depthCue);      
 u8 *BioFloor_Init(u8 *arena);                                     /* 801E2234 */
 
 /* 801E1D3C: light the 11 points of a row, three at a time */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 10 of 51 words, 44 bytes longer; hand-written assembly in retail (GTE loads through $t registers, an $at wait loop). */
 void BioFloor_LightRow(s32 *depthCue, u32 *colour)
 {
     u32 n;
@@ -63,6 +64,7 @@ void BioFloor_LightRow(s32 *depthCue, u32 *colour)
 }
 
 /* 801E1DDC: put the 11 points of a row on the screen; the next three are loaded while the last three are stored */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 0 of 95 words, 88 bytes longer; hand-written assembly in retail (GTE transfers in delay slots, $at wait loops). */
 void BioFloor_ProjectRow(s32 z, s16 *x, u32 *sxy, u32 *sz, s32 *depthCue)
 {
     u32 n, more;

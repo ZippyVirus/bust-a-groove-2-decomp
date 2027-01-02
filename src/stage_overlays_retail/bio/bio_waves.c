@@ -28,6 +28,7 @@ extern BioWave g_BioWaves[2];               /* 801E3090 */
 void BioWave_Draw(s16 n, SVECTOR *point, s16 nx, s16 ny, s16 *edge);      /* 801DD390 */
 
 /* 801DCB98 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 225 words, 12 bytes shorter; retail's outer loops are not optimised; `goto` loops come close but are no readable source. */
 void BioWaves_Init(void)
 {
     StageMesh *m = NODE(4)->mesh;
@@ -88,6 +89,7 @@ void BioWaves_Init(void)
 }
 
 /* 801DCF1C */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 4 of 98 words, 16 bytes longer; retail's outer loops are not optimised, as in BioWaves_Init. */
 void BioWaves_Step(void)
 {
     BioWave *w = g_BioWaves;
@@ -146,6 +148,7 @@ void BioWave_Divide(SVECTOR *corner, SVECTOR *out, s16 nx, s16 ny)
 }
 
 /* 801DD390 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 302 of 308 words, same size; one address is formed in another register. */
 void BioWave_Draw(s16 n, SVECTOR *point, s16 nx, s16 ny, s16 *edge)
 {
     DVECTOR sxy[45];

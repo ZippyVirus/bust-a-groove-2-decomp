@@ -159,6 +159,7 @@ void BioStage_Nothing(void)
 }
 
 /* 801DB7C4 */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 65 of 66 words, same size; one address half is copied from another register in retail. */
 void BioStage_ShowNodes(s16 below)
 {
     s32 i;

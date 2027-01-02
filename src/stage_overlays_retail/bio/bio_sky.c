@@ -102,7 +102,7 @@ void BioSky_Step(void)
     ahead.vy = 0;
     ahead.vz = g_CameraRot.m[2][2];
     VectorNormal(&ahead, &ahead);
-    pos.vx = (ahead.vx << 2) + (ahead.vx << 1) + ahead.vx;
+    pos.vx = (ahead.vx << 2) + (ahead.vx << 1) + ahead.vx;      /* 7 times as far */
     pos.vy = 0;
     pos.vz = (ahead.vz << 2) + (ahead.vz << 1) + ahead.vz;
     SetRotMatrix(&g_CameraView);
@@ -115,6 +115,7 @@ void BioSky_Step(void)
     right = heading + 0x100;
     for (i = 0; i < 2; i++) {
         for (s = list[i]; s->picture != 999; s++) {
+            /* the sky repeats every 0x400. The sums are written as addresses because retail adds `x` last. */
             x = 9999;
             if (left < s->x + pic[s->picture].w * 2 && s->x < right)
                 x = left;
@@ -215,6 +216,7 @@ void BioSprite_DrawFlip(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, u16 clut, s1
 }
 
 /* 801E03B4: start a blend of the executable's three lights to preset `preset` over `frames` frames */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 110 of 112 words, same size; the same two additions as in ShortyStage_SetLightPreset. */
 void BioStage_SetLightPreset(s8 preset, s32 frames)
 {
     s32 i;
@@ -237,8 +239,8 @@ void BioStage_SetLightPreset(s8 preset, s32 frames)
 /* 801E0574 */
 void BioStorm_Init(void)
 {
-    TimSprite *s7 = &g_BioSheets[7], *s0 = &g_BioSheets[0], *s8 = &g_BioSheets[8], *s3 = &g_BioSheets[3];
-    TimSprite *s6 = &g_BioSheets[6], *s1 = &g_BioSheets[1];
+    TimSprite *sheet7 = &g_BioSheets[7], *sheet0 = &g_BioSheets[0], *sheet8 = &g_BioSheets[8], *sheet3 = &g_BioSheets[3];
+    TimSprite *sheet6 = &g_BioSheets[6], *sheet1 = &g_BioSheets[1];
     BioStorm *storm = &g_BioStorm;
     s16 from0[4] = { 0, 4, 8, 12 };
     s16 from3[4] = { 0, 4, 8, 12 };
@@ -248,10 +250,10 @@ void BioStorm_Init(void)
     s16 i;
 
     for (i = 0; i < 4; i++) {
-        COPY_CLUT(s7, from0[i], s0, to0[i])
-        COPY_CLUT(s8, from3[i], s3, to3[i])
+        COPY_CLUT(sheet7, from0[i], sheet0, to0[i])
+        COPY_CLUT(sheet8, from3[i], sheet3, to3[i])
     }
-    COPY_CLUT(s6, 12, s1, 6)
+    COPY_CLUT(sheet6, 12, sheet1, 6)
     storm->state = 0;
     storm->tick = 0;
     storm->flash = 0;
@@ -266,8 +268,8 @@ void BioStorm_Init(void)
 /* 801E07F0 */
 void BioStorm_Step(void)
 {
-    TimSprite *s7 = &g_BioSheets[7], *s0 = &g_BioSheets[0], *s8 = &g_BioSheets[8], *s3 = &g_BioSheets[3];
-    TimSprite *s6 = &g_BioSheets[6], *s1 = &g_BioSheets[1];
+    TimSprite *sheet7 = &g_BioSheets[7], *sheet0 = &g_BioSheets[0], *sheet8 = &g_BioSheets[8], *sheet3 = &g_BioSheets[3];
+    TimSprite *sheet6 = &g_BioSheets[6], *sheet1 = &g_BioSheets[1];
     BioStorm *storm = &g_BioStorm;
     s16 from0[4] = { 0, 4, 8, 12 };
     s16 from3[4] = { 0, 4, 8, 12 };
@@ -290,10 +292,10 @@ void BioStorm_Step(void)
         storm->tick = (storm->tick + 1) & 7;
         if (storm->tick == 0) {
             for (i = 0; i < 4; i++) {
-                COPY_CLUT(s7, from0[i] + storm->step[i], s0, to0[i])
-                COPY_CLUT(s8, from3[i] + storm->step[i], s3, to3[i])
+                COPY_CLUT(sheet7, from0[i] + storm->step[i], sheet0, to0[i])
+                COPY_CLUT(sheet8, from3[i] + storm->step[i], sheet3, to3[i])
                 if (i == 0)
-                    COPY_CLUT_STEP(s6, 12, storm->step[0], s1, 6)
+                    COPY_CLUT_STEP(sheet6, 12, storm->step[0], sheet1, 6)
                 storm->step[i]++;
                 if (storm->step[i] >= 4)
                     storm->step[i] = 3;

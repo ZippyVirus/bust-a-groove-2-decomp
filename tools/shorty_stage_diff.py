@@ -659,7 +659,8 @@ def mutant_unit(src, old, new, name, src_dir=SRC, units=None):
         shutil.copy(f, d / f.name)
     text = (src_dir / src).read_text(encoding='utf-8')
     assert old in text, (src, old)
-    (d / src).write_text(text.replace(old, new, 1), encoding='utf-8')
+    text = text.replace(old, new, 1).replace('#include "../', f'#include "{src_dir.as_posix()}/../')    # the copy lies elsewhere
+    (d / src).write_text(text, encoding='utf-8')
     u = next(x for x in (units or UNITS) if x.name == name)
     m = Unit(u.name, u.entry, str(d / src), u.mutate, u.args, 20, u.ret, None, u.target, False, u.rets, u.clear_stack)
     m.stubs = u.stubs

@@ -2088,6 +2088,384 @@
           "evidence": "RETAIL-2027-01-02-HIRO: src/stage_overlays_retail/hiro/hiro_strobe.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
         }
       ]
+    },
+    {
+      "component": "Bi-O",
+      "program": "BUST2.BIN entry 231 item 0, loaded at 801DB1B8",
+      "functions": [
+        {
+          "entry": "801DB238",
+          "name": "BioStage_Setup",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DB424",
+          "name": "BioStage_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DB7BC",
+          "name": "BioStage_Nothing",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DB7C4",
+          "name": "BioStage_ShowNodes",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_stage.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DB8CC",
+          "name": "BioStage_DropDancers",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBA18",
+          "name": "BioWalkers_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_walkers.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBB6C",
+          "name": "BioWalkers_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_walkers.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC004",
+          "name": "BioDoors_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC0E4",
+          "name": "BioDoors_Open",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC1D0",
+          "name": "BioPulse_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC1FC",
+          "name": "BioPulse_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC320",
+          "name": "BioLid_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC3A4",
+          "name": "BioLid_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC7F4",
+          "name": "BioFlames_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_flames.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC8CC",
+          "name": "BioFlames_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_flames.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DCB98",
+          "name": "BioWaves_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_waves.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DCF1C",
+          "name": "BioWaves_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_waves.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DD094",
+          "name": "BioWave_Divide",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_waves.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DD390",
+          "name": "BioWave_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_waves.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DD860",
+          "name": "BioRain_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_rain.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDA04",
+          "name": "BioRain_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_rain.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDB58",
+          "name": "BioRain_DrawLine",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_rain.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDCB4",
+          "name": "BioTex_Scroll",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDEC8",
+          "name": "BioFade_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDF08",
+          "name": "BioFade_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE03C",
+          "name": "BioTex_Cycle",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_screen.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE4D8",
+          "name": "BioBeam_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE784",
+          "name": "BioSprite_DrawCam",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE9F4",
+          "name": "BioFall_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DEB44",
+          "name": "BioCurtains_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DECEC",
+          "name": "BioCurtains_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DEDF8",
+          "name": "BioCurtain_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DF1F0",
+          "name": "BioBanners_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF444",
+          "name": "BioBanners_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF534",
+          "name": "BioBanner_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801DF7D4",
+          "name": "BioSky_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sheets.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF8A4",
+          "name": "BioSky_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0018",
+          "name": "BioStage_ResetBias",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0118",
+          "name": "BioSprite_DrawFlip",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E03B4",
+          "name": "BioStage_SetLightPreset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+        },
+        {
+          "entry": "801E0574",
+          "name": "BioStorm_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E07F0",
+          "name": "BioStorm_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0AD8",
+          "name": "BioDrips_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0B30",
+          "name": "BioDrips_Add",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0CB0",
+          "name": "BioDrips_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0E4C",
+          "name": "BioGhosts_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0F88",
+          "name": "BioGhosts_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1218",
+          "name": "BioStage_EventCamera",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E133C",
+          "name": "BioSpirits_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1464",
+          "name": "BioSpirits_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E16E8",
+          "name": "BioPuffs_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1738",
+          "name": "BioPuffs_Add",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E17DC",
+          "name": "BioPuffs_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E196C",
+          "name": "BioSprite_DrawTurned",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_ghosts.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1D3C",
+          "name": "BioFloor_LightRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, not byte-exact; same results as retail on generated states (tools/stage_floor_diff.py)."
+        },
+        {
+          "entry": "801E1DDC",
+          "name": "BioFloor_ProjectRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, not byte-exact; same results as retail on generated states (tools/stage_floor_diff.py)."
+        },
+        {
+          "entry": "801E1F00",
+          "name": "BioFloor_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2234",
+          "name": "BioFloor_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2468",
+          "name": "BioStage_UpdateCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2470",
+          "name": "BioStage_PreDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E249C",
+          "name": "BioStage_PostDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E24BC",
+          "name": "BioStage_InitCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        }
+      ]
     }
   ]
 }
