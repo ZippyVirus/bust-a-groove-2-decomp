@@ -1,7 +1,7 @@
 /* capo_visitor.c -- the visitor of Capoeira's fever, and the tunnel it comes through.
  *
- * It grows while it flies nearer inside the tunnel, then turns once in front of a wall of moving pictures. The tunnel is
- * a bent tube of 16 rings with eight points each; the second half mirrors the first. */
+ * It grows while it flies nearer inside the tunnel, then turns in front of a wall of moving pictures and swings from side
+ * to side. The tunnel is a bent tube of 16 rings with eight points each; the second half mirrors the first. */
 #include "capo_stage.h"
 #include "../../main_executable_retail/scale_rows.h"
 

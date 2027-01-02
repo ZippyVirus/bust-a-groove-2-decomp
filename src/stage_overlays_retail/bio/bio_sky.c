@@ -25,9 +25,13 @@ VECTOR *VectorNormal(VECTOR *in, VECTOR *out);                    /* 8004540C le
 typedef struct { u8 b[8]; } LightWord2;
 typedef struct { LightWord2 a, b, c; } LightParam;
 typedef struct { u8 r, g, b, cd; } LightColour;
-extern LightColour *g_BioLightPresetColour[4];     /* 801E2DBC */
-extern MATRIX *g_BioLightPresetMatrix[4];   /* 801E2DCC */
-extern LightParam *g_BioLightPresetParam[4];       /* 801E2DDC */
+/* one preset is three lights; `light` being an array inside a structure decides the operand order of two additions */
+typedef struct { LightColour light[3]; } LightColourPreset;
+typedef struct { MATRIX light[3]; } LightMatrixPreset;
+typedef struct { LightParam light[3]; } LightParamPreset;
+extern LightColourPreset *g_BioLightPresetColour[4];     /* 801E2DBC */
+extern LightMatrixPreset *g_BioLightPresetMatrix[4];   /* 801E2DCC */
+extern LightParamPreset *g_BioLightPresetParam[4];       /* 801E2DDC */
 extern LightParam g_LightTargetParam[];     /* 80060710 3 x 0x18 bytes */
 extern MATRIX g_LightTargetMatrix[];        /* 80060758 */
 extern s32 g_LightTimeA[3];                 /* 800607B8 */
@@ -216,17 +220,16 @@ void BioSprite_DrawFlip(u8 r, u8 g, u8 b, SVECTOR *pos, u8 u, u8 v, u16 clut, s1
 }
 
 /* 801E03B4: start a blend of the executable's three lights to preset `preset` over `frames` frames */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 110 of 112 words, same size; the same two additions as in ShortyStage_SetLightPreset. */
 void BioStage_SetLightPreset(s8 preset, s32 frames)
 {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Copy32Bytes(&g_LightTargetMatrix[i], &g_BioLightPresetMatrix[preset][i]);
-        g_LightTargetParam[i].a = g_BioLightPresetParam[preset][i].a;
-        g_LightTargetParam[i].b = g_BioLightPresetParam[preset][i].b;
-        g_LightTargetParam[i].c = g_BioLightPresetParam[preset][i].c;
-        g_LightTargetColour[i] = g_BioLightPresetColour[preset][i];
+        Copy32Bytes(&g_LightTargetMatrix[i], &g_BioLightPresetMatrix[preset]->light[i]);
+        g_LightTargetParam[i].a = g_BioLightPresetParam[preset]->light[i].a;
+        g_LightTargetParam[i].b = g_BioLightPresetParam[preset]->light[i].b;
+        g_LightTargetParam[i].c = g_BioLightPresetParam[preset]->light[i].c;
+        g_LightTargetColour[i] = g_BioLightPresetColour[preset]->light[i];
         g_LightElapsedC[i] = 0;
         g_LightTimeC[i] = frames;
         g_LightElapsedA[i] = 0;

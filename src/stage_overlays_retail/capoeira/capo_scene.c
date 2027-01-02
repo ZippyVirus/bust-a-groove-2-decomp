@@ -1,5 +1,5 @@
 /* capo_scene.c -- what moves in Capoeira's stage besides the animal: pulsing colours, the visitor's face, the meteor,
- * the flyers and the scrolling tunnel picture.
+ * the flyers, the sky outside the walls and the scrolling tunnel picture.
  *
  * Colours and faces change without new pictures: MoveImage copies a few palette entries inside VRAM over the ones in use. */
 #include "capo_stage.h"
@@ -35,10 +35,6 @@ s32 CapoVisitor_SetFace(s8 eyes, s8 mouth)
     MoveImage(&b, g_CapoSheets[3].clut_rect.x + 10, g_CapoSheets[3].clut_rect.y + 1);
     return 1;
 }
-
-/* 0 to 7 and back in 32 pictures */
-#define WAVE     abs(8 - ((g_CapoTick >> 1) & 0xF))
-#define PULSE(k) (7 - ((7 - (k)) >> 3) - (k))
 
 /* 801DF03C, 140 bytes: a palette row that goes from 0 to 7 and back in 32 pictures */
 s32 CapoTex_PulseLamps(void)

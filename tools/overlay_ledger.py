@@ -20,6 +20,7 @@ STAGES = {
     'robo_z_gold': (241, 'Robo-Z Gold'),
     'shorty': (242, 'Shorty'),
     'bio': (231, 'Bi-O'),
+    'capoeira': (232, 'Capoeira'),
     'comet': (233, 'Comet'),
     'hiro': (235, 'Hiro'),
     'tsutomu': (244, 'Tsutomu'),

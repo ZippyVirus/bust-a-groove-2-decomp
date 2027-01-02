@@ -177,9 +177,13 @@ extern CapoSkyPiece g_CapoSkyFarthest[];    /* 801E2F9C */
 
 /* ---- lights ------------------------------------------------------------------------------------------------- */
 typedef struct { SVECTOR a, b, c; } CapoLightParam; /* 0x18 bytes */
-extern CVECTOR *g_CapoLightColours[5];      /* 801E2B74 */
-extern MATRIX *g_CapoLightMatrices[5];      /* 801E2B88 */
-extern CapoLightParam *g_CapoLightParams[5];          /* 801E2B9C */
+/* one preset is three lights; `light` being an array inside a structure decides the operand order of two additions */
+typedef struct { CVECTOR light[3]; } CapoLightColours;
+typedef struct { MATRIX light[3]; } CapoLightMatrices;
+typedef struct { CapoLightParam light[3]; } CapoLightParams;
+extern CapoLightColours *g_CapoLightColours[5];       /* 801E2B74 */
+extern CapoLightMatrices *g_CapoLightMatrices[5];      /* 801E2B88 */
+extern CapoLightParams *g_CapoLightParams[5];         /* 801E2B9C */
 extern CVECTOR g_CapoColour0[3];            /* 801E262C */
 extern MATRIX g_CapoMatrix0[3];             /* 801E2638 */
 extern CapoLightParam g_CapoParam0[3];      /* 801E2698 */

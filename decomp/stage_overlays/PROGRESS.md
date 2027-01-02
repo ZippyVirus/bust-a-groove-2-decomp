@@ -2,24 +2,20 @@
 
 ## State
 
-**In progress: Capoeira's stage** (entry 232 item 0), `src/stage_overlays_retail/capoeira/`, branch `dev/capoeira-stage-20270102`.
-Everything but `CapoSky_Draw` is written. Not exact yet: `CapoStage_SetLightPreset`, `CapoVisitor_Twinkle`,
-`CapoTunnel_DrawPiece`, `CapoFloor_Draw`. Then: register the stage, annotations, near-miss check, README table.
+Capoeira's stage (BUST2.BIN entry 232 item 0) is complete in C: 55 routines, 29,632 bytes, all byte-exact
+(`src/stage_overlays_retail/capoeira/`). It is the first whole stage without an open routine. As for the other stages, its
+tables are declared with address and type in `capo_stage.h`; their contents stay on the disc. Bi-O's, Shorty's, Comet's and
+Tsutomu's stages and the TV studio were finished before; of Hiro's stage only the strobe is done.
 
-Bi-O's stage (BUST2.BIN entry 231 item 0) is complete in C: 62 routines, 29,400 bytes, 52 of them byte-exact. The ten others
-behave like retail (`tools/stage_near_miss_diff.py`, `tools/stage_floor_diff.py`). Shorty's, Comet's and Tsutomu's stages and the
-TV studio were finished before; of Hiro's stage only the strobe is done.
+- **Code size:** 29,632 bytes (`801DB24C` to `801E260C`). The list of sizes below said 29,644, 12 bytes more.
+- **Next:** Pander's stage is the smallest left. The others have 29,720 (Pander), 34,060 (Strike), 36,424 (Hiro), 36,692
+  (Kitty-N), 40,812 (Heat), 44,704 (Robo-Z Gold) and 46,540 (Kelly) bytes. Strike (entry 243) reuses most finished code,
+  2,748 bytes.
 
-- **Why this stage was next:** it had the least code of the nine normal stages that were left. The others have
-  29,644 (Capoeira), 29,720 (Pander), 34,060 (Strike), 36,424 (Hiro), 36,692 (Kitty-N), 40,812 (Heat), 44,704 (Robo-Z Gold)
-  and 46,540 (Kelly) bytes. None shares much code with a finished stage: Strike most, 2,748 bytes.
-- **Next:** Capoeira is the smallest left. Strike (entry 243) is the one that reuses most finished code.
-
-Byte match: 319 of 344 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 376 of 399 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
-| `ShortyStage_SetLightPreset` | 110 of 112 words, equal size | Two address additions have their operands in the other order. Index, pointer and cast forms were tried. |
 | `ShortySprite_Draw` | 337 of 357 words, equal size | Only the preamble differs: retail adds the base and the offset of the record after the matrix loads. The order of corners, matrix copy and pointer was varied without effect. |
 | `ShortyFx_FeverFx` | 187 of 216 words, equal size | Same instructions; four address halves held through the loop sit in other saved registers. About 650 spellings were tried. |
 | `ShortyFloor_LightRow` | 25 differing rows, 16 bytes longer | Dead code, hand-written assembly in retail (`$t` registers, a wait loop on `$at`). |
@@ -35,7 +31,6 @@ Byte match: 319 of 344 functions (`byte_match.csv`, `python tools/overlay_score.
 | `TsutomuDragon_Rise` | 139 of 146 words, equal size | Retail reads the time again after it has formed the rest of the sum. About 220 forms of the sum were tried. |
 | `TsutomuConfetti_Draw` | 224 of 236 words, equal size | Retail fills a branch delay slot with the packet pointer's address half and reads the CLUT later. |
 | `BioStage_ShowNodes` | 65 of 66 words, equal size | Retail copies the address half of `g_StageObject` from another register; the C forms it again. |
-| `BioStage_SetLightPreset` | 110 of 112 words, equal size | The same routine and the same two rows as `ShortyStage_SetLightPreset`. |
 | `BioWave_Draw` | 302 of 308 words, equal size | Retail forms the address of the shades in `$v0`, the C in `$a0`. Eight rows differ. |
 | `BioWaves_Init` | 3 of 225 words, 12 bytes shorter | Retail leaves its outer loops unoptimised. With `goto` loops the size is equal and 165 words match, but that is no readable source. |
 | `BioWaves_Step` | 4 of 98 words, 16 bytes longer | As above: with `goto` loops 20 rows differ, and retail adds `phase` to the record before the index. About 1,000 forms were tried. |
@@ -44,6 +39,40 @@ Byte match: 319 of 344 functions (`byte_match.csv`, `python tools/overlay_score.
 | `BioBanner_Draw` | 154 of 168 words, equal size | The same packet pointer as in `BioCurtain_Draw`, written without the macro. About 1,500 forms were tried for the two. |
 | `BioFloor_LightRow` | 10 of 51 words, 44 bytes longer | In use; the same hand-written assembly as Comet's with 9 as the last point. Same results as retail on 150 states. |
 | `BioFloor_ProjectRow` | 0 of 95 words, 88 bytes longer | In use, as above. |
+
+## Capoeira's stage: what it does
+
+The names of the things shown come from how they move and are drawn, not from captured pictures (`Likely` in `annotations.json`).
+
+1. **Start.** The six wall segments are open and show a jungle: a shaded sky, two round pictures and four layers of trees,
+   each layer moving half as far as the one before it (`CapoSky_Draw`).
+2. **After 800 vblanks** the walls close, neighbour after neighbour (`CapoDoors_Close`). An animal on four legs then walks between
+   two gates (`CapoWalker_Step`), unless one of the players is character 14.
+3. **Fever cue 0** opens the walls on a flight through a tunnel with up to eight flyers, and the stage turns (`CapoStage_Turn`).
+4. **Fever cue 1** brings a visitor: 256 pictures nearer inside the tunnel, then in front of a wall of 4 x 4 pictures.
+5. **Fever cue 2** brings a meteor. It falls twice and shakes the camera (`CapoMeteor_Fall`, `CapoMeteor_Leave`).
+
+`g_CapoFlags` says what is on; `CapoStage_Step` changes it and draws in that order.
+
+- **Movement by keys.** The animal follows two lists of `CapoKey`. A key has a start time and sets a place, speed or angle, switches on
+  an acceleration, or glides to a point. One list leads from post to post; the other repeats one step of 64 vblanks.
+- **The floor** is one picture of an eighth of a circle, mirrored in every other piece. So a piece runs between an even and an odd
+  point that take turns (0 1, 2 1, 2 3, 4 3 ...), and the last one goes back to point 0.
+- **Colours and faces** change by copying palette entries inside VRAM (`MoveImage`), not by other pictures.
+
+**What counts pictures instead of time** (it would run twice as fast at 60 pictures a second):
+
+| Variable or routine | What it drives |
+| --- | --- |
+| `g_CapoTick` | the pulsing palettes, the swing of the animal's nodes 3 and 4, the tunnel's brightness, and when flyers start |
+| `g_CapoVisitorTime` | the visitor's approach, turn and swing, and the picture wall behind it |
+| `g_CapoBlinkTime` | the visitor's eyes, mouth and twinkling |
+| `CapoStage_Turn(4)` | the turning stage: 4 of 4,096 steps per picture |
+| `CapoFlyers_Move`, `CapoFlyers_Draw` | the flyers' way and their frames |
+| `CapoTex_Scroll` | the tunnel picture, by whole rows per picture |
+| `g_FrameCounter` in `CapoMeteor_Move` | the meteor's tumbling |
+
+The movers, the walls, the meteor's flight and `g_CapoSkyTime` already use `g_FrameStep`.
 
 ## How C becomes these bytes
 
@@ -95,6 +124,9 @@ still change it. This solved the last large functions.
   a function and another one its last loop (`BioSky_Step`).
 - **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
 
+- **Pointers stepped beside the indexes.** `CapoFloor_Draw` keeps `a` and `b` for the test and moves `pa`, `pb`, `za` and `zb` by 2 in the
+  same branches. The sign is an address that is still used after the loop. This took it from 99 to 301 of 317 words.
+
 ### Data
 
 - **The state of an effect is one struct**, reached through one base address, usually a local pointer set at the top.
@@ -120,6 +152,9 @@ still change it. This solved the last large functions.
 - **`u16` locals give `lhu`** where the same code with `s16` gives `lh` (`ShortyFx_Panels`).
 - **`ot_bias[i] -= x` and `ot_bias[0] -= x`** give the compiler different knowledge about what else a store may change.
 
+- **A table of pointers to groups of three** is a table of pointers to a structure that holds an array: `g_CapoLightParams[preset]->light[i]`.
+  The compiler then adds index to base; with `table[preset][i]` it adds base to index. This closed `CapoStage_`, `BioStage_` and
+  `ShortyStage_SetLightPreset`, which had differed in the same two rows.
 - **Palette copies take pointers to the sheets** (`TimSprite *sheet6 = &g_BioSheets[6]`), one local per sheet, all set at the top in the
   order retail forms them. With `g_BioSheets[6]` written out the addresses are shared differently (`BioStorm_Init`, `BioTex_Cycle`).
 - **A field read as its low byte** is `table[n].vx & 0xFF` into a `u8` local. `(u8)table[n].vx` loads the whole halfword
@@ -127,6 +162,12 @@ still change it. This solved the last large functions.
 
 ### Statements
 
+- **Write a sum in its natural order.** `x + C + y` is rewritten to `x + (C + y)`, and `x + (y + C)` to `(x + C) + y`. In the same way
+  `240 - y + t` gives `(240 + t) - y`. This solved `CapoSky_Draw`.
+- **A value that was just stored in a local structure** may be read from there (`CapoVisitor_Twinkle`): the compiler puts the known
+  sum in its place, but adds in another order.
+- **Steps at the end of a loop** (`u += 75` after the coordinates) and `setXY4`, `setUVWH` and `setRGB0` in the right order decided the last
+  28 words of `CapoTunnel_DrawPiece`. Trying all orders of six statements took seconds.
 - **A fixed row before a changing one** (`12 + step`) needs the fixed part in a local of its own (`COPY_CLUT_STEP`), and `y = top + 2;`
   before `y + i` keeps the two additions apart.
 - **A limit in a local** (`s32 wide = 2500; if (x > wide)`) gives `slt` with a register.
@@ -205,10 +246,10 @@ still change it. This solved the last large functions.
 
 ## Not in C yet
 
-- The other seven stages' overlays have no ledger rows, and Hiro's has only the strobe. `robo_z_gold/` has its own evidence and is not counted here.
+- The other six stages' overlays have no ledger rows, and Hiro's has only the strobe. `robo_z_gold/` has its own evidence and is not counted here.
 
-Bi-O's, Comet's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
-(2027-01-02). Bi-O's 62 functions cover `801DB238` to `801E2510` without a gap. Tsutomu's 75 functions cover `801DB20C` to `801E1D84` without a gap.
+Bi-O's, Capoeira's, Comet's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
+(2027-01-02). Capoeira's 55 functions cover `801DB24C` to `801E260C` without a gap. Bi-O's 62 functions cover `801DB238` to `801E2510` without a gap. Tsutomu's 75 functions cover `801DB20C` to `801E1D84` without a gap.
 Comet's 78 functions cover its 35,336 code bytes without a gap.
 
 `comet_gate.c` and `comet_runner.c` read the same constant at `801DB240`. The compiler shares constants only inside one file, so
@@ -233,6 +274,8 @@ them and no pointer to them; only the five event handlers are in a table (800999
 - `BioDrips_Step` passes a picture's place in the sheet as the size of the sprite.
 - `BioPuffs_Step` returns as soon as one puff ends, so the puffs behind it are not drawn in that frame.
 - `BioFloor_Draw` tests the depths of the first of its two rows of points every time, also when the second holds the new row.
+
+- `CapoSky_Draw` projects a point far in front of the camera and never uses the result.
 
 ## Errors this work found
 

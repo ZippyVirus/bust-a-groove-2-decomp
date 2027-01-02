@@ -1,6 +1,6 @@
 /* capo_stage.c -- the frame of Capoeira's stage: what is on, in which order it is drawn, the lights and the turn.
  *
- * g_CapoFlags says what is on. The stage starts with its walls opening on the jungle outside (CAPO_SKY). After 800
+ * g_CapoFlags says what is on. The stage starts with its walls open on the jungle outside (CAPO_SKY). After 800
  * vblanks they close again and the animal comes in. The three special sections of the song then switch on the tunnel with
  * the flyers and the turning floor (0), the visitor in the tunnel (1) and the meteor (2). */
 #include "capo_stage.h"
@@ -268,11 +268,11 @@ s32 CapoStage_SetLightPreset(s8 preset, s32 frames)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Copy32Bytes(&g_LightTargetMatrix[i], &g_CapoLightMatrices[preset][i]);
-        g_LightTargetParam[i].a = g_CapoLightParams[preset][i].a;
-        g_LightTargetParam[i].b = g_CapoLightParams[preset][i].b;
-        g_LightTargetParam[i].c = g_CapoLightParams[preset][i].c;
-        g_LightTargetColour[i] = g_CapoLightColours[preset][i];
+        Copy32Bytes(&g_LightTargetMatrix[i], &g_CapoLightMatrices[preset]->light[i]);
+        g_LightTargetParam[i].a = g_CapoLightParams[preset]->light[i].a;
+        g_LightTargetParam[i].b = g_CapoLightParams[preset]->light[i].b;
+        g_LightTargetParam[i].c = g_CapoLightParams[preset]->light[i].c;
+        g_LightTargetColour[i] = g_CapoLightColours[preset]->light[i];
         g_LightElapsedC[i] = 0;
         g_LightTimeC[i] = frames;
         g_LightElapsedA[i] = 0;
