@@ -2,6 +2,10 @@
 
 ## State
 
+**In progress: Capoeira's stage** (entry 232 item 0), `src/stage_overlays_retail/capoeira/`, branch `dev/capoeira-stage-20270102`.
+Everything but `CapoSky_Draw` is written. Not exact yet: `CapoStage_SetLightPreset`, `CapoVisitor_Twinkle`,
+`CapoTunnel_DrawPiece`, `CapoFloor_Draw`. Then: register the stage, annotations, near-miss check, README table.
+
 Bi-O's stage (BUST2.BIN entry 231 item 0) is complete in C: 62 routines, 29,400 bytes, 52 of them byte-exact. The ten others
 behave like retail (`tools/stage_near_miss_diff.py`, `tools/stage_floor_diff.py`). Shorty's, Comet's and Tsutomu's stages and the
 TV studio were finished before; of Hiro's stage only the strobe is done.
