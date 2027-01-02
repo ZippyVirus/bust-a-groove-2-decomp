@@ -26,7 +26,7 @@ Even the numbers in the data block are hers.
 
 ## The rest
 
-- **The glow.** A red picture of 32 x 32 texels hangs over him and pulses: its brightness is half a sine wave, 0 to 127 and
+- **The glow.** A red picture of 32 x 32 texels hangs over him and pulses: its brightness is half a sine wave, 0 to 128 and
   back in about 85 frames. It is there only while he is shown.
 - **Its trail.** Six more of the same picture follow. They are a chain: each one goes to where the one before it was a frame
   ago, so the trail is the glow's path of the last frames. The UFO of Capoeira moves its beam the same way.
