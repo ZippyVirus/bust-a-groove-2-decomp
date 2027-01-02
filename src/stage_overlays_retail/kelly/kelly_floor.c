@@ -50,6 +50,7 @@ void KellyFloor_InitTile(POLY_FT4 *quads, TimSprite *sheet, s32 buffer, s32 row,
 
 /* 801DB248: VXY0/VZ0 = the floor normal, RGBC = the base colour; for each third point n: IR0 = depthq[n], NCDS,
  * RGB2 stored three times (points 3n .. 3n + 2 share one lit colour) */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 6 of 39 words, 24 bytes longer; hand-written assembly in retail (GTE loads through $t registers, an $at wait loop). */
 void KellyFloor_LightRow(s32 *depthq, u32 *colours)                     /* 801DB248 */
 {
     s32 n;
@@ -75,6 +76,7 @@ void KellyFloor_LightRow(s32 *depthq, u32 *colours)                     /* 801DB
 
 /* 801DB2CC: the row at depth z: VZ0..2 = z, VXY = three x read as halfwords, RTPT, then SXY0..2, SZ1..3 and IR0 stored; the
  * next three are loaded while the previous results are stored. The 13th point is done alone (RTPS). */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 3 of 90 words, 80 bytes longer; hand-written assembly in retail (GTE transfers in delay slots, $at wait loops). */
 void KellyFloor_ProjectRow(s32 z, s16 *xs, u32 *sxy, u32 *sz, s32 *depthq)     /* 801DB2CC */
 {
     u32 n;
@@ -196,6 +198,7 @@ void KellyFloor_Draw(void)                                              /* 801DB
     }
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 185 of 268 words, 8 bytes longer; retail forms the address of g_PrimNext inside the inner loop, the C before it. */
 s32 KellyFloor_DrawFar(void)                                            /* 801E5E2C */
 {
     SVECTOR point[8][13];

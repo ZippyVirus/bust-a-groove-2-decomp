@@ -2,16 +2,17 @@
 
 ## State
 
-Bi-O's stage (BUST2.BIN entry 231 item 0) is complete in C: 62 routines, 29,400 bytes, 52 of them byte-exact. The ten others
+Kelly's stage, the city street (BUST2.BIN entry 236 item 0), is complete in C: 110 routines, 46,488 bytes, 103 of them byte-exact. The seven
+others behave like retail in the same two checks. Bi-O's stage (entry 231 item 0) is complete too: 62 routines, 29,400 bytes, 52 of them byte-exact. The ten others
 behave like retail (`tools/stage_near_miss_diff.py`, `tools/stage_floor_diff.py`). Shorty's, Comet's and Tsutomu's stages and the
 TV studio were finished before; of Hiro's stage only the strobe is done.
 
 - **Why this stage was next:** it had the least code of the nine normal stages that were left. The others have
   29,644 (Capoeira), 29,720 (Pander), 34,060 (Strike), 36,424 (Hiro), 36,692 (Kitty-N), 40,812 (Heat), 44,704 (Robo-Z Gold)
-  and 46,540 (Kelly) bytes. None shares much code with a finished stage: Strike most, 2,748 bytes.
+  bytes. Kelly's had 46,488. None shares much code with a finished stage: Strike most, 2,748 bytes.
 - **Next:** Capoeira is the smallest left. Strike (entry 243) is the one that reuses most finished code.
 
-Byte match: 319 of 344 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+Byte match: 422 of 454 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -40,6 +41,13 @@ Byte match: 319 of 344 functions (`byte_match.csv`, `python tools/overlay_score.
 | `BioBanner_Draw` | 154 of 168 words, equal size | The same packet pointer as in `BioCurtain_Draw`, written without the macro. About 1,500 forms were tried for the two. |
 | `BioFloor_LightRow` | 10 of 51 words, 44 bytes longer | In use; the same hand-written assembly as Comet's with 9 as the last point. Same results as retail on 150 states. |
 | `BioFloor_ProjectRow` | 0 of 95 words, 88 bytes longer | In use, as above. |
+| `KellyStage_Setup` | 147 of 149 words, equal size | Retail clears the list of 64 sparks from its end. Ten loop forms were tried; those that run down change the order of the first instructions. |
+| `KellyPuppet_Step` | 55 of 61 words, equal size | One address addition comes earlier and two registers change places. About 60 forms were tried. |
+| `KellyPuppet_Place` | 31 of 35 words, equal size | The preamble forms the address of the first part before the loop counter. 30 forms were tried. |
+| `KellyPuppet_Draw` | 524 of 535 words, equal size | Three stack slots that hold addresses change places. |
+| `KellyFloor_DrawFar` | 185 of 268 words, 8 bytes longer | Retail forms the address of `g_PrimNext` inside the inner loop; the C forms it before the loop and then lacks a register. |
+| `KellyFloor_LightRow` | 6 of 39 words, 24 bytes longer | In use; the same hand-written assembly as Bi-O's with 11 as the last point. Same results as retail on 150 states. |
+| `KellyFloor_ProjectRow` | 3 of 90 words, 80 bytes longer | In use, as above. |
 
 ## How C becomes these bytes
 
@@ -197,15 +205,19 @@ still change it. This solved the last large functions.
   extra or missing shifts at the top.
 - **A narrow parameter is cut down by the called function**, so an `s8` parameter costs shifts there.
 - **The return type counts even when the result is unused**, because it occupies `$v0`.
+- **Index the list, do not walk it.** `g_KellyPuppets[i].state` everywhere, without a pointer `p`, gives retail's three counters (address, offset, count) in
+  `KellyPuppet_Step`; `KellyLightShow_Run` became exact the same way. In `KellyPuppet_Draw` it is the other way round: four pointers that each move on by 4.
+- **`x = (u16)x - 1` loads a signed halfword without its sign** (`KellyHelicopter_Circle`), where `x -= 1` keeps it.
+- **A constant step in a table of parts**: `-(n << 3)`, `-n << 3` and `n * -8` are three different codes (`KellyPuppet_Start`).
 - **A changed copy gets its own variable.** `bw = w >> 4` leaves `w` in its register (`ShortyTex_Scroll4`).
 
 ## Not in C yet
 
-- The other seven stages' overlays have no ledger rows, and Hiro's has only the strobe. `robo_z_gold/` has its own evidence and is not counted here.
+- The other stages' overlays have no ledger rows, and Hiro's has only the strobe. `robo_z_gold/` has its own evidence and is not counted here.
 
-Bi-O's, Comet's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
+Bi-O's, Comet's, Kelly's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
 (2027-01-02). Bi-O's 62 functions cover `801DB238` to `801E2510` without a gap. Tsutomu's 75 functions cover `801DB20C` to `801E1D84` without a gap.
-Comet's 78 functions cover its 35,336 code bytes without a gap.
+Comet's 78 functions cover its 35,336 code bytes without a gap. Kelly's 110 functions cover `801DB248` to `801E67E0` without a gap.
 
 `comet_gate.c` and `comet_runner.c` read the same constant at `801DB240`. The compiler shares constants only inside one file, so
 these two were probably one source file originally; the split here is ours.
@@ -229,6 +241,10 @@ them and no pointer to them; only the five event handlers are in a table (800999
 - `BioDrips_Step` passes a picture's place in the sheet as the size of the sprite.
 - `BioPuffs_Step` returns as soon as one puff ends, so the puffs behind it are not drawn in that frame.
 - `BioFloor_Draw` tests the depths of the first of its two rows of points every time, also when the second holds the new row.
+
+- `KellyPuppet_Start` looks for the parts with a second child in a table of four, but its counter runs away from the table, so no part ever gets one.
+- `KellyFloor_Draw` tests the depths of the first row every time, as Bi-O's does.
+- `KellyPuppet_Draw` compares a leg part with the corners 0 and 1 of the part above it, and then takes over that part's corners 2 and 3.
 
 ## Errors this work found
 

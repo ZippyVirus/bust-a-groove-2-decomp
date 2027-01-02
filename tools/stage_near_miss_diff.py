@@ -5,7 +5,7 @@ routine reads, and retail's routine and the C run from the same memory. They mus
 and rand, on the return value, on the saved registers and on the GTE. The floor helpers that are assembly in retail have
 their own check, stage_floor_diff.py.
 
-    python tools/stage_near_miss_diff.py [--states N] [--stage bio|tsutomu] [--only NAME] [--mutants]
+    python tools/stage_near_miss_diff.py [--states N] [--stage bio|kelly|tsutomu] [--only NAME] [--mutants]
 """
 import argparse
 import random
@@ -20,7 +20,7 @@ import stage_decomp_harness as H  # noqa: E402
 
 SOURCES = H.ROOT / 'src/stage_overlays_retail'
 # the folder: the stage's entry in BUST2.BIN; its number in the game; its model in the package
-STAGES = {'bio': (231, 9, 11), 'tsutomu': (244, 3, 8)}
+STAGES = {'bio': (231, 9, 11), 'kelly': (236, 4, 8), 'tsutomu': (244, 3, 8)}
 # Tsutomu's stage
 NODES, OBJECTS = 54, 13
 DRAGON, CHAIN = 0x801E322C, 0x801E3804
@@ -31,6 +31,10 @@ WAVES, CURTAINS, BANNERS = 0x801E3090, 0x801E3CC0, 0x801E4490
 CURTAIN_SCALES, CURTAIN_NODES = 0x801E2BC4, 0x801E2C04
 BIO_NODES = 54
 LIGHT_BLENDS = (0x80060710, 0x800608E0)
+# Kelly's stage
+PUPPET, PUPPET_PARTS = 0x801E7504, 21
+PUPPET_STEP, PUPPET_WAIT = 0x801DF470, 15   # the routine that runs it; 15 pictures between two states kept for the test
+KELLY_SPARKS = 0x801E7C74
 
 # the stage clears lists with the BIOS routine memset, A(2Bh), which has no code in this RAM image
 BIOS_MEMSET = '''
@@ -194,6 +198,52 @@ def light_preset(rng, ram, gte):
     return [rng.randrange(4), rng.randrange(1, 300)], gte
 
 
+def street_setup(rng, ram, gte):
+    lo = KELLY_SPARKS & 0x1FFFFF
+    ram[lo:lo + 64 * 0x18] = rng.randbytes(64 * 0x18)
+    mesh = H.u32(ram, node(ram, 16) + 0x8C)
+    for k in (22, 23):
+        half(ram, H.u32(ram, mesh + 4) + 8 * k, *(rng.randrange(-0x4000, 0x4000) for _ in range(3)))
+    return [], gte
+
+
+def far_floor(rng, ram, gte):
+    half(ram, 0x801E6F38, *(rng.randrange(-0x1000, 0x1001) for _ in range(3)))
+    return [], d.look_at(rng, ram, gte, [rng.randrange(-2600, 2600), 0, rng.randrange(0x1B80, 0x3390)])
+
+
+def puppet_parts(rng, ram):
+    """Shake the angles of the paper man, who stands in one of the poses of his dances."""
+    for k in range(PUPPET_PARTS):
+        part = PUPPET + 0xC + 0x58 * k
+        if rng.random() < 0.7:
+            half(ram, part, *(rng.randrange(-0x400, 0x401) for _ in range(3)))
+        half(ram, part + 8, *(rng.randrange(-0x400, 0x401) for _ in range(3)))
+
+
+def puppet_step(rng, ram, gte):
+    if rng.random() < 0.5:
+        half(ram, PUPPET, rng.randrange(1, 18))
+        half(ram, PUPPET + 2, rng.choice([0, 7, 15, 23, 24, 63, rng.randrange(200)]))
+    for axis in range(3):
+        H.p32(ram, PUPPET + 0x758 + 4 * axis, rng.randrange(-3000, 3000))
+    return [], d.look_at(rng, ram, gte, in_street(ram))
+
+
+def puppet_place(rng, ram, gte):
+    puppet_parts(rng, ram)
+    return [PUPPET], gte
+
+
+def puppet_draw(rng, ram, gte):
+    puppet_parts(rng, ram)
+    return [PUPPET], d.look_at(rng, ram, gte, in_street(ram))
+
+
+def in_street(ram):
+    return list(struct.unpack_from('<3i', ram, (PUPPET + 0x758) & 0x1FFFFF))
+
+
 # routine: (source, retail address, states, must it draw, the state maker, one deliberate fault)
 ROUTINES = {
     'BioStage_ShowNodes': ('bio/bio_stage.c', 0x801DB7C4, 60, False, show_nodes, ('draw[51] = 0', 'draw[50] = 0')),
@@ -207,6 +257,16 @@ ROUTINES = {
                          ('SET_VECTOR(corner[3], 800, -1600, 0)', 'SET_VECTOR(corner[3], 800, -1601, 0)')),
     'BioCurtain_Draw': ('bio/bio_sheets.c', 0x801DEDF8, 150, True, curtain_draw, ('y > 0 && y < 260', 'y > 0 && y < 240')),
     'BioBanner_Draw': ('bio/bio_sheets.c', 0x801DF534, 150, True, banner_draw, ('            h = 11;', '            h = 12;')),
+    'KellyStage_Setup': ('kelly/kelly_stage.c', 0x801DBEEC, 60, False, street_setup,
+                         ('ot_bias[13] = -300', 'ot_bias[13] = -301')),
+    'KellyFloor_DrawFar': ('kelly/kelly_floor.c', 0x801E5E2C, 60, True, far_floor,
+                           ('p->v1 = q[i].v0;', 'p->v1 = q[i].v2;')),
+    'KellyPuppet_Step': ('kelly/kelly_puppet.c', 0x801DF470, 300, True, puppet_step,
+                         ('.state - 11) < 4', '.state - 11) < 5')),
+    'KellyPuppet_Place': ('kelly/kelly_puppet.c', 0x801E0C24, 60, False, puppet_place,
+                          ('o->turn.vz + o->rot.vz', 'o->turn.vz - o->rot.vz')),
+    'KellyPuppet_Draw': ('kelly/kelly_puppet.c', 0x801E0F44, 300, True, puppet_draw,
+                         ('xy[i][1].vy > xy[q->parent->index][1].vy', 'xy[i][1].vy > xy[q->parent->index][2].vy')),
     'TsutomuChain_Turn': ('tsutomu/tsutomu_dragon.c', 0x801DFC50, 60, False, chain_turn,
                           ('for (i = 510; i >= 0; i--, to--', 'for (i = 510; i > 0; i--, to--')),
     'TsutomuChain_Init': ('tsutomu/tsutomu_dragon.c', 0x801DFB08, 12, False, chain_init,
@@ -222,9 +282,11 @@ ROUTINES = {
 }
 
 
-# results that hold whatever was on the stack before, in retail too: the unused fourth half of the dragon's place, and the
+# results that hold whatever was on the stack before, in retail too: the unused fourth half of a vector (the dragon's place;
+# the places of the 64 sparks that KellySpark_Add copies), and the
 # GTE's input vectors, because PointList_Project loads three points past the end of its list
-UNSET_RAM = {'TsutomuDragon_Rise': [(CHAIN + 0x0A, CHAIN + 0x0C)]}
+UNSET_RAM = {'TsutomuDragon_Rise': [(CHAIN + 0x0A, CHAIN + 0x0C)],
+             'KellyPuppet_Step': [(KELLY_SPARKS + 0x18 * k + 6, KELLY_SPARKS + 0x18 * k + 8) for k in range(64)]}
 UNSET_GTE = {'TsutomuStage_DrawWall': ('v', 'vz')}
 
 
@@ -245,6 +307,12 @@ def run_scene(stage, bios):
     for _ in range(3):
         scene.frame()
         snaps.append((bytes(scene.ram), dict(H.get_gte(scene.machine.gte))))
+    if stage == 'kelly':                # the paper man's dances, from the moment he is painted on the street
+        for picture in range(1500):
+            scene.frame_setup()
+            scene.call(PUPPET_STEP)
+            if picture % PUPPET_WAIT == 0:
+                snaps.append((bytes(scene.ram), dict(H.get_gte(scene.machine.gte))))
     return scene, snaps
 
 

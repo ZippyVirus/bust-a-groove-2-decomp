@@ -93,7 +93,7 @@ def stage_jobs(ledger):
     """The same for the stage overlays with C here (BUST2.BIN entry, item 0, at 801DB1B8)."""
     import stage_decomp_harness as h
     jobs = []
-    for folder, entry in (('shorty', 242), ('bio', 231), ('comet', 233), ('hiro', 235), ('tsutomu', 244), ('tv_studio', 245)):
+    for folder, entry in (('shorty', 242), ('bio', 231), ('comet', 233), ('hiro', 235), ('kelly', 236), ('tsutomu', 244), ('tv_studio', 245)):
         image, code = h.ram_image(), h.dbi_code(h.resolve(h.bust(), [entry, 0]))
         image[h.STAGE_BASE & 0x1FFFFF:(h.STAGE_BASE & 0x1FFFFF) + len(code)] = code
         jobs += [(source, ledger, image, None)

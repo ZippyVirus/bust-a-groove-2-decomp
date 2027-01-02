@@ -25,6 +25,7 @@ extern CVECTOR g_KellyLightColours[3];      /* 801E6804 */
 extern MATRIX g_KellyLightMatrices[3];      /* 801E6810 */
 extern LightParam g_KellyLightParams[3];    /* 801E6870 */
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 147 of 149 words, same size; retail clears the list of sparks from its end, the C from its start. */
 s32 KellyStage_Setup(void)                                              /* 801DBEEC */
 {
     StageMesh *mesh = NODE(LOCATORS)->mesh;

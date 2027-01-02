@@ -87,6 +87,7 @@ s32 KellyPuppet_Place(KellyPuppet *p);                            /* 801E0C24 */
 s32 KellyPuppet_PlacePart(KellyPart *q);                          /* 801E0CB0 */
 s32 KellyPuppet_Draw(KellyPuppet *p);                             /* 801E0F44 */
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 55 of 61 words, same size; one address addition comes earlier and two registers change places. */
 s32 KellyPuppet_Step(void)                                              /* 801DF470 */
 {
     KellyPuppet *p;
@@ -539,6 +540,7 @@ s32 KellyPuppet_LeapLand(KellyPuppet *p)                                /* 801E0
     return 1;
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 31 of 35 words, same size; the address of the first part is formed before the loop counter in the preamble. */
 s32 KellyPuppet_Place(KellyPuppet *p)                                   /* 801E0C24 */
 {
     KellyPart *q, *o;
@@ -587,6 +589,7 @@ s32 KellyPuppet_PlacePart(KellyPart *q)                                 /* 801E0
     return 1;
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 524 of 535 words, same size; three stack slots that hold addresses change places. */
 s32 KellyPuppet_Draw(KellyPuppet *p)                                    /* 801E0F44 */
 {
     SVECTOR v[PARTS][4];

@@ -184,7 +184,7 @@ s32 KellyHelicopter_Circle(KellyHelicopter *h)                          /* 801E2
     *NODE(5)->local = m;
     KellyHelicopter_Bob(h, 100);
     size = h->rot.vy & 0x1000;
-    h->state -= size != 0;
+    h->state = (u16)h->state - (size != 0);
     return 1;
 }
 

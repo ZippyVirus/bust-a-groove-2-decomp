@@ -178,14 +178,13 @@ s32 KellyLightShow_Start(void)                                          /* 801E3
 
 s32 KellyLightShow_Run(void)                                            /* 801E3FA4 */
 {
-    KellySearchlight *h;
     s32 i, count = 0;
 
-    for (i = 1, h = g_KellySearchlights; i >= 0; i--, h++) {
-        if (h->on) {
-            KellySearchlight_Sweep(h);
-            KellySearchlight_Draw(h);
-            KellySearchlight_Turn(h);
+    for (i = 0; i < 2; i++) {
+        if (g_KellySearchlights[i].on) {
+            KellySearchlight_Sweep(&g_KellySearchlights[i]);
+            KellySearchlight_Draw(&g_KellySearchlights[i]);
+            KellySearchlight_Turn(&g_KellySearchlights[i]);
             count++;
         }
     }
