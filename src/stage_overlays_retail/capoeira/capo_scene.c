@@ -18,8 +18,8 @@ s32 CapoVisitor_Twinkle(void)
 
     setRECT(&a, g_CapoSheets[3].clut_rect.x + 6, g_CapoSheets[3].clut_rect.y + 2, 2, 1);
     setRECT(&b, g_CapoSheets[3].clut_rect.x + 8, g_CapoSheets[3].clut_rect.y + 2, 2, 1);
-    MoveImage(&a, g_CapoSheets[3].clut_rect.x + (6 + (g_CapoBlinkTime & 1) * 2), g_CapoSheets[3].clut_rect.y + 1);
-    MoveImage(&b, g_CapoSheets[3].clut_rect.x + (8 - (g_CapoBlinkTime & 1) * 2), g_CapoSheets[3].clut_rect.y + 1);
+    MoveImage(&a, g_CapoSheets[3].clut_rect.x + 6 + (g_CapoBlinkTime & 1) * 2, g_CapoSheets[3].clut_rect.y + 1);
+    MoveImage(&b, g_CapoSheets[3].clut_rect.x + 8 - (g_CapoBlinkTime & 1) * 2, g_CapoSheets[3].clut_rect.y + 1);
     g_CapoBlinkTime++;
     return 1;
 }
@@ -266,6 +266,71 @@ s32 CapoFlyers_Draw(void)
     return 1;
 }
 
+/* ---- the sky: a jungle behind the open walls ------------------------------------------------------------------ */
+#define LAYERS 4
+
+/* 801DFB9C, 1556 bytes: a shaded background, sun and moon, and four layers of trees. `time` lowers everything; a layer
+ * moves half as far as the one before it. Each tree is drawn at its own angle or one turn to the left or right */
+s32 CapoSky_Draw(s32 time)
+{
+    CapoSkyPiece *layer[LAYERS] = { g_CapoSkyNear, g_CapoSkyMiddle, g_CapoSkyFar, g_CapoSkyFarthest };
+    VECTOR dir;
+    SVECTOR far;
+    DVECTOR xy;
+    s32 p, flag;
+    s32 i;
+    s16 slide, left, right;
+    u8 top, topBlue, low, lowBlue;
+    CapoSkyPiece *piece;
+
+    setVector(&dir, g_CameraRot.m[2][0], 0, g_CameraRot.m[2][2]);
+    VectorNormal(&dir, &dir);
+    setVector(&far, (dir.vx << 2) + (dir.vx << 1) + dir.vx, 0, (dir.vz << 2) + (dir.vz << 1) + dir.vz);
+    SetRotMatrix(&g_CameraView);
+    SetTransMatrix(&g_CameraView);
+    RotTransPers(&far, (s32 *)&xy, &p, &flag);                      /* the result is not used */
+    slide = -g_CameraView.t[0] >> 7;
+    top = 16 - (SIN(time) >> 8);
+    topBlue = 32 - (SIN(time) >> 7);
+    low = 64 - (SIN(time) >> 6);
+    lowBlue = 128 - (SIN(time) >> 5);
+    left = (-g_CameraAngle.vy & 0x3FF) - 0x100;
+    right = (-g_CameraAngle.vy & 0x3FF) + 0x100;
+    CapoPrim_G4(top, top, topBlue, top, top, topBlue, low, low, lowBlue, low, low, lowBlue,
+                0, 0, 512, 0, 0, 240, 512, 240, g_OrderingTable + 0xFF7);
+    CapoPrim_FT4(128, 128, 128, ((g_CameraAngle.vy - 0x800) & 0xFFF) + 104 + (slide >> 4), (time >> 4) + 45,
+                 ((g_CameraAngle.vy - 0x800) & 0xFFF) + 276 + (slide >> 4), (time >> 4) + 45,
+                 ((g_CameraAngle.vy - 0x800) & 0xFFF) + 104 + (slide >> 4), (time >> 4) + 140,
+                 ((g_CameraAngle.vy - 0x800) & 0xFFF) + 276 + (slide >> 4), (time >> 4) + 140,
+                 0, 0, g_CapoSheets[2].clut, 96, 96, g_CapoSheets[2].tpage, 0, g_OrderingTable + 0xFF6);
+    CapoPrim_FT4(128, 128, 128, ((g_CameraAngle.vy - 0x800) & 0xFFF) + 224 + (slide >> 4), (time >> 4) + 108,
+                 ((g_CameraAngle.vy - 0x800) & 0xFFF) + 326 + (slide >> 4), (time >> 4) + 108,
+                 ((g_CameraAngle.vy - 0x800) & 0xFFF) + 224 + (slide >> 4), (time >> 4) + 172,
+                 ((g_CameraAngle.vy - 0x800) & 0xFFF) + 326 + (slide >> 4), (time >> 4) + 172,
+                 96, 0, g_CapoSheets[2].clut + 0x40, 64, 64, g_CapoSheets[2].tpage, 0, g_OrderingTable + 0xFF5);
+    for (i = 0; i < LAYERS; i++) {
+        for (piece = layer[i]; piece->picture != 999; piece++) {
+            s16 from = 9999;
+
+            if (left < piece->x + g_CapoPictures[piece->picture].w * 2 && piece->x < right)
+                from = left;
+            if (left < piece->x + 0x400 + g_CapoPictures[piece->picture].w * 2 && piece->x + 0x400 < right)
+                from = left - 0x400;
+            if (left < piece->x - 0x400 + g_CapoPictures[piece->picture].w * 2 && piece->x - 0x400 < right)
+                from = left + 0x400;
+            if (from != 9999)
+                CapoPrim_FT4(128, 128, 128, piece->x - from + (slide >> i), 240 - piece->y + (time >> i),
+                             piece->x + piece->w - from + (slide >> i), 240 - piece->y + (time >> i),
+                             piece->x - from + (slide >> i), (time >> i) + 240,
+                             piece->x + piece->w - from + (slide >> i), (time >> i) + 240,
+                             g_CapoPictures[piece->picture].u, g_CapoPictures[piece->picture].v,
+                             g_CapoSheets[2].clut + g_CapoPictures[piece->picture].clut,
+                             g_CapoPictures[piece->picture].w, g_CapoPictures[piece->picture].h,
+                             g_CapoSheets[2].tpage, 0, g_OrderingTable + 0xFF1 + i);
+        }
+    }
+    return 1;
+}
 /* ---- the tunnel's picture ------------------------------------------------------------------------------------- */
 /* 801E1C18, 192 bytes: moves a part of sheet 3 up by `step` rows and puts the rows that fell out below it */
 s32 CapoTex_Scroll(s32 x, s32 y, s32 w, s32 h, s32 step)

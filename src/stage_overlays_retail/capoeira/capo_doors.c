@@ -104,7 +104,7 @@ s32 CapoDoors_Init(void)
 /* 801DDE74, 296 bytes: `move` is not used; a wall in view is heard */
 s32 CapoDoors_Open(CapoDoorMove *move)
 {
-    u32 view = (u32)((g_CameraYaw + 0x200) & 0xFFF) >> 10;
+    u32 view = (u32)((g_CameraAngle.vy + 0x200) & 0xFFF) >> 10;
     s32 i;
 
     CapoDoor_Open(&g_CapoDoorMoves[0], g_CapoDoorsSeen[view] & 1);
@@ -126,7 +126,7 @@ s32 CapoDoors_Open(CapoDoorMove *move)
 /* 801DDF9C, 300 bytes */
 s32 CapoDoors_Close(CapoDoorMove *move)
 {
-    u32 view = (u32)((g_CameraYaw + 0x200) & 0xFFF) >> 10;
+    u32 view = (u32)((g_CameraAngle.vy + 0x200) & 0xFFF) >> 10;
     s32 i;
 
     CapoDoor_Close(&g_CapoDoorMoves[0], g_CapoDoorsSeen[view] & 1);

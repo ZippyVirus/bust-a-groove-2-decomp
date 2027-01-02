@@ -196,7 +196,7 @@ extern s32 g_LightElapsedC[];               /* 800608D0 */
 /* ---- executable --------------------------------------------------------------------------------------------- */
 extern TimSprite g_CapoSheets[7];           /* 80055BD4 the stage's texture sheets (TIM table rows) */
 extern MATRIX g_CameraRot;                  /* 8005E500 the camera's rotation before its x row is widened */
-extern s16 g_CameraYaw;                     /* 8005E532 */
+extern SVECTOR g_CameraAngle;               /* 8005E530 vy: 4,096 to a turn */
 extern VECTOR g_CameraPos;                  /* 8005E538 the camera's place */
 extern s32 g_CameraShake;                   /* 8005E4C8 */
 extern u8 g_StageEventCamBusy;              /* 8005E524 */

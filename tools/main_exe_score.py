@@ -31,7 +31,7 @@ RODATA = {'scene_install': 0x80010D58, 'hit_effects': 0x80010248, 'burst_particl
            'story_shorty': 0x801DB20C, 'tsutomu_mover': 0x801DB1BC,
           'bio_stage': 0x801DB1BC, 'bio_walkers': 0x801DB1C4, 'bio_screen': 0x801DB1C8, 'bio_sheets': 0x801DB1D8,
           'bio_sky': 0x801DB1F8, 'bio_floor': 0x801DB218,
-          'capo_walker': 0x801DB1BC, 'capo_stage': 0x801DB1FC, 'capo_doors': 0x801DB210, 'capo_sky': 0x801DB230,
+          'capo_walker': 0x801DB1BC, 'capo_stage': 0x801DB1FC, 'capo_doors': 0x801DB210, 'capo_scene': 0x801DB230,
           'capo_floor': 0x801DB240,
           'ending_credits_camera': 0x8008F7E4, 'ending_director_command': 0x8008F72C,
           'ending_update': 0x8008F794, 'title_screen': 0x8008F7F4,
