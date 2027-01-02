@@ -49,7 +49,7 @@ s32 KellyScenery_Draw(void)                                             /* 801DD
         KellyPanel_Draw(128, 128, 128, &v, 0x80, 0x28, g_KellySheets[0].clut + 0x180, 0x26, 0x50, g_KellySheets[0].tpage,
                         side * -1600 + 800, 2000, 2, 0, g_OrderingTable);
         d = side * -1200 + 600;
-        VEC_ADD(SVECTOR, v, d, -100, 0)
+        VEC_MOVE(v, d, -100, 0)
         Sprite3D_DrawFT4(128, 128, 128, &v, 0x40, 0, g_KellySheets[0].clut, 0x40, 0x40, g_KellySheets[0].tpage,
                          0x60, 2, g_OrderingTable);
     }
@@ -74,10 +74,10 @@ s32 KellyScenery_DrawFar(void)                                          /* 801DD
         for (k = 0; k < 4; k++) {
             Sprite3D_DrawFT4(255, 255, 255, &v[0], 0x40, 0, g_KellySheets[0].clut, 0x40, 0x40, g_KellySheets[0].tpage,
                              0x40, 2, g_OrderingTable);
-            { s32 y_ = 0; v[0].vx += 250; v[0].vy += y_; v[0].vz += y_; }
+            VEC_MOVE(v[0], 250, 0, 0)
             Sprite3D_DrawFT4(255, 255, 255, &v[0], 0x40, 0, g_KellySheets[0].clut, 0x40, 0x40, g_KellySheets[0].tpage,
                              0x40, 2, g_OrderingTable);
-            { s32 y_ = 0; v[0].vx += 700; v[0].vy += y_; v[0].vz += y_; }
+            VEC_MOVE(v[0], 700, 0, 0)
         }
     }
     for (i = 0; i < 4; i++) {
@@ -88,11 +88,11 @@ s32 KellyScenery_DrawFar(void)                                          /* 801DD
     for (i = 0; i < 3; i++) {
         c = 0x60 - i * 0x20;
         setVector(&v[0], g_KellyPath[18].pos.vx - 1700, 4000 - i * 200, i * 2000 + 11000);
-        setVector(&v[1], v[0].vx, v[0].vy - (4000 - i * 200), i * 2000 + 13000);
+        setVector(&v[1], v[0].vx, v[0].vy - 4000 + i * 200, i * 2000 + 13000);
         KellyWall_Draw(c, c, c, &v[0], &v[1], 0xAF, 0x70, g_KellySheets[3].clut, 0x4F, 0x8F, g_KellySheets[3].tpage,
                        0, 0, g_OrderingTable);
         setVector(&v[0], g_KellyPath[0].pos.vx, 4000 - i * 200, i * 2000 + 13000);
-        setVector(&v[1], v[0].vx, v[0].vy - (4000 - i * 200), i * 2000 + 11000);
+        setVector(&v[1], v[0].vx, v[0].vy - 4000 + i * 200, i * 2000 + 11000);
         KellyWall_Draw(c, c, c, &v[0], &v[1], 0xAF, 0x70, g_KellySheets[3].clut, 0x4F, 0x8F, g_KellySheets[3].tpage,
                        0, 0, g_OrderingTable);
     }
@@ -251,8 +251,7 @@ s32 KellyPoster_Roll(s32 *time, ShortyRect *from, ShortyRect *to, s32 fromClut, 
     CORNER(v[0], 39);
     CORNER(v[1], 38);
     w = v[1].vx - v[0].vx;
-    h = v[1].vy - v[0].vy;
-    d = (h >> 1) - (h >> 6) * ((*time & 0x3F) >> 1);
+    d = ((v[1].vy - v[0].vy) >> 1) - ((v[1].vy - v[0].vy) >> 6) * ((*time & 0x3F) >> 1);
     v[1].vy = v[0].vy + d;
     KellyWall_Draw(64, 64, 64, &v[0], &v[1], from->u, from->v, g_KellySheets[5].clut + fromClut * 0x40, from->w,
                    from->h >> 1, g_KellySheets[5].tpage, 1, -500, g_OrderingTable);
@@ -260,8 +259,7 @@ s32 KellyPoster_Roll(s32 *time, ShortyRect *from, ShortyRect *to, s32 fromClut, 
     v[2].vx -= w;
     CORNER(v[0], 39);
     CORNER(v[1], 38);
-    h = v[1].vy - v[0].vy;
-    d = (h >> 1) - (h >> 6) * ((*time & 0x3F) >> 1);
+    d = ((v[1].vy - v[0].vy) >> 1) - ((v[1].vy - v[0].vy) >> 6) * ((*time & 0x3F) >> 1);
     v[0].vy = v[1].vy - d;
     h = (from->h - 1) >> 1;
     KellyWall_Draw(64, 64, 64, &v[0], &v[1], from->u, from->v + h, g_KellySheets[5].clut + fromClut * 0x40, from->w,

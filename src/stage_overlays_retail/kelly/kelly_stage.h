@@ -26,6 +26,11 @@ void Sprite3D_DrawFT4Rotated(u8 r, u8 g, u8 b, SVECTOR *pos, /* 8002E580 */
 
 /* This stage's vector macros end in VEC_SET: sums are formed from the vector itself and stored through its address. */
 #define VEC_ADD(type, v, x, y, z) VEC_SET(type, &(v), (v).vx + (x), (v).vy + (y), (v).vz + (z))
+/* the same with the three steps held first: a zero step costs no code, but it is what gives retail its registers */
+#define VEC_MOVE(vec, x, y, z) { s32 x_ = (x), y_ = (y), z_ = (z); (vec).vx += x_; (vec).vy += y_; (vec).vz += z_; }
+#define CLEAR(type, p) { type *p_ = (type *)(p); memset(p_, 0, sizeof *p_); }
+/* 1 when a 16-bit value is below 0 */
+#define NEGATIVE(x) (((x) >> 15) & 1)
 #define VEC_SUB(type, v, x, y, z) VEC_SET(type, &(v), (v).vx - (x), (v).vy - (y), (v).vz - (z))
 #define MAT_PLACE(mat, x, y, z) { MATRIX *mat_ = (mat); mat_->t[0] = (x); mat_->t[1] = (y); mat_->t[2] = (z); }
 #define MAT_MOVE(mat, x, y, z) MAT_PLACE(&(mat), (mat).t[0] + (x), (mat).t[1] + (y), (mat).t[2] + (z))
@@ -57,14 +62,55 @@ typedef struct {                /* 0x68 bytes */
     KellyCommand *spinBy;       /* +0x64 */
 } KellyMover;
 
-/* a spark; its age / 2 chooses the picture (g_KellySparkRects) */
+/* a spark or a drop of water; its age / 2 chooses the picture (g_KellySparkRects) */
 typedef struct {                /* 0x18 bytes */
     SVECTOR pos, vel;
-    s16 age;                    /* +0x10 */
-    s16 semi;                   /* +0x12 how it mixes with what is behind it, as in Sprite3D_Draw */
-    s16 on;                     /* +0x14 */
-    s16 unused16;
+    s16 bias;                   /* +0x10 how far in front of its place it is drawn */
+    s8 age;                     /* +0x12 pictures */
+    u8 hot;                     /* +0x13 1 = orange, 0 = white */
+    s8 on;                      /* +0x14 */
+    u8 pad15[3];
 } KellySpark;
+
+/* a piece that flies off the car */
+typedef struct {                /* 0x14 bytes */
+    SVECTOR vel;                /* +0x00 */
+    SVECTOR pos;                /* +0x08 */
+    s16 angle;                  /* +0x10 */
+    s8 picture;                 /* +0x12 */
+    s8 on;                      /* +0x13 */
+} KellyPiece;
+
+/* a manhole cover */
+typedef struct {                /* 0x1C bytes */
+    s16 state;                  /* +0x00 */
+    s16 time;                   /* +0x02 */
+    s16 pad04;
+    s16 speed;                  /* +0x06 upwards */
+    s16 pad08[2];
+    SVECTOR rot;                /* +0x0C */
+    SVECTOR pos;                /* +0x14 */
+} KellyManhole;
+
+/* the helicopter */
+typedef struct {                /* 0x78 bytes */
+    MATRIX rotor;               /* +0x00 the rotor's own matrix as the file has it */
+    MATRIX body;                /* +0x20 the same of the body */
+    MATRIX *local;              /* +0x40 the body's matrix in the stage model */
+    SVECTOR vel;                /* +0x44 */
+    SVECTOR rot;                /* +0x4C */
+    SVECTOR pad54;
+    SVECTOR goal;               /* +0x5C */
+    s32 speed;                  /* +0x64 */
+    s32 leg;                    /* +0x68 the goal it flies to */
+    s32 spin;                   /* +0x6C of the rotor */
+    s32 swing;                  /* +0x70 */
+    s16 state;                  /* +0x74 */
+    s16 pad76;
+} KellyHelicopter;
+
+typedef struct { s16 state, time; } KellyEffect;
+typedef struct { u8 unused[0x28]; s16 state, time; } KellyCarRun;
 
 /* a light that swells and fades: brightness = base * (1 + cos(phase)) */
 typedef struct {                /* 0x14 bytes */
@@ -98,15 +144,40 @@ typedef struct KellyPathPoint { /* 0x1C bytes */
 extern KellyPathPoint g_KellyPath[19];      /* 801E7114 */
 extern KellyCommand g_KellyNoCommand;       /* 801E6F74 */
 extern u32 g_KellyFlags;                    /* 801E6970 which effects run (KS_*) */
+#define KS_LIGHTS     0x01      /* cue 0: the two searchlights */
+#define KS_MANHOLES   0x02      /* cue 1 */
+#define KS_HELICOPTER 0x04
+#define KS_PUPPET     0x10      /* cue 2 */
+#define KS_CAR        0x20      /* cue 3 */
 extern KellySpark g_KellySparks[64];        /* 801E7C74 */
+extern KellyManhole g_KellyManholes[2];     /* 801E8274 */
+extern KellyHelicopter g_KellyHelicopter;   /* 801E82B4 */
+extern KellyEffect g_KellyLightShow;        /* 801E7424 */
+extern KellyCarRun g_KellyCarRun;           /* 801E7434 */
+extern KellyPiece g_KellyPieces[8];         /* 801E7464 */
 extern KellyGlow g_KellyGlows[8];           /* 801E7074 */
 extern KellySign g_KellySigns[8];           /* 801E6F94 */
 
 s32 KellyMover_Init(KellyMover *a);                               /* 801DB708 */
 s32 KellyMover_Run(KellyMover *a, KellyCommand *c);               /* 801DB784 */
 SVECTOR *KellyStage_Aim(SVECTOR *out, SVECTOR *from, SVECTOR *to);        /* 801E5D90 */
-s32 KellySpark_Add(SVECTOR *pos, s32 vx, s32 vy, s32 vz, s8 semi);        /* 801E51E4 */
-s32 KellySparks_Draw(void);                                       /* 801E527C */
+s32 KellySpark_Add(SVECTOR *pos, s32 vx, s32 vy, s32 vz, s8 hot, s16 bias);       /* 801E51E4 */
+s32 KellySparks_Draw(void);                                       /* 801E5480 */
+s32 KellyPieces_Draw(void);                                       /* 801E527C */
+s32 KellyLights_Step(void);                                       /* 801DCCF4 */
+s32 KellyLights_Flash(void);                                      /* 801DCF30 */
+s32 KellyPath_Init(void);                                         /* 801E3898 */
+s32 KellyScenery_Draw(void);                                      /* 801DD210 */
+s32 KellyManhole_Init(KellyManhole *m, SVECTOR *pos);             /* 801E2A0C */
+s32 KellyManholes_Step(void);                                     /* 801E2A68 */
+s32 KellyHelicopter_Step(void);                                   /* 801E17A0 */
+s32 KellyLightShow_Step(void);                                    /* 801E3E40 */
+s32 KellyPuppet_Step(void);                                       /* 801DF470 */
+s32 KellyCar_Step(void);                                          /* 801DEA18 */
+s32 KellyStage_SetRig(void);                                      /* 801DC334 */
+s32 KellyStage_EventCamera(void);                                 /* 801DC3B8 */
+s32 KellyStage_Cues(void);                                        /* 801DC1C0 */
+void KellyBeam_Draw(SVECTOR *from, SVECTOR *to, s16 near, s16 far, u8 shade, s8 way);     /* 801E47D4 */
 s32 KellyGlows_Init(void);                                        /* 801DC638 */
 s32 KellyGlows_Draw(void);                                        /* 801DC7C4 */
 s32 KellySigns_Init(void);                                        /* 801DC940 */
