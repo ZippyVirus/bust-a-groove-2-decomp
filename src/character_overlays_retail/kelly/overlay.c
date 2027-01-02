@@ -933,6 +933,3 @@ void Kelly_Setup(Actor *a)
     Kelly_AttackReset();
     Kelly_RibbonOff(a);
 }
-
-/* what VecNormalize (matrix_normal.c) looks up; retail has it behind the other constants, ovl+0x0064 */
-#include "../shared/inverse_sqrt.c"

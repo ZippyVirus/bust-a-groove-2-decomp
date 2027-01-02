@@ -1,6 +1,7 @@
 /*
  * data.c -- the data of Kelly's overlay, in retail's order: ovl+0x0000 (the module number) and ovl+0x54F0..0x61EC. The variables
- * behind it (ovl+0x61EC on) start as 0: kelly.h. The constants at ovl+0x0004..0x01E4 come with the routines that read them.
+ * behind it (ovl+0x61EC on) start as 0: kelly.h. The constants in between are in overlay.c and
+ * sqrt_table.c.
  *
  * The two sides' files differ here in the module number only. P2 (character.h) says which one is built.
  */

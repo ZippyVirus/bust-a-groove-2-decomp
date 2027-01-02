@@ -6,8 +6,9 @@ retail compiler (CC1PSX 2.95.2), for both sides, and so does the data block.
 | File | What is in it |
 |---|---|
 | `kelly.h` | types, variables and routines, each with its offset in the overlay, and the names the shared files ask for |
-| `overlay.c` | the routines, 20 of them from `../shared/`, and the table of square roots. Her own are in retail's order; `props.c` and `chain_follow.c` stand together where retail has them in between |
+| `overlay.c` | the routines, 20 of them from `../shared/`. Her own are in retail's order; `props.c` and `chain_follow.c` stand together where retail has them in between |
 | `data.c` | the module number and the data block |
+| `sqrt_table.c` | the table of 1 / square root for the hair |
 | `commands.inc` | the button commands, by name and as buttons |
 
 On the disc: `BUST2.BIN` row 97 child 1 (P1, loaded at `801CC510`) and row 98 child 0 (P2, `801D3B64`). The second costume's
@@ -64,6 +65,8 @@ for each line: 224, 192, ... 32.
   first quad goes from black to 224, and only then does the red fade.
 - **`PropsUpdate` reads the opponent before its loop and does not use it.** The load is gone from the code, but the choice of
   registers still shows it.
+- **`VecNormalize` can read outside its table:** for a vector of length 0 it takes the number 128 bytes in front of it. The test needs the
+  table at retail's address for that reason.
 - **`SparksClear` clears the first spark ten times,** as McLoad's does. Here the sparks are drawn, so the other nine can go on from
   an attack before.
 
