@@ -1345,6 +1345,209 @@
       "name": "strike_shown_b",
       "confidence": "Confirmed",
       "evidence": "src/character_overlays_retail/strike/strike.h"
+    },
+    {
+      "address": "801D0B40",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_trail_start",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: where the trail starts, from node 0"
+    },
+    {
+      "address": "801D0B48",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_glow_place",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: where the glow is, from node 0"
+    },
+    {
+      "address": "801D0B50",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_state_fn",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D0B80",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_rise",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: where a sparkle starts, from the hand's node"
+    },
+    {
+      "address": "801D0B88",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_frame_until",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: [kind][frame]: the next frame, this long before the hopping ends"
+    },
+    {
+      "address": "801D0B94",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: [kind][frame]: u, v, width, height"
+    },
+    {
+      "address": "801D0BC4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_spread",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: how a ring grows on the floor, in each frame: x, y, z"
+    },
+    {
+      "address": "801D0BD4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_flash_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: the pictures of a flash: u, v, width, height"
+    },
+    {
+      "address": "801D18A8",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_palette_step",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: how far below the palette in use each version lies"
+    },
+    {
+      "address": "801D18B0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_eyes",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: the shape the eyes show, 0xFF = none yet"
+    },
+    {
+      "address": "801D18B1",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_mouth",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D18B2",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: 1 = a blink runs"
+    },
+    {
+      "address": "801D18B3",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: frames since it started"
+    },
+    {
+      "address": "801D18B4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801D18B6",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_pulse",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: the glow's brightness is its sine, 0..0x7FF"
+    },
+    {
+      "address": "801D18B8",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_glow",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: where the glow is now"
+    },
+    {
+      "address": "801D18C0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_trail",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D1980",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_shown_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: the node each hand shows"
+    },
+    {
+      "address": "801D1981",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_shown_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D1982",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "sushi_boy_palette",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: the palette's version in use, 0xFF = none yet"
+    },
+    {
+      "address": "801D1990",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_particle",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D1D50",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_state",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: CAGE_..."
+    },
+    {
+      "address": "801D1D58",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_frames",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: how long the attack was asked to take"
+    },
+    {
+      "address": "801D1D60",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_timer",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D1D70",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_bouncer",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: for the target and its companion"
+    },
+    {
+      "address": "801D1DA0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_ring",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D2190",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D21A0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_spark",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h"
+    },
+    {
+      "address": "801D22A0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "cage_stage_event",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/sushi_boy/sushi_boy.h: 1: stage 11 still has to answer the hit"
     }
   ],
   "externals": [
@@ -2438,34 +2641,6 @@
       "address": "801CF754",
       "component": "Robo-Z Gold - Costume 1 - P1",
       "name": "RoboZGold_DrawSparks",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CC654",
-      "component": "Sushi Boy - Costume 1 - P1",
-      "name": "SushiBoy_DrawTrail",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D02C8",
-      "component": "Sushi Boy - Costume 1 - P1",
-      "name": "SushiBoy_SetRow",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D0374",
-      "component": "Sushi Boy - Costume 1 - P1",
-      "name": "SushiBoy_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D0A3C",
-      "component": "Sushi Boy - Costume 1 - P1",
-      "name": "SushiBoy_Setup",
       "confidence": "Confirmed",
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
@@ -3840,6 +4015,349 @@
       "name": "Strike_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/strike.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC514",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_TrailInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC618",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_TrailUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC654",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_TrailDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC96C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC9E8",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCA0C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCAFC",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCBA8",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCCF8",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateIdle",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCD00",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateRise",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCE44",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateFly",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD228",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateDrop",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD2A4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD464",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateShrink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD6E0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateHop",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD84C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateHopGlow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDB58",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateGrow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDD24",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateRest",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDDB4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateMiss",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDE20",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_StateCounter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE038",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_BouncersOn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE0A4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_Burst",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE20C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_BouncersInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE304",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_BouncersDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE59C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_GlowDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE7D0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_ParticlesOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE7F4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_ParticleAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE8A0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_ParticlesMove",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE914",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_ParticlesDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEAA0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_RingsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEC24",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_RingsLand",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEDD4",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_FlashAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEE64",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_FlashesDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF03C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_RingSpawn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF22C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_RingDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF794",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SparksOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF7BC",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SparkAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF924",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SparksMove",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFA80",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SparksDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFBEC",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SpriteTurned",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFF8C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_SpriteStanding",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D01E0",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D02C8",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_PaletteSet",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0374",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D07FC",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0824",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0948",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0950",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0A3C",
+      "component": "Sushi Boy - Costume 1 - P1",
+      "name": "SushiBoy_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/sushi_boy.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     }
   ]
 }

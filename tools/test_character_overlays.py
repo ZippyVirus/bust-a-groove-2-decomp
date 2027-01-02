@@ -20,6 +20,7 @@ import columbo
 import comet
 import shorty
 import strike
+import sushi_boy
 
 ROOT = Path(__file__).resolve().parents[1]
 BASES = {'P1': 0x801CC510, 'P2': 0x801D3B64}
@@ -154,7 +155,7 @@ CHARACTERS = {
             'Columbo_NodeMap': ('channel[15] = 16', 'channel[15] = 15'),
             'Columbo_Event': ('SHOW_EYE(1)', 'SHOW_EYE(2)'),
             'Columbo_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
-            'Columbo_Blink': ('columbo_blink_time < 12', 'columbo_blink_time < 11'),
+            'Columbo_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
             'Columbo_PostPose': ('g_PauseFlag == 0', '1'),
             'Columbo_Setup': ('Columbo_Event(a, 0);', ''),
         }),
@@ -185,7 +186,7 @@ CHARACTERS = {
             'Shorty_Event': ('n[34].type = 4;', 'n[34].type = 0;'),
             'Shorty_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
             'Shorty_Blink': ('BLINK_TIME < 30', 'BLINK_TIME < 29'),
-            'Shorty_ColumboBlink': ('columbo_blink_time < 12', 'columbo_blink_time < 11'),
+            'Shorty_ColumboBlink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
             'Shorty_MatrixNormal': ('sh $t2, 0xa($a1)', 'sh $t2, 0x8($a1)'),
             'Shorty_VecNormalize': ('li $at, -0x2', 'li $at, -0x1'),
             'Shorty_HairTipA': ('m->m[1][1]', 'm->m[1][2]'),
@@ -254,6 +255,24 @@ CHARACTERS = {
             'Comet_Blink': ('BLINK_TIME < 30', 'BLINK_TIME < 29'),
             'Comet_PostPose': ('g_MatchTimer / 120', 'g_MatchTimer / 121'),
             'Comet_Setup': ('comet_joint_nine = 29;', 'comet_joint_nine = 28;'),
+        }),
+    'sushi_boy': dict(
+        id=13, disc='Sushi Boy', routines=sushi_boy.ROUTINES, units=sushi_boy.UNITS, data=(0x4630, 0x53A0),
+        tables=dict(setup='SushiBoy_NodeMap', init='SushiBoy_Setup', event='SushiBoy_Event', attack='SushiBoy_AttackEvent',
+                    pre_pose='SushiBoy_PrePose', post_pose='SushiBoy_PostPose'),
+        empty=['SushiBoy_PrePose'],
+        broken={
+            **broken_cage('SushiBoy'),
+            'SushiBoy_TrailInit': ('i == TRAIL - 1', 'i == TRAIL'),
+            'SushiBoy_TrailUpdate': ('a->shown_b == 1', '1'),
+            'SushiBoy_TrailDraw': ('sushi_boy_pulse >= 0x800', 'sushi_boy_pulse > 0x800'),
+            'SushiBoy_NodeMap': ('part[6] = 14', 'part[6] = 13'),
+            'SushiBoy_PaletteSet': ('sushi_boy_palette_step[version]', 'version'),
+            'SushiBoy_Event': ('sushi_boy_shown_b = a->part[8] = 18;', 'a->part[8] = 18;'),
+            'SushiBoy_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'SushiBoy_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
+            'SushiBoy_PostPose': ('(u8)g_MatchTimer >> 5', '(u8)g_MatchTimer >> 4'),
+            'SushiBoy_Setup': ('COPY_POSE(n, 20, 14);', 'COPY_POSE(n, 20, 17);'),
         }),
 }
 
@@ -335,7 +354,7 @@ class WholeCharacters(unittest.TestCase):
                     encoding='utf-8'), re.M):
                 text = (folder.parent / 'shared' / include).read_text(encoding='utf-8')
                 for macro, prefix in copies.shared_names(folder):
-                    source.update({prefix + r: include for r in re.findall(rf'^ *\w+ {macro}\((\w+)\)\([^;{{]*\)\n *\{{',
+                    source.update({prefix + r: include for r in re.findall(rf'^ *\w+ \*?{macro}\((\w+)\)\([^;{{]*\)\n *\{{',
                                                                            text, re.M)})
             code = body(self.archive, ch['disc'], 'P1')
             for u in (u for u in ch['units'] if u['side'] == 0 and u['size'] >= 0x30):

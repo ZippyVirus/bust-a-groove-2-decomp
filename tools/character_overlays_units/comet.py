@@ -29,13 +29,19 @@ EVENTS = (0, *range(1, 7), *range(101, 107), 201, 202, *range(301, 305), 901, 90
 NEIGHBOURS = (7, 100, 107, 200, 203, 300, 305, 900, 904, 1199, 1202)
 MAPS = ((16, 17, 21, 22, 19, 20, 23, 24, 26, 25, 27, 38, 40), (16, 18, 25, 26, 21, 23, 27, 28, 30, 29, 31, 42, 44))
 OUTER = {'Comet_TreeWalkA': 'Comet_DrawTreeA', 'Comet_TreeWalkB': 'Comet_DrawTreeB'}
-CAGE_RETURNS = {f'Comet_{n}' for n in (
+CAGE_RETURNS = (
     'StateIdle StateRise StateFly StateDrop StateJudge StateShrink StateHop StateHopGlow StateGrow StateRest StateMiss '
     'StateCounter BouncersOn Burst BouncersInit BouncersDraw GlowDraw ParticlesOff ParticleAdd ParticlesMove '
     'ParticlesDraw RingsUpdate RingsLand FlashAdd FlashesDraw RingSpawn RingDraw SparksOff SparkAdd SparksMove '
-    'SparksDraw').split()}
-# a new ring's points are copies of a vector whose fourth number nobody sets
-RING_PADS = [(CAGE['ring'] + RING * k + 8 * n + 6, 2) for k in range(RINGS) for n in range(8)]
+    'SparksDraw').split()
+
+
+def cage_units(character, at):
+    """What `units` has to know about shared/cage.c: the routines with a result, the table of the states, and the bytes that
+    C does not define. A new ring's points are copies of a vector whose fourth number nobody sets."""
+    pads = [(at['ring'] + RING * k + 8 * n + 6, 2) for k in range(RINGS) for n in range(8)]
+    return dict(returns={f'{character}_{n}' for n in CAGE_RETURNS}, tables=[(at['fn'], 12, f'{character}_State')],
+                undefined={f'{character}_{n}': pads for n in ('RingSpawn', 'StateFly', 'StateCounter')})
 
 
 def cage_timing(rng):
@@ -166,6 +172,4 @@ def arguments(name, rng, base, side):
     }.get(name, lambda: [a])()
 
 
-UNITS = units('comet', 2, ROUTINES, DATA, DATA, state, arguments, returns=CAGE_RETURNS,
-              tables=[(CAGE['fn'], 12, 'Comet_State')], nested=OUTER,
-              undefined=dict.fromkeys(('Comet_RingSpawn', 'Comet_StateFly', 'Comet_StateCounter'), RING_PADS))
+UNITS = units('comet', 2, ROUTINES, DATA, DATA, state, arguments, nested=OUTER, **cage_units('Comet', CAGE))

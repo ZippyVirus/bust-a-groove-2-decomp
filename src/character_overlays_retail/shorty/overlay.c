@@ -752,7 +752,7 @@ void Shorty_AttackEvent(Actor *a, int value, int frames)
 
 #include "../shared/blink.c"
 
-#include "../shared/columbo_blink.c"
+#include "../shared/blink_plain.c"
 
 /* ---- the hair ---- */
 

@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 178 of 178 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 270 of 270 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 No function is open.
 
@@ -149,6 +149,16 @@ Each pattern below was confirmed by at least one function that became exact.
   `if (x == 2) { ...; return 2; } ...; return 0;`.
 - **A walk past the end of an array is undefined C.** Retail's loops read `target[2]`. GCC 12 then drops the loop's test, and only
   the unit showed it. Declare what is read.
+
+### From Sushi Boy
+
+- **Body parts in the order of the nodes.** `NodeMap` matched with `part[9] = 5; part[10] = 6; ...; part[4] = 12;`, the values
+  rising. In the order of the index 27 of 58 words were right. So a map has two natural orders; try both.
+- **Look for the same job elsewhere first.** The trail is set up like the chain of Capoeira's beam. Her spelling
+  (`p->leader = i == 0 ? 0 : p - 1;`, an `s16` counter, `p++` at the end of the body) was exact at once; `if` and `else` with
+  an `int` counter gave 11 of 65 words.
+- **Where the pointer is set counts.** `p = array;` after the calls is exact. In the head of the loop, `for (i = 0, p = array;
+  ...; i++, p++)`, three words have another order.
 
 ### The last two
 

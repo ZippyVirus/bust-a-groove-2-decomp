@@ -13,8 +13,12 @@
 /* what the shared files ask for */
 #define OWN(name) Columbo_##name
 #define COLUMBO(name) Columbo_##name
+#define PLAIN(name) Columbo_##name
 #define SQUASH_SFX 0x1C07
-#define COLUMBO_EYE 101                /* the events 101..103 show his eye open, half shut and shut */
+#define PLAIN_BLINK columbo_blink
+#define PLAIN_TIME columbo_blink_time
+#define PLAIN_FRAME columbo_blink_frame
+#define PLAIN_EVENT 101                /* the events 101..103 show his eye open, half shut and shut */
 
 typedef struct {                       /* what falls on the target, 0x62 bytes */
     VECTOR from;                       /* +0x00 after a counter: where it turned back, */

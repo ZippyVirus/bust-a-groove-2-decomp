@@ -1,4 +1,4 @@
-"""prove_exe units: character-overlay routines the FINAL LINK rewrites, group 5 (Pander, Sushi Boy, Michael Doi, Chichi and
+"""prove_exe units: character-overlay routines the FINAL LINK rewrites, group 5 (Pander, Michael Doi, Chichi and
 Sally, the character endings' host module). NEW CE 2026-11-27; notes/ce_census_20261126/HANDOFF.md (Final link).
 
     python tools/prove_exe.py --units FL_EndingHost_Event_BiO,FL_Pander_DrawGlow_C1_P1,... --states 1000 \
@@ -10,12 +10,11 @@ the CE prelink copy (BAG2CE 1) and the disc's copy (BAG2CE 1 + BAG2CE_LINKED 1, 
 map). No routine here differs between retail and prelink.
 
   Pander_DrawGlow        ovl+0x223C  (no caller in retail USA)       Pander_RingStep  ovl+0x2670  Pander_DrawRing ovl+0x27B4
-  SushiBoy_DrawTrail     ovl+0x144   SushiBoy_SetRow ovl+0x3DB8      SushiBoy_Event   ovl+0x3E64  (CharOverlay_Event[s][13])
   MichaelDoi_Event       ovl+0x1A8C  (CharOverlay_Event[s][15])      ChichiSally_DrawLight ovl+0x2A58
   EndingHost_Event       ovl+0x180C of the ending host module (base 801D3B64; CharOverlay_Event[1][18] = 801D5370)
 
 What the final link changed (tools/relayout.py apply, "native_tables/save_block index edit"): every routine reads
-CharTexSlots[side][own row] (800548CC, [2][19] pointers; Pander 6, Sushi Boy 13, Chichi 14, Doi 15, the ending host
+CharTexSlots[side][own row] (800548CC, [2][19] pointers; Pander 6, Chichi 14, Doi 15, the ending host
 18); the table moved to its new home with 32 rows per side and the relink rewrote each side * 76 chain to side << 7
 (5 words per read; the host has 17 reads, 85 words). The rows are constants, so the side axis carries the difference:
 states draw side 0 and 1 (Chichi reads side & 1: other values too) and fill all 38 entries with fabricated records;
@@ -58,7 +57,7 @@ DANCERS = [0x80162000 + 0x1800 * k for k in range(4)]      # Chichi's g_DancerOb
 DANCER_NODES = 0x80168000
 ORACLE = 0x8016F000
 TEX_TABLE, DANCER_TABLE = 0x800548CC, 0x80060E30
-MATCH_TIMER, FRAME_STEP, ORDER_TABLE, PRIM_NEXT, GAME_TYPE = 0x8006EE78, 0x8006EE8C, 0x8006EE88, 0x80052E10, 0x8005E6A4
+MATCH_TIMER, ORDER_TABLE, PRIM_NEXT, GAME_TYPE = 0x8006EE78, 0x8006EE88, 0x80052E10, 0x8005E6A4
 NODE = 0xB0
 CE_IDS = range(19, 27)
 
@@ -111,7 +110,6 @@ def rot_trans_pers4(uc, regs):
 MOVE_IMAGE = ('MoveImage', (0x800482F4, (('mem', 8), 32, 32)))
 GF = {'Dancer_StartVibration': (0x800976AC, (32,)), 'GameFlow_Empty76D4': (0x800976D4, (32,)),
       'GameFlow_Empty76DC': (0x800976DC, (32,))}
-SPRITE_W = (32, 32, 32, ('mem', 6)) + (32,) * 9
 GTE = {'ApplyMatrixSV': (0x80045D7C, (('mem', 32), ('mem', 6), 0), apply_sv),
        'CompMatrix': (0x8004572C, (('mem', 32), ('mem', 32), 0), comp_matrix),
        'SetRotMatrix': (0x80045F4C, (('mem', 32),)),
@@ -165,7 +163,7 @@ def face(rng, top):
     return rng.choice(list(range(top + 1)) + [0xFF, 0xFF, rng.randrange(256)])
 
 
-# ---- event handlers (ending host, Sushi Boy, Michael Doi) ----------------------------------------------------------
+# ---- event handlers (ending host, Michael Doi) ----------------------------------------------------------
 HOST_CODES = ([0, 1, 2, 3, 4, 5, 6, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0xC9, 0xCA, 0x12D, 0x12E, 0x12F, 0x130]
               + list(range(0x708, 0x710)) + [0x712, 0x713, 0x714, 0x715, 0x716, 0x717, 0x71C, 0x71D, 0x71E])
 HOST_GAPS = [7, 0x64, 0x6B, 0xC8, 0xCB, 0x12C, 0x131, 0x707, 0x710, 0x711, 0x718, 0x71B, 0x71F, 0x800]
@@ -188,14 +186,6 @@ def host_state(rng):
     b = _rb(rng, 0x60)                           # ovl+0x578C..0x57EC
     b[0], b[1], b[2] = face(rng, 5), face(rng, 5), face(rng, 4)
     return event_state(rng, HOST_CODES, HOST_GAPS, [(P2 + 0x578C, b)])
-
-
-def sushi_event_state(base):
-    def state(rng):
-        f = _rb(rng, 4)
-        f[0], f[1] = face(rng, 2), face(rng, 1)
-        return event_state(rng, CHAR_CODES, CHAR_GAPS, [(base + 0x53A0, f), (base + 0x5470, _rb(rng, 4))])
-    return state
 
 
 def doi_event_state(base):
@@ -274,43 +264,6 @@ def draw_ring_state(base):
     return state
 
 
-# ---- Sushi Boy -----------------------------------------------------------------------------------------------------
-def sushi_trail_state(base):
-    def state(rng):
-        mem, blobs = [], []
-        blobs += [(ACTOR, actor(rng)), (NODES, nodes(rng))]
-        tex_state(rng, mem, blobs)
-        blobs.append((base + 0x4638, _rb(rng, 8)))                     # head offset
-        d = _rb(rng, 0xD0)                                               # ovl+0x53A0..0x5470
-        struct.pack_into('<H', d, 6, rng.choice([0, 0x7E8, 0x7FF, 0x800, 0x7F0, rng.randrange(0x800),
-                                                 rng.randrange(0x10000)]))
-        trail = base + 0x53B0
-        end = rng.choice([6, 6, 6, 1, 2, 4])                             # elements 1..end-1 are linked
-        for i in range(6):
-            o = 0x10 + 32 * i
-            struct.pack_into('<I', d, o + 0x1C, trail + 32 * (i + 1) if i + 1 < end else 0)
-            lead = i - 1 if i and rng.random() < 0.9 else rng.randrange(6)
-            struct.pack_into('<I', d, o + 0x18, trail + 32 * lead)
-        blobs.append((base + 0x53A0, d))
-        mem.append((FRAME_STEP, rng.choice([0, 1, 2, 3, 4, rng.randrange(1 << 32)]), 4))
-        mem.append((ORDER_TABLE, OT + 4 * rng.randrange(0x400), 4))
-        return dict(mem=mem, bytes=blobs, args=[ACTOR], clobber=clobber(rng))
-    return state
-
-
-def sushi_row_state(base):
-    def state(rng):
-        mem, blobs = [], []
-        blobs.append((ACTOR, actor(rng)))
-        tex_state(rng, mem, blobs)
-        blobs.append((base + 0x5398, _rb(rng, 16)))
-        row = rng.choice([0, 1, 2, 3, 4, 5, rng.randrange(256)])
-        blobs.append((base + 0x5472, bytes([row])))
-        which = rng.choice([0, 1, 2, 3, 4, 5, row, row, row | 0x100, rng.randrange(256)])
-        return dict(mem=mem, bytes=blobs, args=[ACTOR, which], clobber=clobber(rng))
-    return state
-
-
 # ---- units ---------------------------------------------------------------------------------------------------------
 UNITS = []
 
@@ -331,11 +284,6 @@ _add('Pander_RingStep', 'pander_2670.c', 'Pander', 0x2670, ring_step_state, lamb
 _add('Pander_DrawRing', 'pander_27B4.c', 'Pander', 0x27B4, draw_ring_state,
      lambda b: {**{k: GTE[k] for k in ('CompMatrix', 'SetRotMatrix', 'SetTransMatrix')},
                 'RotTransPers4': (0x8004619C, (('mem', 6),) * 4 + (32,) * 6, rot_trans_pers4)})
-_add('SushiBoy_DrawTrail', 'sushi_boy_0144.c', 'Sushi Boy', 0x144, sushi_trail_state,
-     lambda b: {**GTE, 'Sprite3D_DrawFT4': (0x8002DDE4, SPRITE_W)})
-_add('SushiBoy_SetRow', 'sushi_boy_3DB8.c', 'Sushi Boy', 0x3DB8, sushi_row_state, lambda b: dict([MOVE_IMAGE]))
-_add('SushiBoy_Event', 'sushi_boy_3E64.c', 'Sushi Boy', 0x3E64, sushi_event_state,
-     lambda b: {**dict([MOVE_IMAGE]), **GF})
 _add('MichaelDoi_Event', 'michael_doi_1A8C.c', 'Michael Doi', 0x1A8C, doi_event_state,
      lambda b: {**dict([MOVE_IMAGE]), **GF})
 
