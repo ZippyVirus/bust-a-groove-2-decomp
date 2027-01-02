@@ -1617,19 +1617,19 @@
           "entry": "801E1EEC",
           "name": "HiroStrobe_Init",
           "confidence": "Confirmed",
-          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+          "evidence": "RETAIL-2027-01-02-HIRO: src/stage_overlays_retail/hiro/hiro_strobe.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
         },
         {
           "entry": "801E1F70",
           "name": "HiroStrobe_End",
           "confidence": "Confirmed",
-          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+          "evidence": "RETAIL-2027-01-02-HIRO: src/stage_overlays_retail/hiro/hiro_strobe.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
         },
         {
           "entry": "801E2078",
           "name": "HiroStrobe_Step",
           "confidence": "Confirmed",
-          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+          "evidence": "RETAIL-2027-01-02-HIRO: src/stage_overlays_retail/hiro/hiro_strobe.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
         }
       ]
     }

@@ -5,7 +5,9 @@ holds 77 routines of Shorty's stage (BUST2.BIN entry 242 item 0): all 36,028 cod
 `comet/` holds all 78 routines of Comet's stage (entry 233 item 0): all 35,336 code bytes.
 `tv_studio/` holds all 49 routines of the ending TV studio (entry 245 item 0): its three callbacks, setup, 13 commands, the
 credits, the lights, the audience, the spotlight cone, a dead floor grid, and in `story_*.c` the effects of five winners'
-story endings (Comet, Hiro, Kelly, Pander, Shorty). 204 routines in all.
+story endings (Comet, Hiro, Kelly, Pander, Shorty).
+`hiro/` holds the three routines of the strobe of Hiro's stage (entry 235 item 0): 936 code bytes; the rest of that stage is
+still open. 207 routines in all.
 
 ```sh
 python tools/shorty_stage_diff.py                       # behaviour: every routine on a live retail scene
@@ -21,8 +23,8 @@ python -m unittest shorty_stage_diff                    # (from tools/) the unit
   241 of which draw letters, with a made-up font record. For the other two stages the retail executable installs and runs the stage first, so states are
   variations of a real scene, not captured play.
 - **Byte match only:** the studio's 9 routines for lights, audience and cone, and `StudioFloor_Draw` / `_Init`, have no behaviour
-  test of their own, nor have the 22 story routines and Comet's other 72; identical bytes need none.
-- **Byte-exact:** 195 of 204 (`byte_match.csv`). `PROGRESS.md` lists the open nine and the source patterns.
+  test of their own, nor have the 22 story routines, Comet's other 72 and Hiro's three; identical bytes need none.
+- **Byte-exact:** 198 of 207 (`byte_match.csv`). `PROGRESS.md` lists the open nine and the source patterns.
 - **Ledger:** `retail_ledger.csv`.
 - **Not in C / not counted:** the other
   stages' readable files (no retail proof), and `robo_z_gold/`, older work with its own evidence and README.
