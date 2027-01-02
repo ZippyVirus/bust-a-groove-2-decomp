@@ -77,6 +77,9 @@ CometVisitors_DrawShadow,860,860,215,215,yes
 CometVisitors_Init,568,568,142,142,yes
 CometVisitors_Step,752,752,188,188,yes
 Comet_Stepper,340,340,85,85,yes
+HiroStrobe_End,264,264,66,66,yes
+HiroStrobe_Init,132,132,33,33,yes
+HiroStrobe_Step,540,540,135,135,yes
 ShortyBillboard_Base,596,596,149,149,yes
 ShortyBillboard_BaseXY,608,608,152,152,yes
 ShortyBillboard_Rolled,1012,1012,253,253,yes

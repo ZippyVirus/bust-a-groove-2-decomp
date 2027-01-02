@@ -203,3 +203,6 @@ function,801E06E0,StudioFloor_Init,384,C,synthetic
 function,801E0860,Studio_SetPalette,100,C,synthetic
 function,801E0EAC,Stage12_CreditsReset,28,C,synthetic
 function,801E0EC8,Stage12_CreditsUpdate,268,C,synthetic
+function,801E1EEC,HiroStrobe_Init,132,C,synthetic
+function,801E1F70,HiroStrobe_End,264,C,synthetic
+function,801E2078,HiroStrobe_Step,540,C,synthetic

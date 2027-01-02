@@ -20,6 +20,7 @@ STAGES = {
     'robo_z_gold': (241, 'Robo-Z Gold'),
     'shorty': (242, 'Shorty'),
     'comet': (233, 'Comet'),
+    'hiro': (235, 'Hiro'),
     'tv_studio': (245, 'Ending TV studio'),
 }
 

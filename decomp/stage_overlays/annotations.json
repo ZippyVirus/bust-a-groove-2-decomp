@@ -1608,6 +1608,30 @@
           "evidence": "RETAIL-2027-01-01-COMET: Callback at the start: set-up, lights, floor. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
         }
       ]
+    },
+    {
+      "component": "Hiro",
+      "program": "BUST2.BIN entry 235 item 0, loaded at 801DB1B8",
+      "functions": [
+        {
+          "entry": "801E1EEC",
+          "name": "HiroStrobe_Init",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1F70",
+          "name": "HiroStrobe_End",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E2078",
+          "name": "HiroStrobe_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        }
+      ]
     }
   ]
 }
