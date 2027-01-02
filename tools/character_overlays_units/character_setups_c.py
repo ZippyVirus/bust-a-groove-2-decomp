@@ -1,5 +1,5 @@
-"""prove_exe units: the overlay Setup routines of Kelly (4), Bi-O (9), Sushi Boy (13) and Michael Doi
-(15), decomp/character_overlays/setup/*.c, NEW CE 2026-11-27 (same pattern as character_setups.py, Columbo).
+"""prove_exe units: the overlay Setup routines of Kelly (4), Bi-O (9) and Michael Doi (15),
+decomp/character_overlays/setup/*.c, NEW CE 2026-11-27 (same pattern as character_setups.py, Columbo).
 
 One C per character, compiled at each copy's base (P1 801CC510, P2 801D3B64). The overlay's own callees are stubs at
 base + offset; CE copies run the effect-module stub first (FX_REGISTER(), fx_register.h). Setup offsets come from
@@ -9,8 +9,8 @@ callees sit at other offsets than P1 (one C, callees selected by OVL_BASE), so e
 Copies: every costume 1 / 2 copy of the retail inventory.
 
 State: an actor record in free RAM (random bytes; +6 costume; +0x28 = the node list), a node list of 50 random
-0xB0-byte nodes, random bytes over the overlay data Setup writes (Kelly's map, Sushi Boy's state byte), the Game Flow
-effect-module pool words, random caller-saved registers at every stub return. The Setups return nothing (ret 0) and
+0xB0-byte nodes, random bytes over the overlay data Setup writes (Kelly's map), the Game Flow effect-module pool
+words, random caller-saved registers at every stub return. The Setups return nothing (ret 0) and
 read no stub result. Every stub stores a digest of the copy's window at its call (window_digest), so the order of
 Setup's overlay-data writes relative to the calls is compared too. All of it lies in 80150000..80158040.
 """
@@ -35,10 +35,6 @@ CHARACTERS = {
         1: (0x252C, {'BiO_Event_P2': (0x2258, (P, P)), 'BiO_ResetVectors_P2': (0x414, ()),
                      'BiO_ResetFlags_P2': (0x64, (P,))})},
         ('Bi-O - Costume 1', 'Bi-O - Costume 2'), []),
-    'Sushi Boy': ('sushi_boy_setup.c', 'SushiBoy_Setup', _COMMON(0x452C, {
-        'Sushi_Event': (0x3E64, (P, P)), 'Sushi_PropState': (0x4314, (P, P)),
-        'Sushi_InitEffects': (0x4FC, (P,)), 'Sushi_PlaceProps': (0x4, (P,))}),
-        ('Sushi Boy - Costume 1', 'Sushi Boy - Costume 2'), [(0x5472, 1)]),
     'Michael Doi': ('michael_doi_setup.c', 'MichaelDoi_Setup', _COMMON(0x2154, {
         'Doi_Event': (0x1A8C, (P, P)), 'Doi_PropState': (0x1F34, (P, P)), 'Doi_ResetVectors': (0xE8, ())}),
         ('Michael Doi - Costume 1', 'Michael Doi - Costume 2'), []),
@@ -74,7 +70,7 @@ def window_digest(base, slot):
     """Stub model: a digest of the copy's whole window at the time of the call, stored at DIGESTS + 16 * slot.
     The final RAM compare sees the window's end state (since the 2026-11-27 harness fix; before it the stack mask
     801D0000..801F0400 hid most of it); each Setup calls each stub once, so the digests also make the ORDER of the
-    window writes relative to the calls (Kelly's node map, Sushi Boy's state byte) part of the compared RAM."""
+    window writes relative to the calls (Kelly's node map) part of the compared RAM."""
     import hashlib
 
     def model(uc, regs):

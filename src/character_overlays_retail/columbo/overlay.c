@@ -277,7 +277,7 @@ void Columbo_AttackEvent(Actor *a, int value, int frames)
     Columbo_AttackStart(a, frames, value);
 }
 
-#include "../shared/columbo_blink.c"
+#include "../shared/blink_plain.c"
 
 void Columbo_PrePose(Actor *a)
 {

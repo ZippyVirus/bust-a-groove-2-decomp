@@ -13,8 +13,12 @@
 /* what the shared files ask for */
 #define OWN(name) Shorty_##name
 #define COLUMBO(name) Shorty_Columbo##name
+#define PLAIN(name) Shorty_Columbo##name
 #define SQUASH_SFX 0x1503
-#define COLUMBO_EYE 107                /* the events 107..109 show Columbo's eye open, half shut and shut */
+#define PLAIN_BLINK columbo_blink
+#define PLAIN_TIME columbo_blink_time
+#define PLAIN_FRAME columbo_blink_frame
+#define PLAIN_EVENT 107                /* the events 107..109 show Columbo's eye open, half shut and shut */
 #define HAIR_LENGTH 12563              /* 393 units */
 #define BLINK shorty_blink
 #define BLINK_TIME shorty_blink_time
