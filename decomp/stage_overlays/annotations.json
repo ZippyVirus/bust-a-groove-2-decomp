@@ -1608,6 +1608,360 @@
           "evidence": "RETAIL-2027-01-01-COMET: Callback at the start: set-up, lights, floor. src/stage_overlays_retail/comet/comet_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0."
         }
       ]
+    },
+    {
+      "component": "Tsutomu",
+      "program": "BUST2.BIN entry 244 item 0, loaded at 801DB1B8",
+      "functions": [
+        {
+          "entry": "801DB20C",
+          "name": "TsutomuMover_Init",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DB288",
+          "name": "TsutomuMover_Run",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DB9F0",
+          "name": "TsutomuStage_Aim",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBA94",
+          "name": "TsutomuStage_Setup",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBE48",
+          "name": "TsutomuStage_Update",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBEA4",
+          "name": "TsutomuStage_PreDraw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBEC4",
+          "name": "TsutomuStage_PostDraw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DBFD8",
+          "name": "TsutomuStage_Cues",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC458",
+          "name": "TsutomuStage_EventCamera",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC620",
+          "name": "TsutomuStage_SetRig",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DC6DC",
+          "name": "TsutomuStage_Float",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCA10",
+          "name": "TsutomuJump_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCCB0",
+          "name": "TsutomuJump_Crouch",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCDB4",
+          "name": "TsutomuJump_Swing",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DCE74",
+          "name": "TsutomuJump_Release",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD070",
+          "name": "TsutomuJump_Fly",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD0C0",
+          "name": "TsutomuDragon_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD100",
+          "name": "TsutomuDragon_Rise",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD348",
+          "name": "TsutomuDragon_Circle",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD500",
+          "name": "TsutomuDragon_End",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD51C",
+          "name": "TsutomuFirework_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD55C",
+          "name": "TsutomuFirework_Start",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD5A0",
+          "name": "TsutomuFirework_Climb",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD6BC",
+          "name": "TsutomuFirework_Burst",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DD8C4",
+          "name": "TsutomuFirework_Open",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDA84",
+          "name": "TsutomuFirework_Fade",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDC4C",
+          "name": "TsutomuFirework_End",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDC68",
+          "name": "TsutomuBolts_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDCA8",
+          "name": "TsutomuBolts_Start",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDEA8",
+          "name": "TsutomuBolts_Skip",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DDEC4",
+          "name": "TsutomuBolts_Shine",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE0B4",
+          "name": "TsutomuBolts_End",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE0DC",
+          "name": "TsutomuBolts_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE3FC",
+          "name": "TsutomuBolts_Age",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE480",
+          "name": "TsutomuBolts_Glow",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE4F0",
+          "name": "TsutomuGuns_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE530",
+          "name": "TsutomuGuns_Start",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE7E8",
+          "name": "TsutomuGuns_Open",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE868",
+          "name": "TsutomuGuns_Shut",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DE96C",
+          "name": "TsutomuGuns_Show",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEA98",
+          "name": "TsutomuGuns_Wait",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEAB4",
+          "name": "TsutomuGuns_Grow",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEB78",
+          "name": "TsutomuGuns_End",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEBB4",
+          "name": "TsutomuShot_Step",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEC00",
+          "name": "TsutomuShot_Start",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEC7C",
+          "name": "TsutomuShot_Draw",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DECD8",
+          "name": "TsutomuShot_Swell",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DED38",
+          "name": "TsutomuShot_Fire",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEF28",
+          "name": "TsutomuShot_Recoil",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DEFB8",
+          "name": "TsutomuShot_End",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFB08",
+          "name": "TsutomuChain_Init",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFC50",
+          "name": "TsutomuChain_Turn",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFCE0",
+          "name": "TsutomuChain_Place",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801DFFF8",
+          "name": "TsutomuChain_Blink",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1CE0",
+          "name": "TsutomuStage_UpdateCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1D00",
+          "name": "TsutomuStage_PreDrawCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1D20",
+          "name": "TsutomuStage_PostDrawCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        },
+        {
+          "entry": "801E1D40",
+          "name": "TsutomuStage_InitCallback",
+          "confidence": "Confirmed",
+          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+        }
+      ]
     }
   ]
 }

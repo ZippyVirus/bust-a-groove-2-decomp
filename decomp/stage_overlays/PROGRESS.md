@@ -1,6 +1,17 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 195 of 204 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+## State
+
+Tsutomu's stage (BUST2.BIN entry 244 item 0) is being taken into C on `dev/stage-overlays-next-20270101`.
+
+- **Why this stage:** it has the least code of the ten normal stages that were left: 27,512 bytes in 76 routines. The others
+  have 29,456 (Bi-O), 29,644 (Capoeira), 29,720 (Pander), 34,060 (Strike), 36,424 (Hiro), 36,692 (Kitty-N), 40,812 (Heat),
+  44,704 (Robo-Z Gold) and 46,540 (Kelly). None shares much code with a finished stage: Strike most, 2,748 bytes.
+- **Done:** the script mover, the main file, the jump, the firework, the guns, the bolts and the dragon: 58 routines, 54
+  byte-exact. Four are still worked on: `TsutomuJump_Step`, `TsutomuDragon_Rise`, `TsutomuChain_Init`, `TsutomuChain_Turn`.
+- **Next:** sparks, confetti, flyers, rope, lamps, the quad mesh, the walls and the sky (801DF0A8 to 801E1AC8, 18 routines).
+
+Byte match: 249 of 262 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
