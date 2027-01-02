@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Stage overlays, retail USA. Robo-Z Gold's stage (kind 11), seven routines so far.",
+  "about": "Stage overlays, retail USA. Robo-Z Gold's stage (kind 11).",
   "globals": [
     {
       "address": "801E972C",
@@ -252,12 +252,6 @@
           "evidence": "320 bytes, no jump, call, pointer or address load reaches it from the stage, SLUS_011.59 or any BUST2.BIN row loaded with it (scan of 1351 archive items, 2026-12-22; the same scan finds 801E3C1C in 207)."
         },
         {
-          "entry": "801E229C",
-          "name": "SceneryLights_Draw",
-          "confidence": "Likely",
-          "evidence": "RETAIL-2026-12-22-SCENERY: Last call of Scenery_Draw, 13 pulsing lights; body read, not compiled."
-        },
-        {
           "entry": "801E3A5C",
           "name": "Stage11_SetLightPreset",
           "confidence": "Confirmed",
@@ -364,6 +358,102 @@
           "name": "Stage11_InitCallback",
           "confidence": "Confirmed",
           "evidence": "RETAIL-2026-12-22-STAGE11: untouched USA bytes (BUST2.BIN 241/0, body 801DB1B8..801E65CC), read in Ghidra (task-owned project); readable/stage11_helicopter.c compiled and run against the retail routine in an installed retail scene: equal RAM, scratchpad, GTE, calls, v0 and saved registers in 60 states (tools/test_stage11_helicopter_decomp.py). Byte match: CC1PSX 2.95.2 -O2 -G0 gives the retail words."
+        },
+        {
+          "entry": "801DBEE0",
+          "name": "HoverCraft_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). Two craft fly to a point (speed x g_FrameStep) and bob there (phase +0x20 per picture). Called by 801DB990. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801DCBA8",
+          "name": "MissileShips_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). Two ships fly in, brake by 5 per picture over the last 1000 units, then tremble by 10; each carries a missile. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801DD1E8",
+          "name": "Missiles_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 26/123 words, same behaviour. Two missiles with growing speed; on arrival sounds 0x5B07/0x5B08, two attack puffs and 801EA050 = 1. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801DD838",
+          "name": "MissileSmoke_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 3/133 words, same behaviour. A missile's 20 puffs of 15 pictures; returns 1 when 19 are free. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E06AC",
+          "name": "Launch_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 3/350 words, same behaviour. Four doors: wait in refreshes, then swing and sink; opens the ground (801EA054, 801EA051), drops 42 lines and 9 boards, starts the rings. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E1078",
+          "name": "Runner_Start",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). Every 32nd picture the next of 16 runners sets out. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E10D8",
+          "name": "Runners_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 4/259 words, same behaviour. 16 runners along the path mesh (object 37), 800 units apart; they fall into the open ground. Draws them. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E1D44",
+          "name": "LightRings_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). Six rings rise over half a sine wave (+0x30 per picture); returns 1 at the end. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E229C",
+          "name": "SceneryLights_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 5/184 words, same behaviour. 13 pulsing lights (+0x30 per picture), the last 3 on objects 3, 2, 4. Called by Scenery_Draw. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E2730",
+          "name": "SearchBeams_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). Four beams: turning (state 0), reset (1), swinging with changing colour (2). src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E319C",
+          "name": "Cars_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). Five cars, a new one every 64 pictures unless the siren car is there; the open ground swallows them. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E3408",
+          "name": "SirenCar_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 12/405 words, same behaviour. The siren car: waits in refreshes, drive and siren volume per picture, two lights +0x80 per picture. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E45E8",
+          "name": "Debris_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 54/116 words, same behaviour. Seven pieces in straight flight, roll in refreshes; on the ground each starts a fire. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E4A94",
+          "name": "DebrisFires_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). 20 fires (kind 1) and puffs (kind 0). src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E4FD8",
+          "name": "Planes_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: NONMATCHING 29/210 words, same behaviour. Three planes chase a point on a curve of their own; a puff every 2nd picture. src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
+        },
+        {
+          "entry": "801E5404",
+          "name": "PlaneSmoke_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-MOVERS: Exact (CC1PSX 2.95.2 -O2 -G0). 20 puffs over half a sine wave (+0x9E per picture). src/stage_overlays_retail/robo_z_gold/movers.c, run beside the retail bytes in BAG2CE (300 states)."
         }
       ]
     },
