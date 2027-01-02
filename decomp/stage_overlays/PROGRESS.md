@@ -1,6 +1,16 @@
 # Stage overlays: progress and source patterns
 
-Byte match: 195 of 204 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
+## State
+
+Tsutomu's stage (BUST2.BIN entry 244 item 0) is complete in C: 75 routines, 27,512 bytes, 69 of them byte-exact. The six
+near misses behave like retail (`tools/stage_near_miss_diff.py`). Shorty's, Comet's and the TV studio were finished before.
+
+- **Why this stage was next:** it had the least code of the ten normal stages that were left. The others have 29,456 (Bi-O),
+  29,644 (Capoeira), 29,720 (Pander), 34,060 (Strike), 36,424 (Hiro), 36,692 (Kitty-N), 40,812 (Heat), 44,704 (Robo-Z Gold)
+  and 46,540 (Kelly). None shares much code with a finished stage: Strike most, 2,748 bytes.
+- **Next:** Bi-O (entry 231) is the smallest left. Strike (entry 243) is the one that reuses most finished code.
+
+Byte match: 267 of 282 functions (`byte_match.csv`, `python tools/overlay_score.py stage_overlays`).
 
 | Open function | State | Reason |
 | --- | --- | --- |
@@ -13,6 +23,12 @@ Byte match: 195 of 204 functions (`byte_match.csv`, `python tools/overlay_score.
 | `StudioFloor_ProjectRow` | 67 differing rows, 72 bytes longer | Dead code, as above. |
 | `CometFloor_LightRow` | 25 differing rows, 16 bytes longer | In use, but the same hand-written assembly with 19 as the last point. Same results as retail on 150 states. |
 | `CometFloor_ProjectRow` | 67 differing rows, 72 bytes longer | In use, as above. |
+| `TsutomuMesh_Init` | 228 of 229 words, equal size | One `move` copies the argument from another register that holds the same value. About 300 orders of the first six statements were tried. |
+| `TsutomuStage_DrawWall` | 293 of 297 words, equal size | Two stack slots change places: the loop counter and a product. 24 declaration orders and types were tried. |
+| `TsutomuChain_Turn` | 34 of 36 words, equal size | `lui` for the list and `li` for the counter change places. About 150 loop forms were tried. |
+| `TsutomuChain_Init` | 77 of 82 words, equal size | Retail copies the chain's address to a second register before the last loop. 70 forms were tried; the nearest adds the offset in the copy. |
+| `TsutomuDragon_Rise` | 139 of 146 words, equal size | Retail reads the time again after it has formed the rest of the sum. About 220 forms of the sum were tried. |
+| `TsutomuConfetti_Draw` | 224 of 236 words, equal size | Retail fills a branch delay slot with the packet pointer's address half and reads the CLUT later. |
 
 ## How C becomes these bytes
 
@@ -55,6 +71,10 @@ still change it. This solved the last large functions.
   with `channel[i]` (`CometRunner_PoseNodes`). A signed counter gives `slt`, and a pointer written by hand adds a test before the loop.
 - **A variable kept in a register through a loop and stored once behind it** needs the other reads to be struct fields.
   `g_StageObject->clipFrames[n]` allows it, and the same read through a cast and an offset does not (`CometRunner_StepClip`).
+- **The far branch first.** `if (i != 0) { ... } else { ... }` and its mirror give different layouts; retail's order of the
+  two blocks shows which one was written.
+- **A value set in the `for` header is set again at the end of the loop.** Written once above the loop, it stays there.
+- **Counters 1 to 8 with `i * 8 + k`** keep their own start value. Counting from 0 and adding 8 is folded.
 - **The record before:** `(g_ShortyFlock - 1 + i)->prim`, not `g_ShortyFlock[i - 1].prim`.
 
 ### Data
@@ -69,6 +89,12 @@ still change it. This solved the last large functions.
 - **A table read many times in a loop is a local pointer set at the top** (`sprite = g_CometSkySprites`). Without it the compiler keeps
   one address per field (`CometSky_Draw`).
 - **Screen points are `DVECTOR` read as one word** (`*(s32 *)&sxy[a][b]`). An `s32` array forms its addresses in another way.
+- **`*array`, `array->f` and `array[0].f` are three different things** to the compiler when the array lies inside a struct
+  (`TsutomuChain_Turn`). When one is close, try the other two.
+- **An array with a variable length is one.** `SVECTOR v[n + 1][3]` gives the stack arithmetic at the top of
+  `TsutomuStage_DrawWall`; three pointers then walk through it in steps of 3.
+- **A local set to another address after its last use** is removed, but the compiler then no longer knows that the pointer
+  stays away from the stack, and it loads stack values again inside the loop (`out = corner` in `TsutomuMesh_Init`).
 - **Keep the mesh pointer** (`StageMesh *m = node->mesh`) and read `m->v[n]` each time.
 - **An address used three times is formed once.** `VEC_SET(type, &p->lower[3], x, y, z)` takes a pointer, and the
   corners in `ShortyFx_InitPanels` then share one moving base.
@@ -90,6 +116,16 @@ still change it. This solved the last large functions.
   hand adds in another order (`CometSky_Draw`).
 - **`addPrim` uses PsyQ's bit fields** (24-bit address, 8-bit length), not masks written by hand.
 - **`a = b = value`** stores into `b` first.
+- **Three sums into a vector go through `VEC_SET`.** It forms all three before it stores the first (`VEC_ADD`, `VEC_SUB`,
+  `MAT_PLACE` and `MAT_MOVE` in `tsutomu_stage.h`).
+- **The matrix pointer for `COPY_ROTATION` is set right before the macro**, not at the top of the function.
+- **`g_FrameStep << 1` is not `g_FrameStep * 2`**, and for a `u8` argument `u + 240` is not `u - 16`.
+- **`otz = sz >> 2; otz += 304;`** keeps two statements apart that one expression would merge.
+- **A sign as a step:** `((v >> 15) & 1) * 2 - 1` moves a halfword toward 0 without a branch.
+- **`return 99;` inside the loop or right behind it**, not a closing `else`, gives the separate failure return of
+  `TsutomuSpark_Add` and its relatives. Such a return can look like a function of its own (`801DF130`, 8 bytes).
+- **A sine stored in an `s16` field is first an `s32` local.**
+- **A local used in two `case` blocks is declared in each of them.**
 - **`state = order[step]; step++;` is not `state = order[step++];`.** The first reads `step` twice (`CometRunner_Pace`).
 - **The side of a comparison** can decide a register: `length * 2 <= time`, not `time >= length * 2` (`CometRunner_StepClip`).
 - **A rotation copied as five words through `$t0`-`$t3`** is the macro `COPY_ROTATION` (`ShortyStage_Update`, `CometStage_Setup`).
@@ -138,9 +174,10 @@ still change it. This solved the last large functions.
 
 ## Not in C yet
 
-- The other stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
+- The other nine stages' overlays have no ledger rows. `robo_z_gold/` has its own evidence and is not counted here.
 
-Comet's stage, Shorty's stage and the TV studio are complete: no function end lies outside their ledger rows (2027-01-01).
+Comet's, Shorty's and Tsutomu's stages and the TV studio are complete: no function end lies outside their ledger rows
+(2027-01-01). Tsutomu's 75 functions cover `801DB20C` to `801E1D84` without a gap.
 Comet's 78 functions cover its 35,336 code bytes without a gap.
 
 `comet_gate.c` and `comet_runner.c` read the same constant at `801DB240`. The compiler shares constants only inside one file, so
@@ -156,6 +193,8 @@ them and no pointer to them; only the five event handlers are in a table (800999
 - `CometStage_Setup` fills four firework shells, but the array has three. The fourth lies over the visitors' records, which
   are filled right after it.
 
+- `TsutomuStage_DrawWall` computes a vector from an entry past the end of its list of three and never uses it.
+- `TsutomuDragon_Rise` copies the unset fourth half of a local vector into the dragon's place.
 - `CometRunner_Perform` plays its sound at most 15 times, and then never again until the stage is set up anew.
 
 ## Errors this work found
