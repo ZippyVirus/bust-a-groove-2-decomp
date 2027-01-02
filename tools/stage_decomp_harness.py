@@ -52,7 +52,7 @@ PRIMS, PRIMS_END = 0x80164000, 0x80180000
 SLOTS = 0x80180000                     # stub return words
 BLOB, BLOB_END = 0x80181000, 0x801CC000
 SP = 0x801FFF00
-STACK = (0x801E6800, 0x80200000)       # above the largest stage overlay's BSS (Shorty ends 801E67D9)
+STACK = (0x801F0000, 0x80200000)       # above the largest stage overlay's BSS (Kelly's ends below 801E8400)
 RET = 0x80000300                       # return sentinel (never executed)
 BIOS_A0 = 0xA0                         # the executable's BIOS stubs (memset, rand, ...) jump here
 SCRATCH = 0x1F800000
@@ -342,6 +342,7 @@ class Scene:
         g['c'][26] = 0x180                                            # H
         g['c'][24], g['c'][25] = 0x100 << 16, 0x78 << 16              # OFX, OFY
         g['c'][27], g['c'][28] = 0xFFF0, 0x1000000 & 0xFFFFFFFF       # DQA, DQB (values of the frame setup)
+        g['c'][29], g['c'][30] = 0x155, 0x100                         # ZSF3, ZSF4: InitGeom's, for the average depths
 
     def camera(self, pos=(0, -900, 0), angles=(0x60, 0, 0), dist=0x1400, roll=0):
         """Run the retail Camera_BuildView 80017A50 for a camera pose; g_CameraView follows."""

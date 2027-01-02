@@ -3137,6 +3137,672 @@
           "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
         }
       ]
+    },
+    {
+      "component": "Kelly",
+      "program": "BUST2.BIN entry 236 item 0, loaded at 801DB1B8",
+      "functions": [
+        {
+          "entry": "801DB248",
+          "name": "KellyFloor_LightRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_floor.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (6 of 39 words: hand-written assembly in retail (GTE loads through $t registers, an $at wait loop)); same behaviour as retail in tools/stage_floor_diff.py."
+        },
+        {
+          "entry": "801DB2CC",
+          "name": "KellyFloor_ProjectRow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_floor.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (3 of 90 words: hand-written assembly in retail (GTE transfers in delay slots, $at wait loops)); same behaviour as retail in tools/stage_floor_diff.py."
+        },
+        {
+          "entry": "801DB3E4",
+          "name": "KellyFloor_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DB708",
+          "name": "KellyMover_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_mover.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DB784",
+          "name": "KellyMover_Run",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_mover.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBEEC",
+          "name": "KellyStage_Setup",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (147 of 149 words: retail clears the list of sparks from its end, the C from its start); same behaviour as retail in tools/stage_near_miss_diff.py."
+        },
+        {
+          "entry": "801DC140",
+          "name": "KellyStage_PreDraw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC160",
+          "name": "KellyStage_PostDraw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC1C0",
+          "name": "KellyStage_Cues",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC334",
+          "name": "KellyStage_SetRig",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC3B8",
+          "name": "KellyStage_EventCamera",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC638",
+          "name": "KellyGlows_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_glows.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC7C4",
+          "name": "KellyGlows_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_glows.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC940",
+          "name": "KellySigns_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_glows.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DCB90",
+          "name": "KellySigns_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_glows.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DCCF4",
+          "name": "KellyLights_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_lights.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DCF30",
+          "name": "KellyLights_Flash",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_lights.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DD210",
+          "name": "KellyScenery_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_scenery.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DD450",
+          "name": "KellyScenery_DrawFar",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_scenery.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDBDC",
+          "name": "KellyBeacon_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_scenery.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DDF48",
+          "name": "KellyPoster_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_scenery.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE218",
+          "name": "KellyPoster_Blend",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_scenery.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE404",
+          "name": "KellyPoster_Roll",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_scenery.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DE7A8",
+          "name": "KellySprite_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sprites.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DEA18",
+          "name": "KellyCar_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_car.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DEA58",
+          "name": "KellyCar_Start",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_car.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DEC40",
+          "name": "KellyCar_Drive",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_car.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF10C",
+          "name": "KellyCar_Fade",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_car.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF1E4",
+          "name": "KellyCar_Smoke",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_car.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF2DC",
+          "name": "KellyCar_DrawLamps",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_car.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF470",
+          "name": "KellyPuppet_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (55 of 61 words: one address addition comes earlier and two registers change places); same behaviour as retail in tools/stage_near_miss_diff.py."
+        },
+        {
+          "entry": "801DF564",
+          "name": "KellyPuppet_Start",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFA78",
+          "name": "KellyPuppet_PopUp",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFAEC",
+          "name": "KellyPuppet_Choose",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFB90",
+          "name": "KellyPuppet_Nothing",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFB98",
+          "name": "KellyPuppet_CleanFloor",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFD34",
+          "name": "KellyPuppet_Stand",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFD8C",
+          "name": "KellyPuppet_Sway",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFDEC",
+          "name": "KellyPuppet_Nod",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFE38",
+          "name": "KellyPuppet_SwingArms",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFEB4",
+          "name": "KellyPuppet_Walk",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DFF38",
+          "name": "KellyPuppet_Crouch",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0088",
+          "name": "KellyPuppet_Flip",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E01A0",
+          "name": "KellyPuppet_FlipOver",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E036C",
+          "name": "KellyPuppet_FlipLand",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E04F4",
+          "name": "KellyPuppet_Wave",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E056C",
+          "name": "KellyPuppet_Bow",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0644",
+          "name": "KellyPuppet_StepLegs",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E06E8",
+          "name": "KellyPuppet_Jump",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0778",
+          "name": "KellyPuppet_JumpSplit",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0888",
+          "name": "KellyPuppet_JumpLand",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E09CC",
+          "name": "KellyPuppet_Leap",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0A8C",
+          "name": "KellyPuppet_LeapTurn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0B50",
+          "name": "KellyPuppet_LeapLand",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0C24",
+          "name": "KellyPuppet_Place",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (31 of 35 words: the address of the first part is formed before the loop counter in the preamble); same behaviour as retail in tools/stage_near_miss_diff.py."
+        },
+        {
+          "entry": "801E0CB0",
+          "name": "KellyPuppet_PlacePart",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E0F44",
+          "name": "KellyPuppet_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_puppet.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (524 of 535 words: three stack slots that hold addresses change places); same behaviour as retail in tools/stage_near_miss_diff.py."
+        },
+        {
+          "entry": "801E17A0",
+          "name": "KellyHelicopter_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E17F4",
+          "name": "KellyHelicopter_Start",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E198C",
+          "name": "KellyHelicopter_Aim",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1B48",
+          "name": "KellyHelicopter_Fly",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1CCC",
+          "name": "KellyHelicopter_Turn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1E58",
+          "name": "KellyHelicopter_Leave",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1FF4",
+          "name": "KellyHelicopter_Place",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E20F0",
+          "name": "KellyHelicopter_Circle",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2484",
+          "name": "KellyHelicopter_End",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2598",
+          "name": "KellyHelicopter_DrawLamps",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E27E0",
+          "name": "KellyHelicopter_Bob",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E283C",
+          "name": "KellyHelicopter_Steer",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E297C",
+          "name": "KellyHelicopter_Tilt",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E29A8",
+          "name": "KellyHelicopter_Pose",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_helicopter.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2A0C",
+          "name": "KellyManhole_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2A68",
+          "name": "KellyManholes_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2AE8",
+          "name": "KellyManhole_Rest",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2B10",
+          "name": "KellyManhole_Shake",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2C28",
+          "name": "KellyManhole_Burst",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2D04",
+          "name": "KellyManhole_Rise",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2DA8",
+          "name": "KellyManhole_Spin",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2F50",
+          "name": "KellyManhole_Drop",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E301C",
+          "name": "KellyManhole_Settle",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E30E0",
+          "name": "KellyManhole_End",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3114",
+          "name": "KellyManhole_DrawCover",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3458",
+          "name": "KellyManhole_Splash",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E356C",
+          "name": "KellyManhole_DrawHole",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_manhole.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3898",
+          "name": "KellyPath_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3A70",
+          "name": "KellySearchlight_Sweep",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3B1C",
+          "name": "KellySearchlight_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3C74",
+          "name": "KellySearchlight_Move",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3E40",
+          "name": "KellyLightShow_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3E80",
+          "name": "KellyLightShow_Start",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E3FA4",
+          "name": "KellyLightShow_Run",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E403C",
+          "name": "KellyLightShow_End",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E404C",
+          "name": "KellySearchlight_Turn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E4368",
+          "name": "KellySearchlight_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E47D4",
+          "name": "KellyBeam_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E4E10",
+          "name": "KellySearchlight_DrawSpot",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_searchlight.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E51E4",
+          "name": "KellySpark_Add",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sparks.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E527C",
+          "name": "KellyPieces_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sparks.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E5480",
+          "name": "KellySparks_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sparks.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E5620",
+          "name": "KellyWall_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sprites.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E588C",
+          "name": "KellyPanel_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sprites.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E5AF8",
+          "name": "KellySprite_DrawH",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_sprites.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E5D90",
+          "name": "KellyStage_Aim",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_mover.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E5E2C",
+          "name": "KellyFloor_DrawFar",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_floor.c, NONMATCHING with CC1PSX 2.95.2 -O2 -G0 (185 of 268 words: retail forms the address of g_PrimNext inside the inner loop, the C before it); same behaviour as retail in tools/stage_near_miss_diff.py."
+        },
+        {
+          "entry": "801E6254",
+          "name": "KellyFloor_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E631C",
+          "name": "KellyFloor_InitTile",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E6734",
+          "name": "KellyStage_UpdateCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E673C",
+          "name": "KellyStage_PreDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E6770",
+          "name": "KellyStage_PostDrawCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E6790",
+          "name": "KellyStage_InitCallback",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-KELLY: src/stage_overlays_retail/kelly/kelly_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        }
+      ]
     }
   ]
 }
