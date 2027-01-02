@@ -148,6 +148,251 @@
       "name": "g_StoryShortySeats",
       "confidence": "Confirmed",
       "evidence": "RETAIL-2027-01-01-STORY: Three points (x, y, z) for the companion, seen from the host's part: (0, 152, -48), (0, 40, 120), (36, -96, 80)."
+    },
+    {
+      "address": "801E2980",
+      "component": "Capoeira",
+      "name": "g_CapoWalkKeys",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: From post to post. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2B38",
+      "component": "Capoeira",
+      "name": "g_CapoHopKeys",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: One step: up and down. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3070",
+      "component": "Capoeira",
+      "name": "g_CapoNoKey",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: All zero. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3090",
+      "component": "Capoeira",
+      "name": "g_CapoWalker",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3084",
+      "component": "Capoeira",
+      "name": "g_CapoTick",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Counts pictures. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3088",
+      "component": "Capoeira",
+      "name": "g_CapoFlags",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3440",
+      "component": "Capoeira",
+      "name": "g_CapoBuffers",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E346C",
+      "component": "Capoeira",
+      "name": "g_CapoBuffer",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: This picture's. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3170",
+      "component": "Capoeira",
+      "name": "g_CapoDoors",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3410",
+      "component": "Capoeira",
+      "name": "g_CapoDoorMoves",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2BB0",
+      "component": "Capoeira",
+      "name": "g_CapoDoorNormals",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2BD0",
+      "component": "Capoeira",
+      "name": "g_CapoDoorsSeen",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Per quarter turn of the camera: a bit per wall in view. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3450",
+      "component": "Capoeira",
+      "name": "g_CapoMeteor",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2BD4",
+      "component": "Capoeira",
+      "name": "g_CapoMeteorSteps",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3470",
+      "component": "Capoeira",
+      "name": "g_CapoSkyTime",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Vblanks since the start. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3474",
+      "component": "Capoeira",
+      "name": "g_CapoAngle",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: How far the stage has turned. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3480",
+      "component": "Capoeira",
+      "name": "g_CapoFlyers",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2BE0",
+      "component": "Capoeira",
+      "name": "g_CapoFlyerFrames",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: The order of its pictures. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3540",
+      "component": "Capoeira",
+      "name": "g_CapoGates",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: How far each gate is open, right and left. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3548",
+      "component": "Capoeira",
+      "name": "g_CapoSway",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Taken off the visitor's place. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3550",
+      "component": "Capoeira",
+      "name": "g_CapoVisitorTime",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Counts pictures. Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E3554",
+      "component": "Capoeira",
+      "name": "g_CapoBlinkTime",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Counts pictures. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3558",
+      "component": "Capoeira",
+      "name": "g_CapoHum",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: The sound slot of the hum, -1 = silent. Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E3050",
+      "component": "Capoeira",
+      "name": "g_CapoFaces",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2BF0",
+      "component": "Capoeira",
+      "name": "g_CapoPictures",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E2CE0",
+      "component": "Capoeira",
+      "name": "g_CapoSkyNear",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2D6C",
+      "component": "Capoeira",
+      "name": "g_CapoSkyMiddle",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2E84",
+      "component": "Capoeira",
+      "name": "g_CapoSkyFar",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2F9C",
+      "component": "Capoeira",
+      "name": "g_CapoSkyFarthest",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h). The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+    },
+    {
+      "address": "801E2B74",
+      "component": "Capoeira",
+      "name": "g_CapoLightColours",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E2B88",
+      "component": "Capoeira",
+      "name": "g_CapoLightMatrices",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E2B9C",
+      "component": "Capoeira",
+      "name": "g_CapoLightParams",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E262C",
+      "component": "Capoeira",
+      "name": "g_CapoColour0",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E2638",
+      "component": "Capoeira",
+      "name": "g_CapoMatrix0",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
+    },
+    {
+      "address": "801E2698",
+      "component": "Capoeira",
+      "name": "g_CapoParam0",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2027-01-02-CAPOEIRA: Address and type used by byte-exact C (capo_stage.h)."
     }
   ],
   "sections": [
@@ -1065,7 +1310,7 @@
           "entry": "801E0F74",
           "name": "ShortyStage_SetLightPreset",
           "confidence": "Confirmed",
-          "comment": "Direct retail MIPS versus reconstructed C on generated states; tools/overlay_diff.py stage_overlays."
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/shorty/shorty_stage_core.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results as retail on generated states too."
         },
         {
           "entry": "801E1134",
@@ -2421,7 +2666,7 @@
           "entry": "801E03B4",
           "name": "BioStage_SetLightPreset",
           "confidence": "Confirmed",
-          "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_sky.c, not byte-exact; same results as retail on generated states (tools/stage_near_miss_diff.py)."
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/bio/bio_sky.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; same results as retail on generated states too."
         },
         {
           "entry": "801E0574",
@@ -2554,6 +2799,342 @@
           "name": "BioStage_InitCallback",
           "confidence": "Confirmed",
           "evidence": "RETAIL-2027-01-02-BIO: src/stage_overlays_retail/bio/bio_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        }
+      ]
+    },
+    {
+      "component": "Capoeira",
+      "program": "BUST2.BIN entry 232 item 0, loaded at 801DB1B8",
+      "functions": [
+        {
+          "entry": "801DB24C",
+          "name": "CapoMover_Reset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_walker.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DB2C8",
+          "name": "CapoMover_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_walker.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBA30",
+          "name": "CapoStage_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBC18",
+          "name": "CapoStage_Update",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBC64",
+          "name": "CapoStage_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DBCC8",
+          "name": "CapoStage_Step",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC334",
+          "name": "CapoStage_EventCamera",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DC594",
+          "name": "CapoWalker_Blink",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_walker.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DC688",
+          "name": "CapoWalker_Step",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_walker.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DCC38",
+          "name": "CapoGate_Open",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_walker.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DCC64",
+          "name": "CapoGate_Close",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_walker.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DCC8C",
+          "name": "CapoStage_SetLightPreset",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DCE50",
+          "name": "CapoGates_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DD75C",
+          "name": "CapoStage_Turn",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DD9D4",
+          "name": "CapoDoors_Init",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DDE74",
+          "name": "CapoDoors_Open",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DDF9C",
+          "name": "CapoDoors_Close",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DE0C8",
+          "name": "CapoDoor_Open",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DE1A0",
+          "name": "CapoDoor_Close",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DE284",
+          "name": "CapoDoor_DrawMoving",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DE970",
+          "name": "CapoDoor_DrawClosed",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_doors.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DEE88",
+          "name": "CapoVisitor_Twinkle",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DEF5C",
+          "name": "CapoVisitor_SetFace",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF03C",
+          "name": "CapoTex_PulseLamps",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801DF0C8",
+          "name": "CapoTex_PulseWalker",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF15C",
+          "name": "CapoMeteor_Step",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF19C",
+          "name": "CapoMeteor_Approach",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF27C",
+          "name": "CapoMeteor_Fall",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF3A4",
+          "name": "CapoMeteor_Leave",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF570",
+          "name": "CapoMeteor_Place",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF5E8",
+          "name": "CapoMeteor_Move",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF730",
+          "name": "CapoFlyer_Add",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DF844",
+          "name": "CapoFlyers_Move",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DFA58",
+          "name": "CapoFlyers_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801DFB9C",
+          "name": "CapoSky_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E01B0",
+          "name": "CapoVisitor_Arrive",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E04F4",
+          "name": "CapoVisitor_Blink",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E0558",
+          "name": "CapoVisitor_Approach",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E0714",
+          "name": "CapoBackdrop_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E091C",
+          "name": "CapoTunnel_Draw",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E0B3C",
+          "name": "CapoTunnel_DrawPiece",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E0DB8",
+          "name": "CapoTunnel_Init",
+          "confidence": "Likely",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_visitor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test. The name of the thing shown comes from how it moves and is drawn, not from a captured picture."
+        },
+        {
+          "entry": "801E0FA0",
+          "name": "CapoPrim_FT4",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_prims.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1150",
+          "name": "CapoPrim_G4",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_prims.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E12E8",
+          "name": "CapoPrim_GT4",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_prims.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1504",
+          "name": "CapoQuad_FT4",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_prims.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1724",
+          "name": "CapoSprite_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_prims.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E196C",
+          "name": "CapoQuad_GT4",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_prims.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1C18",
+          "name": "CapoTex_Scroll",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_scene.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E1CD8",
+          "name": "CapoFloor_Draw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E21CC",
+          "name": "CapoFloor_Init",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_floor.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E2574",
+          "name": "CapoStage_Nothing",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E257C",
+          "name": "CapoStage_OnUpdate",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E25A8",
+          "name": "CapoStage_OnDraw",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
+        },
+        {
+          "entry": "801E25C8",
+          "name": "CapoStage_OnInit",
+          "confidence": "Confirmed",
+          "evidence": "RETAIL-2027-01-02-CAPOEIRA: src/stage_overlays_retail/capoeira/capo_stage.c, byte-exact with CC1PSX 2.95.2 -O2 -G0; no behaviour test."
         }
       ]
     },

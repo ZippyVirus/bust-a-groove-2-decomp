@@ -64,9 +64,13 @@ extern u8 g_ShortyLightParams[];        /* 801E3F7C 9 x 8 bytes */
 typedef struct { u8 b[8]; } LightWord2;
 typedef struct { LightWord2 a, b, c; } LightParam;
 typedef struct { u8 r, g, b, cd; } LightColour;
-extern LightColour *g_ShortyLightPresetColour[];  /* 801E426C [4] */
-extern MATRIX *g_ShortyLightPresetMatrix[];  /* 801E427C [4] */
-extern LightParam *g_ShortyLightPresetParam[];   /* 801E428C [4] */
+/* one preset is three lights; `light` being an array inside a structure decides the operand order of two additions */
+typedef struct { LightColour light[3]; } LightColourPreset;
+typedef struct { MATRIX light[3]; } LightMatrixPreset;
+typedef struct { LightParam light[3]; } LightParamPreset;
+extern LightColourPreset *g_ShortyLightPresetColour[];  /* 801E426C [4] */
+extern LightMatrixPreset *g_ShortyLightPresetMatrix[];  /* 801E427C [4] */
+extern LightParamPreset *g_ShortyLightPresetParam[];   /* 801E428C [4] */
 extern s16 g_ShortyTunnelNodes[11];     /* 801E4254 the nodes drawn in the tunnel phase */
 extern VECTOR g_ShortyNodeScale;        /* 801DB1E8 (data) 0x1018 x 3: +0.6 % */
 
@@ -417,17 +421,16 @@ void ShortyStage_SetNodeFlags(s8 tunnel)
 }
 
 /* 801E0F74: start a blend of the executable's three lights to preset `preset` over `frames` frames */
-/* NONMATCHING (CC1PSX 2.95.2 -O2): 110 of 112 words, same size; two address additions have their operands in the other order. */
 void ShortyStage_SetLightPreset(s8 preset, s32 frames)
 {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Copy32Bytes(&g_LightTargetMatrix[i], &g_ShortyLightPresetMatrix[preset][i]);
-        g_LightTargetParam[i].a = g_ShortyLightPresetParam[preset][i].a;
-        g_LightTargetParam[i].b = g_ShortyLightPresetParam[preset][i].b;
-        g_LightTargetParam[i].c = g_ShortyLightPresetParam[preset][i].c;
-        g_LightTargetColour[i] = g_ShortyLightPresetColour[preset][i];
+        Copy32Bytes(&g_LightTargetMatrix[i], &g_ShortyLightPresetMatrix[preset]->light[i]);
+        g_LightTargetParam[i].a = g_ShortyLightPresetParam[preset]->light[i].a;
+        g_LightTargetParam[i].b = g_ShortyLightPresetParam[preset]->light[i].b;
+        g_LightTargetParam[i].c = g_ShortyLightPresetParam[preset]->light[i].c;
+        g_LightTargetColour[i] = g_ShortyLightPresetColour[preset]->light[i];
         g_LightElapsedC[i] = 0;
         g_LightTimeC[i] = frames;
         g_LightElapsedA[i] = 0;

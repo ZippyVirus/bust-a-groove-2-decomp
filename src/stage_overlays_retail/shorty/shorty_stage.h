@@ -73,7 +73,7 @@ typedef struct {                /* 801E4394, a sprite of the flock, 0x38 bytes *
 /* A stage model node (0xB0 bytes; Stage_BuildModel 80031740 builds the array at StageRecord.node). */
 typedef struct {
     SVECTOR rot;                /* +0x00 local rotation (the overlay animates it, then 8001EEF8 rebuilds the matrix) */
-    u8 pad08[0x10];
+    VECTOR scale;               /* +0x08 0x1000 = 1.0 */
     s32 pos[3];                 /* +0x18 file position (Stage_ResetObjects copies it into the matrix translation) */
     u8 pad24[4];
     MATRIX *local;              /* +0x28 local matrix */
