@@ -1067,6 +1067,489 @@
       "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: 1: stage 11 still has to answer the hit"
     },
     {
+      "address": "801CC574",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "inverse_sqrt",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D1A00",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ring_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D1A20",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "spark_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D1A40",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "sparkle_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D1A48",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_sfx",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D1A50",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_start_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the ribbon's two edges in the axes of the hand: in its first frame"
+    },
+    {
+      "address": "801D1A58",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_start_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D1A60",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_edge_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: and in every further one"
+    },
+    {
+      "address": "801D1A68",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_edge_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D26FC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_target",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the opponent's head, which the props fly to"
+    },
+    {
+      "address": "801D2704",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ring_radius",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2708",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ring_depth",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D270C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ring_p",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2710",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ring_flag",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D271C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ring_scale",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D272C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "sparkle_radius",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D273C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hair_tip",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: where each hair node points"
+    },
+    {
+      "address": "801D277C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_eye_a_shown",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the picture each eye and the mouth show, 0xFF = none yet"
+    },
+    {
+      "address": "801D277D",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_eye_b_shown",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D277E",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_mouth_shown",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D277F",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: BLINK_..."
+    },
+    {
+      "address": "801D2780",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: frames since it started"
+    },
+    {
+      "address": "801D2781",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801D2782",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_posed",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: nodes posed in this frame so far, without the root"
+    },
+    {
+      "address": "801D2783",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_no_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2784",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a_shown",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the node each hand shows"
+    },
+    {
+      "address": "801D2785",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_b_shown",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2786",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the first hand, and five shapes for it"
+    },
+    {
+      "address": "801D2787",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2788",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2789",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a3",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D278A",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the second hand, and three shapes for it"
+    },
+    {
+      "address": "801D278B",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_b1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D278C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_b2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D278D",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_b3",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D278E",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a4",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D278F",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hand_a5",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2790",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hair",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the first node of the hair"
+    },
+    {
+      "address": "801D2791",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_guard_1",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: what the hair must not go through: for hair node 1"
+    },
+    {
+      "address": "801D2792",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_guard_2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: for node 2"
+    },
+    {
+      "address": "801D2793",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_guard_3",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: for the other two"
+    },
+    {
+      "address": "801D2794",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hair_2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the other nodes of the hair"
+    },
+    {
+      "address": "801D2795",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hair_3",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2796",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_hair_4",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2797",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_first_part",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the number that stands for body part 0"
+    },
+    {
+      "address": "801D2798",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_part_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: and for the two hands"
+    },
+    {
+      "address": "801D2799",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_part_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D279C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: attacker, its companion, target, its companion"
+    },
+    {
+      "address": "801D27AC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D288C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_on",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2890",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_frames",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: how long the way back takes"
+    },
+    {
+      "address": "801D2894",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_missed",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: 0 a hit, 1 a miss, 2 countered"
+    },
+    {
+      "address": "801D2896",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_power",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the attack power when a bar was last judged"
+    },
+    {
+      "address": "801D289C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "rings",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D28EC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "sparkles",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D299C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_view",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the attacker's space to view"
+    },
+    {
+      "address": "801D29BC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "trails",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2BBC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "sparks",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2C34",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_phase_step",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2C36",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_phase",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: 0 to 0x800 while the rings and sparkles circle"
+    },
+    {
+      "address": "801D2C38",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_show",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: SHOW_..."
+    },
+    {
+      "address": "801D2C39",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "props_stage_told",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: 1: stage 11 has answered the hit"
+    },
+    {
+      "address": "801D2C3C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_sounds",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2C48",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_sounds_on",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: 1: the sounds' delays are counted"
+    },
+    {
+      "address": "801D2C49",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "kelly_sounds_wait",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: frames until then"
+    },
+    {
+      "address": "801D2C4C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2DAC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_head_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h: the two edges at the hand, in the dancer's space"
+    },
+    {
+      "address": "801D2DB4",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_head_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
+      "address": "801D2DBC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "ribbon_on",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/kelly/kelly.h"
+    },
+    {
       "address": "801CF31C",
       "component": "McLoad - Costume 1 - P1",
       "name": "ring_cell",
@@ -3023,20 +3506,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801D04F4",
-      "component": "Kelly - Costume 1 - P1",
-      "name": "Kelly_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D132C",
-      "component": "Kelly - Costume 1 - P1",
-      "name": "Kelly_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801CF3E4",
       "component": "Kitty-N - Costume 1 - P1",
       "name": "KittyN_Event",
@@ -4603,6 +5072,300 @@
       "name": "HustleKong_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC6F4",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC770",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC794",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC810",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCBA4",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_Retarget",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCEA0",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCEF4",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_PropsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD524",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_AttackJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD674",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_PropDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD84C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_LineStep",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD9A0",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RingsInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD9FC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RingsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDB94",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RingDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDF20",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparklesInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE03C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparklesUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE3B8",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparkleScatter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE65C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparkleFall",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE8C8",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_ChainInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE950",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_ChainFollow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE9E8",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparksClear",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEA28",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparkAt",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEA74",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SparksDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEBCC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SoundsInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEC44",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_SoundsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED08",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RibbonOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED24",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RibbonStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEE3C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RibbonUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEF84",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RibbonInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF044",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_RibbonDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF37C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_MatrixNormal",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF48C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_VecNormalize",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF560",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_HairTip",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF664",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_HairUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFDE4",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_PoseNodes",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFFFC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_Pose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D02CC",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D04F4",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0F80",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0FA8",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D122C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D1234",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D132C",
+      "component": "Kelly - Costume 1 - P1",
+      "name": "Kelly_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/kelly.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC574",

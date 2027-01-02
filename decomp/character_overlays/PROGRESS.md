@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 376 of 376 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 416 of 416 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 No function is open.
 
@@ -198,6 +198,21 @@ Each pattern below was confirmed by at least one function that became exact.
 - **One variable for one meaning.** `wait`, `flight = frames - wait` and `circle = wait - 2` gave the last three registers of `Retarget`.
   With `circle` used for both values they were wrong. In the same way each dancer has its own `head`.
 - **Copies of the `s16` parameters** (`s16 x = from_x, dx = to_x - x, ...`) put the sign extension where retail has it, in `LineStep`.
+
+### From Kelly
+
+- **Look in `shared/` by shape, not by name.** `Blink` was written again here before the test showed that `shared/blink.c` is it, word for
+  word. `test_a_routine_that_two_characters_have_is_written_once` finds that before any work: give it the offsets first.
+- **A value that nobody reads leaves a trace.** `Kelly_PropsUpdate` stood at 392 of 396 words, and only the register of two address
+  loads was wrong. `Actor *target = g_DancerObjects[a->side ^ 1][0];` at the top, read again in the loop, settled it. The load itself
+  is deleted, but by then its address had been moved to the top of the routine, and that changes which registers are free.
+- **The compiler tells why.** `-da` makes CC1PSX write a file after each of its steps. `.gcse` shows which addresses it moved to the
+  top, `.lreg` and `.greg` which value lives in one block only and which got no register. That found the line above in one
+  try, where guessing at the text had found nothing.
+- **Another way to take a packet:** `next = g_PrimNext; mode = (DR_TPAGE *)next; next += sizeof(DR_TPAGE); g_PrimNext = next;` was exact in
+  `Kelly_RibbonDraw`, where `(*(DR_TPAGE **)&g_PrimNext)++` and two statements without `next` were not.
+- **Look for the original in the executable.** Her `Pose` and `PoseNodes` are the executable's `Pose_RootTree` and `Pose_NodeTree` with a
+  counter and four calls more. Written from those two exact texts, both were exact at the first try.
 
 ### The last two
 

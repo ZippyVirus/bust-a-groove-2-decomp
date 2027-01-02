@@ -20,6 +20,7 @@ import columbo
 import comet
 import hiro
 import hustle_kong
+import kelly
 import mcload
 import shorty
 import strike
@@ -36,7 +37,7 @@ ALIKE = [
     # each dancer's own list of nodes; Hiro's is Capoeira's (shared/node_map.c), in Hustle Kong's 7 of the 14 parts differ
     ['Capoeira_NodeMap', 'Hiro_NodeMap', 'HustleKong_NodeMap'],
     # if the attack is on: judge it, and go on with it. Each attack has its own variables and its own two routines
-    ['Capoeira_AttackUpdate', 'ChichiSally_AttackUpdate', 'McLoad_AttackUpdate'],
+    ['Capoeira_AttackUpdate', 'ChichiSally_AttackUpdate', 'Kelly_AttackUpdate', 'McLoad_AttackUpdate'],
 ]
 
 
@@ -223,6 +224,37 @@ CHARACTERS = {
             'Columbo_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
             'Columbo_PostPose': ('g_PauseFlag == 0', '1'),
             'Columbo_Setup': ('Columbo_Event(a, 0);', ''),
+        }),
+    'kelly': dict(
+        id=4, disc='Kelly', routines=kelly.ROUTINES, units=kelly.UNITS, data=(0x54F0, 0x61EC),
+        tables=dict(setup='Kelly_NodeMap', init='Kelly_Setup', event='Kelly_Event', attack='Kelly_AttackEvent',
+                    pre_pose='Kelly_PrePose', post_pose='Kelly_PostPose'),
+        broken={
+            **broken_props('Kelly'),
+            'Kelly_AttackStart': ('wait / 6 * 5', 'wait / 5 * 4'),
+            'Kelly_PropsUpdate': ('kelly_sounds_wait <= 0', 'kelly_sounds_wait < 0'),
+            'Kelly_SparklesInit': ('% 48 + 48', '% 48 + 47'),
+            'Kelly_SparklesUpdate': ('* 25 >> 8) + 400', '* 25 >> 8) + 401'),
+            'Kelly_SparkleFall': ('s->dx -= 2;', 's->dx -= 1;'),
+            'Kelly_SoundsInit': ('{0, 20, 40}', '{0, 20, 39}'),
+            'Kelly_SoundsUpdate': ('kelly_sounds_on == 1', 'kelly_sounds_on != 0'),
+            'Kelly_RibbonOff': ('a->costume == 0', 'a->costume != 2'),
+            'Kelly_RibbonStart': ('ribbon_start_a', 'ribbon_edge_a'),
+            'Kelly_RibbonUpdate': ('a->shown_b == 1', 'a->shown_b != 2'),
+            'Kelly_RibbonInit': ('0x100 - i * 0x20', '0x100 - i * 0x1F'),
+            'Kelly_RibbonDraw': ('l->prev->old_b.vy', 'l->prev->old_a.vy'),
+            'Kelly_MatrixNormal': ('sh $t2, 0xa($a1)', 'sh $t2, 0x8($a1)'),
+            'Kelly_VecNormalize': ('li $at, -0x2', 'li $at, -0x1'),
+            'Kelly_HairTip': ('m->m[1][1]', 'm->m[1][2]'),
+            'Kelly_HairUpdate': ('GUARD(kelly_guard_2, NEAR_WAY)', 'GUARD(kelly_guard_2, FAR_WAY)'),
+            'Kelly_PoseNodes': ('kelly_posed == kelly_hair_3', 'kelly_posed == kelly_hair_2'),
+            'Kelly_Pose': ('Kelly_PoseNodes(node->sibling, place, scale)', 'Kelly_PoseNodes(node->sibling, root, scale)'),
+            'Kelly_NodeMap': ('part[14] = 21', 'part[14] = 20'),
+            'Kelly_Event': ('kelly_mouth_shown = 0xFF;', ''),
+            'Kelly_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Kelly_Blink': ('BLINK_TIME < 30', 'BLINK_TIME < 29'),
+            'Kelly_PostPose': ('/ 120', '/ 121'),
+            'Kelly_Setup': ('kelly_hair = 14;', 'kelly_hair = 15;'),
         }),
     'shorty': dict(
         id=5, disc='Shorty', routines=shorty.ROUTINES, units=shorty.UNITS, data=(0x4658, 0x52DC),
@@ -451,6 +483,11 @@ class WholeCharacters(unittest.TestCase):
                         self.assertEqual(constants, retail[:len(constants)])
                         self.assertEqual(data, retail[slice(*ch['data'])])
 
+    def test_the_table_of_square_roots_is_one(self):
+        """Kelly's stands behind the constants of her routines and Shorty's in front of her data, which is compared above."""
+        kelly_code, shorty_code = (body(self.archive, CHARACTERS[n]['disc'], 'P1') for n in ('kelly', 'shorty'))
+        self.assertEqual(kelly_code[0x64:0x1E4], shorty_code[4:0x184])
+
     def test_the_executable_calls_these_routines(self):
         for name, ch in CHARACTERS.items():
             for number, base in enumerate(BASES.values()):
@@ -485,6 +522,7 @@ class WholeCharacters(unittest.TestCase):
                 for macro, prefix in copies.shared_names(folder):
                     source.update({prefix + r: include for r in re.findall(rf'^ *\w+ \*?{macro}\((\w+)\)\([^;{{]*\)\n *\{{',
                                                                            text, re.M)})
+                    source.update({prefix + r: include for r in re.findall(rf'^"?TEXT\({macro}\((\w+)\)\) ": "', text, re.M)})
             code = body(self.archive, ch['disc'], 'P1')
             for u in (u for u in ch['units'] if u['side'] == 0 and u['size'] >= 0x30):
                 at = ch['routines'][u['symbol']]

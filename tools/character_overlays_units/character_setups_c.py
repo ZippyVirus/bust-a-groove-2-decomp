@@ -1,4 +1,4 @@
-"""prove_exe units: the overlay Setup routines of Kelly (4), Bi-O (9) and Michael Doi (15),
+"""prove_exe units: the overlay Setup routines of Bi-O (9) and Michael Doi (15),
 decomp/character_overlays/setup/*.c, NEW CE 2026-11-27 (same pattern as character_setups.py, Columbo).
 
 One C per character, compiled at each copy's base (P1 801CC510, P2 801D3B64). The overlay's own callees are stubs at
@@ -9,7 +9,7 @@ callees sit at other offsets than P1 (one C, callees selected by OVL_BASE), so e
 Copies: every costume 1 / 2 copy of the retail inventory.
 
 State: an actor record in free RAM (random bytes; +6 costume; +0x28 = the node list), a node list of 50 random
-0xB0-byte nodes, random bytes over the overlay data Setup writes (Kelly's map), the Game Flow effect-module pool
+0xB0-byte nodes, random bytes over the overlay data Setup writes, the Game Flow effect-module pool
 words, random caller-saved registers at every stub return. The Setups return nothing (ret 0) and
 read no stub result. Every stub stores a digest of the copy's window at its call (window_digest), so the order of
 Setup's overlay-data writes relative to the calls is compared too. All of it lies in 80150000..80158040.
@@ -25,10 +25,6 @@ P = 32                                      # pointer / int argument width
 # character: (source, symbol, {side: (Setup offset, {callee: (offset, arg widths)})}, copies, overlay data [(off, n)])
 _COMMON = lambda off, calls: {0: (off, calls), 1: (off, calls)}
 CHARACTERS = {
-    'Kelly': ('kelly_setup.c', 'Kelly_Setup', _COMMON(0x4E1C, {
-        'Kelly_Event': (0x3FE4, (P, P)), 'Kelly_PropState': (0x4A98, (P, P)),
-        'Kelly_ResetVectors': (0x284, ()), 'Kelly_ResetFlag': (0x27F8, (P,))}),
-        ('Kelly - Costume 1', 'Kelly - Costume 2'), [(0x6276, 20)]),
     'Bi-O': ('bio_setup.c', 'BiO_Setup', {
         0: (0x30B4, {'BiO_Event_P1': (0x2DE0, (P, P)), 'BiO_ResetVectors_P1': (0xF9C, ()),
                      'BiO_ResetFlags_P1': (0xBEC, (P,))}),
@@ -53,7 +49,7 @@ def make_state(base, data):
         actor = ACTOR + 4 * rng.randrange(0x400)
         nodes = NODES + 4 * rng.randrange(0x400)
         rec = bytearray(rng.randbytes(0x40))
-        rec[6] = rng.choice([0, 0, 1, 4, 5, rng.randrange(256)])        # costume (Kelly's map choice)
+        rec[6] = rng.choice([0, 0, 1, 4, 5, rng.randrange(256)])        # costume
         rec[0x28:0x2C] = nodes.to_bytes(4, 'little')
         blobs = [(actor, bytes(rec)), (nodes, rng.randbytes(0xB0 * NODE_COUNT))]
         blobs += [(base + off, rng.randbytes(n)) for off, n in data]
@@ -70,7 +66,7 @@ def window_digest(base, slot):
     """Stub model: a digest of the copy's whole window at the time of the call, stored at DIGESTS + 16 * slot.
     The final RAM compare sees the window's end state (since the 2026-11-27 harness fix; before it the stack mask
     801D0000..801F0400 hid most of it); each Setup calls each stub once, so the digests also make the ORDER of the
-    window writes relative to the calls (Kelly's node map) part of the compared RAM."""
+    window writes relative to the calls part of the compared RAM."""
     import hashlib
 
     def model(uc, regs):
