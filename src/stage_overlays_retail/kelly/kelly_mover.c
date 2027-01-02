@@ -133,7 +133,7 @@ s32 KellyMover_Run(KellyMover *a, KellyCommand *c)                /* 801DB784 */
     return result;
 }
 
-SVECTOR *KellyStage_Aim(SVECTOR *out, SVECTOR *from, SVECTOR *to)     /* 801E5D90 */
+SVECTOR KellyStage_Aim(SVECTOR *from, SVECTOR *to)                      /* 801E5D90 */
 {
     SVECTOR r;
     s32 y = to->vy - from->vy;
@@ -143,6 +143,5 @@ SVECTOR *KellyStage_Aim(SVECTOR *out, SVECTOR *from, SVECTOR *to)     /* 801E5D9
     r.vx = ratan2(y, z);
     r.vy = ratan2(-z, x);
     r.vz = 0x1000;
-    *out = r;
-    return out;
+    return r;
 }

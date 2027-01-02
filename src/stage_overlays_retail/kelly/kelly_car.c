@@ -55,7 +55,7 @@ s32 KellyCar_Start(void)                                                /* 801DE
     CAR.t[2] = g_KellyCar.m.t[2];
     setVector(&from, g_KellyCar.m.t[0], g_KellyCar.m.t[1], g_KellyCar.m.t[2]);
     setVector(&to, mesh->v[22].vx >> 2, mesh->v[22].vy >> 2, mesh->v[22].vz >> 2);
-    KellyStage_Aim(&aim, &from, &to);
+    aim = KellyStage_Aim(&from, &to);
     g_KellyCar.rot = aim;
     VEC_SET(SVECTOR, &g_KellyCar.rot, 0, -g_KellyCar.rot.vy, 0)
     g_KellyCarRun.state++;

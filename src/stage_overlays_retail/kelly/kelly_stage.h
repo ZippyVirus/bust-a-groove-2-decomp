@@ -10,11 +10,20 @@
 typedef struct { u8 r, g, b, cd; } CVECTOR;          /* PsyQ */
 typedef struct { s16 vx, vy; } DVECTOR;
 typedef struct { SVECTOR a, b, c; } LightParam;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code; s16 x0, y0;
+    u8 r1, g1, b1, p1; s16 x1, y1;
+    u8 r2, g2, b2, p2; s16 x2, y2;
+    u8 r3, g3, b3, p3; s16 x3, y3;
+} POLY_G4;
+typedef struct { u32 tag, code[1]; } DR_TPAGE;
 
 extern u32 g_MatchFrameCount;               /* 8006EE80 */
 extern s8 g_HypeLevel;                      /* 8005FB70 */
 extern TimSprite g_KellySheets[];           /* 800550F4 the stage's texture sheets (TIM table rows) */
 
+void SetPolyG4(POLY_G4 *p);                                       /* 8004AE8C */
 MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);                         /* 8004633C */
 s32 SquareRoot0(s32 v);                                           /* 800452DC */
 void RotTransSV(SVECTOR *in, SVECTOR *out, s32 *flag);            /* 80047BAC */
@@ -134,8 +143,7 @@ typedef struct {                /* 0x1C bytes: a lit sign between two locators *
 /* a point of the path that runs round the stage (kelly_path.c) */
 typedef struct KellyPathPoint { /* 0x1C bytes */
     s32 length;                 /* +0x00 to the next point */
-    s16 angle;                  /* +0x04 of the way there */
-    s16 pad06;
+    s32 angle;                  /* +0x04 of the way there */
     s32 start;                  /* +0x08 the lengths before it */
     SVECTOR pos;                /* +0x0C */
     struct KellyPathPoint *before, *behind;     /* +0x14 */
@@ -160,7 +168,7 @@ extern KellySign g_KellySigns[8];           /* 801E6F94 */
 
 s32 KellyMover_Init(KellyMover *a);                               /* 801DB708 */
 s32 KellyMover_Run(KellyMover *a, KellyCommand *c);               /* 801DB784 */
-SVECTOR *KellyStage_Aim(SVECTOR *out, SVECTOR *from, SVECTOR *to);        /* 801E5D90 */
+SVECTOR KellyStage_Aim(SVECTOR *from, SVECTOR *to);               /* 801E5D90 */
 s32 KellySpark_Add(SVECTOR *pos, s32 vx, s32 vy, s32 vz, s8 hot, s16 bias);       /* 801E51E4 */
 s32 KellySparks_Draw(void);                                       /* 801E5480 */
 s32 KellyPieces_Draw(void);                                       /* 801E527C */
@@ -177,7 +185,7 @@ s32 KellyCar_Step(void);                                          /* 801DEA18 */
 s32 KellyStage_SetRig(void);                                      /* 801DC334 */
 s32 KellyStage_EventCamera(void);                                 /* 801DC3B8 */
 s32 KellyStage_Cues(void);                                        /* 801DC1C0 */
-void KellyBeam_Draw(SVECTOR *from, SVECTOR *to, s16 near, s16 far, u8 shade, s8 way);     /* 801E47D4 */
+s32 KellyBeam_Draw(SVECTOR *from, SVECTOR *to, s32 near, s32 far, u8 shade, u8 way);     /* 801E47D4 */
 s32 KellyGlows_Init(void);                                        /* 801DC638 */
 s32 KellyGlows_Draw(void);                                        /* 801DC7C4 */
 s32 KellySigns_Init(void);                                        /* 801DC940 */
