@@ -370,22 +370,6 @@ void OWN(ChainInit)(Link *link, SVECTOR *at, s16 count)
     }
 }
 
-/* The head goes to `at`, and every other link to where the one before it was. */
-void OWN(ChainFollow)(SVECTOR *at, Link *link)
-{
-    link->old.vx = link->pos.vx = at->vx;
-    link->old.vy = link->pos.vy = at->vy;
-    link->old.vz = link->pos.vz = at->vz;
-    for (link = link->next; link != 0; link = link->next) {
-        link->old.vx = link->pos.vx;
-        link->old.vy = link->pos.vy;
-        link->old.vz = link->pos.vz;
-        link->pos.vx = link->prev->old.vx;
-        link->pos.vy = link->prev->old.vy;
-        link->pos.vz = link->prev->old.vz;
-    }
-}
-
 /* The beam: a fan of 16 triangles from the saucer to each pair of neighbours in the chain, darker towards its end. */
 void OWN(BeamDraw)(void)
 {

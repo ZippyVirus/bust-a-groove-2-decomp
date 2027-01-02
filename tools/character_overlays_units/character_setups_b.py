@@ -1,4 +1,4 @@
-"""prove_exe units: character overlay Setup routines, batch b (Kitty-N, McLoad).
+"""prove_exe units: character overlay Setup routines, batch b (Kitty-N).
 NEW CE 2026-11-27; same pattern as character_setups.py (decomp/character_overlays/setup/*.c).
 
 One C per character, compiled at each copy's base (P1 801CC510, P2 801D3B64; costume 1 and 2 copies alike). The
@@ -30,10 +30,6 @@ CHARACTERS = {
                    {'KittyN_P2_Event': (0x269C, POSE), 'KittyN_P2_InitProps': (0x2DD0, POSE),
                     'KittyN_P2_Init1518': (0xCE0, ())},
                    ('Kitty-N - Costume 1', 'Kitty-N - Costume 2'), (1,)),
-    'McLoad': ('mcload_setup.c', 'McLoad_Setup', 0x2DC8,
-               {'McLoad_Event': (0x28FC, POSE), 'McLoad_InitProps': (0x2BDC, POSE), 'McLoad_Init104': (0x104, ()),
-                'McLoad_Init2658': (0x2658, (32,))},
-               ('McLoad - Costume 1', 'McLoad - Costume 2'), (0, 1)),
 }
 
 

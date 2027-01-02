@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 343 of 343 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 376 of 376 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 No function is open.
 
@@ -183,6 +183,21 @@ Each pattern below was confirmed by at least one function that became exact.
 - **No mask that the value does not need.** The card's picture is 0 or 1, and its place in the texture is `picture * 128`, not
   `(picture & 1) << 7`. Two characters can spell the same step differently, so the header has it as a macro.
 - **Brackets in a sum count:** `clut + (picture * 192 + 64)` adds the 64 first.
+
+### From McLoad
+
+- **The order of statements can be searched.** `RingsUpdate`, `NodeMap` and part of `PropsUpdate` had the right instructions in the wrong
+  order. A script moved one line at a time and scored each text (0.3 s). One moved line settled `NodeMap` (`head` before `hand_a`).
+  First get the number of instructions right, since no order repairs a wrong expression.
+- **`* 0x800 >> 12` once more.** In `RingsUpdate` and `SparkleScatter` the product with a power of two stays in the source, as in
+  `(sin * 0x80) >> 12` above. With the short form 5,000 orders of the statements gave 47 of 102 words at most.
+- **`x + (r % 800 - 400)`**, with the brackets, is another order of adding than `x - 400 + r % 800`.
+- **`SVECTOR v = {0, 0, 0, 0};` is a call of `memset`** in retail. In an inner block its address is still worked out at the start of the
+  routine. GCC 12 writes the zeros in place, so the unit lets `memset` work without comparing the call (`'_memset'`).
+- **`vx = props[0].vx = expr;`** keeps the value in a register besides the store; two statements read it back.
+- **One variable for one meaning.** `wait`, `flight = frames - wait` and `circle = wait - 2` gave the last three registers of `Retarget`.
+  With `circle` used for both values they were wrong. In the same way each dancer has its own `head`.
+- **Copies of the `s16` parameters** (`s16 x = from_x, dx = to_x - x, ...`) put the sign extension where retail has it, in `LineStep`.
 
 ### The last two
 

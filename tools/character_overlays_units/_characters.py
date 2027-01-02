@@ -289,14 +289,14 @@ def table(at, count, name):
 
 
 def units(folder, cid, routines, code_end, constants, state, arguments, returns=(), tables=(), undefined=None,
-          gte=None, registers=None, nested=None):
+          gte=None, registers=None, nested=None, stubs=None):
     """One unit for each routine and side. `routines` {name: overlay offset}, in order, up to `code_end`; `constants` the
     offset of overlay.c's own read-only data; `state(st, base, side)` writes the character's variables;
     `arguments(name, rng, base, side)` gives one call's; `returns` the routines with a result; `tables` [(offset, count,
     stub name)]; `undefined` {routine: [(offset, bytes)]}, see tools/overlay_copies_diff.py; `gte` {routine: (start, end)},
     the overlay's GTE code that the routine runs; `registers` {routine: f(rng)}, the registers {name: value} a hand-written
     routine takes, and leaves its result in; `nested` {routine: the one it is written in}: a GNU C nested function has no
-    entry of its own, so its unit runs the outer one."""
+    entry of its own, so its unit runs the outer one; `stubs` more callees, or others in place of those in STUBS."""
     name = disc_name(folder)
     ends = [*list(routines.values())[1:], code_end]
     out = []
@@ -313,7 +313,7 @@ def units(folder, cid, routines, code_end, constants, state, arguments, returns=
                 return dict(mem=[], bytes=st.blobs, rets=st.rets, args=arguments((nested or {}).get(routine, routine), st.rng, base, side), regs=regs,
                             results=tuple(regs),
                             clobber=[st.rng.randrange(1 << 32) for _ in range(12)])
-            callees = dict(STUBS)
+            callees = {**STUBS, **(stubs or {})}
             for at, count, label in tables:
                 callees.update(table(at, count, label))
             more = {'gte': dict(ref=[tuple(base + at for at in gte[routine])])} if routine in (gte or {}) else {}

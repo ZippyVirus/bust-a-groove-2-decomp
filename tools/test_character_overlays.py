@@ -20,6 +20,7 @@ import columbo
 import comet
 import hiro
 import hustle_kong
+import mcload
 import shorty
 import strike
 import sushi_boy
@@ -34,6 +35,8 @@ TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x80056
 ALIKE = [
     # each dancer's own list of nodes; Hiro's is Capoeira's (shared/node_map.c), in Hustle Kong's 7 of the 14 parts differ
     ['Capoeira_NodeMap', 'Hiro_NodeMap', 'HustleKong_NodeMap'],
+    # if the attack is on: judge it, and go on with it. Each attack has its own variables and its own two routines
+    ['Capoeira_AttackUpdate', 'ChichiSally_AttackUpdate', 'McLoad_AttackUpdate'],
 ]
 
 
@@ -136,6 +139,29 @@ def broken_card(character):
         'RibbonDrawLate': ('i < a->count - 1', 'i < a->count'),
         'QuadGT4': ('(semi - 1) << 5', 'semi << 5'),
         'QuadG4': ('poly->code |= 2;', ''),
+    }.items()}
+
+
+def broken_props(character):
+    """The same for shared/actors.c and props.c."""
+    return {f'{character}_{routine}': change for routine, change in {
+        'GetActors': ('out[2] = g_DancerObjects[a->side ^ 1][0]', 'out[2] = g_DancerObjects[a->side][0]'),
+        'SwapActors': ('actors[3] = t;', ''),
+        'AttackReset': ('p->turn.vz = 0;', ''),
+        'Retarget': ('circle = wait - 2;', 'circle = wait - 1;'),
+        'AttackUpdate': ('g_JudgeTick == 1', 'g_JudgeTick == 2'),
+        'AttackJudge': ('props_missed = 2;', ''),
+        'PropDraw': ('0x339C', '0x339D'),
+        'LineStep': ('dx >= i', 'dx > i'),
+        'RingsInit': ('i * 0x400', 'i * 0x401'),
+        'RingsUpdate': ('* 75 >> 10', '* 74 >> 10'),
+        'RingDraw': ('(u32)ring_depth < 0x1000', '(u32)ring_depth <= 0x1000'),
+        'SparkleScatter': ('+ 0x670', '+ 0x671'),
+        'ChainInit': ('i == count - 1', 'i == count'),
+        'ChainFollow': ('link->pos.vz = link->prev->old.vz', 'link->pos.vz = link->prev->old.vy'),
+        'SparksClear': ('s->on = 0;', ''),
+        'SparkAt': ('s->frame = 0;', ''),
+        'SparksDraw': ('s->frame >= 4', 's->frame > 4'),
     }.items()}
 
 
@@ -350,6 +376,32 @@ CHARACTERS = {
             'HustleKong_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
             'HustleKong_PostPose': (' && g_PauseFlag == 0', ''),
             'HustleKong_Setup': ('COPY_POSE(n, 20, 18);', 'COPY_POSE(n, 20, 15);'),
+        }),
+    'mcload': dict(
+        id=16, disc='McLoad', routines=mcload.ROUTINES, units=mcload.UNITS, data=(0x2E0C, 0x3B94),
+        tables=dict(setup='McLoad_NodeMap', init='McLoad_Setup', event='McLoad_Event', attack='McLoad_AttackEvent',
+                    pre_pose='McLoad_PrePose', post_pose='McLoad_PostPose'),
+        empty=[],
+        broken={
+            **broken_props('McLoad'),
+            'McLoad_AttackStart': ('frames >> 5', 'frames >> 6'),
+            'McLoad_PropsUpdate': ('p->vy += 25;', 'p->vy += 24;'),
+            'McLoad_SparklesInit': ('i * 585', 'i * 584'),
+            'McLoad_SparklesUpdate': ('world.t[2] + 300', 'world.t[2] + 301'),
+            'McLoad_SparkleFall': ('s->dx -= 2;', 's->dx -= 1;'),
+            'McLoad_SoundsInit': ('{0, 35, 55}', '{0, 35, 54}'),
+            'McLoad_SoundsUpdate': ('s->delay <= 0', 's->delay < 0'),
+            'McLoad_ShakeOff': ('= SHAKE_OFF', '= SHAKE_ON'),
+            'McLoad_ShakeEvent': ('speed = 32', 'speed = 31'),
+            'McLoad_ShakeIfOn': ('!= SHAKE_OFF', '== SHAKE_ON'),
+            'McLoad_Shake': ('>= 0x800', '> 0x800'),
+            'McLoad_NodeMap': ('part[6] = 13', 'part[6] = 14'),
+            'McLoad_Event': ('mcload_face = 0xFF;', ''),
+            'McLoad_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'McLoad_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
+            'McLoad_PrePose': ('McLoad_ShakeIfOn(a);', ''),
+            'McLoad_PostPose': (' && g_PauseFlag == 0', ''),
+            'McLoad_Setup': ('McLoad_ShakeOff(a);', ''),
         }),
 }
 

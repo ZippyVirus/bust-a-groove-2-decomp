@@ -11,6 +11,7 @@
 /* ---- the attack: a flying saucer ---- */
 
 #include "../shared/actors.c"
+#include "../shared/chain_follow.c"
 #include "../shared/ufo.c"
 
 /* ---- their heads and the lights on them ---- */

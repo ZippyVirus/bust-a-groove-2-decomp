@@ -1067,6 +1067,230 @@
       "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: 1: stage 11 still has to answer the hit"
     },
     {
+      "address": "801CF31C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "ring_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801CF33C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "spark_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801CF35C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "sparkle_cell",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: the first one is the trail's too"
+    },
+    {
+      "address": "801CF37C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_sfx",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00A4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_target",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: the opponent's head, which the props fly to"
+    },
+    {
+      "address": "801D00AC",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "ring_radius",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00B0",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "ring_depth",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00B4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "ring_p",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00B8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "ring_flag",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00C4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "ring_scale",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00D4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "sparkle_radius",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D00D6",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_face",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: the picture his face shows, 0xFF = none yet"
+    },
+    {
+      "address": "801D00D7",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: 1 = a blink runs"
+    },
+    {
+      "address": "801D00D8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: frames since it started"
+    },
+    {
+      "address": "801D00D9",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801D00E4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: attacker, its companion, target, its companion"
+    },
+    {
+      "address": "801D00F4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D01D4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_on",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D01D8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_frames",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: how long the way back takes"
+    },
+    {
+      "address": "801D01DC",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_missed",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: 0 a hit, 1 a miss, 2 countered"
+    },
+    {
+      "address": "801D01DE",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_power",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: the attack power when a bar was last judged"
+    },
+    {
+      "address": "801D01E4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "rings",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D0234",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "sparkles",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D0304",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_view",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: the attacker's space to view"
+    },
+    {
+      "address": "801D0324",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "trails",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D0524",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "sparks",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D059C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_phase_step",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D059E",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_phase",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: 0 to 0x800 while the rings and sparkles circle"
+    },
+    {
+      "address": "801D05A0",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_show",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: SHOW_..."
+    },
+    {
+      "address": "801D05A1",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "props_stage_told",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h: 1: stage 11 has answered the hit"
+    },
+    {
+      "address": "801D05A4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_sounds",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
+      "address": "801D05B4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "mcload_shake",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/mcload/mcload.h"
+    },
+    {
       "address": "801CC514",
       "component": "Shorty - Costume 1 - P1",
       "name": "inverse_sqrt",
@@ -2827,20 +3051,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CEE0C",
-      "component": "McLoad - Costume 1 - P1",
-      "name": "McLoad_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CF2D8",
-      "component": "McLoad - Costume 1 - P1",
-      "name": "McLoad_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801CDF9C",
       "component": "Michael Doi - Costume 1 - P1",
       "name": "MichaelDoi_Event",
@@ -4393,6 +4603,251 @@
       "name": "HustleKong_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC574",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5F0",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC614",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC690",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC9E8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_Retarget",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCCE4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCD38",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_PropsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD330",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_AttackJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD480",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_PropDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD658",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_LineStep",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD7AC",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_RingsInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD808",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_RingsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD9A0",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_RingDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDD2C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparklesInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDE30",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparklesUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE204",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparkleScatter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE4A8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparkleFall",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE73C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_ChainInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE7C4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_ChainFollow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE85C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparksClear",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE89C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparkAt",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE8E8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SparksDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEA40",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SoundsInit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEAA8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_SoundsUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEB68",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_ShakeOff",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEB74",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_ShakeEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEBDC",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_ShakeIfOn",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEC08",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_Shake",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CECEC",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEE0C",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF0C4",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF0EC",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF210",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF230",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF2D8",
+      "component": "McLoad - Costume 1 - P1",
+      "name": "McLoad_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/mcload.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC694",

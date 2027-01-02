@@ -1,6 +1,6 @@
 /*
- * overlay.c -- Capoeira's overlay (character id 10), BAG2 USA: all 27 routines, in retail's order. The first 18 come from
- * ../shared/, because Chichi and Sally have the same ones.
+ * overlay.c -- Capoeira's overlay (character id 10), BAG2 USA: all 27 routines, in retail's order but for
+ * ChainFollow. The first 18 come from ../shared/, because Chichi and Sally have the same ones.
  *
  * Retail: BUST2.BIN row 89 child 1 (P1, loaded at 801CC510) and row 90 child 0 (P2, 801D3B64); the second costume's
  * files (rows 161, 162) hold the same bytes. Code ovl+0x0064..0x2D60. What he does in plain words: README.md beside this
@@ -11,6 +11,7 @@
 /* ---- the attack: a flying saucer ---- */
 
 #include "../shared/actors.c"
+#include "../shared/chain_follow.c"
 #include "../shared/ufo.c"
 
 /* ---- his palette ---- */

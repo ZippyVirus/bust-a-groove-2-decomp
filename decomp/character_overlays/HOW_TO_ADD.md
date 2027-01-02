@@ -55,6 +55,9 @@ A function inside a function (GNU C, `../chichi_sally/overlay.c`) has no entry o
 detail like any other; `nested` in its character's `units(...)` names the routine it is written in, and its unit runs that one.
 In the header its offset stands in a comment.
 
+Where a callee's usual stub makes up values that the character's routines never get in the game, `stubs` in its `units(...)` puts
+another one in its place (`mcload.py`: places near each other, so that a prop can reach its target).
+
 A value that C does not define (an unset pad copied from the stack) goes into the unit's `undefined` list with the reason.
 
 ## The ledgers, and what is counted
