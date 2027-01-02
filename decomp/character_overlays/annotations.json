@@ -780,6 +780,118 @@
       "evidence": "src/character_overlays_retail/comet/comet.h: 1: stage 11 still has to answer the hit"
     },
     {
+      "address": "801CF230",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_tex",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: this side's row of them"
+    },
+    {
+      "address": "801CF234",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_state_fn",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h"
+    },
+    {
+      "address": "801CFEFC",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "hustle_kong_eyes",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: the shape the eyes show, 0xFF = none yet"
+    },
+    {
+      "address": "801CFEFD",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "hustle_kong_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: 1 = a blink runs"
+    },
+    {
+      "address": "801CFEFE",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "hustle_kong_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: frames since it started"
+    },
+    {
+      "address": "801CFEFF",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "hustle_kong_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801CFF00",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "hustle_kong_shown_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: the node each hand shows"
+    },
+    {
+      "address": "801CFF01",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "hustle_kong_shown_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h"
+    },
+    {
+      "address": "801CFF04",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_state",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: CARD_..."
+    },
+    {
+      "address": "801CFF0C",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_frames",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: how long the attack was asked to take"
+    },
+    {
+      "address": "801CFF14",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_timer",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h"
+    },
+    {
+      "address": "801CFF1C",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h"
+    },
+    {
+      "address": "801CFF2C",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_start",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: where the card was thrown"
+    },
+    {
+      "address": "801CFF3C",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h"
+    },
+    {
+      "address": "801CFF6C",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_ribbon",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: one for each corner: top, right, left, bottom"
+    },
+    {
+      "address": "801CFFFC",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "card_stage_event",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hustle_kong/hustle_kong.h: 1: stage 11 still has to answer the hit"
+    },
+    {
       "address": "801CC514",
       "component": "Shorty - Costume 1 - P1",
       "name": "inverse_sqrt",
@@ -2547,13 +2659,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CEB48",
-      "component": "Hustle Kong - Costume 1 - P1",
-      "name": "HustleKong_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801D04F4",
       "component": "Kelly - Costume 1 - P1",
       "name": "Kelly_Event",
@@ -3595,6 +3700,251 @@
       "name": "Comet_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC514",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC590",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC5B4",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC664",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC744",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC818",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateIdle",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC820",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateHold",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCA48",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateThrow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCBF0",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCEE8",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateHit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD078",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateFall",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD1BC",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateDone",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD1D8",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateCounter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD3D0",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_StateMiss",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD564",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_CardToScreen",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD614",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_CardReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD704",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_CardMove",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD878",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_CardFlat",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD99C",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_CardDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDD44",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_ViewToWorld",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDEA0",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_RibbonAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDF14",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_RibbonAddXY",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDF84",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_RibbonsSpread",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE020",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_RibbonClear",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE048",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_RibbonDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE2F8",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_RibbonDrawLate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE584",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_QuadGT4",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE7F0",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_QuadG4",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEA38",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEB48",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEE98",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEEC0",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEFE4",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEFEC",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF094",
+      "component": "Hustle Kong - Costume 1 - P1",
+      "name": "HustleKong_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hustle_kong.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC694",

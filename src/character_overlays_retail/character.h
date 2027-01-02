@@ -49,6 +49,13 @@ typedef struct {                       /* 0x28 bytes */
     u8 r1, g1, b1, pad1; s16 x1, y1; u8 u1, v1; u16 tpage;
     u8 r2, g2, b2, pad2; s16 x2, y2; u8 u2, v2; u16 pad3;
 } POLY_GT3;
+typedef struct {                       /* 0x34 bytes */
+    u32 tag;
+    u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut;
+    u8 r1, g1, b1, pad1; s16 x1, y1; u8 u1, v1; u16 tpage;
+    u8 r2, g2, b2, pad2; s16 x2, y2; u8 u2, v2; u16 pad3;
+    u8 r3, g3, b3, pad4; s16 x3, y3; u8 u3, v3; u16 pad5;
+} POLY_GT4;
 typedef struct {                       /* 0x14 bytes */
     u32 tag;
     u8 r0, g0, b0, code; s16 x0, y0;
@@ -61,6 +68,7 @@ typedef struct { u32 tag; u32 code[1]; } DR_TPAGE;
     (((P_TAG *)(p))->addr = ((P_TAG *)(ot))->addr, ((P_TAG *)(ot))->addr = (u32)(p))
 
 /* PsyQ's macros (libgpu.h) */
+#define setVector(v, _x, _y, _z) (v)->vx = _x, (v)->vy = _y, (v)->vz = _z
 #define setRGB0(p, r, g, b) ((p)->r0 = (r), (p)->g0 = (g), (p)->b0 = (b))
 #define setRGB1(p, r, g, b) ((p)->r1 = (r), (p)->g1 = (g), (p)->b1 = (b))
 #define setRGB2(p, r, g, b) ((p)->r2 = (r), (p)->g2 = (g), (p)->b2 = (b))
@@ -180,6 +188,7 @@ extern Actor *g_DancerObjects[2][2];       /* 80060E30 [side][0 dancer, 1 compan
 extern TexRecord *CharTexSlots[2][19];     /* 800548CC [side][character id] */
 extern MATRIX g_IdentityMatrix;            /* 80052000 */
 extern MATRIX g_CameraView;                /* 8005E4D0 world to view */
+extern VECTOR g_CameraPos;                 /* 8005E538 where the camera is */
 extern MATRIX *g_LightSource;              /* 80060CB8 light directions for the next model drawn */
 extern Node *g_PropNodesP1;                /* 80060E20 the third model of P1's package, 0 = none */
 extern Node *g_PropNodesP2;                /* 80060E28 and of P2's */
@@ -232,6 +241,8 @@ MATRIX *RotMatrixZ(int angle, MATRIX *m);                                   /* 8
 void SetColorMatrix(MATRIX *m);                                             /* 80045FAC */
 void SetBackColor(int r, int g, int b);                                     /* 8004603C */
 int VectorNormal(VECTOR *in, VECTOR *out);                                  /* 8004540C length 4096 */
+void VectorNormalSS(SVECTOR *in, SVECTOR *out);                             /* 8004543C the same for a short one */
+void OuterProduct0(VECTOR *a, VECTOR *b, VECTOR *out);                      /* 80047B4C the cross product a x b */
 MATRIX *TransposeMatrix(MATRIX *in, MATRIX *out);                           /* 800462FC */
 MATRIX *MatrixNormal_1(MATRIX *in, MATRIX *out);                            /* 800478BC orthonormal, from rows 1 and 2 */
 int ratan2(int y, int x);                                                   /* 8004765C 4096 = a turn */
@@ -245,6 +256,7 @@ void SetSemiTrans(void *prim, int on);                                      /* 8
 void SetPolyGT3(POLY_GT3 *prim);                                            /* 8004AE2C */
 void SetPolyFT4(POLY_FT4 *prim);                                            /* 8004AE6C */
 void SetPolyG4(POLY_G4 *prim);                                              /* 8004AE8C */
+void SetPolyGT4(POLY_GT4 *prim);                                            /* 8004AEAC */
 void SetLineG2(LINE_G2 *prim);                                              /* 8004AF2C */
 void SetDrawTPage(DR_TPAGE *prim, int dfe, int dtd, int tpage);             /* 8004AF6C */
 

@@ -18,6 +18,7 @@ import capoeira
 import chichi_sally
 import columbo
 import comet
+import hustle_kong
 import shorty
 import strike
 import sushi_boy
@@ -29,7 +30,9 @@ TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x80056
           'pre_pose': (0x80052CE0, 19), 'post_pose': (0x80052D78, 19)}
 
 # routines that only look alike: the same steps with other numbers
-ALIKE = []
+ALIKE = [
+    ['Capoeira_NodeMap', 'HustleKong_NodeMap'],            # each dancer's own list of nodes; 7 of the 14 body parts differ
+]
 
 
 def broken_ufo(character):
@@ -97,6 +100,40 @@ def broken_cage(character):
         'SparksDraw': ('+ 320', '+ 256'),
         'SpriteTurned': ('/ 5 / depth', '/ 6 / depth'),
         'SpriteStanding': ('- y * 2', '- y'),
+    }.items()}
+
+
+def broken_card(character):
+    """The same for shared/actors.c and card.c."""
+    return {f'{character}_{routine}': change for routine, change in {
+        'GetActors': ('out[2] = g_DancerObjects[a->side ^ 1][0]', 'out[2] = g_DancerObjects[a->side][0]'),
+        'SwapActors': ('actors[3] = t;', ''),
+        'AttackReset': ('setVector(&card_start[1], 0, 0, 0);', ''),
+        'AttackStart': ('card_stage_event = 0;', ''),
+        'AttackUpdate': ('card_stage_event ^=', 'card_stage_event ='),
+        'StateIdle': ('return 1;', 'return 0;'),
+        'StateHold': ('- CARD_LEAD', '- CARD_LEAD + 1'),
+        'StateThrow': ('card.speed += CARD_FASTER;', ''),
+        'StateJudge': ('bar_timer >> 1', 'bar_timer >> 2'),
+        'StateHit': ('card_frames[slot] >> 1', 'card_frames[slot]'),
+        'StateFall': (') << 2', ') << 1'),
+        'StateDone': ('CARD_IDLE', 'CARD_HOLD'),
+        'StateCounter': ('card_timer[slot] -= card_frames[slot];', 'card_timer[slot] = card_frames[slot];'),
+        'StateMiss': ('CARD_DONE', 'CARD_FALL'),
+        'CardToScreen': ('card.m.t[1] = screen.vy;', 'card.m.t[1] = screen.vx;'),
+        'CardReset': ('rand() & 1', 'rand() & 3'),
+        'CardMove': ('>> 8 & 0xFFF', '>> 9 & 0xFFF'),
+        'CardFlat': ('y += dy;', ''),
+        'CardDraw': ('CORNER(2, -, 1)', 'CORNER(2, -, 0)'),
+        'ViewToWorld': ('out->vz += g_CameraPos.vz;', ''),
+        'RibbonAdd': ('r->count = RIBBON_POINTS - 1;', 'r->count = RIBBON_POINTS;'),
+        'RibbonAddXY': ('r->point[0].vy = y;', ''),
+        'RibbonsSpread': ('right->vx += 64;', 'right->vx += 63;'),
+        'RibbonClear': ('i < RIBBON_POINTS', 'i < RIBBON_POINTS - 1'),
+        'RibbonDraw': ('RAINBOW_B(i) * i / 8', 'RAINBOW_B(i) * i / 9'),
+        'RibbonDrawLate': ('i < a->count - 1', 'i < a->count'),
+        'QuadGT4': ('(semi - 1) << 5', 'semi << 5'),
+        'QuadG4': ('poly->code |= 2;', ''),
     }.items()}
 
 
@@ -273,6 +310,20 @@ CHARACTERS = {
             'SushiBoy_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
             'SushiBoy_PostPose': ('(u8)g_MatchTimer >> 5', '(u8)g_MatchTimer >> 4'),
             'SushiBoy_Setup': ('COPY_POSE(n, 20, 14);', 'COPY_POSE(n, 20, 17);'),
+        }),
+    'hustle_kong': dict(
+        id=17, disc='Hustle Kong', routines=hustle_kong.ROUTINES, units=hustle_kong.UNITS, data=(0x2D20, 0x39EC),
+        tables=dict(setup='HustleKong_NodeMap', init='HustleKong_Setup', event='HustleKong_Event',
+                    attack='HustleKong_AttackEvent', pre_pose='HustleKong_PrePose', post_pose='HustleKong_PostPose'),
+        empty=['HustleKong_PrePose'],
+        broken={
+            **broken_card('HustleKong'),
+            'HustleKong_NodeMap': ('part[10] = 17', 'part[10] = 16'),
+            'HustleKong_Event': ('hustle_kong_shown_b = a->part[11] = 20;', 'a->part[11] = 20;'),
+            'HustleKong_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'HustleKong_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
+            'HustleKong_PostPose': (' && g_PauseFlag == 0', ''),
+            'HustleKong_Setup': ('COPY_POSE(n, 20, 18);', 'COPY_POSE(n, 20, 15);'),
         }),
 }
 

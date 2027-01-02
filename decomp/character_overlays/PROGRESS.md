@@ -160,6 +160,20 @@ Each pattern below was confirmed by at least one function that became exact.
 - **Where the pointer is set counts.** `p = array;` after the calls is exact. In the head of the loop, `for (i = 0, p = array;
   ...; i++, p++)`, three words have another order.
 
+### From Hustle Kong
+
+- **PsyQ's macros read like the original.** `setVector(&array[i], x, y, z)` repeats the pointer in each store. The compiler then
+  works out the array's address before the index. With a variable for the pointer the two stand the other way round.
+- **A vector that starts with a value leaves a copy on the stack:** `DVECTOR round = { a, b };` builds the struct in a place of its
+  own and copies it over (`lwl`/`lwr`/`swl`/`swr`). Sign of it: that place lies between `round` and the variable declared
+  next. Several hundred spellings with a second variable and `round = step;` kept 14 of 126 words wrong.
+- **A pointer to a local array, set late** (`at = screen;` just before the call), and used for everything after it, gave the whole
+  rest of `CardDraw` at once.
+- **A block with its own pointer for each corner:** one variable for all four gives other registers. So it was a macro.
+- **`x *= -1` is not `x = -x`** for a 16-bit field: only the first gives retail's words in `CardMove`.
+- **A constant that is put together in a variable** (`mode = 0xE1000600; mode |= n << 5;`) keeps the order of the two halves.
+- **Body parts in the order of writing, a third kind:** `9, 8, 7, 12, 13, 10, 11` at the end of `NodeMap`. Retail's stores show it.
+
 ### The last two
 
 - **`Hiro_PropEvent`** has the same copy macro in assembly as Shorty's hair, now in `shared/copy_rotation.h`. Retail has a `nop`

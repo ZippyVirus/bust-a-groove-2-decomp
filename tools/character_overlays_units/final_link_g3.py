@@ -1,4 +1,4 @@
-"""prove_exe units: character-overlay routines the final link rewrites, group 3 (Heat, Hustle Kong, McLoad)
+"""prove_exe units: character-overlay routines the final link rewrites, group 3 (Heat, McLoad)
 (NEW CE 2026-11-27).
 
 Each routine reads the side's texture-slot record CharTexSlots[side][character] (800548CC, tools/native_tables.py
@@ -64,10 +64,6 @@ ROUTINES = {
                      [0, 1, 2, 3, 4, 5, 6, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0xC9, 0xCA, 0x12D, 0x12E, 0x12F, 0x130,
                       0x385, 0x386, 0x387, 0x3E8, 0x3E9, 7, 0x64, 0x6B, 0xC8, 0xCB, 0x12C, 0x131, 0x384, 0x388, 0x3E7,
                       0x3EA, 0x103E8], 'heat'),
-    'HustleKong_Ovl2638': ('Hustle Kong', 'hustle_kong_2638.c', 'HustleKong_Event', 0x2638, {},
-                           {**MOVE_IMAGE, **GF},
-                           [0, 1, 2, 3, 4, 5, 6, 0x65, 0x66, 0x67, 0x385, 0x386, 0x387, 7, 0x64, 0x68, 0x384, 0x388],
-                           'kong'),
     'McLoad_Ovl28FC': ('McLoad', 'mcload_28FC.c', 'McLoad_Event', 0x28FC,
                        {'McLoad_Ovl2664': (0x2664, (32, 32))}, {**MOVE_IMAGE, **GF},
                        [0, 0x65, 0x66, 0x67, 0x385, 0x386, 0x387, 0xA28, 0xA29, 1, 0x64, 0x68, 0x384, 0x388, 0xA27,
@@ -147,10 +143,6 @@ def make_state(kind, base, offset, events):
                 args[1] = rng.choice([0, 1, 2, 3, 0x1000, rng.randrange(0x10000), rng.randrange(1 << 32)])
             elif offset == 0x2818:
                 args = [actor]
-        elif kind == 'kong':
-            bss = rb(rng, 8)                                          # ovl+0x39EC..0x39F4
-            bss[0] = rng.choice([0, 1, 2, 0xFF, rng.randrange(256)])
-            blobs.append((base + 0x39EC, bytes(bss)))
         elif kind == 'mcload':
             bss = rb(rng, 4)                                          # ovl+0x3BC4..0x3BC8
             bss[2] = rng.choice([0, 1, 2, 0xFF, rng.randrange(256)])
