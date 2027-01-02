@@ -163,7 +163,7 @@ s32 CapoMeteor_Place(s16 x, s16 y, s16 z, s16 speed)
     return 1;
 }
 
-/* 801DF5E8, 328 bytes: one step; it tumbles with the executable's picture counter */
+/* 801DF5E8, 328 bytes: one step; it tumbles with the executable's count of vblanks */
 s32 CapoMeteor_Move(void)
 {
     addVector(&g_CapoMeteor.pos, &g_CapoMeteor.vel);

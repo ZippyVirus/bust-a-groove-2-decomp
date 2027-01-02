@@ -79,9 +79,9 @@ The names of the things shown come from how they move and are drawn, not from ca
 | `CapoStage_Turn(4)` | the turning stage: 4 of 4,096 steps per picture |
 | `CapoFlyers_Move`, `CapoFlyers_Draw` | the flyers' way and their frames |
 | `CapoTex_Scroll` | the tunnel picture, by whole rows per picture |
-| `g_FrameCounter` in `CapoMeteor_Move` | the meteor's tumbling |
 
-The movers, the walls, the meteor's flight and `g_CapoSkyTime` already use `g_FrameStep`.
+The movers, the walls, the meteor's flight and `g_CapoSkyTime` already use `g_FrameStep`. So does the meteor's tumbling:
+`g_FrameCounter` (8006EE78) is the sum of `g_FrameStep`, added up in `Frame_Begin`, and counts vblanks, not pictures.
 
 ## How C becomes these bytes
 
