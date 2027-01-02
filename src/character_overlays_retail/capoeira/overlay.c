@@ -78,49 +78,7 @@ void Capoeira_PaletteCycle(Actor *a)
 
 /* ---- Capoeira himself ---- */
 
-/* His clips move node n with channel n. */
-void Capoeira_NodeMap(Actor *a)
-{
-    u8 *channel = a->channel, *part = a->part;
-
-    channel[0] = 0;
-    channel[1] = 1;
-    channel[2] = 2;
-    channel[3] = 3;
-    channel[4] = 4;
-    channel[5] = 5;
-    channel[6] = 6;
-    channel[7] = 7;
-    channel[8] = 8;
-    channel[9] = 9;
-    channel[10] = 10;
-    channel[11] = 11;
-    channel[12] = 12;
-    channel[13] = 13;
-    channel[14] = 14;
-    channel[15] = 15;
-    channel[16] = 16;
-    channel[17] = 17;
-    channel[18] = 18;
-    part[0] = 0;
-    part[1] = 1;
-    part[2] = 2;
-    part[3] = 3;
-    part[4] = 4;
-    part[5] = 6;
-    part[6] = 8;
-    part[7] = 16;
-    part[8] = 13;
-    part[9] = 11;
-    part[10] = 14;
-    part[11] = 15;
-    part[12] = 17;
-    part[13] = 18;
-    a->head = 12;
-    a->hand_b = 5;
-    a->hand_a = 7;
-    a->chest = 8;
-}
+#include "../shared/node_map.c"
 
 /* The events his clips send: 0 resets his hands, 1..3 and 4..6 show a shape of one hand and of the other, 901..903 shake
  * the pad of a player in a match, 2000 and 2001 flash his palette. */

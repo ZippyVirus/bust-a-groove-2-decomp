@@ -267,9 +267,6 @@ void SushiBoy_PostPose(Actor *a)
     SushiBoy_TrailUpdate(a);
 }
 
-/* node d starts as node s does */
-#define COPY_POSE(n, d, s) ((n)[d].local = (n)[s].local, (n)[d].bind = (n)[s].bind)
-
 /* On every load, and when a match starts again: the hands' other shapes get the place of the first ones. */
 void SushiBoy_Setup(Actor *a)
 {

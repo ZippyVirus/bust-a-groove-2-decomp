@@ -1,6 +1,6 @@
 # Character overlays: progress and source patterns
 
-Byte match: 270 of 270 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
+Byte match: 343 of 343 functions (`byte_match.csv`, `python tools/overlay_score.py character_overlays`).
 
 No function is open.
 
@@ -173,6 +173,16 @@ Each pattern below was confirmed by at least one function that became exact.
 - **`x *= -1` is not `x = -x`** for a 16-bit field: only the first gives retail's words in `CardMove`.
 - **A constant that is put together in a variable** (`mode = 0xE1000600; mode |= n << 5;`) keeps the order of the two halves.
 - **Body parts in the order of writing, a third kind:** `9, 8, 7, 12, 13, 10, 11` at the end of `NodeMap`. Retail's stores show it.
+
+### From Hiro
+
+- **A variable set at the top, or only where it is used.** `Node *prop = PROP_NODES;` as the first line loads the pointer before
+  the first test. Retail loads it behind `if (g_GameType != 5)`, so the assignment stands inside the block.
+- **Three equal fields from one variable.** `s = ...; if (...) s = ...; size.vx = size.vy = size.vz = s;` was exact. With `size.vx`
+  itself as the variable every line stores to the stack: 124 instructions instead of 102.
+- **No mask that the value does not need.** The card's picture is 0 or 1, and its place in the texture is `picture * 128`, not
+  `(picture & 1) << 7`. Two characters can spell the same step differently, so the header has it as a macro.
+- **Brackets in a sum count:** `clut + (picture * 192 + 64)` adds the 64 first.
 
 ### The last two
 

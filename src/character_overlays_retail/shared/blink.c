@@ -1,7 +1,8 @@
 /*
- * shared/blink.c -- one frame of a blink with both eyes or with one. Comet and Shorty have it, word for word. Their headers
- * say what the three variables are called: BLINK (1 = both eyes, 2 and 3 = one of them, 0 = none), BLINK_TIME (frames since
- * it started) and BLINK_FRAME (0 open, 1 half shut, 2 shut). The events 101..103 show eye A so, and 104..106 eye B.
+ * shared/blink.c -- one frame of a blink with both eyes or with one. Comet, Hiro and Shorty have it, word for word. Their
+ * headers say what the three variables are called: BLINK (1 = both eyes, 2 and 3 = one of them, 0 = none), BLINK_TIME
+ * (frames since it started) and BLINK_FRAME (0 open, 1 half shut, 2 shut). The events 101..103 show eye A so, and 104..106
+ * eye B.
  */
 
 /* command: -1 reset; 1 both eyes, half shut for 6 frames, shut for 6, half shut for 6, open; 2 and 3 a wink with one of

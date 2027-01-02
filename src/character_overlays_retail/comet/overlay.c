@@ -262,9 +262,6 @@ void Comet_PostPose(Actor *a)
     Comet_AttackUpdate(a);
 }
 
-/* node d starts as node s does */
-#define COPY_POSE(n, d, s) ((n)[d].local = (n)[s].local, (n)[d].bind = (n)[s].bind)
-
 /* On every load, and when a match starts again: the hands' other shapes get the place of the first one.
  *
  * The names of the node numbers matter: the compiler orders the addresses by a hash of them, and with others $t8 and $t9

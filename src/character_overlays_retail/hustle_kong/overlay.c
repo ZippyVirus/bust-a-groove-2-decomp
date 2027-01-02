@@ -145,9 +145,6 @@ void HustleKong_PrePose(Actor *a)
 
 #include "../shared/post_pose.c"
 
-/* node d starts as node s does */
-#define COPY_POSE(n, d, s) ((n)[d].local = (n)[s].local, (n)[d].bind = (n)[s].bind)
-
 /* On every load, and when a match starts again: the hands' other shapes get the place of the first ones. */
 void HustleKong_Setup(Actor *a)
 {

@@ -18,6 +18,7 @@ import capoeira
 import chichi_sally
 import columbo
 import comet
+import hiro
 import hustle_kong
 import shorty
 import strike
@@ -31,7 +32,8 @@ TABLES = {'setup': (0x80054964, 19), 'init': (0x800549FC, 19), 'event': (0x80056
 
 # routines that only look alike: the same steps with other numbers
 ALIKE = [
-    ['Capoeira_NodeMap', 'HustleKong_NodeMap'],            # each dancer's own list of nodes; 7 of the 14 body parts differ
+    # each dancer's own list of nodes; Hiro's is Capoeira's (shared/node_map.c), in Hustle Kong's 7 of the 14 parts differ
+    ['Capoeira_NodeMap', 'Hiro_NodeMap', 'HustleKong_NodeMap'],
 ]
 
 
@@ -310,6 +312,30 @@ CHARACTERS = {
             'SushiBoy_Blink': ('PLAIN_TIME < 12', 'PLAIN_TIME < 11'),
             'SushiBoy_PostPose': ('(u8)g_MatchTimer >> 5', '(u8)g_MatchTimer >> 4'),
             'SushiBoy_Setup': ('COPY_POSE(n, 20, 14);', 'COPY_POSE(n, 20, 17);'),
+        }),
+    'hiro': dict(
+        id=8, disc='Hiro', routines=hiro.ROUTINES, units=hiro.UNITS, data=(0x4378, 0x50B8),
+        tables=dict(setup='Hiro_NodeMap', init='Hiro_Setup', event='Hiro_Event', attack='Hiro_AttackEvent',
+                    pre_pose='Hiro_PrePose', post_pose='Hiro_PostPose'),
+        empty=[],
+        broken={
+            **broken_card('Hiro'),
+            'Hiro_PropReset': ('g_GameType != 5', 'g_GameType != 4'),
+            'Hiro_PropEvent': ('prop->bind.scale.vy >>= 4;', ''),
+            'Hiro_PropUpdate': ('a->costume != 0', 'a->costume == 0'),
+            'Hiro_SmokeMaybe': ('rand() & 0xFF', 'rand() & 0x7F'),
+            'Hiro_PropDraw': ('angle >= 0x800', 'angle > 0x800'),
+            'Hiro_FlightDraw': ('event == 1601', 'event == 1602'),
+            'Hiro_SmokeStart': ('hiro_smoke.count = 0;', ''),
+            'Hiro_SmokeAnimate': ('v + 127', 'v + 128'),
+            'Hiro_SmokeFrame': ('clut_y + 9)', 'clut_y + 10)'),
+            'Hiro_NodeMap': ('part[10] = 14', 'part[10] = 13'),
+            'Hiro_Event': ('a->head = 25;', ''),
+            'Hiro_AttackEvent': ('(a, frames, value)', '(a, value, frames)'),
+            'Hiro_Blink': ('BLINK_TIME < 30', 'BLINK_TIME < 29'),
+            'Hiro_PrePose': ('Hiro_PropUpdate(a);', ''),
+            'Hiro_PostPose': (' && hiro_no_blink == 0', ''),
+            'Hiro_Setup': ('COPY_POSE(n, 20, 18);', 'COPY_POSE(n, 20, 15);'),
         }),
     'hustle_kong': dict(
         id=17, disc='Hustle Kong', routines=hustle_kong.ROUTINES, units=hustle_kong.UNITS, data=(0x2D20, 0x39EC),

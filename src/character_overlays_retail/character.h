@@ -84,7 +84,7 @@ typedef struct { u32 tag; u32 code[1]; } DR_TPAGE;
 typedef struct {                       /* a node's first 40 bytes, as the model file has them */
     SVECTOR turn;                      /* +0x00 */
     VECTOR scale;                      /* +0x08 0x1000 = 1.0 */
-    u32 unk18[4];
+    VECTOR place;                      /* +0x18 from its parent, in the parent's axes */
 } NodeBind;
 
 typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an array of these */
@@ -102,6 +102,9 @@ typedef struct Node {                  /* 0xB0 bytes; an actor's nodes are an ar
     u32 unkA4;
     u8 *packets[2];                    /* +0xA8 its packets, one set for each display buffer */
 } Node;
+
+/* node d of `n` starts as node s does */
+#define COPY_POSE(n, d, s) ((n)[d].local = (n)[s].local, (n)[d].bind = (n)[s].bind)
 
 typedef struct Actor {
     u8 active, shown_a, shown_b;       /* +0x000 */
@@ -232,9 +235,11 @@ MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);                      /* 8
 MATRIX *ScaleMatrix(MATRIX *m, VECTOR *scale);                              /* 80045E0C */
 void SetRotMatrix(MATRIX *m);                                               /* 80045F4C */
 void SetLightMatrix(MATRIX *m);                                             /* 80045F7C */
+VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *out);                   /* 8004588C */
 SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *out);                /* 80045D7C */
 void SetTransMatrix(MATRIX *m);                                             /* 80045FDC */
 MATRIX *RotMatrix(SVECTOR *turn, MATRIX *m);                                /* 8004633C */
+MATRIX *RotMatrixYXZ(SVECTOR *turn, MATRIX *m);                             /* 800465CC */
 MATRIX *RotMatrixX(int angle, MATRIX *m);                                   /* 80046AEC */
 MATRIX *RotMatrixY(int angle, MATRIX *m);                                   /* 80046C8C */
 MATRIX *RotMatrixZ(int angle, MATRIX *m);                                   /* 80046E2C */

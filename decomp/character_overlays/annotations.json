@@ -780,6 +780,181 @@
       "evidence": "src/character_overlays_retail/comet/comet.h: 1: stage 11 still has to answer the hit"
     },
     {
+      "address": "801D1580",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_head_prop_at",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: where the thing on his head is, from node 25"
+    },
+    {
+      "address": "801D1590",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_smoke_from",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: where the smoke comes from, from his head"
+    },
+    {
+      "address": "801D1598",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_smoke_from_2",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: the same place again, for the second puff"
+    },
+    {
+      "address": "801D15A0",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_tex",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: this side's row of them"
+    },
+    {
+      "address": "801D15A4",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_state_fn",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D15C8",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_eye_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: the picture each eye shows, 0xFF = none yet"
+    },
+    {
+      "address": "801D15C9",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_eye_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D15CA",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: 1 = both eyes blink, 2 and 3 = one of them, 0 = none"
+    },
+    {
+      "address": "801D15CB",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_blink_time",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: frames since it started"
+    },
+    {
+      "address": "801D15CC",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_blink_frame",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: 0 open, 1 half shut, 2 shut"
+    },
+    {
+      "address": "801D15CD",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_no_blink",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: 1 = no blink starts by chance"
+    },
+    {
+      "address": "801D15CE",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_shown_a",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: the node each hand shows"
+    },
+    {
+      "address": "801D15CF",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_shown_b",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D15D8",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_hand_prop",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D1608",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_head_prop",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D1638",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_smoke",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D1648",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "hiro_smoke_row",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: the palette the smoke shows, 0xFF = none yet"
+    },
+    {
+      "address": "801D1650",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_state",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: CARD_..."
+    },
+    {
+      "address": "801D1658",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_frames",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: how long the attack was asked to take"
+    },
+    {
+      "address": "801D1660",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_timer",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D1668",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_actor",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D1678",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_start",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: where the card was thrown"
+    },
+    {
+      "address": "801D1688",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h"
+    },
+    {
+      "address": "801D16B8",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_ribbon",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: one for each corner: top, right, left, bottom"
+    },
+    {
+      "address": "801D1748",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "card_stage_event",
+      "confidence": "Confirmed",
+      "evidence": "src/character_overlays_retail/hiro/hiro.h: 1: stage 11 still has to answer the hit"
+    },
+    {
       "address": "801CF230",
       "component": "Hustle Kong - Costume 1 - P1",
       "name": "card_tex",
@@ -2624,41 +2799,6 @@
       "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
     },
     {
-      "address": "801CC634",
-      "component": "Hiro - Costume 1 - P1",
-      "name": "Hiro_PropEvent",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CCE30",
-      "component": "Hiro - Costume 1 - P1",
-      "name": "Hiro_SmokeAnimate",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CD440",
-      "component": "Hiro - Costume 1 - P1",
-      "name": "Hiro_SmokeFrame",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801CFB64",
-      "component": "Hiro - Costume 1 - P1",
-      "name": "Hiro_Event",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
-      "address": "801D05D0",
-      "component": "Hiro - Costume 1 - P1",
-      "name": "Hiro_Setup",
-      "confidence": "Confirmed",
-      "evidence": "Every copy the unit file names, retail MIPS versus this C on generated states; tools/overlay_copies_diff.py."
-    },
-    {
       "address": "801D04F4",
       "component": "Kelly - Costume 1 - P1",
       "name": "Kelly_Event",
@@ -3700,6 +3840,314 @@
       "name": "Comet_Setup",
       "confidence": "Confirmed",
       "evidence": "tools/character_overlays_units/comet.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC568",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_PropReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC634",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_PropEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CC9DC",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_PropUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCA3C",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_SmokeMaybe",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCA84",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_PropDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCC1C",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_FlightDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCD70",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_SmokeStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CCE30",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_SmokeAnimate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD440",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_SmokeFrame",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD524",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_GetActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD5A0",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_SwapActors",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD5C4",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_AttackReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD674",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_AttackStart",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD754",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_AttackUpdate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD828",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateIdle",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CD830",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateHold",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDA58",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateThrow",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDC00",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateJudge",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CDEF8",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateHit",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE088",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateFall",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE1CC",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateDone",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE1E8",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateCounter",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE3E0",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_StateMiss",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE574",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_CardToScreen",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE624",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_CardReset",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE714",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_CardMove",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE888",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_CardFlat",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CE9AC",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_CardDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CED60",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_ViewToWorld",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEEBC",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_RibbonAdd",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEF30",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_RibbonAddXY",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CEFA0",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_RibbonsSpread",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF03C",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_RibbonClear",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF064",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_RibbonDraw",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF314",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_RibbonDrawLate",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF5A0",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_QuadGT4",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CF80C",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_QuadG4",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFA54",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_NodeMap",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801CFB64",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_Event",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0238",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_AttackEvent",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0260",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_Blink",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D04E4",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_PrePose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D0504",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_PostPose",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
+    },
+    {
+      "address": "801D05D0",
+      "component": "Hiro - Costume 1 - P1",
+      "name": "Hiro_Setup",
+      "confidence": "Confirmed",
+      "evidence": "tools/character_overlays_units/hiro.py: retail MIPS of both sides versus this C on generated states (tools/overlay_copies_diff.py)."
     },
     {
       "address": "801CC514",
