@@ -18,14 +18,15 @@ You need your own copy of the game; this repository contains no game data.
 | Character Select | 58 reconstructed | 26,960 | 100.0% | 0.0% | 100.0% | 57 of 58 functions, 96.4% of bytes | - |
 | Endings | 8 reconstructed | 24,148 | 42.9% | 0.0% | 42.9% | 7 of 8 functions, 14.0% of bytes | - |
 | Character overlays | 270 reconstructed | 274,400 | 47.3% | 0.0% | 47.3% | 270 of 270 functions, 47.3% of bytes | - |
-| Stage overlays | 204 reconstructed | 443,012 | 20.7% | 0.0% | 20.7% | 195 of 204 functions, 19.9% of bytes | - |
-| Whole game | - | 1,138,620 | 46.2% | 4.0% | 41.6% | 40.8% | 8.0% |
+| Stage overlays | 279 reconstructed | 443,012 | 26.9% | 0.0% | 26.9% | 264 of 279 functions, 25.1% of bytes | - |
+| Whole game | - | 1,138,620 | 48.6% | 4.0% | 44.0% | 42.9% | 8.0% |
 <!-- progress:end -->
 
 The retail [Character Select routines](decomp/character_select/coverage.md) are all in C and pass the
 same kind of test (`python tools/overlay_diff.py character_select`).
 
-The [character overlays](decomp/character_overlays/coverage.md), [Shorty's stage](decomp/stage_overlays/coverage.md),
+The [character overlays](decomp/character_overlays/coverage.md), the [stages of Comet, Shorty and
+Tsutomu](decomp/stage_overlays/coverage.md), the
 [options menu](decomp/title/coverage.md) and parts of the [endings](decomp/endings/coverage.md) are in C too, each with a
 differential proof named in its coverage note.
 
