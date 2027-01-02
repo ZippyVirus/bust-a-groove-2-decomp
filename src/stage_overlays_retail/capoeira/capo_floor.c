@@ -17,6 +17,8 @@ s32 CapoFloor_Draw(void)
     s32 p, flag;
     POLY_FT3 *tri;
     POLY_FT4 *quad;
+    DVECTOR *pa, *pb;
+    s32 *za, *zb;
     s32 i, k;
     s16 a, b;
 
@@ -27,9 +29,9 @@ s32 CapoFloor_Draw(void)
     PointList_Project(g_CapoBuffer->floor[0], (s32 *)xy, z[0], 17 * 8);
     RotTransPers(&up, (s32 *)&centre, &p, &flag);
     tri = g_CapoBuffer->centre;
-    a = 0;
     b = 1;
-    for (i = 0; i < 7; i++, tri++) {
+    a = 0;
+    for (k = 0; k < 7; k++, tri++) {
         setRGB0(tri, colour.r, colour.g, colour.b);
         setXY3(tri, xy[0][a].vx, xy[0][a].vy, xy[0][b].vx, xy[0][b].vy, centre.vx, centre.vy);
         AddPrim(FLOOR_OT, tri);
@@ -44,25 +46,28 @@ s32 CapoFloor_Draw(void)
 
     quad = g_CapoBuffer->ring[0];
     for (k = 0; k < 16; k++) {
-        s32 i;
-        s16 a = 0, b = 1;
-
+        b = 1;
+        a = 0;
+        pa = xy[k];
+        pb = pa + 1;
+        za = z[k];
+        zb = za + 1;
         for (i = 0; i < 7; i++, quad++) {
-            if (z[k + 1][a] - 0x60 > 0 && z[k][b] - 0x60 > 0) {
+            if (za[8] - 0x60 > 0 && *zb - 0x60 > 0) {
                 setRGB0(quad, colour.r, colour.g, colour.b);
-                setXY4(quad, xy[k + 1][a].vx, xy[k + 1][a].vy, xy[k + 1][b].vx, xy[k + 1][b].vy,
-                       xy[k][a].vx, xy[k][a].vy, xy[k][b].vx, xy[k][b].vy);
+                setXY4(quad, pa[8].vx, pa[8].vy, pb[8].vx, pb[8].vy,
+                       pa->vx, pa->vy, pb->vx, pb->vy);
                 AddPrim(FLOOR_OT, quad);
             }
             if (a < b)
-                a += 2;
+                pa += 2, za += 2, a += 2;
             else
-                b += 2;
+                pb += 2, zb += 2, b += 2;
         }
-        if (z[k + 1][0] - 0x60 > 0 && z[k][b] - 0x60 > 0) {
+        if (z[k + 1][0] - 0x60 > 0 && *zb - 0x60 > 0) {
             setRGB0(quad, colour.r, colour.g, colour.b);
-            setXY4(quad, xy[k + 1][0].vx, xy[k + 1][0].vy, xy[k + 1][b].vx, xy[k + 1][b].vy,
-                   xy[k][0].vx, xy[k][0].vy, xy[k][b].vx, xy[k][b].vy);
+            setXY4(quad, xy[k + 1][0].vx, xy[k + 1][0].vy, pb[8].vx, pb[8].vy,
+                   xy[k][0].vx, xy[k][0].vy, pb->vx, pb->vy);
             AddPrim(FLOOR_OT, quad);
         }
         quad++;
