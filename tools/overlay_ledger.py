@@ -21,6 +21,7 @@ STAGES = {
     'shorty': (242, 'Shorty'),
     'comet': (233, 'Comet'),
     'hiro': (235, 'Hiro'),
+    'tsutomu': (244, 'Tsutomu'),
     'tv_studio': (245, 'Ending TV studio'),
 }
 

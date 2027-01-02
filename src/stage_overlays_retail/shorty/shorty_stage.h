@@ -202,4 +202,12 @@ typedef struct { u32 addr : 24, len : 8; } P_TAG;
 #define addPrim(ot, p) (setaddr(p, getaddr(ot)), setaddr(ot, p))
 #define ot_link(ot, p) addPrim(ot, p)
 
+/* PsyQ libgpu.h */
+#define setUVWH(p, _u, _v, _w, _h) \
+    (p)->u0 = (_u), (p)->v0 = (_v), (p)->u1 = (_u) + (_w), (p)->v1 = (_v), (p)->u2 = (_u), (p)->v2 = (_v) + (_h), \
+    (p)->u3 = (_u) + (_w), (p)->v3 = (_v) + (_h)
+#define setXYWH(p, _x, _y, _w, _h) \
+    (p)->x0 = (_x), (p)->y0 = (_y), (p)->x1 = (_x) + (_w), (p)->y1 = (_y), (p)->x2 = (_x), (p)->y2 = (_y) + (_h), \
+    (p)->x3 = (_x) + (_w), (p)->y3 = (_y) + (_h)
+
 #endif
