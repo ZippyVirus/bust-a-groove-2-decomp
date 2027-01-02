@@ -114,6 +114,7 @@ s32 TsutomuConfetti_Add(void)                                           /* 801DF
     return i;
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 224 of 236 words, same size; where the packet pointer is loaded, and the sheet's CLUT after the constants. Same behaviour: tools/stage_near_miss_diff.py. */
 s32 TsutomuConfetti_Draw(void)                                          /* 801DF528 */
 {
     SVECTOR gust, wind;

@@ -28,6 +28,7 @@ s32 TsutomuDragon_Step(StageRecordHead *stage)                          /* 801DD
     return 1;
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 139 of 146 words, same size; the time is read again before the subtraction, not after it. Same behaviour: tools/stage_near_miss_diff.py. */
 s32 TsutomuDragon_Rise(StageRecordHead *stage)                          /* 801DD100 */
 {
     SVECTOR head;
@@ -95,6 +96,7 @@ s32 TsutomuDragon_End(StageRecordHead *stage)                           /* 801DD
     return 1;
 }
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 77 of 82 words, same size; a copy of the chain's address in its own register before the second loop. Same behaviour: tools/stage_near_miss_diff.py. */
 s32 TsutomuChain_Init(void)                                             /* 801DFB08 */
 {
     TsutomuLink *link = g_TsutomuChain.link;
@@ -118,6 +120,7 @@ s32 TsutomuChain_Init(void)                                             /* 801DF
 }
 
 /* Every entry of the list becomes one frame older; the newest turns on. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 34 of 36 words, same size; one address half is loaded before the loop counter, not after it. Same behaviour: tools/stage_near_miss_diff.py. */
 s32 TsutomuChain_Turn(s16 x, s16 y, s16 z)                              /* 801DFC50 */
 {
     SVECTOR *to = &g_TsutomuChain.angle[511];

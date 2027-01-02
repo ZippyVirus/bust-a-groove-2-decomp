@@ -54,6 +54,7 @@ BLOB, BLOB_END = 0x80181000, 0x801CC000
 SP = 0x801FFF00
 STACK = (0x801E6800, 0x80200000)       # above the largest stage overlay's BSS (Shorty ends 801E67D9)
 RET = 0x80000300                       # return sentinel (never executed)
+BIOS_A0 = 0xA0                         # the executable's BIOS stubs (memset, rand, ...) jump here
 SCRATCH = 0x1F800000
 SAVED = [getattr(R, f'UC_MIPS_REG_S{i}') for i in range(8)] + [R.UC_MIPS_REG_FP]
 ARGS = [R.UC_MIPS_REG_A0, R.UC_MIPS_REG_A1, R.UC_MIPS_REG_A2, R.UC_MIPS_REG_A3]
@@ -296,9 +297,11 @@ STUB_ARGS = {'rand': (), 'Sfx_Play': ('v', 'v', 'v', 'v'), 'MoveImage': (8, 'v',
 class Scene:
     """A retail stage, installed and initialised by the retail code, then run frame by frame."""
 
-    def __init__(self, entry=242, kind=5, model_child=10):
+    def __init__(self, entry=242, kind=5, model_child=10, bios=b''):
+        """`bios`: code for the BIOS vector 000000A0, for a stage that calls a BIOS routine which is not a stub."""
         self.kind = kind
         ram = ram_image()
+        ram[BIOS_A0:BIOS_A0 + len(bios)] = bios
         pkg = resolve(bust(), [entry])
         ram[SCENE_BUF & 0x1FFFFF:(SCENE_BUF & 0x1FFFFF) + len(pkg)] = pkg
         ram[G_SCENE_STAGE & 0x1FFFFF] = kind

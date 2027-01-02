@@ -98,6 +98,7 @@ s32 TsutomuLamps_Draw(void)                                             /* 801E0
 
 #define NODE_FILE_PLACE(v, n) ((v).vx = NODE(n)->pos[0], (v).vy = 0, (v).vz = NODE(n)->pos[2])
 
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 228 of 229 words, same size; one copy of the argument comes from another register with the same value. Same behaviour: tools/stage_near_miss_diff.py. */
 u8 *TsutomuMesh_Init(u8 *arena)                                         /* 801E06A8 */
 {
     SVECTOR corner[4];
@@ -193,6 +194,7 @@ s32 TsutomuMesh_Draw(void)                                              /* 801E0
 
 /* The wall stands on the line from node c to node d. Its lower edge is as high as node a, its middle as node b, and its
  * upper edge at 0. */
+/* NONMATCHING (CC1PSX 2.95.2 -O2): 293 of 297 words, same size; two stack slots change places. Same behaviour: tools/stage_near_miss_diff.py. */
 s32 TsutomuStage_DrawWall(s16 a, s16 b, s16 c, s16 d, s16 n)            /* 801E0C64 */
 {
     SVECTOR v[n + 1][3];
