@@ -36,8 +36,8 @@ u8 *TsutomuStage_Setup(u8 *arena)                                       /* 801DB
     s32 i;
 
     g_TsutomuFlags = 0;
-    g_TsutomuUnused3214 = 0;
-    g_TsutomuUnused3218 = 0;
+    g_TsutomuWindTime = 0;
+    g_TsutomuWindKind = 0;
     end = TsutomuMesh_Init(arena);
     TsutomuChain_Init();
     g_StageObject->draw[15] = 0;

@@ -22,14 +22,6 @@ extern s16 g_CameraYaw;                     /* 8005E532 */
 void Tile_AddRect(RECT *rect, u8 *rgb, u32 *ot);                  /* 8002E96C */
 VECTOR *VectorNormal(VECTOR *v, VECTOR *out);                     /* 8004540C */
 
-/* PsyQ libgpu.h */
-#define setUVWH(p, _u, _v, _w, _h) \
-    (p)->u0 = (_u), (p)->v0 = (_v), (p)->u1 = (_u) + (_w), (p)->v1 = (_v), (p)->u2 = (_u), (p)->v2 = (_v) + (_h), \
-    (p)->u3 = (_u) + (_w), (p)->v3 = (_v) + (_h)
-#define setXYWH(p, _x, _y, _w, _h) \
-    (p)->x0 = (_x), (p)->y0 = (_y), (p)->x1 = (_x) + (_w), (p)->y1 = (_y), (p)->x2 = (_x), (p)->y2 = (_y) + (_h), \
-    (p)->x3 = (_x) + (_w), (p)->y3 = (_y) + (_h)
-
 void CometSky_Draw(void)                                                /* 801E2360 */
 {
     SkyLists lists = g_CometSkyLists;

@@ -59,17 +59,27 @@ typedef struct {                /* 0x68 bytes */
     TsutomuCommand *spinBy;     /* +0x64 */
 } TsutomuMover;
 
-/* a spark; `frame` runs through g_TsutomuSparkRects */
+/* a spark; its age / 2 chooses the picture (g_TsutomuSparkRects) */
 typedef struct {                /* 0x18 bytes */
-    SVECTOR pos;                /* +0x00 */
-    s16 vy, gravity;            /* +0x08 */
-    s16 unused0c, unused0e;
+    SVECTOR pos, vel;
     s16 age;                    /* +0x10 */
-    s8 kind;                    /* +0x12 */
-    s8 pad13;
+    s16 semi;                   /* +0x12 how it mixes with what is behind it, as in Sprite3D_Draw */
     s16 on;                     /* +0x14 */
-    s16 pad16;
+    s16 unused16;
 } TsutomuSpark;
+
+/* a thing the guns shot down */
+typedef struct {                /* 0x28 bytes */
+    SVECTOR pos, vel;
+    u8 unused10[0x14];
+    u32 flags;                  /* +0x24 bit 3: in use */
+} TsutomuFlyer;
+
+/* the sheet of water under the platform: 8 x 6 points and, for each display buffer, the packets between them */
+typedef struct {                /* 0xC70 bytes */
+    SVECTOR point[6][8];
+    POLY_FT4 quad[2][5][7];     /* +0x180 */
+} TsutomuMesh;
 
 /* a dot of the firework */
 typedef struct { SVECTOR pos, vel; } TsutomuDot;
@@ -91,17 +101,18 @@ typedef struct {                /* 0x1098 bytes */
 } TsutomuChain;
 
 extern TsutomuCommand g_TsutomuNoCommand;   /* 801E23E4 */
+extern TsutomuMesh *g_TsutomuMesh;          /* 801E23F8 */
 extern TsutomuSpark g_TsutomuSparks[64];    /* 801E2C04 */
 extern SVECTOR g_TsutomuFloat;              /* 801E320C the platform: height, turn, lift, and the idle sway's phase */
-extern s32 g_TsutomuUnused3214;             /* 801E3214 */
-extern s32 g_TsutomuUnused3218;             /* 801E3218 */
+extern s32 g_TsutomuWindTime;               /* 801E3214 frames until the paper snow's wind turns */
+extern s32 g_TsutomuWindKind;               /* 801E3218 0..4 */
 extern TsutomuEffect g_TsutomuGuns;         /* 801E321C the three guns come out of the wall */
 extern TsutomuEffect g_TsutomuFirework;     /* 801E3224 */
 extern TsutomuEffect g_TsutomuDragon;       /* 801E322C */
 extern TsutomuEffect g_TsutomuShots[3];     /* 801E3234 one shot of each gun */
 extern u32 g_TsutomuFlags;                  /* 801E324C which effects run (TS_*) */
 extern TsutomuDot g_TsutomuDots[65];        /* 801E3254 [0] the rocket, then its 64 dots */
-extern u8 g_TsutomuFlyers[0x140];           /* 801E3664 */
+extern TsutomuFlyer g_TsutomuFlyers[8];     /* 801E3664 */
 extern MATRIX g_TsutomuGunTurn[3];          /* 801E37A4 from each gun to its target */
 extern TsutomuChain g_TsutomuChain;         /* 801E3804 */
 extern TsutomuEffect g_TsutomuJump;         /* 801E489C */
@@ -141,21 +152,25 @@ s32 TsutomuFirework_Step(StageRecordHead *stage);                 /* 801DD51C */
 s32 TsutomuBolts_Step(StageRecordHead *stage);                    /* 801DDC68 */
 s32 TsutomuGuns_Step(StageRecordHead *stage);                     /* 801DE4F0 */
 s32 TsutomuShot_Step(StageRecordHead *stage, s32 gun);            /* 801DEBB4 */
-s32 TsutomuSpark_Add(SVECTOR *pos, s16 vy, s16 delay, s32 gravity, s8 kind);      /* 801DF0A8 */
+s32 TsutomuSpark_Add(SVECTOR *pos, s32 vx, s32 vy, s32 vz, s8 semi);      /* 801DF0A8 */
 s32 TsutomuSparks_Draw(void);                                     /* 801DF138 */
 s32 TsutomuConfetti_Init(void);                                   /* 801DF2D4 */
 s32 TsutomuConfetti_Setup(void);                                  /* 801DF328 */
 s32 TsutomuConfetti_Add(void);                                    /* 801DF410 */
 s32 TsutomuConfetti_Draw(void);                                   /* 801DF528 */
-s32 TsutomuFlyer_Add(SVECTOR *pos, s16 x, s16 y, s16 z);          /* 801DF8D8 */
+s32 TsutomuFlyer_Add(SVECTOR *pos, s32 x, s32 y, s32 z);          /* 801DF8D8 */
 s32 TsutomuFlyers_Draw(void);                                     /* 801DF9D0 */
 s32 TsutomuChain_Init(void);                                      /* 801DFB08 */
 s32 TsutomuStage_DrawRope(s16 a, s16 b, s16 c, s16 d);            /* 801E0090 */
 s32 TsutomuLamps_Draw(void);                                      /* 801E0340 */
 u8 *TsutomuMesh_Init(u8 *arena);                                  /* 801E06A8 */
 s32 TsutomuMesh_Draw(void);                                       /* 801E0A3C */
-s32 TsutomuStage_DrawWall(s32 a, s32 b, s32 c, s32 d, s32 n);     /* 801E0C64 */
+s32 TsutomuStage_DrawWall(s16 a, s16 b, s16 c, s16 d, s16 n);     /* 801E0C64 */
 s32 TsutomuSky_Draw(s32 height);                                  /* 801E1108 */
+s32 TsutomuSprite_Draw(u8 r, u8 g, u8 b, s32 x, s32 y, s32 w, s32 h, u8 u, u8 v, u16 clut, /* 801E175C */
+                       s16 uw, s16 vh, u16 tpage, s32 semi, u32 *ot);
+s32 TsutomuLine_Draw(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, s16 x0, s16 y0, s16 x1, s16 y1, /* 801E192C */
+                     s32 semi, u32 *ot);
 s32 TsutomuStage_FloorMatrix(MATRIX *m);                          /* 801E1AC8 */
 
 #endif
