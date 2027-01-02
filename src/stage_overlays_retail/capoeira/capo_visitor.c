@@ -148,17 +148,17 @@ s32 CapoTunnel_DrawPiece(DVECTOR *a, DVECTOR *b, DVECTOR *c, DVECTOR *d, u8 shad
         POLY_FT4 *p = NEXT_PRIM(POLY_FT4);
 
         SetPolyFT4(p);
-        setUVWH(p, u, 192, 75, 63);
         setRGB0(p, shade, shade, shade);
+        setUVWH(p, u, 192, 75, 63);
         p->clut = g_CapoSheets[3].clut + 0x140;
         p->tpage = g_CapoSheets[3].tpage;
         setXY4(p, x0, y0, x0 + dx0, y0 + dy0, x2, y2, x2 + dx2, y2 + dy2);
         addPrim(g_OrderingTable + 0xFF6 + i, p);
-        u += 75;
         x0 += dx0;
         y0 += dy0;
         x2 += dx2;
         y2 += dy2;
+        u += 75;
     }
     return 1;
 }
